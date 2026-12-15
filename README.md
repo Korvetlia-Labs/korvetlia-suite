@@ -49,6 +49,7 @@ python scripts/build_workbook.py   # requer LibreOffice para o ODS
 - **Benchmarking**: `docs/benchmark/`
 - **Auditoria e estado**: `docs/PROJECT_AUDIT.md`, `docs/EXECUTION_STATUS.md`
 - **Licenças**: `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md`
+- **Licenciamento comercial**: `docs/licensing/` (formato `.lic`, ativação offline, emissor administrativo, gestão/rotação de chaves; chave de desenvolvedor preservada)
 
 ## Princípios
 

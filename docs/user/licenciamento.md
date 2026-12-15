@@ -1,36 +1,40 @@
 # Licenciamento comercial (offline-first)
 
-Implementação: `app/infrastructure/licensing.py` (Ed25519, arquivo `.lic`).
+Implementação: `app/infrastructure/licensing.py` +
+`app/infrastructure/secure_storage.py`. Especificação completa em
+`docs/licensing/` (formato, ativação, emissor, chaves, transferência).
 
-## Como funciona
+## Como ativar
 
-1. O emissor gera o par de chaves **fora** do repositório/binários
-   (chave privada protegida; somente a pública é embutida no app).
-2. Emissão: `scripts/issue_license.py` assina o payload
-   (licenciado, `device_id`, features, validade, `license_id`).
-3. Validação **local e offline**: `verify_license()` retorna
-   `VALIDA | EXPIRADA | REVOGADA | INVALIDA`, com motivo.
+1. No aplicativo, abra a tela **Licenciamento**: a instalação gera sua
+   identidade criptográfica (chave privada no armazenamento seguro do
+   sistema — Keychain/Keyring/Secret Service).
+2. **Exportar solicitação (.req)**: envia o arquivo ao emissor (suporte).
+   Somente a chave **pública** vai no arquivo.
+3. Receba o arquivo `.lic` e use **Importar licença** na mesma tela.
+   A assinatura Ed25519, o produto e a instalação são verificados
+   localmente, sem internet.
 
-## Identidade do dispositivo
+## Estados possíveis
 
-Deriva de hash estável (machine-id quando disponível; senão UUID em
-arquivo local de app-data). **Nunca** MAC, série de disco ou CPU —
-objetivo é minimizar falsos bloqueios. Transferência e reemissão são
-previstas (`transfer_from`); recuperação pelo emissor.
+`VALIDA` · `MANUTENCAO_VENCIDA` (uso continua válido; só atualizações/
+suporte param) · `EXPIRADA` (somente licenças temporárias) · `INVALIDA` ·
+`REVOGADA` · `PRODUTO_INCOMPATIVEL` · `INSTALACAO_INCOMPATIVEL` ·
+`SEM LICENCA`.
 
-## Garantias ao cliente
+## Garantias
 
-- Nenhuma consulta online obrigatória para uso normal.
-- Término de manutenção **não** bloqueia leitura, exportação nem backup
-  dos dados (status EXPIRADA é informativo).
-- Lojas (Apple/Google): fluxos de pagamento/desbloqueio devem respeitar
-  as políticas de cada distribuidor; diferenças por plataforma são
-  documentadas antes de qualquer publicação (ver `docs/developer/builds.md`).
+- **Sem licença ou com falha, nada é bloqueado**: banco, backup,
+  exportação e restauração continuam livres.
+- Licença perpétua não expira o uso; manutenção é separada do uso.
+- Troca de equipamento: nova solicitação + reemissão (transferência
+  administrativa) — ver `docs/licensing/TRANSFER_AND_RECOVERY.md`.
+- Sua chave privada nunca sai do dispositivo.
 
 ## Chaves
 
-- Desenvolvimento: par local em `licensing/keys/` (**ignorado pelo Git**;
-  nunca publicar). A chave pública de dev está embutida para testes.
-- Produção: gerar novo par, embutir **somente** a pública e guardar a
-  privada em cofre/Secrets do emissor. Nunca embutir tokens/credenciais
-  em binários.
+Desenvolvedor (existente, preservada), produção (futura, fora do repo) e
+instalação (por aparelho) são identidades separadas — ver
+`docs/licensing/KEY_MANAGEMENT.md`. A chave de produção ainda **não** foi
+gerada; licenças comerciais definitivas dependem dessa etapa do
+proprietário.

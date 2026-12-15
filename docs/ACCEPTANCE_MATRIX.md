@@ -119,8 +119,8 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | R54 | Webhooks: HMAC, idempotência, fila, desligável | API | `WebhookDispatcher` testado (assinatura); entrega externa real não exercitada | IP |
 | R55 | Connector Hub sem simulações | API | `csv-file` disponível; 8 planejados explicitamente indisponíveis | IP |
 | R56 | i18n pt-BR/en-US/es-419 (BCP-47) + pacote BR | i18n | 48 chaves × 3 idiomas; CPF/CNPJ/CEP/UF validados em teste | ITI |
-| R57 | Licenciamento Ed25519: emitir/assinar/validar/expirar/transferir | Licenças | Testes (válida/adulterada/expirada); chave dev fora do Git (check-ignore) | IT |
-| R58 | Chave de produção + revisão jurídica | Licenças | Pendentes do proprietário (procedimento documentado) | BRE |
+| R57 | Licenciamento Ed25519: emitir/assinar/validar/expirar/transferir | Licenças | v1+v2 testados (preservação dev, rotação, manutenção×uso, .req, emissor CLI, armazenamento seguro em memória/dev); chave dev = `dev-a2f6b1e31a441905` (fingerprint conferido, fora do Git) | IT |
+| R58 | Chave de produção + revisão jurídica | Licenças | Estrutura pronta (`TRUSTED_KEYS`, emissor, rotação); gerar par de produção (somente pública no app) e revisão jurídica seguem como ação do proprietário — por desenho, não geramos a privada nesta etapa | BRE |
 | R59 | Atualizações assinadas/manifestos/rollback; binários por plataforma | Distribuição | Manifest+checksums no backup; updates/binários aguardam runners | IP |
 
 ## 19–24. Documentação, erros, segurança, desempenho, CI, plataformas

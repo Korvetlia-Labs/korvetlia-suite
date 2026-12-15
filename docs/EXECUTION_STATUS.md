@@ -1,8 +1,39 @@
 # Estado de Execução — Korvetlia Suite (registro permanente)
 
-Última atualização: 2026-12-15 (auditoria de aceite) · Fase atual: **Fase 4
-(preparação comercial) + auditoria/Gate** · Próximo marco: decisão formal do
-proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
+Última atualização: 2026-12-15 (licenciamento comercial + CI multiplataforma) ·
+Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
+do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
+
+## Licenciamento comercial Ed25519 (sessão dedicada, 2026-12-15)
+
+- **Chave de desenvolvedor preservada e comprovada**: privada em
+  `licensing/keys/dev_private.pem` (600, fora do Git), pública embutida
+  confere byte a byte; fingerprint `a2f6b1e3…d39a`, key_id
+  `dev-a2f6b1e31a441905`. Nenhuma alteração/regen.
+- Formato v2 (`korvetlia-license/2`) aditivo e compatível com v1:
+  produto/edição/features/utilização×manutenção independentes, rotação por
+  `key_id` sem invalidar passado. Ativação offline `.req` assinada pela
+  instalação; identidade Ed25519 por instalação via armazenamento seguro
+  (keyring/secret-tool/Keychain; dev-file só com opt-in explícito).
+- Emissor administrativo `scripts/issuer.py` (issue/inspect/transfer/list +
+  ledger JSONL sem segredos) e tela **Licenciamento** no app (39→40 módulos),
+  sem bloquear dados/backup/exportação em nenhuma falha.
+- Testes: **80 passed** no total (19 novos de licenciamento, incl. CLI do
+  emissor em subprocesso). Chave de produção **não gerada** (decisão do
+  proprietário; apenas a estrutura pronta — ver `docs/licensing/`).
+- Nota de transparência: o commit `1e52f0d` (autorizado para o CI Android)
+  incluiu os arquivos de código de licenciamento já escritos na árvore;
+  nenhum segredo/chave foi incluído. A documentação de licenciamento
+  posterior está commitada localmente e aguarda autorização de push.
+
+## CI multiplataforma (sessão anterior, mesmo dia)
+
+- Verdes confirmados em runs reais: **CI Linux**, **Linux** (AppImage/DEB/RPM
+  + smoke), **Windows** (EXE/portátil/Inno + smoke), **macOS** (.app/DMG).
+- Android/iOS: workflows corrigidos iterativamente (NDK/build-tools/spec/
+  Cython/p4a); builds longos em andamento nas últimas execuções — estados
+  finais devem ser conferidos no GitHub Actions antes de qualquer Gate.
+  Assinaturas reais seguem gated por Secrets (ver `docs/developer/CI_*`).
 
 ## Auditoria de aceite da 0.1.0 (sessão de continuidade, 2026-12-15)
 

@@ -4,8 +4,11 @@ Priorizado (P0 integridade/segurança → P3 distribuição). Nada abaixo é
 apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 
 ## P0 — Integridade e segurança
-- [ ] (R58/R63) Gerar **chave de produção** Ed25519 (privada em cofre/Secrets),
-      embutir só a pública; testar `.lic` de produção ponta a ponta.
+- [ ] (R58/R63) Gerar **chave de produção** Ed25519 **fora do repositório**
+      (procedimento pronto; `TRUSTED_KEYS` aceita a entrada `purpose=production`
+      sem tocar na chave de desenvolvedor preservada `dev-a2f6b1e31a441905`),
+      embutir só a pública em release, testar `.lic` comercial ponta a ponta.
+      Não gerar antes da aprovação do proprietário.
 - [ ] (R02/R63) **Revisão jurídica** de EULA/licença/privacidade (LGPD) —
       bloqueado pelo proprietário/assessoria.
 - [x] Corrigido: normalização de tipos na persistência (bool `"NAO"`) — R09.

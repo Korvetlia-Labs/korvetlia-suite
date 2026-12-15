@@ -37,6 +37,21 @@ Kivy 2.3.2 (headless via `SDL_VIDEODRIVER=dummy`), SQLite 3.45 (WAL).
 - `tests/licensing/` — Ed25519 válido/adulterado/expirado (4).
 
 Total: **54 testes, 0 falhas, 0 ignorados** neste ambiente.
+
+## Sessão de licenciamento comercial (2026-12-15, continuação)
+
+| Comando | Resultado real |
+|---|---|
+| Fingerprint da chave dev (derivada da privada local, sem imprimir segredo) | `a2f6b1e3…d39a`; pública derivada == embutida no código |
+| `.venv/bin/python -m pytest tests/licensing -q` | 23 passed (v1 legados + v2 novos) |
+| `.venv/bin/python -m pytest tests -q` (suíte completa) | **80 passed** |
+| `.venv/bin/python -m ruff check app scripts tests` | limpo |
+| Smoke headless da tela Licenciamento (SDL dummy + dev storage opt-in) | `TELA LICENCIAMENTO OK`; dashboard abre sem licença (dados não bloqueados) |
+| `scripts/issuer.py` issue/inspect/transfer com `--test-key` (subprocesso, teste) | emissão + ledger `issued`/`transferred`; inspeção confirma `key_id desconhecido` p/ chave efêmera (esperado) |
+
+Nenhum teste usa a chave privada real como fixture; o teste de
+correspondência dev↔pública só roda quando o arquivo existe localmente
+e é pulado no CI (arquivo fora do Git).
 Testes **não executados** (pendentes, não mascarados): builds móveis,
 editores proprietários de planilha, CI remoto (sem push autorizado),
 acessibilidade com usuários, volumes ≥10k registros.
