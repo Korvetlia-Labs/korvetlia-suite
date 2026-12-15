@@ -56,6 +56,14 @@ jobs:
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: "platform-tools platforms;android-${{ env.API_LEVEL }} build-tools;34.0.0"
+      - name: Compatibilidade sdkmanager (tools/bin -> cmdline-tools)
+        run: |
+          # O buildozer procura <sdk>/tools/bin/sdkmanager (layout antigo);
+          # o SDK atual instala em cmdline-tools/latest/bin. Symlink resolve.
+          mkdir -p "$ANDROID_HOME/tools"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/tools/bin"
+          ls -la "$ANDROID_HOME/tools/bin/sdkmanager"
+          "$ANDROID_HOME/tools/bin/sdkmanager" --version
       - name: Versão do app
         id: ver
         run: |
