@@ -79,7 +79,8 @@ jobs:
       - name: Ferramentas de build do host (autoconf/libtool p/ receitas p4a)
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libtool autoconf automake
+          sudo apt-get install -y libtool libtool-bin autoconf automake
+          ls /usr/share/aclocal/ltobsolete.m4 /usr/share/aclocal/libtool.m4
       - name: Instalar Buildozer (versão fixada)
         run: |
           # Python do SISTEMA (nao venv): o bootstrap do buildozer roda
@@ -110,6 +111,9 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          # Receita libffi roda autoreconf e precisa dos macros do sistema
+          # (LT_SYS_SYMBOL_USCORE vive em ltobsolete.m4, fora do m4/ do tarball)
+          export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android debug 2>&1 | tee buildozer-debug.log
           ls -lh bin/
       - name: Verificar APK (badging + ABIs nativas)
@@ -156,6 +160,7 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
       - name: Smoke em emulador (instala e abre o app)

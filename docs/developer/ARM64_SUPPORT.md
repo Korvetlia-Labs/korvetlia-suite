@@ -11,14 +11,16 @@
 ## Windows ARM64
 - Runner `windows-11-arm`; Python ARM64 (setup-python), cryptography tem
   wheel `win_arm64` (verificado no PyPI).
-- **Bloqueio identificado**: Kivy 2.3.2 **não publica wheel `win_arm64`**
-  no PyPI (somente `win_amd64`, `macosx universal2`, linux x86_64/aarch64 —
-  verificado na lista de arquivos da versão). Build nativo dependeria de
-  compilar Kivy+SDL2 da fonte para ARM64 (cadeia kivy-deps/SDL2 também
-  sem binários ARM64 oficiais equivalentes). O job ARM64 do CI registra
-  o resultado real; enquanto não houver wheel/compilação viável, o
-  artefato ARM64 Windows **não** é declarado suportado — x64 roda sob
-  emulação no Windows ARM, mas isso não conta como build nativo.
+- **Bloqueio identificado e comprovado no runner** (`windows-11-arm`):
+  o pip cai para o sdist do Kivy e falha em
+  `kivy_deps.gstreamer_dev~=0.3.3` — **nenhuma distribuição para
+  win_arm64** (a cadeia kivy-deps publica somente amd64). Compilar
+  Kivy+SDL2+gstreamer da fonte para ARM64 é trabalho de pesquisa próprio
+  (fora do escopo viável agora). O job ARM64 permanece na matriz como
+  evidência contínua do bloqueio: passará automaticamente quando wheels
+  win_arm64 existirem. Até lá, Windows ARM64 **não** é declarado
+  suportado — o executável x64 roda sob emulação, o que não conta como
+  build nativo.
 
 ## macOS
 - Apple Silicon (arm64): validado (`.app`/DMG em `macos-15`).
