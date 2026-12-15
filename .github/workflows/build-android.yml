@@ -35,7 +35,8 @@ env:
   BUILDOZER_VERSION: "1.6.0"
   JAVA_VERSION: "17"
   API_LEVEL: "34"
-  NDK_VERSION: "26.3.11579265"
+  # NDK nao fixado aqui: o buildozer/python-for-android baixa e usa a
+  # versao compativel com a sua receita (comportamento padrao documentado).
 
 jobs:
   build-android:
@@ -54,7 +55,7 @@ jobs:
       - name: Android SDK/NDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
-          packages: "platform-tools platforms;android-${{ env.API_LEVEL }} build-tools;34.0.0 ndk;${{ env.NDK_VERSION }}"
+          packages: "platform-tools platforms;android-${{ env.API_LEVEL }} build-tools;34.0.0"
       - name: Versão do app
         id: ver
         run: |
@@ -153,7 +154,7 @@ jobs:
           (cd dist-final && sha256sum * > SHA256SUMS.txt)
           {
             echo "plataforma=android runner=ubuntu-24.04"
-            echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=${NDK_VERSION}"
+            echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=gerenciado-pelo-buildozer"
             ../../.venv-ci/bin/pip freeze | grep -iE "^(buildozer|python-for-android|kivy)==" || true
             echo "versao_app=$V keystore=${{ steps.keystore.outputs.modo }}"
             echo "arquiteturas=arm64-v8a,x86_64"

@@ -59,10 +59,12 @@ jobs:
           python -m app.main --check
       - name: Build PyInstaller (onedir)
         run: |
-          python -m PyInstaller --noconfirm --clean --onedir \
+          # xvfb-run: PyInstaller importa kivy.core.window na analise e o
+          # SDL morre sem display (exit 102). Sem --collect-submodules:
+          # o grafo de imports estatico a partir de main.py eh suficiente.
+          xvfb-run -a python -m PyInstaller --noconfirm --clean --onedir \
             --name KorvetliaSuite \
             --paths . \
-            --collect-submodules app \
             --add-data "app/i18n:app/i18n" \
             --add-data "app/catalogs:app/catalogs" \
             --add-data "packaging/icon.png:packaging" \
