@@ -79,7 +79,9 @@ jobs:
       - name: Ferramentas de build do host (autoconf/libtool p/ receitas p4a)
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libtool libtool-bin autoconf automake
+          # libltdl-dev: a receita libffi do p4a documenta que ele define
+          # LT_SYS_SYMBOL_USCORE (lt~obsolete.m4) necessario ao autoreconf.
+          sudo apt-get install -y libtool libtool-bin libltdl-dev autoconf automake
           ls /usr/share/aclocal/ | grep -E "libtool|lt" || true
       - name: Instalar Buildozer (versão fixada)
         run: |
