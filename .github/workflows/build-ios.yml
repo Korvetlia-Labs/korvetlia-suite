@@ -111,7 +111,7 @@ jobs:
             -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/DerivedData \
-            build CODE_SIGNING_ALLOWED=NO 2>&1 | tee simulator-build.log
+            build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES 2>&1 | tee simulator-build.log
           echo "--- produtos gerados ---"
           find .build -name "*.app" 2>/dev/null | head -10
           find "$HOME/Library/Developer/Xcode/DerivedData" -name "*.app" 2>/dev/null | head -10
