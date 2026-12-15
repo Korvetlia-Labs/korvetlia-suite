@@ -59,9 +59,11 @@ jobs:
       - name: Compatibilidade sdkmanager (tools/bin -> cmdline-tools)
         run: |
           # O buildozer procura <sdk>/tools/bin/sdkmanager (layout antigo);
-          # o SDK atual instala em cmdline-tools/latest/bin. Symlink resolve.
-          mkdir -p "$ANDROID_HOME/tools"
-          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/tools/bin"
+          # o SDK atual instala em cmdline-tools/latest/bin. Symlink do
+          # DIRETORIO tools inteiro: o launcher resolve libs via $APP_HOME/lib
+          # (symlink so de bin/ quebra com ClassNotFoundException).
+          rm -rf "$ANDROID_HOME/tools"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
           ls -la "$ANDROID_HOME/tools/bin/sdkmanager"
           "$ANDROID_HOME/tools/bin/sdkmanager" --version
       - name: Versão do app
