@@ -39,6 +39,8 @@ jobs:
   build-ios:
     runs-on: macos-14
     timeout-minutes: 300
+    env:
+      HAS_IOS_CERT: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -134,7 +136,7 @@ jobs:
           (cd .build && zip -r "dist/korvetlia-suite-${V}-ios-unsigned.ipa" Payload)
           ls -lh .build/dist/ || ls -lh dist/ 2>/dev/null || true
       - name: Assinatura iOS (opcional, gated por Secrets)
-        if: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_TEAM_ID != '' }}
+        if: ${{ env.HAS_IOS_CERT == 'true' }}
         run: |
           echo "Certificado presente: importar identidade e gerar archive assinado + exportar IPA."
           echo "REQUER tambem: IOS_PROVISIONING_PROFILE (perfil de distribuicao/desenvolvimento compativel)."
