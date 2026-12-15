@@ -70,10 +70,11 @@ jobs:
       - name: Build PyInstaller (onedir)
         shell: pwsh
         run: |
+          # Sem --collect-submodules: executar imports do Kivy no runner
+          # travou a analise (sessao sem display). O grafo estatico basta.
           python -m PyInstaller --noconfirm --clean --onedir `
             --name KorvetliaSuite `
             --paths . `
-            --collect-submodules app `
             --add-data "app/i18n;app/i18n" `
             --add-data "app/catalogs;app/catalogs" `
             --add-data "packaging/icon.png;packaging" `

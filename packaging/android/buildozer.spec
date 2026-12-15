@@ -1,6 +1,9 @@
 # Korvetlia Suite — spec do Buildozer (Android)
 # Gerado/copiado pelo workflow build-android.yml para a raiz do staging.
 # Versoes fixadas: ver docs/developer/CI_MULTIPLATFORM.md.
+# NOTA: o CI acrescenta as chaves android.keystore/keyalias NO FIM deste
+# arquivo — por isso existe SOMENTE a secao [app] (sem [buildozer] depois).
+[app]
 title = Korvetlia Suite
 package.name = suite
 package.domain = org.korvetlia

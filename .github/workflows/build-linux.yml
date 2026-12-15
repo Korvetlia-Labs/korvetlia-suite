@@ -92,6 +92,7 @@ jobs:
             https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/linuxdeploy-x86_64.AppImage
           chmod +x linuxdeploy.AppImage
           ./linuxdeploy.AppImage --appimage-extract-and-run \
+            --appdir AppDir \
             --executable dist/KorvetliaSuite/KorvetliaSuite \
             --desktop-file packaging/linux/KorvetliaSuite.desktop \
             --icon-file packaging/icon.png \
