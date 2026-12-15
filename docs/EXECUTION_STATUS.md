@@ -4,6 +4,26 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
+## CI multiplataforma + ARM64 (2026-12-15, continuação)
+
+- **Verdes repetidos em runs reais**: CI Linux, Linux x86_64 **e AArch64**
+  (DEB/RPM/AppImage + smoke nativos), Windows x86_64 (EXE/portátil/Inno +
+  smoke), macOS arm64 **e** x86_64 (Intel) + **Universal2 via lipo**.
+- **Windows ARM64**: job nativo comprova o bloqueio — `kivy_deps.gstreamer_dev`
+  sem distribuição win_arm64 (Kivy 2.3.2 não publica wheel ARM64 Windows).
+- **Android**: cadeia de fixes aplicada (SDK/tools layout, skip_update,
+  libtool/libltdl-dev p/ libffi, Cython do buildozer, pin python3.11
+  casado); builds longos chegaram às receitas (SDL2 etc.).
+- **iOS**: toolchain+projeto+build de simulador comprovados; scheme real
+  descoberto dinamicamente (correção aplicada).
+- **BLOQUEIO GLOBAL PONTO DE AÇÃO DO PROPRIETÁRIO**: o GitHub Actions
+  passou a recusar novas execuções — *"recent account payments have
+  failed or your spending limit needs to be increased"* (Billing &
+  plans). Jobs nem iniciam (0 steps). Até regularizar
+  billing/limite, Android/iOS não concluem; os demais estão provados.
+- Novos workflows de matriz x86_64+ARM64 com `fail-fast: false`,
+  artefatos por arch com inspeção (`file`/badging/ABIs/`lipo`) e checksums.
+
 ## Etapa final de segurança do licenciamento (2026-12-15, continuação)
 
 - **Chave de desenvolvedor migrada para fora do workspace**:

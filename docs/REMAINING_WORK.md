@@ -3,6 +3,12 @@
 Priorizado (P0 integridade/segurança → P3 distribuição). Nada abaixo é
 apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 
+## P0 — Billing do GitHub Actions (ação do proprietário)
+- [ ] Regularizar pagamento/limite de gastos ("recent account payments have
+      failed or your spending limit needs to be increased") — sem isso,
+      **nenhum** workflow novo inicia (jobs com 0 steps). Depois, redisparar
+      `build-matrix` para concluir Android/iOS pendentes.
+
 ## P0 — Integridade e segurança
 - [ ] (R58/R63) Gerar **chave de produção** Ed25519 **fora do repositório**
       (procedimento pronto; `TRUSTED_KEYS` aceita a entrada `purpose=production`

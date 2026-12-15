@@ -53,6 +53,20 @@ Nenhum teste usa a chave privada real como fixture; o teste de
 correspondência dev↔pública só roda quando o arquivo externo existe
 localmente e é pulado no CI (arquivo fora do Git e do workspace).
 
+## Sessão CI multiplataforma + ARM64 (2026-12-15)
+
+| Evidência | Resultado real |
+|---|---|
+| `ci.yml` (Ubuntu) | ✅ success repetido (lint+drift+pytest+planilha+SBOM) |
+| Linux x86_64 + AArch64 (`ubuntu-24.04`/`-arm`) | ✅ DEB/RPM/AppImage + smoke `--check` nas duas |
+| Windows x64 | ✅ testes nativos + PyInstaller + smoke exe + portátil ZIP + Inno |
+| Windows ARM64 | ❌ `kivy_deps.gstreamer_dev` sem distribuição win_arm64 (log do job) |
+| macOS arm64 + Intel + Universal2 | ✅ .app/DMG nas duas; merge `lipo` verificado (fat arm64+x86_64) |
+| Android | 🔨 cadeia p4a destravada passo a passo (SDK tools, skip_update, libffi/ltdl, Cython, pins); último run longo interrompido pelo bloqueio de billing |
+| iOS | 🔨 toolchain+create+build simulador OK; scheme dinâmico corrigido; runs seguintes bloqueados por billing |
+| Billing | ❌ *"recent account payments have failed or your spending limit needs to be increased"* — jobs novos não iniciam (ação do proprietário) |
+| Local | `pytest` **86 passed** · ruff limpo · YAML dos 7 workflows válido |
+
 ## Etapa final de segurança (mesma sessão)
 
 | Comando | Resultado real |

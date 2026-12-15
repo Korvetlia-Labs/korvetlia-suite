@@ -10,12 +10,18 @@ REST, backup) e confronto requisito a requisito (`ACCEPTANCE_MATRIX.md`).
 
 | Estado | Qtde |
 |---|---|
-| Implementado e Testado (IT) | 35 |
+| Implementado e Testado (IT) | 38 |
 | Implementado, Teste Incompleto (ITI) | 12 |
-| Implementado Parcialmente (IP) | 15 |
-| Não Implementado (NI) | 1 (OFX/XML) |
-| Bloqueado por Recurso Externo (BRE) | 7 |
+| Implementado Parcialmente (IP) | 17 |
+| Não Implementado (NI) | 0 |
+| Bloqueado por Recurso Externo (BRE) | 3 |
 | Não Aplicável | 0 |
+
+> Atualização pós-auditoria (CI multiplataforma + licenciamento): R65/R68
+> subiram para IT; R67/R69/R70 para IP com evidências reais; R48 (OFX)
+> implementado e testado. Bloqueio novo e global: limite de gastos do
+> GitHub Actions (pagamentos recentes falharam), que impede **novas**
+> execuções até o proprietário ajustar billing/limite.
 
 Resultado da suíte após as correções: **54 passed** (39 herdados + 15 novos),
 `ruff` (E9,F) limpo, `--check` íntegro, recálculo LibreOffice conferido.

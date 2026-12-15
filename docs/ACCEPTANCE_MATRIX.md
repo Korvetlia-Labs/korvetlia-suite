@@ -105,7 +105,7 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | R45 | Kivy multiplataforma, layout adaptativo 320→4K | App | Smoke headless: 8 larguras sem erro + orientação correta; **sem** teste em GUI real/dispositivo | ITI |
 | R46 | SQLite: FK, transações, WAL, índices, threading, recuperação | Persistência | Testes (FK, backup WAL, reabertura); thread-sharing serializado documentado | IT |
 | R47 | Importação (prévia/erros/conflitos) XLSX/CSV/JSON | IO | `apply_import` testado: duplicado rejeitado, inválido/FK rejeitados, update opt-in | IT |
-| R48 | OFX/XML bancário | IO | Não implementado (planejado no Connector Hub) | NI |
+| R48 | OFX/XML bancário | IO | Parser OFX 1.x/2.x + `import_ofx` (prévia/aplicação) testados (`test_ofx_and_more`) | IT |
 | R49 | Backup ZIP + manifest + checksums + restauração (incl. adulterado) | IO | Round-trip + tamper detectado (`IMP-XLSX-001`) testados | IT |
 | R50 | Interrupção/repetição de importação sem perda | IO | Transacional por registro; repetição vira rejeição de duplicado (testado) | ITI |
 
@@ -132,12 +132,12 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | R62 | Segurança: SQL parametrizado, injection, sem segredos/telemetria | Segurança | Greps nesta auditoria: 0 segredos versionados; injection testada | IT |
 | R63 | Conformidade LGPD declarada | Privacidade | Política técnica escrita; conformidade formal exige revisão jurídica | BRE |
 | R64 | Desempenho medido (benchmark reproduzível) | Qualidade | `scripts/validation/benchmark.py`: 3.000 clientes, 1,27 ms/reg | ITI |
-| R65 | CI: lint/testes/contratos/schema-drift/planilha/SBOM/checksums | CI/CD | Workflow com SHAs fixados; **execução remota pendente** (sem push nesta etapa) | IP |
-| R66 | Linux desktop: build + inicialização reais | Plataformas | `--check` + smoke Kivy executados neste ambiente | IT |
-| R67 | Windows | Plataformas | Sem runner/toolchain neste ambiente | BRE |
-| R68 | macOS (assinatura/notarização) | Plataformas | Sem runner/certificado | BRE |
-| R69 | Android (APK/AAB) | Plataformas | Sem SDK/NDK/dispositivo | BRE |
-| R70 | iOS (IPA) | Plataformas | Sem Xcode/certificado | BRE |
+| R65 | CI: lint/testes/contratos/schema-drift/planilha/SBOM/checksums | CI/CD | Runs remotos verdes repetidos (`ci.yml` success em pushes recentes); SHAs fixados; SBOM no job Linux | IT |
+| R66 | Linux desktop x86_64 + AArch64: build + inicialização reais | Plataformas | Runs verdes nas duas archs (matriz nativa; DEB/RPM/AppImage + smoke) | IT |
+| R67 | Windows x86_64 validado; Windows ARM64 nativo | Plataformas | x64: EXE/portátil/Inno verdes. ARM64: job nativo falha em `kivy_deps.gstreamer_dev` (sem distribuição win_arm64) — bloqueio de dependência comprovado, não de runner | IP |
+| R68 | macOS arm64 + x86_64 (+Universal2); assinatura/notarização | Plataformas | .app/DMG verdes nas duas archs e merge lipo Universal2 verificado; assinatura segue gated por Secrets | IT |
+| R69 | Android (APK/AAB) | Plataformas | Cadeia p4a avançou (SDK/NDK/libffi/cython resolvidos por fixes); conclusão do build bloqueada por limite de gastos do Actions (ver R70) | IP |
+| R70 | iOS (IPA) | Plataformas | Toolchain+projeto+build simulador comprovados; scheme corrigido; runs recentes não iniciam por limite de gastos do Actions ("recent account payments have failed") | IP |
 
 ## Resumo quantitativo
 
