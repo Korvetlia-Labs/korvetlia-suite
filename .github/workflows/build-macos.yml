@@ -126,12 +126,78 @@ jobs:
             fi
           } > dist/reports/build-report.txt
           cat dist/reports/build-report.txt
+      - name: Zip do .app (para o merge Universal2)
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          ditto -c -k --keepParent dist/KorvetliaSuite.app \
+            "dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}-app.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: korvetlia-suite-${{ steps.ver.outputs.version }}-macos-${{ matrix.arch_label }}
           path: |
             dist/korvetlia-suite-*.dmg
+            dist/korvetlia-suite-*-app.zip
             dist/SHA256SUMS.txt
             dist/reports/build-report.txt
+          retention-days: 30
+          if-no-files-found: error
+
+  universal2:
+    name: macOS Universal2 (lipo arm64+x86_64)
+    needs: build-macos
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Baixar .app das duas arquiteturas
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: korvetlia-suite-*-macos-*
+          path: archs
+          merge-multiple: false
+      - name: Mesclar com lipo e verificar
+        run: |
+          set -e
+          mkdir -p work/arm work/intel universal
+          for z in archs/*/korvetlia-suite-*-macos-arm64-app.zip; do ditto -x -k "$z" work/arm; done
+          for z in archs/*/korvetlia-suite-*-macos-x86_64-app.zip; do ditto -x -k "$z" work/intel; done
+          ARM_APP=$(find work/arm -maxdepth 2 -name "KorvetliaSuite.app" | head -1)
+          INTEL_APP=$(find work/intel -maxdepth 2 -name "KorvetliaSuite.app" | head -1)
+          echo "ARM=$ARM_APP INTEL=$INTEL_APP"
+          test -n "$ARM_APP" && test -n "$INTEL_APP"
+          cp -R "$ARM_APP" universal/KorvetliaSuite.app
+          count=0
+          find "$ARM_APP" -type f | while read -r f; do
+            rel="${f#$ARM_APP/}"
+            other="$INTEL_APP/$rel"
+            if [ -f "$other" ] && file "$f" | grep -q "Mach-O"; then
+              lipo -create "$f" "$other" -output "universal/KorvetliaSuite.app/$rel"
+              count=$((count+1))
+            fi
+          done
+          echo "arquivos mesclados com lipo"
+          MAIN_BIN="universal/KorvetliaSuite.app/Contents/MacOS/KorvetliaSuite"
+          lipo -info "$MAIN_BIN"
+          lipo -info "$MAIN_BIN" | grep -q "arm64" || { echo "Universal2 sem slice arm64"; exit 1; }
+          lipo -info "$MAIN_BIN" | grep -q "x86_64" || { echo "Universal2 sem slice x86_64"; exit 1; }
+          echo "UNIVERSAL2 OK: $MAIN_BIN"
+      - name: DMG Universal2 + checksums
+        run: |
+          V=$(ls archs | head -1 | sed -E 's/korvetlia-suite-([0-9.]+)-macos.*/\1/')
+          hdiutil create -volname "Korvetlia Suite" -srcfolder universal/KorvetliaSuite.app \
+            -ov -format UDZO "korvetlia-suite-${V}-macos-universal2.dmg"
+          shasum -a 256 korvetlia-suite-*-universal2.dmg > SHA256SUMS.txt
+          {
+            echo "plataforma=macos-universal2 versao=$V"
+            lipo -info universal/KorvetliaSuite.app/Contents/MacOS/KorvetliaSuite
+            echo "assinatura=nao-assinado (merge de bundles nao-assinados; assinar o universal2 quando houver secrets)"
+          } > build-report.txt
+          cat build-report.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-macos-universal2
+          path: |
+            korvetlia-suite-*-universal2.dmg
+            SHA256SUMS.txt
+            build-report.txt
           retention-days: 30
           if-no-files-found: error
