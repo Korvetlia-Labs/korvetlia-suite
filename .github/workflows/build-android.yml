@@ -68,14 +68,15 @@ jobs:
           python -m pytest tests -q
       - name: Instalar Buildozer (versão fixada)
         run: |
-          python3 -m venv .venv-ci
-          .venv-ci/bin/pip install --upgrade pip
-          # buildozer 1.6.0 depende de cython<3.0 (resolvido pelo pip) e
-          # procura o executavel `cython` no PATH nas etapas de build.
-          .venv-ci/bin/pip install "buildozer==${BUILDOZER_VERSION}"
-          ls .venv-ci/bin/cython && .venv-ci/bin/cython --version
-          .venv-ci/bin/buildozer --version
-          .venv-ci/bin/pip freeze | grep -iE "^(buildozer|python-for-android)==" || true
+          # Python do SISTEMA (nao venv): o bootstrap do buildozer roda
+          # `pip install -q --user ...` por dentro; em venv isso falha
+          # silenciosamente. Pre-instalamos as deps do host com saida visivel.
+          python -m pip install --upgrade pip
+          pip install "buildozer==${BUILDOZER_VERSION}"
+          pip install appdirs "colorama>=0.3.3" jinja2 "sh>=2,<3.0" meson ninja build toml packaging setuptools "wheel~=0.43.0" "pexpect>=4.9.0"
+          which cython && cython --version
+          buildozer --version
+          pip freeze | grep -iE "^(buildozer|python-for-android|cython)==" || true
       - name: Staging do app (fonte + shim + spec + ícone)
         run: |
           mkdir -p .build/app-src
@@ -88,8 +89,7 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
-          export PATH="$GITHUB_WORKSPACE/.venv-ci/bin:$PATH"
-          ../../.venv-ci/bin/buildozer -v android debug 2>&1 | tee buildozer-debug.log
+          buildozer -v android debug 2>&1 | tee buildozer-debug.log
           ls -lh bin/
       - name: Verificar APK (badging)
         working-directory: .build/app-src
@@ -130,8 +130,7 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
-          export PATH="$GITHUB_WORKSPACE/.venv-ci/bin:$PATH"
-          ../../.venv-ci/bin/buildozer -v android release 2>&1 | tee buildozer-release.log
+          buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
       - name: Smoke em emulador (instala e abre o app)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
@@ -162,7 +161,7 @@ jobs:
           {
             echo "plataforma=android runner=ubuntu-24.04"
             echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=gerenciado-pelo-buildozer"
-            ../../.venv-ci/bin/pip freeze | grep -iE "^(buildozer|python-for-android|kivy)==" || true
+            pip freeze | grep -iE "^(buildozer|python-for-android|kivy|cython)==" || true
             echo "versao_app=$V keystore=${{ steps.keystore.outputs.modo }}"
             echo "arquiteturas=arm64-v8a,x86_64"
           } > dist-final/build-report.txt
