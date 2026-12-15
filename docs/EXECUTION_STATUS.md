@@ -4,6 +4,23 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
+## Continuidade final (2026-12-15, última sessão)
+
+- **Backup da chave dev**: formato v2 autenticado (AES-256-GCM) implementado
+  em `scripts/recovery/migrate_dev_key_backup.py` (legado CBC sem
+  autenticação mantido até a migração pelo proprietário). Script testado
+  com fixtures falsas (3 testes) e aborta sem TTY sem tocar em nada —
+  **a frase-passe permanece no disco até o proprietário confirmar o
+  cadastro externo e rodar o script no próprio terminal** (confirmação já
+  recebida; execução depende do terminal dele, não do agente).
+- **Billing**: bloqueio global do Actions confirmado na anotação oficial
+  (pagamentos/limite). CI de custo: concurrency cancel-in-progress,
+  cache buildozer/NDK, retenção 14d Android/iOS. Runs novos não iniciam
+  até regularização do proprietário (`docs/developer/GITHUB_ACTIONS_BILLING.md`).
+- **Android/iOS**: cadeias corrigidas até as receitas/toolchain; conclusão
+  dos builds depende do billing. **Windows ARM64**: bloqueio comprovado
+  (`kivy_deps.gstreamer_dev` sem win_arm64) — ver auditoria dedicada.
+
 ## CI multiplataforma + ARM64 (2026-12-15, continuação)
 
 - **Verdes repetidos em runs reais**: CI Linux, Linux x86_64 **e AArch64**

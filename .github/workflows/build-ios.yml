@@ -9,6 +9,11 @@ name: Build iOS (simulator + unsigned device/IPA)
 permissions:
   contents: read
 
+# Cancela execucoes obsoletas da mesma ref (economia de minutos)
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -219,5 +224,5 @@ jobs:
             dist-final/korvetlia-suite-*-ios-simulator-app.zip
             dist-final/SHA256SUMS.txt
             dist-final/build-report.txt
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: warn

@@ -7,6 +7,11 @@ name: Build Android (APK/AAB)
 permissions:
   contents: read
 
+# Cancela execucoes obsoletas da mesma ref (economia de minutos)
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -109,6 +114,15 @@ jobs:
             echo "android.skip_update = true"
           } >> .build/app-src/buildozer.spec
           ls -la .build/app-src/
+      - name: Cache do NDK/buildozer (economia de minutos)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.buildozer/android/platform/android-ndk-r28c
+            .build/app-src/.buildozer/android/platform/build-arm64-v8a_x86_64/build
+          key: buildozer-ndk-${{ hashFiles('packaging/android/buildozer.spec') }}-v1
+          restore-keys: |
+            buildozer-ndk-
       - name: Build APK debug
         working-directory: .build/app-src
         run: |
@@ -207,5 +221,5 @@ jobs:
             .build/app-src/dist-final/*.aab
             .build/app-src/dist-final/SHA256SUMS.txt
             .build/app-src/dist-final/build-report.txt
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: error

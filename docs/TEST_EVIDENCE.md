@@ -53,6 +53,14 @@ Nenhum teste usa a chave privada real como fixture; o teste de
 correspondência dev↔pública só roda quando o arquivo externo existe
 localmente e é pulado no CI (arquivo fora do Git e do workspace).
 
+## Continuidade final (2026-12-15)
+
+| Evidência | Resultado real |
+|---|---|
+| `scripts/recovery/migrate_dev_key_backup.py` (testes com fixture falsa) | legado CBC descriptografa; v2 GCM detecta adulteração; fluxo completo em tmp OK; sem TTY aborta (exit 2) sem apagar nada |
+| Execução real do script de recuperação nesta sessão | `ABORTADO: terminal interativo necessario` — frase-passe e backup intactos (esperado: agente sem TTY) |
+| Últimos runs @32839ce | falham com anotação de billing (0 steps) — bloqueio externo, não de código |
+
 ## Sessão CI multiplataforma + ARM64 (2026-12-15)
 
 | Evidência | Resultado real |

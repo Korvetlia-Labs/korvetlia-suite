@@ -7,6 +7,11 @@ name: Build Windows (EXE/installer/portable)
 permissions:
   contents: read
 
+# Cancela execucoes obsoletas da mesma ref (economia de minutos)
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]

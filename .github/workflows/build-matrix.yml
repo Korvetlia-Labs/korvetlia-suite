@@ -6,6 +6,11 @@ name: Build Matrix (todas as plataformas)
 permissions:
   contents: read
 
+# Cancela execucoes obsoletas da mesma ref (economia de minutos)
+concurrency:
+  group: build-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
 

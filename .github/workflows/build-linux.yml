@@ -5,6 +5,11 @@ name: Build Linux (AppImage/DEB/RPM)
 permissions:
   contents: read
 
+# Cancela execucoes obsoletas da mesma ref (economia de minutos)
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
