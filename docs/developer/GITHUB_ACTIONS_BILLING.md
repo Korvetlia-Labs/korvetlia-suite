@@ -11,6 +11,21 @@ Runs recentes falham com **0 steps** e a anotação oficial:
 Jobs ficam `queued` ou são cancelados sem provisionar runner. Não é erro
 de workflow nem de código — é a conta que administra o repositório.
 
+## Atualização — repositórios temporários (adendo do proprietário)
+
+Devido ao esgotamento da franquia da organização, o desenvolvimento
+passou temporariamente para a conta pessoal do proprietário:
+
+- Suite (privado): `XjonathandebritoX/korvetlia-suite` — **remote `origin`
+  local atualizado**; histórico completo publicado (30 commits, HEAD
+  conferido). É o destino de pushes enquanto durar o adendo.
+- Website: `XjonathandebritoX/korvetlia-website` (criado vazio; **sem
+  desenvolvimento** até o Gate — não tocar).
+
+Retorno à organização somente com autorização expressa (preservar
+histórico/branches/workflows e auditar secrets/permissões na migração).
+Os runs do repositório temporário usam a franquia da conta pessoal.
+
 ## Ação do proprietário (manual, fora do alcance do agente)
 
 1. Acessar **Settings → Billing and plans** (Github.com) da conta/org.

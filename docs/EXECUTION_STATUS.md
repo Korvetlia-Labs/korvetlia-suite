@@ -1,6 +1,13 @@
 # Estado de Execução — Korvetlia Suite (registro permanente)
 
-Última atualização: 2026-12-15 (licenciamento comercial + CI multiplataforma) ·
+Última atualização: 2026-12-15 (temporário GitHub pessoal + CI retomado) ·
+
+> **Remote temporário:** devido ao billing da organização, `origin` da
+> suite aponta para `XjonathandebritoX/korvetlia-suite` (privado;
+> histórico completo publicado e conferido). Website temporário existe
+> vazio e intocado. Retorno à org somente com autorização expressa.
+
+
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
