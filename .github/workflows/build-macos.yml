@@ -34,9 +34,9 @@ env:
 
 jobs:
   build-macos:
-    # macos-14 = Apple Silicon (arm64). Intel (macos-13) esta em desuso nos
+    # macos-15 = Apple Silicon (arm64) nos runners hosted atuais.
     # runners hosted; se voltar a ficar disponivel, adicionar outra perna.
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       HAS_MACOS_CERT: ${{ secrets.MACOS_CERT_P12_BASE64 != '' }}
