@@ -3,10 +3,13 @@ from decimal import Decimal
 import pytest
 
 from app.application.validators import (
-    neutralize_formula_injection, validate_cnpj, validate_cpf, validate_email,
+    neutralize_formula_injection,
+    validate_cnpj,
+    validate_cpf,
+    validate_email,
 )
 from app.domain.errors import KorvetliaError
-from app.domain.money import from_cents, split_installments, to_cents, to_decimal
+from app.domain.money import from_cents, split_installments, to_cents
 
 
 def test_to_cents_half_up():

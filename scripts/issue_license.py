@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.infrastructure.licensing import issue_license  # noqa: E402
+from app.infrastructure.licensing import issue_license
 
 
 def load_private(pem_bytes: bytes):

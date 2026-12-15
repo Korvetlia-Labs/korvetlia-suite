@@ -1,7 +1,25 @@
 # Estado de Execução — Korvetlia Suite (registro permanente)
 
-Última atualização: 2026-12-15 · Fase atual: **Fase 3/4 (integração + preparação
-comercial)** · Próximo marco: revisão do proprietário → Gate de conclusão.
+Última atualização: 2026-12-15 (auditoria de aceite) · Fase atual: **Fase 4
+(preparação comercial) + auditoria/Gate** · Próximo marco: decisão formal do
+proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
+
+## Auditoria de aceite da 0.1.0 (sessão de continuidade, 2026-12-15)
+
+- Base conferida: `main @ 5a2592d`, árvore limpa; 39 testes reexecutados verdes.
+- Matriz de 70 requisitos: **35 IT · 12 ITI · 15 IP · 1 NI (OFX) · 7 BRE**.
+  Detalhe: `docs/ACCEPTANCE_MATRIX.md`; pendências: `docs/REMAINING_WORK.md`.
+- Correções aplicadas (código+testes+docs): normalização na persistência,
+  curva ABC, 10 serviços novos, UI 20→39 módulos com busca/editar/arquivar/
+  relatórios/IO/gráfico, catálogos 30 templates/12 kits, inadimplência na
+  planilha, OpenAPI, lint ruff + SBOM + SHAs no CI, benchmark.
+- Suíte final: **54 passed**, ruff (E9,F) limpo, ODS recalculado no LO,
+  benchmark 3.000 registros registrado (`docs/TEST_EVIDENCE.md`).
+- **Recomendação técnica: NÃO aprovar o Gate integral ainda** — faltam CI
+  remoto verde (push não autorizado nesta etapa), builds Win/Mac/Android/iOS,
+  chave de produção e revisão jurídica. Website continua intocado.
+- Estado do código: alterações **commitadas localmente, sem push**
+  (aguardando autorização explícita do proprietário).
 
 ## Fase e etapa atuais
 

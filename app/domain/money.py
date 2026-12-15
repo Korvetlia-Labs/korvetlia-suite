@@ -8,10 +8,10 @@ Politica adotada:
   - Formatação visual nunca altera o valor armazenado.
 """
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 CENT = Decimal("0.01")
-ZERO = Decimal("0")
+ZERO = Decimal(0)
 
 
 def to_decimal(value) -> Decimal:
@@ -34,7 +34,7 @@ def from_cents(cents: int) -> Decimal:
 
 def to_cents(amount) -> int:
     d = to_decimal(amount)
-    return int((d * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return int((d * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def q2(value) -> Decimal:
@@ -45,7 +45,7 @@ def q2(value) -> Decimal:
 def pct_of(amount_cents: int, pct) -> int:
     """Percentual de um valor em centavos, arredondado HALF_UP para centavos."""
     result = (Decimal(int(amount_cents)) * to_decimal(pct) / Decimal(100))
-    return int(result.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return int(result.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def split_installments(total_cents: int, n: int) -> list[int]:

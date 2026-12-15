@@ -1,8 +1,8 @@
 # Templates e Kits Operacionais (proprietários)
 
 Conteúdo 100% original Korvetlia (licença proprietária; nunca MIT).
-Seeds: `app/catalogs/templates_seed.json` (20 templates) e
-`app/catalogs/kits_seed.json` (10 kits). Carregados ao banco em
+Seeds: `app/catalogs/templates_seed.json` (30 templates) e
+`app/catalogs/kits_seed.json` (12 kits). Carregados ao banco em
 `infrastructure/catalogs.seed_catalogs()` (idempotente por nome).
 
 ## Templates
@@ -17,7 +17,7 @@ entidade, calculado, observação, endereço, link. O template original
 nunca é alterado: personaliza-se a **instância**
 (`TEMPLATE_INSTANCIAS` + `TEMPLATE_INSTANCIA_DADOS`), com versão/histórico.
 
-Catálogo inicial (20): administrativo, CRM (autônomo/B2B), pipeline por
+Catálogo inicial (30): administrativo, CRM (autônomo/B2B), pipeline por
 vendedor, planejamento/SWOT, financeiro MEI, DRE+fluxo, precificação de
 produtos/serviços, estoque/ABC, compras/mapacomparativo, marketing/ROI,
 agenda/OS, equipe/comissões, projetos EAP/RACI, documental, e os sistemas

@@ -25,3 +25,11 @@ include = ["app*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Gate de CI: erros de sintaxe (E9) + Pyflakes (F). Regras opinativas amplas
+# ficam fora do gate para nao gerar ruido; nao substitui revisao de codigo.
+select = ["E9", "F"]

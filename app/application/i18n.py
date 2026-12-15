@@ -5,14 +5,14 @@ identificadores tecnicos estaveis; rotulos traduziveis somente aqui.
 """
 
 import json
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 I18N_DIR = Path(__file__).resolve().parent.parent / "i18n"
 SUPPORTED = ("pt-BR", "en-US", "es-419")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _pack(locale: str) -> dict:
     path = I18N_DIR / f"{locale}.json"
     if not path.exists():

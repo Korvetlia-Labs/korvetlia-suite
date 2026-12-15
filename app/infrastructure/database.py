@@ -11,13 +11,13 @@
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+from app.application.validators import validate_field
 from app.domain import schema_def
 from app.domain.errors import KorvetliaError
-from app.application.validators import validate_field
 
 SQL_TYPE = {
     "money_cents": "INTEGER",
@@ -68,7 +68,7 @@ def fk_target(field_type: str):
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class Database:
@@ -176,7 +176,7 @@ class Database:
                 raise KorvetliaError("VAL-REQ-001", f"Campo obrigatorio: {entity}.{name}",
                                      {"entidade": entity, "campo": name})
             if name in record and record[name] is not None:
-                validate_field(name, c["type"], record[name], record)
+                record[name] = validate_field(name, c["type"], record[name], record)
                 if c["type"].startswith("enum:"):
                     enum_name = c["type"][5:]
                     if str(record[name]) not in schema_def.ENUMS[enum_name]:
@@ -251,7 +251,7 @@ class Database:
                 continue
             if k not in cols:
                 continue
-            validate_field(k, cols[k]["type"], v, current)
+            v = validate_field(k, cols[k]["type"], v, current)
             if cols[k]["type"].startswith("enum:"):
                 enum_name = cols[k]["type"][5:]
                 if str(v) not in schema_def.ENUMS[enum_name]:
@@ -278,7 +278,8 @@ class Database:
 
     # ---------- backup / restauracao ----------
     def backup_zip(self, dest: str | Path, *, app_version="0.1.0") -> Path:
-        import hashlib, tempfile, zipfile
+        import hashlib
+        import zipfile
         dest = Path(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
         self.conn.commit()
@@ -315,7 +316,8 @@ class Database:
 
     @classmethod
     def restore_from_zip(cls, zip_path: str | Path, dest_dir: str | Path) -> "Database":
-        import hashlib, zipfile
+        import hashlib
+        import zipfile
         zip_path, dest_dir = Path(zip_path), Path(dest_dir)
         dest_dir.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(zip_path) as z:

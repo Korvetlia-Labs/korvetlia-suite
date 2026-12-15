@@ -1,0 +1,102 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Korvetlia Suite — API REST Local (desktop)",
+    "version": "0.1.0",
+    "description": "API opcional, somente loopback (127.0.0.1), desligada por padrao. Ver docs/api/rest-local.md. Schemas de erro usam o catalogo permanente de erros do produto.",
+    "x-schema-version": "1.0.0"
+  },
+  "servers": [{"url": "http://127.0.0.1:8765"}],
+  "components": {
+    "securitySchemes": {
+      "LocalToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Korvetlia-Token",
+        "description": "Token estatico local opcional. Sem token configurado, a API local nao exige autenticacao (loopback)."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {"type": "string", "example": "API-LOCAL-001"},
+          "detail": {"type": "string"}
+        },
+        "required": ["error"]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "app": {"type": "string"},
+          "schema_version": {"type": "string"},
+          "status": {"type": "string", "example": "ok"}
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "description": "Mesmos indicadores da UI (KorvetliaService.dashboard).",
+        "properties": {
+          "faturamento_cents": {"type": "integer"},
+          "faturamento": {"type": "string"},
+          "clientes_total": {"type": "integer"},
+          "leads_total": {"type": "integer"},
+          "oportunidades_abertas": {"type": "integer"},
+          "pipeline_ponderado_cents": {"type": "integer"},
+          "titulos_em_aberto": {"type": "integer"},
+          "a_receber_cents": {"type": "integer"},
+          "a_pagar_cents": {"type": "integer"},
+          "estoque_baixo": {"type": "integer"},
+          "tarefas_vencidas": {"type": "integer"}
+        }
+      },
+      "EntityList": {
+        "type": "object",
+        "properties": {
+          "entity": {"type": "string"},
+          "count": {"type": "integer"},
+          "rows": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Status e versao do schema",
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}},
+          "401": {"description": "Token invalido", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "summary": "KPIs gerenciais do periodo",
+        "parameters": [
+          {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}, "description": "Data inicial AAAA-MM-DD (filtro por VENDAS.data)"},
+          {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}, "description": "Data final AAAA-MM-DD"}
+        ],
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Dashboard"}}}},
+          "401": {"description": "Token invalido", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    },
+    "/entities/{entity}": {
+      "get": {
+        "summary": "Lista registros de uma entidade canonica (paginado)",
+        "parameters": [
+          {"name": "entity", "in": "path", "required": true, "schema": {"type": "string"}, "example": "CLIENTES"},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "maximum": 1000, "default": 100}},
+          {"name": "offset", "in": "query", "schema": {"type": "integer", "default": 0}}
+        ],
+        "responses": {
+          "200": {"description": "OK", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EntityList"}}}},
+          "401": {"description": "Token invalido", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "404": {"description": "Entidade desconhecida", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    }
+  }
+}

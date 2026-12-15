@@ -3,9 +3,21 @@ from decimal import Decimal
 import pytest
 
 from app.domain.calculations import (
-    CALCULATORS, cac, comissao, conversao, juros_compostos, juros_simples,
-    ltv, margem_lucro, markup, parcelamento, ponto_equilibrio,
-    preco_por_margem, preco_por_markup, simulacao_impostos, ticket_medio,
+    CALCULATORS,
+    cac,
+    comissao,
+    conversao,
+    juros_compostos,
+    juros_simples,
+    ltv,
+    margem_lucro,
+    markup,
+    parcelamento,
+    ponto_equilibrio,
+    preco_por_margem,
+    preco_por_markup,
+    simulacao_impostos,
+    ticket_medio,
 )
 
 

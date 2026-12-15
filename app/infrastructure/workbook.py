@@ -21,8 +21,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from app.domain import schema_def
-from app.domain.errors import KorvetliaError
-from app.infrastructure.database import entity_columns, fk_target
+from app.infrastructure.database import entity_columns
 
 GRAPHITE = "26262B"
 SILVER = "C7CCD4"
@@ -53,7 +52,7 @@ def demo_rows(entity: str) -> list[dict]:
     """Dataset ficticio coerente (removivel). IDs deterministicos."""
     base = {"created_at": "2026-12-01T09:00:00", "updated_at": "2026-12-01T09:00:00",
             "arquivado": False}
-    D = lambda key, **kw: {"id": _demo_id(key), **kw, **base}  # noqa: E731
+    D = lambda key, **kw: {"id": _demo_id(key), **kw, **base}
     data = {
         "EMPRESA_CONFIG": [D("cfg1", codigo="CFG-000001", nome_empresa="Empresa Demo LTDA",
                              nome_fantasia="Demo", tipo_pessoa="JURIDICA",
@@ -279,7 +278,7 @@ def _col_letter(n: int) -> str:
 
 
 def _style_header(cell):
-    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.styles import Alignment, Font, PatternFill
     cell.font = Font(bold=True, color="FFFFFF", size=10)
     cell.fill = PatternFill("solid", fgColor=GRAPHITE)
     cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -295,10 +294,9 @@ def _enum_validation(values):
 def build_workbook(dest_xlsx, *, rows_provider=None, include_demo=True, logo_path=None):
     """Constroi o XLSX universal. rows_provider(entity)->rows sobrescreve o demo."""
     from openpyxl import Workbook
-    from openpyxl.formatting.rule import CellIsRule, FormulaRule
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 
     wb = Workbook()
     thin = Side(style="thin", color="D0D4DA")
@@ -450,7 +448,7 @@ def build_workbook(dest_xlsx, *, rows_provider=None, include_demo=True, logo_pat
         sh["A1"] = heading
         sh["A1"].font = Font(bold=True, size=14, color=GRAPHITE)
         c = sh["A2"]
-        c.value = f'=HYPERLINK("#\'INICIO\'!A1","← Voltar ao INICIO")'
+        c.value = '=HYPERLINK("#\'INICIO\'!A1","← Voltar ao INICIO")'
         c.font = Font(color="1F4E79", underline="single")
         row = 4
         for label, formula, note in lines:
@@ -512,12 +510,29 @@ def build_workbook(dest_xlsx, *, rows_provider=None, include_demo=True, logo_pat
         ("Vendas confirmadas+faturadas", f"=COUNTIF({R('VENDAS','status')},\"CONFIRMADA\")+COUNTIF({R('VENDAS','status')},\"FATURADA\")", "Soma de COUNTIF."),
         ("Valor dos itens vendidos (R$)", f"=SUM('ITENS_VENDA'!{get_column_letter(len(entity_columns('ITENS_VENDA'))+1)}2:{get_column_letter(len(entity_columns('ITENS_VENDA'))+1)}5000)/100", "Coluna formula valor_item_cents."),
     ])
-    view_sheet("FINANCEIRO_RESUMO", "Financeiro — resumo gerencial (DRE simplificado)", [
+    fin_resumo = view_sheet("FINANCEIRO_RESUMO", "Financeiro — resumo gerencial (DRE simplificado)", [
         ("Receitas de titulos (R$, liquido)", f"=SUMIF({R('TITULOS_FINANCEIROS','tipo')},\"RECEBER\",{R('TITULOS_FINANCEIROS','valor_liquido_cents')})/100", "Competencia (titulos), nao caixa."),
         ("Despesas de titulos (R$, liquido)", f"=SUMIF({R('TITULOS_FINANCEIROS','tipo')},\"PAGAR\",{R('TITULOS_FINANCEIROS','valor_liquido_cents')})/100", "Competencia."),
         ("Liquidado recebido (R$, caixa)", f"=SUMIF({R('TITULOS_FINANCEIROS','tipo')},\"RECEBER\",{R('TITULOS_FINANCEIROS','valor_liquido_cents')})/100", "Refine por LIQUIDACOES.data_caixa na FLUXO_CAIXA_VIEW."),
         ("Transferencias internas (R$)", f"=SUM({R('TRANSFERENCIAS','valor_cents')})/100", "NAO somar como receita/despesa."),
     ])
+    # Inadimplencia com data de referencia editavel (sem funcao volatil TODAY).
+    fin_resumo.cell(row=9, column=1, value="Data de referencia (inadimplencia)").font = Font(bold=True)
+    ref_cell = fin_resumo.cell(row=9, column=2, value="2026-12-15")
+    ref_cell.fill = PatternFill("solid", fgColor=INPUT_BG)
+    ref_cell.border = border
+    fin_resumo.cell(row=9, column=3, value="Edite (AAAA-MM-DD). Celula amarela = entrada.").alignment = Alignment(wrap_text=True)
+    fin_resumo.cell(row=10, column=1, value="Titulos RECEBER vencidos em aberto (qtd)").font = Font(bold=True)
+    inad_cell = fin_resumo.cell(row=10, column=2,
+        value=(f"=COUNTIFS({R('TITULOS_FINANCEIROS','tipo')},\"RECEBER\","
+               f"{R('TITULOS_FINANCEIROS','status')},\"ABERTO\","
+               f"{R('TITULOS_FINANCEIROS','data_vencimento')},\"<\"&$B$9)"
+               f"+COUNTIFS({R('TITULOS_FINANCEIROS','tipo')},\"RECEBER\","
+               f"{R('TITULOS_FINANCEIROS','status')},\"PARCIAL\","
+               f"{R('TITULOS_FINANCEIROS','data_vencimento')},\"<\"&$B$9)"))
+    inad_cell.fill = PatternFill("solid", fgColor=FORMULA_BG)
+    inad_cell.border = border
+    fin_resumo.cell(row=10, column=3, value="COUNTIFS vencidos ABERTO+PARCIAL ate a data de referencia (B9).").alignment = Alignment(wrap_text=True)
     view_sheet("FLUXO_CAIXA_VIEW", "Fluxo de caixa (liquidacoes por data de caixa)", [
         ("Total liquidado (R$)", f"=SUM({R('LIQUIDACOES_FINANCEIRAS','valor_pago_cents')})/100", "Soma de LIQUIDACOES (caixa)."),
         ("Liquidacoes registradas", f"=COUNTA({R('LIQUIDACOES_FINANCEIRAS','data_caixa')})", "COUNTA."),
@@ -630,6 +645,7 @@ def import_workbook_xlsx(path: str | Path):
     de visao e neutraliza formula-injection nos textos.
     """
     from openpyxl import load_workbook
+
     from app.application.validators import neutralize_formula_injection
 
     wb = load_workbook(str(path), read_only=True, data_only=False)

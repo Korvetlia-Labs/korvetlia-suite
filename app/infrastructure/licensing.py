@@ -16,7 +16,7 @@ import base64
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.domain.errors import KorvetliaError
@@ -35,7 +35,6 @@ def _canonical(payload: dict) -> bytes:
 
 def load_public_key(b64: str = DEV_PUBLIC_KEY_B64):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
     pem = base64.b64decode(b64)
     # aceita PEM cru ou chave bruta de 32 bytes
     try:
@@ -49,7 +48,6 @@ def load_public_key(b64: str = DEV_PUBLIC_KEY_B64):
 
 
 def sign_license(payload: dict, private_key) -> dict:
-    from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
     sig = private_key.sign(_canonical(payload))
     out = dict(payload)
     out["signature"] = base64.b64encode(sig).decode("ascii")
@@ -74,8 +72,8 @@ def verify_license(lic: dict, public_key=None) -> dict:
         try:
             when = datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
             if when.tzinfo is None:
-                when = when.replace(tzinfo=timezone.utc)
-            if datetime.now(timezone.utc) > when:
+                when = when.replace(tzinfo=UTC)
+            if datetime.now(UTC) > when:
                 return {"status": "EXPIRADA", "reason": f"expirou em {exp}", "license": lic}
         except ValueError:
             return {"status": "INVALIDA", "reason": "data de expiracao invalida"}
@@ -112,7 +110,7 @@ def issue_license(*, licensee: str, device_id: str, features: list[str],
         "licensee": licensee,
         "device_id": device_id,
         "features": features,
-        "issued_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "issued_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "expires_at": expires_at or "",
         "revoked": False,
         "transfer_from": transfer_from,
@@ -122,7 +120,12 @@ def issue_license(*, licensee: str, device_id: str, features: list[str],
 
 def generate_dev_keypair():
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, PublicFormat, NoEncryption
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding,
+        NoEncryption,
+        PrivateFormat,
+        PublicFormat,
+    )
     priv = Ed25519PrivateKey.generate()
     pub_b64 = base64.b64encode(
         priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode("ascii")

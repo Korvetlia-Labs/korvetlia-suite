@@ -1010,6 +1010,578 @@
           "ordem": 2
         }
       ]
+    },
+    {
+      "nome": "Salao e barbearia: agenda e comandas",
+      "categoria": "Servicos e atendimento",
+      "segmento": "Beleza",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Agenda de horarios, comandas, profissionais e retorno de clientes (salões/barbearias).",
+      "descricao": "Agenda de horarios, comandas, profissionais e retorno de clientes (salões/barbearias).",
+      "problema_resolvido": "Organizar salao e barbearia: agenda e comandas sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "profissional",
+          "rotulo": "Profissional",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "servico",
+          "rotulo": "Servico",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "data_hora",
+          "rotulo": "Data/hora",
+          "tipo": "DATA_HORA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "valor",
+          "rotulo": "Valor (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "sinal",
+          "rotulo": "Sinal (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 6
+        },
+        {
+          "nome_campo": "retorno_dias",
+          "rotulo": "Retorno sugerido (dias)",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 7
+        }
+      ]
+    },
+    {
+      "nome": "Oficina: ordens de servico e pecas",
+      "categoria": "Servicos e atendimento",
+      "segmento": "Oficinas",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "OS com diagnostico, pecas aplicadas, horas, garantia e entrega (oficinas/manutencao).",
+      "descricao": "OS com diagnostico, pecas aplicadas, horas, garantia e entrega (oficinas/manutencao).",
+      "problema_resolvido": "Organizar oficina: ordens de servico e pecas sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "veiculo_ou_equipamento",
+          "rotulo": "Veiculo/equipamento",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "diagnostico",
+          "rotulo": "Diagnostico",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "peca",
+          "rotulo": "Peca aplicada",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "horas",
+          "rotulo": "Horas executadas",
+          "tipo": "DECIMAL",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "valor_total",
+          "rotulo": "Valor total (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 6
+        },
+        {
+          "nome_campo": "garantia_dias",
+          "rotulo": "Garantia (dias)",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 7
+        }
+      ]
+    },
+    {
+      "nome": "Alimentacao: ficha tecnica e custo por receita",
+      "categoria": "Precificacao e custos",
+      "segmento": "Alimentacao",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Rendimento, custo por porcao e margem de pratos/produtos alimenticios.",
+      "descricao": "Rendimento, custo por porcao e margem de pratos/produtos alimenticios.",
+      "problema_resolvido": "Organizar alimentacao: ficha tecnica e custo por receita sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "receita",
+          "rotulo": "Receita/produto",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "rendimento_porcoes",
+          "rotulo": "Rendimento (porcoes)",
+          "tipo": "INTEIRO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "custo_ingredientes",
+          "rotulo": "Custo ingredientes (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "custo_embalagem",
+          "rotulo": "Embalagem/entrega (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "preco_venda",
+          "rotulo": "Preco de venda (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "E-commerce: pedidos e marketplaces",
+      "categoria": "Comercial e vendas",
+      "segmento": "E-commerce",
+      "complexidade": "AVANCADA",
+      "finalidade": "Pedidos por canal/marketplace, separacao, envio e comissoes da plataforma.",
+      "descricao": "Pedidos por canal/marketplace, separacao, envio e comissoes da plataforma.",
+      "problema_resolvido": "Organizar e-commerce: pedidos e marketplaces sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "canal",
+          "rotulo": "Canal/marketplace",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "numero_pedido",
+          "rotulo": "Numero do pedido",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "valor",
+          "rotulo": "Valor (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "comissao_plataforma",
+          "rotulo": "Comissao plataforma (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "status_envio",
+          "rotulo": "Status de envio",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Educacao: turmas, matriculas e mensalidades",
+      "categoria": "Administrativo",
+      "segmento": "Educacao",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Turmas, alunos, frequencia e mensalidades de cursos/aulas.",
+      "descricao": "Turmas, alunos, frequencia e mensalidades de cursos/aulas.",
+      "problema_resolvido": "Organizar educacao: turmas, matriculas e mensalidades sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "curso",
+          "rotulo": "Curso/turma",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "aluno",
+          "rotulo": "Aluno",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "mensalidade",
+          "rotulo": "Mensalidade (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "dia_vencimento",
+          "rotulo": "Dia de vencimento",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "frequencia_pct",
+          "rotulo": "Frequencia %",
+          "tipo": "PERCENTUAL",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Eventos: producao e checklist do dia",
+      "categoria": "Projetos, processos e qualidade",
+      "segmento": "Eventos",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Montagem, fornecedores, cronograma do dia e encerramento de eventos.",
+      "descricao": "Montagem, fornecedores, cronograma do dia e encerramento de eventos.",
+      "problema_resolvido": "Organizar eventos: producao e checklist do dia sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "evento",
+          "rotulo": "Evento",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "data_evento",
+          "rotulo": "Data do evento",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "local",
+          "rotulo": "Local",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "orcamento",
+          "rotulo": "Orcamento (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "fornecedores_qtd",
+          "rotulo": "N. fornecedores",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Transporte: viagens, rotas e veiculos",
+      "categoria": "Produtos, estoque e compras",
+      "segmento": "Transporte",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Viagens, rotas, veiculos, motoristas e custos por viagem.",
+      "descricao": "Viagens, rotas, veiculos, motoristas e custos por viagem.",
+      "problema_resolvido": "Organizar transporte: viagens, rotas e veiculos sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "veiculo",
+          "rotulo": "Veiculo",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "motorista",
+          "rotulo": "Motorista",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "rota",
+          "rotulo": "Rota (origem-destino)",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "data_viagem",
+          "rotulo": "Data da viagem",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "custo_viagem",
+          "rotulo": "Custo da viagem (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "receita_viagem",
+          "rotulo": "Receita da viagem (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Locadora: reservas, entregas e devolucoes",
+      "categoria": "Comercial e vendas",
+      "segmento": "Locadoras",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Disponibilidade, reservas, caucao, entrega e devolucao com vistoria.",
+      "descricao": "Disponibilidade, reservas, caucao, entrega e devolucao com vistoria.",
+      "problema_resolvido": "Organizar locadora: reservas, entregas e devolucoes sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "bem_locado",
+          "rotulo": "Bem/equipamento",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "data_retirada",
+          "rotulo": "Retirada",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "data_devolucao",
+          "rotulo": "Devolucao prevista",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "valor_locacao",
+          "rotulo": "Valor da locacao (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "caucao",
+          "rotulo": "Caucao (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Beleza e estetica: pacotes e pos-venda",
+      "categoria": "CRM e relacionamento",
+      "segmento": "Beleza",
+      "complexidade": "BASICA",
+      "finalidade": "Carteira de clientes de beleza com pacotes, retorno e indicacoes.",
+      "descricao": "Carteira de clientes de beleza com pacotes, retorno e indicacoes.",
+      "problema_resolvido": "Organizar beleza e estetica: pacotes e pos-venda sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "pacote",
+          "rotulo": "Pacote/servico",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "proximo_retorno",
+          "rotulo": "Proximo retorno",
+          "tipo": "DATA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "indicado_por",
+          "rotulo": "Indicado por",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 4
+        }
+      ]
+    },
+    {
+      "nome": "Infoprodutos: lancamento e metricas",
+      "categoria": "Marketing",
+      "segmento": "Infoprodutores",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Lancamento digital com CAC, conversao, reembolso e afiliados.",
+      "descricao": "Lancamento digital com CAC, conversao, reembolso e afiliados.",
+      "problema_resolvido": "Organizar infoprodutos: lancamento e metricas sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "produto_digital",
+          "rotulo": "Produto digital",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "investimento_trafego",
+          "rotulo": "Investimento (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "vendas",
+          "rotulo": "Vendas",
+          "tipo": "INTEIRO",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "receita",
+          "rotulo": "Receita (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "reembolsos",
+          "rotulo": "Reembolsos",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
     }
   ]
 }

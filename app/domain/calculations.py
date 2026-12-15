@@ -7,9 +7,9 @@ Valores monetarios de entrada/saida em unidades (ex.: 123.45); helpers em
 `money.py` convertem para centavos quando necessario.
 """
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
-from .money import to_decimal, q2, to_cents, from_cents, split_installments
+from .money import from_cents, q2, split_installments, to_cents, to_decimal
 
 
 def _r(name, formula, inputs, result, premises=""):
@@ -130,7 +130,7 @@ def comissao(base_cents: int, regra_tipo: str, valor_pct=0, valor_fixo_cents=0,
     base = int(base_cents)
     pct = to_decimal(valor_pct)
     if regra_tipo == "PERCENTUAL_VENDA" or regra_tipo == "PERCENTUAL_MARGEM":
-        valor = int((Decimal(base) * pct / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        valor = int((Decimal(base) * pct / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
     elif regra_tipo == "VALOR_FIXO":
         valor = int(valor_fixo_cents)
     elif regra_tipo == "META_BONUS":
@@ -163,7 +163,7 @@ def parcelamento(total, n_parcelas, taxa_juros_mensal_pct=0):
                 "formula": "parcela = total / n (resto na ultima)",
                 "premissas": "Sem juros; resto centavos na ultima parcela."}
     pmt = Decimal(total_c) * i / (Decimal(1) - (Decimal(1) + i) ** (-n))
-    pmt_c = int(pmt.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    pmt_c = int(pmt.quantize(Decimal(1), rounding=ROUND_HALF_UP))
     parts = [pmt_c] * n
     # ajusta a ultima parcela pelo erro de arredondamento acumulado
     total_pago = sum(parts)

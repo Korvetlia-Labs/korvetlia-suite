@@ -25,7 +25,7 @@ def test_commercial_flow_complete(service):
     """Secao 25.3: cliente -> lead -> oportunidade -> orcamento -> venda -> titulo -> baixa -> comissao -> dashboard."""
     db = service.db
     cli, con, eq, pro, ser, cta = _seed_basic(service)
-    lead = db.insert("LEADS", {"nome": "Lead Fluxo", "email": "l@demo.example"})
+    db.insert("LEADS", {"nome": "Lead Fluxo", "email": "l@demo.example"})
     opp = db.insert("OPORTUNIDADES", {"titulo": "Opp", "cliente_id": cli["id"],
                                       "etapa": "NEGOCIACAO",
                                       "valor_estimado_cents": 100000,
@@ -86,7 +86,6 @@ def test_transfer_not_revenue_and_account_balance(service):
 
 
 def test_stock_flow_and_negative_blocked(service):
-    db = service.db
     cli, con, eq, pro, ser, cta = _seed_basic(service)
     service.register_stock_movement(pro["id"], "ENTRADA", "10", custo_unitario_cents=100)
     with pytest.raises(KorvetliaError) as exc:

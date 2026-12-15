@@ -2,6 +2,30 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Unreleased] — auditoria de aceite da 0.1.0 (2026-12-15)
+
+### Corrigido
+- Persistência: valores normalizados pelos validadores agora são gravados
+  (bool `"NAO"` de planilha não vira mais verdadeiro).
+- Curva ABC: classificação pelo acumulado anterior ao item.
+
+### Adicionado
+- Serviços: DRE gerencial, inadimplência, orçamento×realizado, custo médio
+  ponderado, curva ABC, receita mensal, gerar documento (snapshot),
+  resposta de formulário com revisão, busca global, montador de kits
+  (adicionar/remover/reordenar), duplicar/versionar template, importação
+  aplicada com relatório de conflitos.
+- UI: 39 módulos (era 20), busca global, filtrar/editar/arquivar registros,
+  breadcrumbs, gráfico de receita mensal, telas Relatórios e
+  Importar/Exportar, sidebar rolável.
+- Catálogos: 30 templates (especializações Beleza/Oficinas/Alimentação/
+  E-commerce/Educação/Eventos/Transporte/Locadoras/Infoprodutores) e 12 kits
+  (Qualidade 5W2H/GUT, Jornada do cliente; componente PLANO_ACAO).
+- Planilha: indicador de inadimplência com data de referência editável.
+- API/CI: `docs/api/openapi.json`, lint ruff no CI, SBOM SPDX, Actions por SHA.
+- Auditoria: `ACCEPTANCE_AUDIT_0.1.0.md`, `ACCEPTANCE_MATRIX.md` (70 req.),
+  `REMAINING_WORK.md`, `TEST_EVIDENCE.md`; benchmark reproduzível (54 testes).
+
 ## [0.1.0] — 2026-12-15 (candidata inicial)
 
 ### Adicionado

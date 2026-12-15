@@ -342,7 +342,7 @@
           "ordem": 3
         },
         {
-          "tipo": "TAREFA",
+          "tipo": "PLANO_ACAO",
           "titulo": "Plano de acao financeiro (5W2H)",
           "grupo": "Analise",
           "etapa": "Acao",
@@ -602,6 +602,136 @@
           "obrigatorio": true,
           "prazo_dias": 7,
           "ordem": 4
+        }
+      ]
+    },
+    {
+      "nome": "Kit qualidade e melhoria continua",
+      "categoria": "QUALIDADE",
+      "objetivo": "Identificar problema, analisar causa (Ishikawa/5 porques), priorizar (GUT/Pareto), agir (5W2H) e verificar.",
+      "descricao": "Identificar problema, analisar causa (Ishikawa/5 porques), priorizar (GUT/Pareto), agir (5W2H) e verificar.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Registro do problema/desvio",
+          "grupo": "Entrada",
+          "etapa": "Identificacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "PLANO_ACAO",
+          "titulo": "Analise de causa (Ishikawa)",
+          "grupo": "Analise",
+          "etapa": "Causa",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 2
+        },
+        {
+          "tipo": "PLANO_ACAO",
+          "titulo": "Priorizacao GUT/Pareto",
+          "grupo": "Analise",
+          "etapa": "Priorizacao",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "PLANO_ACAO",
+          "titulo": "Contramedidas 5W2H",
+          "grupo": "Acao",
+          "etapa": "Acao",
+          "obrigatorio": true,
+          "prazo_dias": 5,
+          "ordem": 4
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Verificacao de eficacia",
+          "grupo": "Verificacao",
+          "etapa": "Verificacao",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 5
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Relatorio de melhoria",
+          "grupo": "Encerramento",
+          "etapa": "Encerramento",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Kit jornada do cliente",
+      "categoria": "COMERCIAL",
+      "objetivo": "Aquisicao, contato, qualificacao, negociacao, contratacao, entrega, fidelizacao, renovacao/recuperacao.",
+      "descricao": "Aquisicao, contato, qualificacao, negociacao, contratacao, entrega, fidelizacao, renovacao/recuperacao.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "ROTEIRO",
+          "titulo": "Roteiro de aquisicao e primeiro contato",
+          "grupo": "Aquisicao",
+          "etapa": "Aquisicao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 1
+        },
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Descoberta de necessidade",
+          "grupo": "Qualificacao",
+          "etapa": "Qualificacao",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 2
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Proposta e contratacao gerencial",
+          "grupo": "Negociacao",
+          "etapa": "Contratacao",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de entrega/onboarding",
+          "grupo": "Entrega",
+          "etapa": "Entrega",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 4
+        },
+        {
+          "tipo": "MENSAGEM",
+          "titulo": "Acompanhamento e renovacao",
+          "grupo": "Fidelizacao",
+          "etapa": "Fidelizacao",
+          "obrigatorio": false,
+          "prazo_dias": 14,
+          "ordem": 5
+        },
+        {
+          "tipo": "POP",
+          "titulo": "POP de recuperacao de inativos",
+          "grupo": "Recuperacao",
+          "etapa": "Recuperacao",
+          "obrigatorio": false,
+          "prazo_dias": 21,
+          "ordem": 6
         }
       ]
     }

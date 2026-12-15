@@ -19,9 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.domain import schema_def  # noqa: E402
-from app.domain.calculations import CALCULATORS  # noqa: E402
-from app.infrastructure.database import build_ddl, entity_columns  # noqa: E402
+from app.domain import schema_def
+from app.domain.calculations import CALCULATORS
+from app.infrastructure.database import build_ddl, entity_columns
 
 
 def main():

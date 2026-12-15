@@ -8,7 +8,7 @@ import json
 from decimal import Decimal
 
 from app.domain.errors import KorvetliaError
-from app.domain.money import from_cents, to_cents, split_installments
+from app.domain.money import from_cents, split_installments, to_cents
 from app.infrastructure.database import Database, now_iso
 
 OUT_STOCK = {"SAIDA", "PERDA", "AVARIA"}
@@ -328,7 +328,7 @@ class KorvetliaService:
                 continue
             prob = Decimal(str(opp.get("probabilidade_pct") or 0))
             val = int(opp.get("valor_estimado_cents") or 0)
-            total += int((Decimal(val) * prob / 100).quantize(Decimal("1")))
+            total += int((Decimal(val) * prob / 100).quantize(Decimal(1)))
         return total
 
     # ---------- templates / kits ----------
@@ -420,4 +420,278 @@ class KorvetliaService:
             "estoque_baixo": len(self.low_stock_products()),
             "tarefas_vencidas": len(overdue_tasks),
             "nota": "Indicadores gerenciais a partir dos dados locais; definicoes em docs/user/indicadores.md.",
+            "inadimplencia": self.inadimplencia(),
         }
+
+    # ---------- auditoria 0.1.0: servicos complementares ----------
+    def _period_filter(self, rows, date_from, date_to, fields=("data_competencia", "data_emissao")):
+        out = []
+        for r in rows:
+            d = next((r.get(f) for f in fields if r.get(f)), "")
+            if date_from and d < date_from:
+                continue
+            if date_to and d > date_to:
+                continue
+            out.append(r)
+        return out
+
+    def dre_gerencial(self, date_from="", date_to="") -> dict:
+        """DRE gerencial por COMPETENCIA (titulos), separado do caixa."""
+        titles = self._period_filter(self.db.list("TITULOS_FINANCEIROS", limit=1000000),
+                                     date_from, date_to)
+        receita = sum(int(t.get("valor_liquido_cents") or 0) for t in titles if t["tipo"] == "RECEBER")
+        despesas = sum(int(t.get("valor_liquido_cents") or 0) for t in titles if t["tipo"] == "PAGAR")
+        resultado = receita - despesas
+        margem = (Decimal(resultado) * 100 / Decimal(receita)) if receita else Decimal(0)
+        return {
+            "receita_cents": receita, "despesas_cents": despesas,
+            "resultado_cents": resultado,
+            "receita": str(from_cents(receita)), "despesas": str(from_cents(despesas)),
+            "resultado": str(from_cents(resultado)),
+            "margem_pct": str(margem.quantize(Decimal("0.01"))),
+            "regime": "competencia (data_competencia; fallback data_emissao)",
+            "nota": "Gerencial; nao eh DRE fiscal/contabil oficial. Transferencias excluidas por nao serem titulos.",
+            "de": date_from, "ate": date_to}
+
+    def inadimplencia(self, today: str = "") -> dict:
+        ref = today or now_iso()[:10]
+        vencidos_rec, vencidos_pag = [], []
+        total_rec = 0
+        for t in self.db.list("TITULOS_FINANCEIROS", limit=1000000):
+            saldo = int(t.get("valor_liquido_cents") or 0) - self.title_paid_cents(t["id"])
+            if t["tipo"] == "RECEBER":
+                total_rec += saldo
+            if t["status"] in ("ABERTO", "PARCIAL") and (t.get("data_vencimento") or "") < ref:
+                (vencidos_rec if t["tipo"] == "RECEBER" else vencidos_pag).append(saldo)
+        venc = sum(vencidos_rec)
+        taxa = (Decimal(venc) * 100 / Decimal(total_rec)) if total_rec else Decimal(0)
+        return {"referencia": ref,
+                "a_receber_vencido_cents": venc, "a_receber_vencido": str(from_cents(venc)),
+                "titulos_receber_vencidos": len(vencidos_rec),
+                "a_pagar_vencido_cents": sum(vencidos_pag),
+                "titulos_pagar_vencidos": len(vencidos_pag),
+                "taxa_inadimplencia_pct": str(taxa.quantize(Decimal("0.01")))}
+
+    def orcamento_vs_realizado(self, ano: int, mes: int) -> list[dict]:
+        cats = {c["id"]: c for c in self.db.list("CATEGORIAS_FINANCEIRAS", limit=100000)}
+        realizados: dict[str, int] = {}
+        for t in self.db.list("TITULOS_FINANCEIROS", limit=1000000):
+            d = t.get("data_competencia") or t.get("data_emissao") or ""
+            try:
+                y, m = int(d[:4]), int(d[5:7])
+            except ValueError:
+                continue
+            if (y, m) != (int(ano), int(mes)) or not t.get("categoria_id"):
+                continue
+            realizados[t["categoria_id"]] = realizados.get(t["categoria_id"], 0) + \
+                int(t.get("valor_liquido_cents") or 0)
+        out = []
+        for o in self.db.list("ORCAMENTO_FINANCEIRO",
+                              filters={"ano": int(ano), "mes": int(mes)}, limit=100000):
+            cat = cats.get(o.get("categoria_id") or "", {})
+            planejado = int(o.get("valor_planejado_cents") or 0)
+            real = realizados.get(o.get("categoria_id"), 0)
+            out.append({"categoria": cat.get("nome", o.get("categoria_id")),
+                        "planejado_cents": planejado, "realizado_cents": real,
+                        "desvio_cents": real - planejado,
+                        "planejado": str(from_cents(planejado)),
+                        "realizado": str(from_cents(real))})
+        return out
+
+    def stock_average_cost_cents(self, product_id: str) -> int:
+        """Custo medio ponderado pelas ENTRADAS/DEVOLUCOES (centavos inteiros)."""
+        num, den = Decimal(0), Decimal(0)
+        for r in self.db.list("MOVIMENTACOES_ESTOQUE",
+                              filters={"produto_id": product_id}, limit=1000000):
+            if r["tipo"] in ("ENTRADA", "DEVOLUCAO"):
+                q = Decimal(str(r.get("quantidade") or 0))
+                num += q * Decimal(int(r.get("custo_unitario_cents") or 0))
+                den += q
+        if den == 0:
+            return 0
+        return int((num / den).quantize(Decimal(1)))
+
+    def abc_curve(self) -> list[dict]:
+        valores: dict[str, Decimal] = {}
+        for r in self.db.list("MOVIMENTACOES_ESTOQUE", limit=1000000):
+            if r["tipo"] == "SAIDA":
+                pid = r["produto_id"]
+                valores[pid] = valores.get(pid, Decimal(0)) + Decimal(str(r.get("quantidade") or 0)) * \
+                    Decimal(int(r.get("custo_unitario_cents") or 0))
+        total = sum(valores.values())
+        ordenado = sorted(valores.items(), key=lambda kv: kv[1], reverse=True)
+        out, acc = [], Decimal(0)
+        for pid, val in ordenado:
+            antes = (acc * 100 / total) if total else Decimal(0)
+            classe = "A" if antes < 80 else ("B" if antes < 95 else "C")
+            acc += val
+            pct = (acc * 100 / total) if total else Decimal(0)
+            prod = self.db.get("PRODUTOS", pid) or {}
+            out.append({"produto_id": pid, "produto": prod.get("nome", pid),
+                        "valor_saida_cents": int(val), "acumulado_pct": str(pct.quantize(Decimal("0.01"))),
+                        "classe": classe})
+        return out
+
+    def revenue_by_month(self, months: int = 6) -> list[dict]:
+        """Receita de vendas agrupada por mes (YYYY-MM) — ultimos `months` meses com vendas."""
+        acc: dict[str, int] = {}
+        for s in self.db.list("VENDAS", limit=1000000):
+            if s["status"] in ("CANCELADA", "DEVOLVIDA"):
+                continue
+            mes = (s.get("data") or "")[:7]
+            if not mes:
+                continue
+            total = self._items_total("ITENS_VENDA", "venda_id", s["id"]) \
+                + int(s.get("acrescimo_cents") or 0) + int(s.get("frete_cents") or 0) \
+                - int(s.get("desconto_cents") or 0)
+            acc[mes] = acc.get(mes, 0) + total
+        keys = sorted(acc)[-months:]
+        return [{"mes": k, "valor_cents": acc[k], "valor": str(from_cents(acc[k]))} for k in keys]
+
+    def generate_document(self, modelo_id: str, variables: dict, *, cliente_id=None,
+                          venda_id=None, orcamento_id=None, titulo="") -> dict:
+        """Gera documento a partir do modelo, com snapshot final imutavel."""
+        modelo = self.db.get("DOCUMENTOS_MODELOS", modelo_id)
+        if not modelo:
+            raise KorvetliaError("TPL-FLD-001", f"Modelo de documento nao encontrado: {modelo_id}")
+        corpo = modelo["corpo_template"]
+        content = corpo
+        for k, v in (variables or {}).items():
+            content = content.replace("{{" + str(k) + "}}", str(v))
+        return self.db.insert("DOCUMENTOS_GERADOS", {
+            "modelo_id": modelo_id, "cliente_id": cliente_id, "venda_id": venda_id,
+            "orcamento_id": orcamento_id, "tipo": modelo.get("tipo"),
+            "titulo": titulo or modelo["nome"], "conteudo_snapshot": content,
+            "data_geracao": now_iso(), "status": "FINALIZADO"})
+
+    def submit_form_response(self, formulario_id: str, respostas: dict, *,
+                             cliente_id=None, kit_execucao_id=None) -> dict:
+        """Registra respostas apos validacao; NAO cria/atualiza outros registros
+        ate revisao explicita (`review_form_response`)."""
+        form = self.db.get("FORMULARIOS_MODELOS", formulario_id)
+        if not form:
+            raise KorvetliaError("TPL-FLD-001", f"Formulario nao encontrado: {formulario_id}")
+        campos = self.db.list("FORMULARIOS_CAMPOS",
+                              filters={"formulario_id": formulario_id}, limit=10000)
+        faltantes = [c["nome_campo"] for c in campos if c.get("obrigatorio")
+                     and not str((respostas or {}).get(c["nome_campo"], "")).strip()]
+        if faltantes:
+            raise KorvetliaError("VAL-REQ-001",
+                                 f"Campos obrigatorios ausentes: {', '.join(faltantes)}")
+        return self.db.insert("FORMULARIOS_RESPOSTAS", {
+            "formulario_id": formulario_id, "cliente_id": cliente_id,
+            "kit_execucao_id": kit_execucao_id,
+            "respostas_json": json.dumps(respostas or {}, ensure_ascii=False),
+            "status": "ATIVO", "data_envio": now_iso(), "revisado": False})
+
+    def review_form_response(self, resposta_id: str) -> dict:
+        """Marca revisao humana; somente apos isto o usuario cria registros derivados."""
+        return self.db.update("FORMULARIOS_RESPOSTAS", resposta_id, {"revisado": True})
+
+    def add_kit_component(self, kit_id: str, tipo: str, titulo: str, *, grupo="",
+                          etapa="", obrigatorio=True, prazo_dias=0, criterio="",
+                          depende_de=None) -> dict:
+        kit = self.db.get("KITS", kit_id)
+        if not kit:
+            raise KorvetliaError("KIT-EXEC-001", f"Kit nao encontrado: {kit_id}")
+        existentes = self.db.list("KIT_COMPONENTES", filters={"kit_id": kit_id}, limit=100000)
+        ordem = (max((int(c.get("ordem") or 0) for c in existentes), default=0) + 1)
+        return self.db.insert("KIT_COMPONENTES", {
+            "kit_id": kit_id, "tipo": tipo, "titulo": titulo, "grupo": grupo,
+            "etapa": etapa, "obrigatorio": bool(obrigatorio),
+            "prazo_dias": int(prazo_dias), "criterio_conclusao": criterio,
+            "ordem": ordem,
+            "depende_de_json": json.dumps(depende_de or [], ensure_ascii=False)})
+
+    def remove_kit_component(self, component_id: str) -> dict:
+        return self.db.archive("KIT_COMPONENTES", component_id)
+
+    def reorder_kit_components(self, kit_id: str, ordered_ids: list[str]) -> list[dict]:
+        out = []
+        for i, cid in enumerate(ordered_ids, 1):
+            out.append(self.db.update("KIT_COMPONENTES", cid, {"ordem": i}))
+        return out
+
+    def duplicate_template(self, template_id: str, new_name: str) -> dict:
+        tpl = self.db.get("TEMPLATES", template_id)
+        if not tpl:
+            raise KorvetliaError("TPL-FLD-001", f"Template nao encontrado: {template_id}")
+        copia = {k: v for k, v in tpl.items()
+                 if k not in ("id", "codigo", "created_at", "updated_at", "arquivado")}
+        copia["nome"] = new_name
+        novo = self.db.insert("TEMPLATES", copia)
+        for campo in self.db.list("TEMPLATE_CAMPOS",
+                                  filters={"template_id": template_id}, limit=10000):
+            rec = {k: v for k, v in campo.items()
+                   if k not in ("id", "codigo", "created_at", "updated_at", "arquivado")}
+            rec["template_id"] = novo["id"]
+            self.db.insert("TEMPLATE_CAMPOS", rec)
+        return novo
+
+    def create_template_version(self, template_id: str, versao: str, resumo="") -> dict:
+        tpl = self.db.get("TEMPLATES", template_id)
+        if not tpl:
+            raise KorvetliaError("TPL-FLD-001", f"Template nao encontrado: {template_id}")
+        campos = self.db.list("TEMPLATE_CAMPOS", filters={"template_id": template_id},
+                              limit=10000)
+        snapshot = {"template": {k: str(v) for k, v in tpl.items() if k != "snapshot_json"},
+                    "campos": [{k: str(v) for k, v in c.items()} for c in campos]}
+        return self.db.insert("TEMPLATE_VERSOES", {
+            "template_id": template_id, "versao": versao, "data": now_iso(),
+            "resumo_mudancas": resumo,
+            "snapshot_json": json.dumps(snapshot, ensure_ascii=False)})
+
+    def search_global(self, query: str, limit: int = 20) -> list[dict]:
+        q = (query or "").strip().lower()
+        if not q:
+            return []
+        alvos = [("CLIENTES", "nome"), ("CONTATOS", "nome"), ("LEADS", "nome"),
+                 ("PRODUTOS", "nome"), ("SERVICOS", "nome"), ("FORNECEDORES", "nome"),
+                 ("TEMPLATES", "nome"), ("KITS", "nome"), ("PROJETOS", "nome"),
+                 ("OPORTUNIDADES", "titulo")]
+        out = []
+        for entity, field in alvos:
+            for rec in self.db.list(entity, limit=100000):
+                titulo = str(rec.get(field) or "")
+                if q in titulo.lower() or q in str(rec.get("codigo") or "").lower():
+                    out.append({"entity": entity, "id": rec["id"],
+                                "codigo": rec.get("codigo"), "titulo": titulo})
+                    if len(out) >= limit:
+                        return out
+        return out
+
+    def apply_import(self, data: dict, *, update_existing: bool = False) -> dict:
+        """Aplica dados importados (XLSX/JSON) com relatorio por entidade.
+
+        Politica: ID duplicado sem update -> rejeitado (nada sobrescrito);
+        registro invalido -> rejeitado com erro catalogado; FK invalida ->
+        rejeitado (DB-REL-001). Nada eh aplicado silenciosamente.
+        """
+        from app.domain import schema_def as _sd
+        report = {}
+        for entity in _sd.ENTITIES:
+            rows = data.get(entity) or []
+            rep = {"inseridos": 0, "atualizados": 0, "rejeitados": 0, "erros": []}
+            for row in rows:
+                rec = {k: v for k, v in row.items()
+                       if k and k not in ("valor_item_cents (formula)",)}
+                rid = rec.get("id")
+                existing = self.db.get(entity, rid) if rid else None
+                try:
+                    if existing:
+                        if not update_existing:
+                            rep["rejeitados"] += 1
+                            rep["erros"].append(f"{rid}: duplicado (sem sobrescrever)")
+                            continue
+                        self.db.update(entity, rid,
+                                       {k: v for k, v in rec.items()
+                                        if k not in ("id", "codigo", "created_at")})
+                        rep["atualizados"] += 1
+                    else:
+                        self.db.insert(entity, rec)
+                        rep["inseridos"] += 1
+                except KorvetliaError as e:
+                    rep["rejeitados"] += 1
+                    rep["erros"].append(f"{rid or '?'}: {e.code} {e.message}")
+            report[entity] = rep
+        return report
