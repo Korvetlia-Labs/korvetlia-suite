@@ -40,7 +40,7 @@ apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 ## Validação em aparelho (licenciamento móvel)
 - [ ] Exercitar Android Keystore real (abrir Licenciamento no emulador/aparelho e gerar `.req`).
 - [ ] Exercitar iOS Keychain real (simulador/aparelho via SecItem).
-- [ ] Mover `BACKUP_PASSPHRASE.txt` (~/.config/korvetlia/keys/) para o gerenciador de senhas do proprietário e apagar o arquivo local.
+- [x] Frase-passe do backup: cadastrada pelo proprietário e arquivo local removido via script de migração (v2 GCM criado e verificado). Legado CBC mantido até aposentadoria explícita.
 
 ## P3 — Distribuição e publicação
 - [ ] (R67–R70) Builds Windows/macOS/Android/iOS: runners, certificados,

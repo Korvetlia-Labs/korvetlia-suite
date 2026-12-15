@@ -44,11 +44,15 @@ cópia dentro do workspace foi removida. Emissor/testes resolvem a chave
 por `KORVETLIA_DEV_KEY_PATH` ou pelo caminho externo padrão.
 
 **Backup criptografado:** `~/.config/korvetlia/keys/dev_private.pem.enc`
-(AES-256-CBC, PBKDF2 200k iterações; round-trip verificado). A frase-passe
-está em `BACKUP_PASSPHRASE.txt` (600) no mesmo diretório — **mova-a para
-um gerenciador de senhas e apague o arquivo local**; sem ela o backup não
-abre (por desenho). Permissão de diretório/arquivo **não** é criptografia
-em repouso.
+(AES-256-CBC, PBKDF2 200k iterações; round-trip verificado) **e** o v2
+autenticado `dev_private.pem.enc.v2` (AES-256-GCM, PBKDF2-HMAC-SHA256
+600k, salt+nonce aleatórios). **Migração concluída pelo proprietário**
+(script `scripts/recovery/migrate_dev_key_backup.py` em terminal local):
+o v2 existe (175 bytes, magic `KORBKP02`), a verificação com frase errada
+rejeita (`InvalidTag`) e o `BACKUP_PASSPHRASE.txt` **não está mais no
+disco** (removido pelo próprio script somente após fingerprint+v2
+conferirem). O legado `.enc` permanece preservado até o proprietário
+decidir aposentá-lo. Permissão **não** é criptografia em repouso.
 
 ## Recuperação
 

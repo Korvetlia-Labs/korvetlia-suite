@@ -7,12 +7,13 @@ do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 ## Continuidade final (2026-12-15, última sessão)
 
 - **Backup da chave dev**: formato v2 autenticado (AES-256-GCM) implementado
-  em `scripts/recovery/migrate_dev_key_backup.py` (legado CBC sem
-  autenticação mantido até a migração pelo proprietário). Script testado
-  com fixtures falsas (3 testes) e aborta sem TTY sem tocar em nada —
-  **a frase-passe permanece no disco até o proprietário confirmar o
-  cadastro externo e rodar o script no próprio terminal** (confirmação já
-  recebida; execução depende do terminal dele, não do agente).
+  em `scripts/recovery/migrate_dev_key_backup.py` e **migração executada
+  pelo proprietário** (frase-passe já no gerenciador; script rodado em
+  terminal local): `dev_private.pem.enc.v2` existe (magic `KORBKP02`,
+  600k iterações), frase errada rejeita (`InvalidTag`), fingerprint
+  confere, e `BACKUP_PASSPHRASE.txt` **não está mais no disco**. Legado
+  CBC preservado até aposentadoria explícita. Script aborta sem TTY sem
+  tocar em nada (verificado).
 - **Billing**: bloqueio global do Actions confirmado na anotação oficial
   (pagamentos/limite). CI de custo: concurrency cancel-in-progress,
   cache buildozer/NDK, retenção 14d Android/iOS. Runs novos não iniciam

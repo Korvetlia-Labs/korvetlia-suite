@@ -61,6 +61,16 @@ localmente e é pulado no CI (arquivo fora do Git e do workspace).
 | Execução real do script de recuperação nesta sessão | `ABORTADO: terminal interativo necessario` — frase-passe e backup intactos (esperado: agente sem TTY) |
 | Últimos runs @32839ce | falham com anotação de billing (0 steps) — bloqueio externo, não de código |
 
+## Continuidade final — verificações complementares (2026-12-15)
+
+| Evidência | Resultado real |
+|---|---|
+| Backup v2 no disco do proprietário | `dev_private.pem.enc.v2` (175 B, `KORBKP02`, 600k iter.); senha errada ⇒ `InvalidTag`; `BACKUP_PASSPHRASE.txt` ausente |
+| Fingerprint da chave dev (reverificado) | `a2f6b1e3…d39a` confere |
+| Kivy no PyPI (recheck) | última versão ainda `2.3.2`; nenhum wheel `win_arm64` |
+| Regressão local | **90 passed**, ruff limpo |
+| Billing | runs novos seguem recusados (“recent account payments have failed…”); matrix cancelada para não consumir fila |
+
 ## Sessão CI multiplataforma + ARM64 (2026-12-15)
 
 | Evidência | Resultado real |
