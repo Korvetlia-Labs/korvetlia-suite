@@ -127,6 +127,11 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          # A receita cryptography faz upgrade do pip no venv de build; o
+          # pip mais novo removeu open_rich_spinner (API interna usada pelo
+          # build). Constraint mantem o pip compativel durante o build.
+          printf 'pip<25\n' > "$GITHUB_WORKSPACE/ci-pip-constraints.txt"
+          export PIP_CONSTRAINT="$GITHUB_WORKSPACE/ci-pip-constraints.txt"
           # Receita libffi roda autoreconf e precisa dos macros do sistema
           # (LT_SYS_SYMBOL_USCORE vive em ltobsolete.m4, fora do m4/ do tarball)
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
@@ -176,6 +181,8 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          printf 'pip<25\n' > "$GITHUB_WORKSPACE/ci-pip-constraints.txt"
+          export PIP_CONSTRAINT="$GITHUB_WORKSPACE/ci-pip-constraints.txt"
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
