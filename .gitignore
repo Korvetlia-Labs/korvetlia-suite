@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+# Chaves privadas e licenças emitidas NUNCA devem entrar no repositório
+*.pem
+*.key
+licensing/keys/
+licensing/issued/
+*.lic
+# Bancos locais do usuário
+*.db
+*.sqlite3
+data/
+# Artefatos temporários
+/tmp*/
+*.tmp

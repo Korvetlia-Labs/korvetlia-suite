@@ -1,0 +1,749 @@
+{
+  "schema_version": "1.0.0",
+  "relationships": [
+    {
+      "from_entity": "CLIENTES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CLIENTES",
+      "from_field": "indicado_por_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CONTATOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LEADS",
+      "from_field": "campanha_id",
+      "to_entity": "CAMPANHAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LEADS",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LEADS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "contato_id",
+      "to_entity": "CONTATOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "lead_id",
+      "to_entity": "LEADS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "campanha_id",
+      "to_entity": "CAMPANHAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "OPORTUNIDADES",
+      "from_field": "orcamento_id",
+      "to_entity": "ORCAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "INTERACOES",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "INTERACOES",
+      "from_field": "contato_id",
+      "to_entity": "CONTATOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "INTERACOES",
+      "from_field": "oportunidade_id",
+      "to_entity": "OPORTUNIDADES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "INTERACOES",
+      "from_field": "lead_id",
+      "to_entity": "LEADS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "INTERACOES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TAREFAS",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TAREFAS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TAREFAS",
+      "from_field": "projeto_id",
+      "to_entity": "PROJETOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TAREFAS",
+      "from_field": "kit_execucao_id",
+      "to_entity": "KIT_EXECUCOES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "FIDELIDADE",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PRODUTOS",
+      "from_field": "fornecedor_id",
+      "to_entity": "FORNECEDORES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PRODUTOS",
+      "from_field": "local_id",
+      "to_entity": "LOCAIS_ESTOQUE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "SERVICOS",
+      "from_field": "profissional_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PACOTE_ITENS",
+      "from_field": "pacote_id",
+      "to_entity": "PACOTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PACOTE_ITENS",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PACOTE_ITENS",
+      "from_field": "servico_id",
+      "to_entity": "SERVICOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "VENDAS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "VENDAS",
+      "from_field": "oportunidade_id",
+      "to_entity": "OPORTUNIDADES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "VENDAS",
+      "from_field": "vendedor_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "VENDAS",
+      "from_field": "orcamento_origem_id",
+      "to_entity": "ORCAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "VENDAS",
+      "from_field": "campanha_id",
+      "to_entity": "CAMPANHAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_VENDA",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_VENDA",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_VENDA",
+      "from_field": "servico_id",
+      "to_entity": "SERVICOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTOS",
+      "from_field": "oportunidade_id",
+      "to_entity": "OPORTUNIDADES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTOS",
+      "from_field": "vendedor_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTOS",
+      "from_field": "briefing_id",
+      "to_entity": "BRIEFINGS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_ORCAMENTO",
+      "from_field": "orcamento_id",
+      "to_entity": "ORCAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_ORCAMENTO",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_ORCAMENTO",
+      "from_field": "servico_id",
+      "to_entity": "SERVICOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PEDIDOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PEDIDOS",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PEDIDOS",
+      "from_field": "compra_id",
+      "to_entity": "COMPRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "fornecedor_id",
+      "to_entity": "FORNECEDORES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "compra_id",
+      "to_entity": "COMPRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "categoria_id",
+      "to_entity": "CATEGORIAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "centro_custo_id",
+      "to_entity": "CENTROS_CUSTO",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "conta_id",
+      "to_entity": "CONTAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TITULOS_FINANCEIROS",
+      "from_field": "titulo_pai_id",
+      "to_entity": "TITULOS_FINANCEIROS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LIQUIDACOES_FINANCEIRAS",
+      "from_field": "titulo_id",
+      "to_entity": "TITULOS_FINANCEIROS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LIQUIDACOES_FINANCEIRAS",
+      "from_field": "conta_id",
+      "to_entity": "CONTAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TRANSFERENCIAS",
+      "from_field": "conta_origem_id",
+      "to_entity": "CONTAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TRANSFERENCIAS",
+      "from_field": "conta_destino_id",
+      "to_entity": "CONTAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CATEGORIAS_FINANCEIRAS",
+      "from_field": "centro_custo_id",
+      "to_entity": "CENTROS_CUSTO",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTO_FINANCEIRO",
+      "from_field": "categoria_id",
+      "to_entity": "CATEGORIAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ORCAMENTO_FINANCEIRO",
+      "from_field": "centro_custo_id",
+      "to_entity": "CENTROS_CUSTO",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "APORTES_RETIRADAS",
+      "from_field": "conta_id",
+      "to_entity": "CONTAS_FINANCEIRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "COMPRAS",
+      "from_field": "fornecedor_id",
+      "to_entity": "FORNECEDORES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "COMPRAS",
+      "from_field": "titulo_pagar_id",
+      "to_entity": "TITULOS_FINANCEIROS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_COMPRA",
+      "from_field": "compra_id",
+      "to_entity": "COMPRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "ITENS_COMPRA",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MOVIMENTACOES_ESTOQUE",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MOVIMENTACOES_ESTOQUE",
+      "from_field": "local_id",
+      "to_entity": "LOCAIS_ESTOQUE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MOVIMENTACOES_ESTOQUE",
+      "from_field": "referencia_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MOVIMENTACOES_ESTOQUE",
+      "from_field": "compra_id",
+      "to_entity": "COMPRAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MOVIMENTACOES_ESTOQUE",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "LOTES",
+      "from_field": "produto_id",
+      "to_entity": "PRODUTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "REGRAS_COMISSAO",
+      "from_field": "equipe_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "COMISSOES",
+      "from_field": "equipe_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "COMISSOES",
+      "from_field": "regra_id",
+      "to_entity": "REGRAS_COMISSAO",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "COMISSOES",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "AGENDAMENTOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "AGENDAMENTOS",
+      "from_field": "contato_id",
+      "to_entity": "CONTATOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "AGENDAMENTOS",
+      "from_field": "servico_id",
+      "to_entity": "SERVICOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "AGENDAMENTOS",
+      "from_field": "profissional_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "POS_VENDA",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "POS_VENDA",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "METAS",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "METAS",
+      "from_field": "projeto_id",
+      "to_entity": "PROJETOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PROJETOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "PROJETOS",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_CAMPOS",
+      "from_field": "template_id",
+      "to_entity": "TEMPLATES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_VERSOES",
+      "from_field": "template_id",
+      "to_entity": "TEMPLATES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_INSTANCIAS",
+      "from_field": "template_id",
+      "to_entity": "TEMPLATES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_INSTANCIAS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_INSTANCIA_DADOS",
+      "from_field": "instancia_id",
+      "to_entity": "TEMPLATE_INSTANCIAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TEMPLATE_INSTANCIA_DADOS",
+      "from_field": "campo_id",
+      "to_entity": "TEMPLATE_CAMPOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_COMPONENTES",
+      "from_field": "kit_id",
+      "to_entity": "KITS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_COMPONENTES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_INSTANCIAS",
+      "from_field": "kit_id",
+      "to_entity": "KITS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_INSTANCIAS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_INSTANCIAS",
+      "from_field": "projeto_id",
+      "to_entity": "PROJETOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_EXECUCOES",
+      "from_field": "instancia_id",
+      "to_entity": "KIT_INSTANCIAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_EXECUCOES",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "KIT_EXECUCOES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "DOCUMENTOS_GERADOS",
+      "from_field": "modelo_id",
+      "to_entity": "DOCUMENTOS_MODELOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "DOCUMENTOS_GERADOS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "DOCUMENTOS_GERADOS",
+      "from_field": "venda_id",
+      "to_entity": "VENDAS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "DOCUMENTOS_GERADOS",
+      "from_field": "orcamento_id",
+      "to_entity": "ORCAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_MODELO_ITENS",
+      "from_field": "modelo_id",
+      "to_entity": "CHECKLIST_MODELOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCOES",
+      "from_field": "modelo_id",
+      "to_entity": "CHECKLIST_MODELOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCOES",
+      "from_field": "kit_execucao_id",
+      "to_entity": "KIT_EXECUCOES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCOES",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCOES",
+      "from_field": "responsavel_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCAO_ITENS",
+      "from_field": "execucao_id",
+      "to_entity": "CHECKLIST_EXECUCOES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCAO_ITENS",
+      "from_field": "item_modelo_id",
+      "to_entity": "CHECKLIST_MODELO_ITENS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "CHECKLIST_EXECUCAO_ITENS",
+      "from_field": "concluido_por_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "FORMULARIOS_CAMPOS",
+      "from_field": "formulario_id",
+      "to_entity": "FORMULARIOS_MODELOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "FORMULARIOS_RESPOSTAS",
+      "from_field": "formulario_id",
+      "to_entity": "FORMULARIOS_MODELOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "FORMULARIOS_RESPOSTAS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "FORMULARIOS_RESPOSTAS",
+      "from_field": "kit_execucao_id",
+      "to_entity": "KIT_EXECUCOES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "POP_ETAPAS",
+      "from_field": "pop_id",
+      "to_entity": "POPS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "POP_REVISOES",
+      "from_field": "pop_id",
+      "to_entity": "POPS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "BRIEFINGS",
+      "from_field": "cliente_id",
+      "to_entity": "CLIENTES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "BRIEFINGS",
+      "from_field": "oportunidade_id",
+      "to_entity": "OPORTUNIDADES",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "BRIEFINGS",
+      "from_field": "orcamento_id",
+      "to_entity": "ORCAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "MANUAL_SECOES",
+      "from_field": "manual_id",
+      "to_entity": "MANUAIS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TREINAMENTO_RESULTADOS",
+      "from_field": "treinamento_id",
+      "to_entity": "TREINAMENTOS",
+      "to_field": "id"
+    },
+    {
+      "from_entity": "TREINAMENTO_RESULTADOS",
+      "from_field": "equipe_id",
+      "to_entity": "EQUIPE",
+      "to_field": "id"
+    }
+  ]
+}

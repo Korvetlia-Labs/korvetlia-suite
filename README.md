@@ -1,0 +1,62 @@
+# Korvetlia Suite
+
+![Korvetlia Suite](assets/brand/original/CP_logo-com-tipografia.png)
+
+**Ecossistema empresarial proprietário**: planilha universal (ODS/XLSX) + aplicativo
+Python/Kivy multiplataforma com CRM, ERP, calculadoras, dashboards, templates e kits
+operacionais. Offline-first, local, sem telemetria, sem servidor obrigatório.
+
+> Produto e materiais originais são **privados e comerciais** (ver `LICENSE-COMMERCIAL.md`).
+> Este repositório é **privado**: `Korvetlia-Suite/korvetlia-suite`.
+
+## Componentes
+
+| Camada | Entrega | Estado |
+|---|---|---|
+| Planilha universal | `workbook/ods/korvetlia-suite.ods` + `workbook/xlsx/korvetlia-suite.xlsx` | Funcional, sem macros (28 abas visíveis + 78 tabelas técnicas) |
+| Contrato de dados | `schema/` (JSON + SQL, gerado de `app/domain/schema_def.py`) | 78 entidades, 1.114 campos, 124 relações |
+| Aplicativo | `app/` (Kivy + SQLite) | Desktop Linux validado; demais plataformas na matriz de builds |
+| Templates/Kits | `app/catalogs/` (20 templates, 10 kits originais) | Proprietários, semeados no banco |
+| Licenciamento | `app/infrastructure/licensing.py` (Ed25519, `.lic`) | Offline; chave privada fora do repo |
+| API | Interna (`KorvetliaService`) + REST local opcional (127.0.0.1) | Desktop apenas |
+
+## Início rápido
+
+```bash
+# Ambiente (Python >= 3.11)
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt   # ou: uv pip install -r requirements.txt
+
+# Validar sem abrir janela
+python -m app.main --check
+
+# Aplicativo (Kivy)
+python -m app.main
+
+# Testes
+python -m pytest tests -q
+
+# Regenerar schema e planilha
+python scripts/generate_schema.py
+python scripts/build_workbook.py   # requer LibreOffice para o ODS
+```
+
+## Documentação
+
+- **Usuário**: `docs/user/` (instalação, planilha, aplicativo, indicadores, calculadoras, templates e kits, backup)
+- **Desenvolvedor**: `docs/developer/builds.md`, `docs/architecture/overview.md`
+- **API**: `docs/api/rest-local.md`, `docs/api/connector-hub.md`
+- **Benchmarking**: `docs/benchmark/`
+- **Auditoria e estado**: `docs/PROJECT_AUDIT.md`, `docs/EXECUTION_STATUS.md`
+- **Licenças**: `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md`
+
+## Princípios
+
+Offline-first · SQLite local por dispositivo · Decimal para dinheiro (centavos no banco) ·
+sem telemetria/analytics/rastreamento · sem login externo obrigatório · sem funcionalidades
+simuladas · histórico preservado (arquivamento lógico, snapshots, auditoria).
+
+## Site institucional
+
+Será construído **somente após** o Gate de conclusão do software (seção 26 da especificação),
+no repositório público irmão `Korvetlia-Suite/korvetlia-website`. Não iniciar antes da aprovação.

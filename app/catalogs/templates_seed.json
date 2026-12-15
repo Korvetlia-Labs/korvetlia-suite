@@ -1,0 +1,1015 @@
+{
+  "templates": [
+    {
+      "nome": "Gestao administrativa geral",
+      "categoria": "Administrativo",
+      "segmento": "Geral",
+      "complexidade": "BASICA",
+      "finalidade": "Rotinas, demandas, protocolos e pendencias administrativas.",
+      "descricao": "Rotinas, demandas, protocolos e pendencias administrativas.",
+      "problema_resolvido": "Organizar gestao administrativa geral sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "responsavel",
+          "rotulo": "Responsavel",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "setor",
+          "rotulo": "Setor",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "prazo_data",
+          "rotulo": "Prazo",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "prioridade",
+          "rotulo": "Prioridade",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "observacoes",
+          "rotulo": "Observacoes",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "CRM simples para autonomo",
+      "categoria": "CRM e relacionamento",
+      "segmento": "Autonomos",
+      "complexidade": "BASICA",
+      "finalidade": "Carteira enxuta, historico e follow-up para profissional autonomo.",
+      "descricao": "Carteira enxuta, historico e follow-up para profissional autonomo.",
+      "problema_resolvido": "Organizar crm simples para autonomo sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "cliente_nome",
+          "rotulo": "Cliente",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "telefone",
+          "rotulo": "Telefone/WhatsApp",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "origem",
+          "rotulo": "Origem",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "proximo_contato",
+          "rotulo": "Proximo contato",
+          "tipo": "DATA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "valor_estimado",
+          "rotulo": "Valor estimado (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "CRM completo B2B",
+      "categoria": "CRM e relacionamento",
+      "segmento": "B2B",
+      "complexidade": "AVANCADA",
+      "finalidade": "Empresas, multiplos contatos, segmentacao e rentabilidade.",
+      "descricao": "Empresas, multiplos contatos, segmentacao e rentabilidade.",
+      "problema_resolvido": "Organizar crm completo b2b sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "razao_social",
+          "rotulo": "Razao social",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "cnpj",
+          "rotulo": "CNPJ",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "segmento",
+          "rotulo": "Segmento",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "responsavel_carteira",
+          "rotulo": "Responsavel",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "limite_credito",
+          "rotulo": "Limite de credito (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "status_relacionamento",
+          "rotulo": "Status",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Pipeline comercial por vendedor",
+      "categoria": "Comercial e vendas",
+      "segmento": "Representantes",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Funil por vendedor com conversao, ticket medio e previsao.",
+      "descricao": "Funil por vendedor com conversao, ticket medio e previsao.",
+      "problema_resolvido": "Organizar pipeline comercial por vendedor sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "vendedor",
+          "rotulo": "Vendedor",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "etapa",
+          "rotulo": "Etapa",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "valor",
+          "rotulo": "Valor (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "probabilidade",
+          "rotulo": "Probabilidade %",
+          "tipo": "PERCENTUAL",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "data_fechamento",
+          "rotulo": "Previsao de fechamento",
+          "tipo": "DATA",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Planejamento estrategico e SWOT/FOFA",
+      "categoria": "Planejamento e produtividade",
+      "segmento": "Geral",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Objetivos, forcas, fraquezas, oportunidades e ameacas com planos de acao.",
+      "descricao": "Objetivos, forcas, fraquezas, oportunidades e ameacas com planos de acao.",
+      "problema_resolvido": "Organizar planejamento estrategico e swot/fofa sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "objetivo",
+          "rotulo": "Objetivo estrategico",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "forcas",
+          "rotulo": "Forcas",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "fraquezas",
+          "rotulo": "Fraquezas",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "oportunidades",
+          "rotulo": "Oportunidades",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "ameacas",
+          "rotulo": "Ameacas",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "prazo_plano",
+          "rotulo": "Prazo do plano",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Financeiro MEI — caixa diario",
+      "categoria": "Financeiros",
+      "segmento": "MEI",
+      "complexidade": "BASICA",
+      "finalidade": "Caixa diario simplificado com entradas, saidas e saldo.",
+      "descricao": "Caixa diario simplificado com entradas, saidas e saldo.",
+      "problema_resolvido": "Organizar financeiro mei — caixa diario sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "data",
+          "rotulo": "Data",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "entrada",
+          "rotulo": "Entrada (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "saida",
+          "rotulo": "Saida (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "forma",
+          "rotulo": "Forma",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "observacao",
+          "rotulo": "Observacao",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "DRE gerencial e fluxo de caixa",
+      "categoria": "Financeiros",
+      "segmento": "Microempresa",
+      "complexidade": "AVANCADA",
+      "finalidade": "Resultado por competencia separado do caixa realizado e projetado.",
+      "descricao": "Resultado por competencia separado do caixa realizado e projetado.",
+      "problema_resolvido": "Organizar dre gerencial e fluxo de caixa sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "periodo",
+          "rotulo": "Periodo",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "receita_bruta",
+          "rotulo": "Receita bruta (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "deducoes",
+          "rotulo": "Deducoes (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "custos_variaveis",
+          "rotulo": "Custos variaveis (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "despesas_operacionais",
+          "rotulo": "Despesas operacionais (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "despesas_financeiras",
+          "rotulo": "Despesas financeiras (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Precificacao de produtos",
+      "categoria": "Precificacao e custos",
+      "segmento": "Comercio",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Custo total, markup, margem e ponto de equilibrio do produto.",
+      "descricao": "Custo total, markup, margem e ponto de equilibrio do produto.",
+      "problema_resolvido": "Organizar precificacao de produtos sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "produto",
+          "rotulo": "Produto",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "custo_unitario",
+          "rotulo": "Custo unitario (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "frete_unitario",
+          "rotulo": "Frete unitario (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "custoa_adicionais",
+          "rotulo": "Custos adicionais (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "markup_alvo",
+          "rotulo": "Markup alvo %",
+          "tipo": "PERCENTUAL",
+          "obrigatorio": false,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "margem_alvo",
+          "rotulo": "Margem alvo %",
+          "tipo": "PERCENTUAL",
+          "obrigatorio": false,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Precificacao de servicos e valor/hora",
+      "categoria": "Precificacao e custos",
+      "segmento": "Prestadores",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Mao de obra, materiais, indiretos e valor/hora do servico.",
+      "descricao": "Mao de obra, materiais, indiretos e valor/hora do servico.",
+      "problema_resolvido": "Organizar precificacao de servicos e valor/hora sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "servico",
+          "rotulo": "Servico",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "mao_obra",
+          "rotulo": "Mao de obra (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "materiais",
+          "rotulo": "Materiais (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "custos_indiretos",
+          "rotulo": "Custos indiretos (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "horas_estimadas",
+          "rotulo": "Horas estimadas",
+          "tipo": "DECIMAL",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Estoque, giro e curva ABC",
+      "categoria": "Produtos, estoque e compras",
+      "segmento": "Comercio",
+      "complexidade": "AVANCADA",
+      "finalidade": "Saldos por movimentacao, minimo/maximo e classificacao ABC.",
+      "descricao": "Saldos por movimentacao, minimo/maximo e classificacao ABC.",
+      "problema_resolvido": "Organizar estoque, giro e curva abc sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "produto",
+          "rotulo": "Produto",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "estoque_minimo",
+          "rotulo": "Estoque minimo",
+          "tipo": "DECIMAL",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "estoque_maximo",
+          "rotulo": "Estoque maximo",
+          "tipo": "DECIMAL",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "estoque_seguranca",
+          "rotulo": "Estoque de seguranca",
+          "tipo": "DECIMAL",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "local",
+          "rotulo": "Local",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Compras e mapa comparativo",
+      "categoria": "Fornecedores",
+      "segmento": "Geral",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Cotacoes, comparativo, pedido e recebimento por fornecedor.",
+      "descricao": "Cotacoes, comparativo, pedido e recebimento por fornecedor.",
+      "problema_resolvido": "Organizar compras e mapa comparativo sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "fornecedor",
+          "rotulo": "Fornecedor",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "preco_unitario",
+          "rotulo": "Preco unitario (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "frete",
+          "rotulo": "Frete (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "prazo_entrega_dias",
+          "rotulo": "Prazo (dias)",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "condicoes",
+          "rotulo": "Condicoes",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Marketing: calendario e ROI",
+      "categoria": "Marketing",
+      "segmento": "Agencias",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Planejamento de conteudo, campanhas, CAC, ROI e ROAS.",
+      "descricao": "Planejamento de conteudo, campanhas, CAC, ROI e ROAS.",
+      "problema_resolvido": "Organizar marketing: calendario e roi sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "campanha",
+          "rotulo": "Campanha",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "canal",
+          "rotulo": "Canal",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "investimento",
+          "rotulo": "Investimento (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "receita_atribuida",
+          "rotulo": "Receita atribuida (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "leads",
+          "rotulo": "Leads gerados",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Agenda e ordens de servico",
+      "categoria": "Servicos e atendimento",
+      "segmento": "Servicos",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Agendamento, execucao, horas, materiais e entrega do servico.",
+      "descricao": "Agendamento, execucao, horas, materiais e entrega do servico.",
+      "problema_resolvido": "Organizar agenda e ordens de servico sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "cliente",
+          "rotulo": "Cliente",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "servico",
+          "rotulo": "Servico",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "data_execucao",
+          "rotulo": "Data/hora",
+          "tipo": "DATA_HORA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "profissional",
+          "rotulo": "Profissional",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "valor",
+          "rotulo": "Valor (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": true,
+          "ordem": 5
+        },
+        {
+          "nome_campo": "sinal",
+          "rotulo": "Sinal (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Equipe: escalas, metas e comissoes",
+      "categoria": "Equipe e RH operacional",
+      "segmento": "Geral",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Distribuicao de atividades, metas, remuneracao variavel e desempenho.",
+      "descricao": "Distribuicao de atividades, metas, remuneracao variavel e desempenho.",
+      "problema_resolvido": "Organizar equipe: escalas, metas e comissoes sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "colaborador",
+          "rotulo": "Colaborador",
+          "tipo": "REFERENCIA_ENTIDADE",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "funcao",
+          "rotulo": "Funcao",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "meta_periodo",
+          "rotulo": "Meta do periodo",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "comissao_pct",
+          "rotulo": "Comissao %",
+          "tipo": "PERCENTUAL",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "ausencias",
+          "rotulo": "Ausencias",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Projetos: EAP, RACI e riscos",
+      "categoria": "Projetos, processos e qualidade",
+      "segmento": "Consultorias",
+      "complexidade": "AVANCADA",
+      "finalidade": "Escopo, entregaveis, responsabilidades, riscos e cronograma.",
+      "descricao": "Escopo, entregaveis, responsabilidades, riscos e cronograma.",
+      "problema_resolvido": "Organizar projetos: eap, raci e riscos sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "projeto",
+          "rotulo": "Projeto",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "responsavel",
+          "rotulo": "Responsavel (RACI)",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "prazo",
+          "rotulo": "Prazo",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "orcamento",
+          "rotulo": "Orcamento (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "risco_principal",
+          "rotulo": "Risco principal",
+          "tipo": "TEXTO_LONGO",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Controle documental e vencimentos",
+      "categoria": "Documentais",
+      "segmento": "Geral",
+      "complexidade": "BASICA",
+      "finalidade": "Documentos, prazos, renovacoes e assinaturas pendentes (controle gerencial).",
+      "descricao": "Documentos, prazos, renovacoes e assinaturas pendentes (controle gerencial).",
+      "problema_resolvido": "Organizar controle documental e vencimentos sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "documento",
+          "rotulo": "Documento",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "tipo",
+          "rotulo": "Tipo",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 2
+        },
+        {
+          "nome_campo": "vencimento",
+          "rotulo": "Vencimento",
+          "tipo": "DATA",
+          "obrigatorio": true,
+          "ordem": 3
+        },
+        {
+          "nome_campo": "responsavel",
+          "rotulo": "Responsavel",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": false,
+          "ordem": 4
+        },
+        {
+          "nome_campo": "status",
+          "rotulo": "Status",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": false,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Sistema composto: Administrativo MEI",
+      "categoria": "Sistemas compostos",
+      "segmento": "MEI",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Administrativo + financeiro + clientes para MEI em um unico sistema.",
+      "descricao": "Administrativo + financeiro + clientes para MEI em um unico sistema.",
+      "problema_resolvido": "Organizar sistema composto: administrativo mei sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "negocio",
+          "rotulo": "Negocio",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "separacao_pf_pj",
+          "rotulo": "Separacao PF/PJ confirmada",
+          "tipo": "SIM_NAO",
+          "obrigatorio": true,
+          "ordem": 2
+        }
+      ]
+    },
+    {
+      "nome": "Sistema composto: CRM + pipeline + venda",
+      "categoria": "Sistemas compostos",
+      "segmento": "Comercial",
+      "complexidade": "AVANCADA",
+      "finalidade": "Da captacao ao faturamento: leads, oportunidades, propostas e vendas.",
+      "descricao": "Da captacao ao faturamento: leads, oportunidades, propostas e vendas.",
+      "problema_resolvido": "Organizar sistema composto: crm + pipeline + venda sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "canal_principal",
+          "rotulo": "Canal principal",
+          "tipo": "LISTA_UNICA",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "ticket_alvo",
+          "rotulo": "Ticket alvo (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 2
+        }
+      ]
+    },
+    {
+      "nome": "Sistema composto: Comercio completo",
+      "categoria": "Sistemas compostos",
+      "segmento": "Comercio",
+      "complexidade": "AVANCADA",
+      "finalidade": "Vendas + estoque + compras + financeiro para pequeno comercio.",
+      "descricao": "Vendas + estoque + compras + financeiro para pequeno comercio.",
+      "problema_resolvido": "Organizar sistema composto: comercio completo sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "loja",
+          "rotulo": "Loja/PDV",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "giro_alvo_dias",
+          "rotulo": "Giro alvo (dias)",
+          "tipo": "INTEIRO",
+          "obrigatorio": false,
+          "ordem": 2
+        }
+      ]
+    },
+    {
+      "nome": "Sistema composto: Prestador de servicos",
+      "categoria": "Sistemas compostos",
+      "segmento": "Prestadores",
+      "complexidade": "INTERMEDIARIA",
+      "finalidade": "Servicos + agenda + ordens + financeiro do prestador.",
+      "descricao": "Servicos + agenda + ordens + financeiro do prestador.",
+      "problema_resolvido": "Organizar sistema composto: prestador de servicos sem planilhas improvisadas.",
+      "formato": "ODS",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "origem": "KORVETLIA_ORIGINAL",
+      "status": "ATIVO",
+      "instrucoes": "Instale a instancia, personalize somente a copia e vincule ao cliente.",
+      "limitacoes": "Modelo gerencial; nao substitui apuracao fiscal/contabil oficial.",
+      "campos": [
+        {
+          "nome_campo": "area_atuacao",
+          "rotulo": "Area de atuacao",
+          "tipo": "TEXTO_CURTO",
+          "obrigatorio": true,
+          "ordem": 1
+        },
+        {
+          "nome_campo": "valor_hora",
+          "rotulo": "Valor/hora (R$)",
+          "tipo": "MOEDA",
+          "obrigatorio": false,
+          "ordem": 2
+        }
+      ]
+    }
+  ]
+}

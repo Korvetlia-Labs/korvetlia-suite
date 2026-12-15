@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.0.0",
+  "enums": {
+    "StatusRegistro": [
+      "ATIVO",
+      "INATIVO",
+      "ARQUIVADO"
+    ],
+    "TipoPessoa": [
+      "FISICA",
+      "JURIDICA"
+    ],
+    "SimNao": [
+      "NAO",
+      "SIM"
+    ],
+    "StatusCliente": [
+      "PROSPECT",
+      "NOVO",
+      "ATIVO",
+      "RECORRENTE",
+      "INATIVO",
+      "VIP",
+      "CORPORATIVO",
+      "INADIMPLENTE",
+      "RECUPERACAO",
+      "PERDIDO"
+    ],
+    "OrigemContato": [
+      "INDICACAO",
+      "SITE",
+      "REDES_SOCIAIS",
+      "FEIRA",
+      "LIGACAO",
+      "WHATSAPP",
+      "E-MAIL",
+      "ANUNCIO",
+      "VENDEDOR",
+      "OUTRO"
+    ],
+    "StatusLead": [
+      "NOVO",
+      "EM_CONTATO",
+      "QUALIFICADO",
+      "DESQUALIFICADO",
+      "CONVERTIDO"
+    ],
+    "EtapaPipeline": [
+      "LEAD_RECEBIDO",
+      "QUALIFICADO",
+      "PRIMEIRO_CONTATO",
+      "NECESSIDADE_IDENTIFICADA",
+      "ORCAMENTO_SOLICITADO",
+      "ORCAMENTO_PREPARADO",
+      "PROPOSTA_ENVIADA",
+      "NEGOCIACAO",
+      "AGUARDANDO_APROVACAO",
+      "GANHO",
+      "PERDIDO",
+      "POS_VENDA"
+    ],
+    "ProbabilidadePadrao": [
+      "0",
+      "10",
+      "25",
+      "50",
+      "75",
+      "90",
+      "100"
+    ],
+    "TipoInteracao": [
+      "LIGACAO",
+      "MENSAGEM",
+      "REUNIAO",
+      "EMAIL",
+      "PROPOSTA",
+      "VENDA",
+      "SERVICO",
+      "PAGAMENTO",
+      "RECLAMACAO",
+      "SOLICITACAO",
+      "NOTA"
+    ],
+    "Prioridade": [
+      "BAIXA",
+      "NORMAL",
+      "ALTA",
+      "URGENTE"
+    ],
+    "StatusTarefa": [
+      "PENDENTE",
+      "EM_ANDAMENTO",
+      "CONCLUIDA",
+      "CANCELADA",
+      "ATRASADA"
+    ],
+    "TipoCatalogo": [
+      "PRODUTO_FISICO",
+      "PRODUTO_DIGITAL",
+      "SERVICO",
+      "PACOTE",
+      "COMBO",
+      "ASSINATURA",
+      "LICENCA",
+      "CONSULTORIA",
+      "SERVICO_RECORRENTE",
+      "ENCOMENDA"
+    ],
+    "StatusCatalogo": [
+      "ATIVO",
+      "INATIVO",
+      "DESCONTINUADO"
+    ],
+    "StatusVenda": [
+      "ORCAMENTO",
+      "CONFIRMADA",
+      "FATURADA",
+      "ENTREGUE",
+      "CANCELADA",
+      "DEVOLVIDA"
+    ],
+    "StatusOrcamento": [
+      "RASCUNHO",
+      "ENVIADO",
+      "APROVADO",
+      "RECUSADO",
+      "EXPIRADO",
+      "CONVERTIDO",
+      "CANCELADO"
+    ],
+    "StatusPedido": [
+      "ABERTO",
+      "CONFIRMADO",
+      "SEPARACAO",
+      "ENVIADO",
+      "ENTREGUE",
+      "CANCELADO",
+      "DEVOLVIDO"
+    ],
+    "TipoTitulo": [
+      "RECEBER",
+      "PAGAR"
+    ],
+    "StatusTitulo": [
+      "ABERTO",
+      "PARCIAL",
+      "QUITADO",
+      "CANCELADO",
+      "ESTORNADO"
+    ],
+    "TipoLancamentoFinanceiro": [
+      "RECEITA",
+      "DESPESA",
+      "TRANSFERENCIA",
+      "APORTE",
+      "RETIRADA",
+      "PROLABORE"
+    ],
+    "TipoMovimentacaoEstoque": [
+      "ENTRADA",
+      "SAIDA",
+      "PERDA",
+      "AVARIA",
+      "DEVOLUCAO",
+      "AJUSTE",
+      "TRANSFERENCIA",
+      "INVENTARIO"
+    ],
+    "StatusCompra": [
+      "SOLICITADA",
+      "COTACAO",
+      "PEDIDO",
+      "RECEBIDA_PARCIAL",
+      "RECEBIDA",
+      "CANCELADA"
+    ],
+    "StatusAgendamento": [
+      "AGENDADO",
+      "CONFIRMADO",
+      "CONCLUIDO",
+      "CANCELADO",
+      "FALTOU",
+      "REAGENDADO"
+    ],
+    "StatusOrdemServico": [
+      "ABERTA",
+      "EM_EXECUCAO",
+      "CONCLUIDA",
+      "ENTREGUE",
+      "CANCELADA"
+    ],
+    "VinculoEquipe": [
+      "CLT",
+      "PJ",
+      "PRESTADOR",
+      "SOCIO",
+      "ESTAGIARIO",
+      "FREELA"
+    ],
+    "StatusEquipe": [
+      "ATIVO",
+      "FERIAS",
+      "AFASTADO",
+      "DESLIGADO"
+    ],
+    "StatusCampanha": [
+      "PLANEJADA",
+      "ATIVA",
+      "PAUSADA",
+      "ENCERRADA"
+    ],
+    "StatusPosVenda": [
+      "ABERTO",
+      "EM_ANALISE",
+      "RESOLVIDO",
+      "ENCERRADO"
+    ],
+    "TipoDocumento": [
+      "PROPOSTA",
+      "ORCAMENTO",
+      "CONTRATO",
+      "RECIBO",
+      "RELATORIO",
+      "COMPROVANTE",
+      "CARTA",
+      "ATA",
+      "FICHA",
+      "OUTRO"
+    ],
+    "StatusDocumentoGerado": [
+      "RASCUNHO",
+      "FINALIZADO",
+      "CANCELADO"
+    ],
+    "TipoTemplate": [
+      "PLANILHA",
+      "FORMULARIO",
+      "DASHBOARD",
+      "SISTEMA_COMPOSTO",
+      "DOCUMENTO"
+    ],
+    "Complexidade": [
+      "BASICA",
+      "INTERMEDIARIA",
+      "AVANCADA"
+    ],
+    "TipoCampoDinamico": [
+      "TEXTO_CURTO",
+      "TEXTO_LONGO",
+      "INTEIRO",
+      "DECIMAL",
+      "MOEDA",
+      "PERCENTUAL",
+      "DATA",
+      "HORARIO",
+      "DATA_HORA",
+      "SIM_NAO",
+      "LISTA_UNICA",
+      "LISTA_MULTIPLA",
+      "REFERENCIA_ENTIDADE",
+      "CALCULADO",
+      "OBSERVACAO",
+      "ENDERECO",
+      "LINK"
+    ],
+    "TipoComponenteKit": [
+      "DOCUMENTO",
+      "FORMULARIO",
+      "CHECKLIST",
+      "POP",
+      "BRIEFING",
+      "ROTEIRO",
+      "MENSAGEM",
+      "PLANO_ACAO",
+      "MANUAL",
+      "TREINAMENTO",
+      "TAREFA"
+    ],
+    "CategoriaKit": [
+      "ADMINISTRATIVO",
+      "COMERCIAL",
+      "FINANCEIRO",
+      "COMPRAS",
+      "ESTOQUE",
+      "SERVICOS",
+      "PROJETOS",
+      "MARKETING",
+      "EQUIPE",
+      "ONBOARDING",
+      "QUALIDADE"
+    ],
+    "StatusExecucaoKit": [
+      "NAO_INICIADO",
+      "PREPARACAO",
+      "EM_ANDAMENTO",
+      "AGUARDANDO_INFORMACAO",
+      "AGUARDANDO_APROVACAO",
+      "BLOQUEADO",
+      "PENDENTE",
+      "CONCLUIDO",
+      "CANCELADO",
+      "ARQUIVADO"
+    ],
+    "StatusItemChecklist": [
+      "PENDENTE",
+      "FEITO",
+      "NAO_APLICAVEL",
+      "BLOQUEADO"
+    ],
+    "TipoCampoFormulario": [
+      "TEXTO_CURTO",
+      "TEXTO_LONGO",
+      "INTEIRO",
+      "DECIMAL",
+      "MOEDA",
+      "DATA",
+      "HORARIO",
+      "DATA_HORA",
+      "SIM_NAO",
+      "LISTA_UNICA",
+      "LISTA_MULTIPLA",
+      "REFERENCIA_ENTIDADE",
+      "OBSERVACAO"
+    ],
+    "TipoEtapaPop": [
+      "PREPARACAO",
+      "EXECUCAO",
+      "VERIFICACAO",
+      "REGISTRO",
+      "ENTREGA"
+    ],
+    "MoedaISO": [
+      "BRL",
+      "USD",
+      "EUR",
+      "GBP",
+      "ARS",
+      "MXN",
+      "COP",
+      "CLP",
+      "PEN",
+      "UYU"
+    ],
+    "RegraComissaoTipo": [
+      "PERCENTUAL_VENDA",
+      "PERCENTUAL_MARGEM",
+      "VALOR_FIXO",
+      "META_BONUS"
+    ],
+    "CanalMarketing": [
+      "SITE",
+      "INSTAGRAM",
+      "WHATSAPP",
+      "GOOGLE",
+      "MARKETPLACE",
+      "E-MAIL",
+      "INDICACAO",
+      "PRESENCIAL",
+      "OUTRO"
+    ],
+    "Frequencia": [
+      "DIARIA",
+      "SEMANAL",
+      "QUINZENAL",
+      "MENSAL",
+      "TRIMESTRAL",
+      "ANUAL",
+      "UNICA"
+    ]
+  },
+  "note": "Identificadores tecnicos em ingles/PT estavel; rotulos traduziveis na UI (i18n)."
+}

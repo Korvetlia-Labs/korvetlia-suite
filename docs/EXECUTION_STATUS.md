@@ -1,0 +1,104 @@
+# Estado de Execução — Korvetlia Suite (registro permanente)
+
+Última atualização: 2026-12-15 · Fase atual: **Fase 3/4 (integração + preparação
+comercial)** · Próximo marco: revisão do proprietário → Gate de conclusão.
+
+## Fase e etapa atuais
+
+- Fase 0 (auditoria): **concluída** — ver `docs/PROJECT_AUDIT.md`.
+- Fase 1 (planilha universal): **concluída e validada** no LibreOffice.
+- Fase 2 (aplicativo Kivy): **concluído o núcleo** (desktop Linux validado).
+- Fase 3 (integração): **concluída** (banco↔planilha↔catálogos↔licenças↔REST).
+- Fase 4 (comercial/distribuição): **em andamento** — CI Linux pronto;
+  builds Win/Mac/Android/iOS bloqueados por runners/credenciais (abaixo).
+- Fase 5 (site): **NÃO iniciada** (aguarda Gate + aprovação). Pasta
+  `korvetlia-website/` intocada, conforme especificação.
+
+## Requisitos concluídos (implementado + testado + documentado)
+
+- [x] Separação física: `Projetos/Korvetlia/{korvetlia-suite,korvetlia-website}`;
+      Git inicializado somente na suite; pasta-mãe sem Git.
+- [x] Logos oficiais preservados em `assets/brand/original/` (checksums iguais).
+- [x] Benchmarking dos 15 repositórios (licença/branch reais via API);
+      matriz + auditorias em `docs/benchmark/`; sem cópia de código/assets.
+- [x] Contrato canônico: 78 entidades / 1.114 campos / 124 relações
+      (`schema/` gerado de `app/domain/schema_def.py`; testes de contrato).
+- [x] Planilha ODS+XLSX: 28 visíveis + 78 técnicas, fórmulas comuns,
+      validações, DEMO removível, sem macros (`workbook/`).
+- [x] SQLite: FK, WAL, transações, centavos inteiros, arquivamento lógico,
+      snapshots, backup ZIP consistente com checksum, restauração testada.
+- [x] CRM+ERP: clientes/lotes; pipeline; produtos/serviços/pacotes;
+      orçamentos→venda; pedidos; financeiro (títulos/liquidações parciais,
+      transferências neutras, competência×caixa, aportes/pro-labore);
+      estoque por movimentações c/ bloqueio de saldo negativo; compras com
+      recebimento parcial; agenda/OS; equipe/comissões; marketing/pós-venda;
+      projetos/tarefas/metas; dashboard de KPIs.
+- [x] Calculadoras (31) com Decimal + premissas/fórmulas exibidas.
+- [x] Catálogos proprietários: 20 templates (campos dinâmicos) + 10 kits
+      executáveis (incl. o kit de prestação de serviços da especificação).
+- [x] Importação/exportação: XLSX/CSV/JSON/ZIP, anti formula-injection,
+      round-trip testado.
+- [x] API interna de serviços; REST local opcional 127.0.0.1 (desktop,
+      testado); Connector Hub (CSV real; demais *planejados* honestos);
+      webhooks com HMAC/fila local, desligados por padrão.
+- [x] i18n pt-BR/en-US/es-419 (BCP-47) + pacote BR (CPF/CNPJ/CEP/UF/telefone).
+- [x] Licenciamento Ed25519 `.lic` offline; chave privada de dev local e
+      **ignorada pelo Git**; script de emissão documentado.
+- [x] Erros catalogados com códigos permanentes; logs locais sem PII.
+- [x] UI Kivy: sidebar adaptativa, topbar, dashboard, telas de entidade
+      ligadas aos serviços, calculadoras, backup — build headless validado.
+- [x] CI GitHub Actions (Linux): schema drift check + pytest + build da
+      planilha + checksums + artefatos.
+- [x] Documentação: README, EULA, licença comercial, privacidade,
+      terceiros, guias de usuário/desenvolvedor/API, troubleshooting.
+
+## Testes executados (resultados reais)
+
+- `pytest tests -q` → **39 passed** (contratos, cálculos com valores exatos,
+  unidade/validadores, fluxos de integração, licenciamento).
+- `python -m app.main --check` → schema 1.0.0, integridade `ok`, 78 entidades.
+- Kivy headless: build da shell + telas Dashboard/Clientes/Calculadoras OK.
+- LibreOffice: conversão XLSX→ODS OK; recálculo conferido (91,666…).
+- REST local: `/health`, `/dashboard`, `/entities/CLIENTES` OK (loopback).
+- Backup/restore: round-trip com dados conferido.
+
+## Builds produzidos
+
+- `workbook/xlsx/korvetlia-suite.xlsx` (122.829 bytes)
+- `workbook/ods/korvetlia-suite.ods` (56.319 bytes)
+- Artefatos de CI sobem como *artifacts* do workflow (não como release).
+
+## Plataformas testadas
+
+| Plataforma | Estado |
+|---|---|
+| Linux desktop | **Testado** (app + planilha LibreOffice) |
+| Windows / macOS | Não testado (sem runner) |
+| Android / iOS | Não testado (sem SDK/Xcode/teste em dispositivo) |
+| Excel / Sheets / ONLYOFFICE / WPS | Pendente (só validação estrutural) |
+
+## Pendências e bloqueios externos
+
+1. **Runners/credenciais** para Win/Mac/Android/iOS (incl. certificados
+   Apple/Google e notarização) — nada inventado; ver `docs/developer/builds.md`.
+2. **Chave de produção** de licenciamento: gerar par real, embutir só a
+   pública; privada em cofre/Secrets do emissor.
+3. **Revisão jurídica** de EULA/privacidade antes da venda.
+4. **OpenAPI/SDK** da REST local quando houver consumidor externo real.
+5. **Empacotamento** instaladores (AppImage/DEB/RPM/MSI/DMG/APK/AAB/IPA)
+   após item 1; assinatura/SBOM quando viável.
+6. **Gate de conclusão** (seção 26) aguarda aprovação do proprietário;
+   somente então a Fase 5 (site) começa, no repositório público irmão.
+
+## Riscos conhecidos
+
+- Kivy mobile pode exigir ajustes de toolchain/performance em aparelhos reais.
+- Planilha grande degrada em editores web; volumes devem migrar ao app/SQLite.
+- Sincronização do arquivo SQLite por nuvem corrompe — educar no onboarding
+  (já documentado em backup/importação e na UI de Configurações).
+
+## Estado do código
+
+Commit inicial da suite em `main` (push para o repositório **privado**
+`Korvetlia-Suite/korvetlia-suite`). Nenhum segredo/chave/licença emitida,
+banco local ou `.venv` versionados (`.gitignore` conferido).

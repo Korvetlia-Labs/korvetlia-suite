@@ -1,0 +1,609 @@
+{
+  "kits": [
+    {
+      "nome": "Kit prestacao de servicos",
+      "categoria": "SERVICOS",
+      "objetivo": "Fluxo completo: solicitacao, cliente, briefing, orcamento, checklist, ordem, POP, materiais, horas, qualidade, entrega, satisfacao, pos-venda e rentabilidade.",
+      "descricao": "Fluxo completo: solicitacao, cliente, briefing, orcamento, checklist, ordem, POP, materiais, horas, qualidade, entrega, satisfacao, pos-venda e rentabilidade.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Formulario de solicitacao do servico",
+          "grupo": "Entrada",
+          "etapa": "Solicitacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Vincular/cadastrar cliente",
+          "grupo": "Entrada",
+          "etapa": "Solicitacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 2
+        },
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Briefing do servico",
+          "grupo": "Preparacao",
+          "etapa": "Briefing",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 3
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Orcamento operacional",
+          "grupo": "Preparacao",
+          "etapa": "Orcamento",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 4
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de preparacao",
+          "grupo": "Preparacao",
+          "etapa": "Preparacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 5
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Ordem de servico",
+          "grupo": "Execucao",
+          "etapa": "Ordem",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 6
+        },
+        {
+          "tipo": "POP",
+          "titulo": "POP de execucao",
+          "grupo": "Execucao",
+          "etapa": "Execucao",
+          "obrigatorio": true,
+          "prazo_dias": 0,
+          "ordem": 7
+        },
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Ficha de materiais e horas",
+          "grupo": "Execucao",
+          "etapa": "Execucao",
+          "obrigatorio": true,
+          "prazo_dias": 0,
+          "ordem": 8
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de qualidade",
+          "grupo": "Verificacao",
+          "etapa": "Qualidade",
+          "obrigatorio": true,
+          "prazo_dias": 0,
+          "ordem": 9
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Documento operacional de entrega",
+          "grupo": "Entrega",
+          "etapa": "Entrega",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 10
+        },
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Pesquisa de satisfacao",
+          "grupo": "Pos-venda",
+          "etapa": "Pos-venda",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 11
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Pos-venda e rentabilidade",
+          "grupo": "Pos-venda",
+          "etapa": "Encerramento",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 12
+        }
+      ]
+    },
+    {
+      "nome": "Kit onboarding de cliente",
+      "categoria": "ONBOARDING",
+      "objetivo": "Recepcao estruturada do novo cliente ate a primeira entrega.",
+      "descricao": "Recepcao estruturada do novo cliente ate a primeira entrega.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Cadastro e necessidades",
+          "grupo": "Entrada",
+          "etapa": "Cadastro",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Termos comerciais (modelo gerencial)",
+          "grupo": "Entrada",
+          "etapa": "Contratacao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 2
+        },
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Briefing de contexto",
+          "grupo": "Preparacao",
+          "etapa": "Briefing",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 3
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de onboarding",
+          "grupo": "Execucao",
+          "etapa": "Onboarding",
+          "obrigatorio": true,
+          "prazo_dias": 5,
+          "ordem": 4
+        },
+        {
+          "tipo": "TREINAMENTO",
+          "titulo": "Video/aula de boas-vindas",
+          "grupo": "Execucao",
+          "etapa": "Onboarding",
+          "obrigatorio": false,
+          "prazo_dias": 7,
+          "ordem": 5
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Reuniao de kickoff",
+          "grupo": "Execucao",
+          "etapa": "Onboarding",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Kit onboarding de equipe",
+      "categoria": "EQUIPE",
+      "objetivo": "Integracao de colaborador/prestador com responsabilidades e treinamentos.",
+      "descricao": "Integracao de colaborador/prestador com responsabilidades e treinamentos.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Ficha cadastral",
+          "grupo": "Entrada",
+          "etapa": "Cadastro",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "MANUAL",
+          "titulo": "Manual de processos",
+          "grupo": "Preparacao",
+          "etapa": "Processos",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 2
+        },
+        {
+          "tipo": "POP",
+          "titulo": "POP da funcao",
+          "grupo": "Preparacao",
+          "etapa": "Processos",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "TREINAMENTO",
+          "titulo": "Trilha inicial obrigatoria",
+          "grupo": "Execucao",
+          "etapa": "Capacitacao",
+          "obrigatorio": true,
+          "prazo_dias": 14,
+          "ordem": 4
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de integracao",
+          "grupo": "Execucao",
+          "etapa": "Integracao",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Kit vendas consultivas",
+      "categoria": "COMERCIAL",
+      "objetivo": "Da prospeccao ao pos-venda em vendas consultivas.",
+      "descricao": "Da prospeccao ao pos-venda em vendas consultivas.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "ROTEIRO",
+          "titulo": "Roteiro de primeiro contato",
+          "grupo": "Prospeccao",
+          "etapa": "Qualificacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Briefing comercial",
+          "grupo": "Qualificacao",
+          "etapa": "Descoberta",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 2
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Proposta comercial",
+          "grupo": "Proposta",
+          "etapa": "Negociacao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 3
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de follow-up",
+          "grupo": "Acompanhamento",
+          "etapa": "Follow-up",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 4
+        },
+        {
+          "tipo": "MENSAGEM",
+          "titulo": "Mensagem de acompanhamento",
+          "grupo": "Acompanhamento",
+          "etapa": "Follow-up",
+          "obrigatorio": false,
+          "prazo_dias": 7,
+          "ordem": 5
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Pos-venda programado",
+          "grupo": "Pos-venda",
+          "etapa": "Pos-venda",
+          "obrigatorio": true,
+          "prazo_dias": 14,
+          "ordem": 6
+        }
+      ]
+    },
+    {
+      "nome": "Kit fechamento financeiro mensal",
+      "categoria": "FINANCEIRO",
+      "objetivo": "Conciliacao, contas, DRE gerencial e fluxo projetado do mes.",
+      "descricao": "Conciliacao, contas, DRE gerencial e fluxo projetado do mes.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de fechamento",
+          "grupo": "Fechamento",
+          "etapa": "Conciliacao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 1
+        },
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Lancamentos pendentes",
+          "grupo": "Fechamento",
+          "etapa": "Lancamentos",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 2
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "DRE gerencial do periodo",
+          "grupo": "Analise",
+          "etapa": "Analise",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Plano de acao financeiro (5W2H)",
+          "grupo": "Analise",
+          "etapa": "Acao",
+          "obrigatorio": false,
+          "prazo_dias": 5,
+          "ordem": 4
+        }
+      ]
+    },
+    {
+      "nome": "Kit estoque e compras",
+      "categoria": "ESTOQUE",
+      "objetivo": "Cotacao comparativa, pedido, recebimento e inventario.",
+      "descricao": "Cotacao comparativa, pedido, recebimento e inventario.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Mapa comparativo de cotacoes",
+          "grupo": "Compras",
+          "etapa": "Cotacao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 1
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de recebimento",
+          "grupo": "Recebimento",
+          "etapa": "Recebimento",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 2
+        },
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Registro de divergencias",
+          "grupo": "Recebimento",
+          "etapa": "Recebimento",
+          "obrigatorio": false,
+          "prazo_dias": 1,
+          "ordem": 3
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Inventario fisico",
+          "grupo": "Estoque",
+          "etapa": "Inventario",
+          "obrigatorio": true,
+          "prazo_dias": 5,
+          "ordem": 4
+        }
+      ]
+    },
+    {
+      "nome": "Kit gestao de projeto",
+      "categoria": "PROJETOS",
+      "objetivo": "Planejamento, execucao, riscos e encerramento com licoes aprendidas.",
+      "descricao": "Planejamento, execucao, riscos e encerramento com licoes aprendidas.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Briefing do projeto",
+          "grupo": "Planejamento",
+          "etapa": "Escopo",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 1
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "EAP e cronograma",
+          "grupo": "Planejamento",
+          "etapa": "Escopo",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 2
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Matriz RACI e riscos",
+          "grupo": "Planejamento",
+          "etapa": "Riscos",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Reuniao de progresso",
+          "grupo": "Execucao",
+          "etapa": "Execucao",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 4
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Relatorio de encerramento",
+          "grupo": "Encerramento",
+          "etapa": "Entrega",
+          "obrigatorio": true,
+          "prazo_dias": 5,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Kit marketing de conteudo",
+      "categoria": "MARKETING",
+      "objetivo": "Calendario editorial, producao, publicacao e leitura de ROI.",
+      "descricao": "Calendario editorial, producao, publicacao e leitura de ROI.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "BRIEFING",
+          "titulo": "Briefing de campanha",
+          "grupo": "Planejamento",
+          "etapa": "Briefing",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 1
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Calendario editorial",
+          "grupo": "Planejamento",
+          "etapa": "Conteudo",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 2
+        },
+        {
+          "tipo": "ROTEIRO",
+          "titulo": "Roteiro de criacao",
+          "grupo": "Producao",
+          "etapa": "Conteudo",
+          "obrigatorio": true,
+          "prazo_dias": 5,
+          "ordem": 3
+        },
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de publicacao",
+          "grupo": "Publicacao",
+          "etapa": "Publicacao",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 4
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Relatorio de campanha (CAC/ROI/ROAS)",
+          "grupo": "Analise",
+          "etapa": "Analise",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 5
+        }
+      ]
+    },
+    {
+      "nome": "Kit atendimento e pos-venda",
+      "categoria": "COMERCIAL",
+      "objetivo": "Recepcao de solicitacoes, solucao e pesquisa de satisfacao.",
+      "descricao": "Recepcao de solicitacoes, solucao e pesquisa de satisfacao.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Formulario de solicitacao/reclamacao",
+          "grupo": "Entrada",
+          "etapa": "Atendimento",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 1
+        },
+        {
+          "tipo": "ROTEIRO",
+          "titulo": "Roteiro de atendimento",
+          "grupo": "Atendimento",
+          "etapa": "Atendimento",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 2
+        },
+        {
+          "tipo": "TAREFA",
+          "titulo": "Acompanhamento e SLA gerencial",
+          "grupo": "Atendimento",
+          "etapa": "Solucao",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 3
+        },
+        {
+          "tipo": "FORMULARIO",
+          "titulo": "Pesquisa de satisfacao",
+          "grupo": "Pos-venda",
+          "etapa": "Pos-venda",
+          "obrigatorio": true,
+          "prazo_dias": 3,
+          "ordem": 4
+        }
+      ]
+    },
+    {
+      "nome": "Kit MEI organizado",
+      "categoria": "ADMINISTRATIVO",
+      "objetivo": "Base administrativa, financeira e comercial para MEI.",
+      "descricao": "Base administrativa, financeira e comercial para MEI.",
+      "versao": "1.0.0",
+      "licenca": "PROPRIETARIA-KORVETLIA",
+      "instrucoes": "Crie a instancia, atribua responsaveis e avance etapa a etapa.",
+      "componentes": [
+        {
+          "tipo": "CHECKLIST",
+          "titulo": "Checklist de organizacao inicial",
+          "grupo": "Entrada",
+          "etapa": "Organizacao",
+          "obrigatorio": true,
+          "prazo_dias": 2,
+          "ordem": 1
+        },
+        {
+          "tipo": "DOCUMENTO",
+          "titulo": "Controle de caixa diario (modelo)",
+          "grupo": "Financeiro",
+          "etapa": "Financeiro",
+          "obrigatorio": true,
+          "prazo_dias": 1,
+          "ordem": 2
+        },
+        {
+          "tipo": "MENSAGEM",
+          "titulo": "Modelos de mensagem ao cliente",
+          "grupo": "Comercial",
+          "etapa": "Comercial",
+          "obrigatorio": false,
+          "prazo_dias": 2,
+          "ordem": 3
+        },
+        {
+          "tipo": "MANUAL",
+          "titulo": "Manual rapido do sistema",
+          "grupo": "Suporte",
+          "etapa": "Uso",
+          "obrigatorio": true,
+          "prazo_dias": 7,
+          "ordem": 4
+        }
+      ]
+    }
+  ]
+}

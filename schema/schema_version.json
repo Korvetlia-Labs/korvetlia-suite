@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "app_compatible": ">=0.1.0",
+  "history": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "change": "Contrato canonico inicial: 76 entidades (CRM+ERP+templates+kits+governanca)."
+    }
+  ]
+}

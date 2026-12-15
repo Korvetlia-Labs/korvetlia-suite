@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "korvetlia-suite"
+version = "0.1.0"
+description = "Korvetlia Suite — ecossistema empresarial proprietário (planilha universal + aplicativo CRM/ERP offline)"
+readme = "README.md"
+license = { text = "LicenseRef-Korvetlia-Proprietary" }
+requires-python = ">=3.11"
+dependencies = [
+    "kivy>=2.3",
+    "openpyxl>=3.1",
+    "cryptography>=42",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+build = ["pyinstaller>=6"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
