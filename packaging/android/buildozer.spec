@@ -14,8 +14,10 @@ orientation = portrait,landscape
 android.permissions =
 android.api = 34
 android.minapi = 24
-# Padrao do buildozer 1.6 (38.0.0rc1) nao existe no canal estavel do SDK.
-android.build_tools_version = 34.0.0
+# android.skip_update/sdk_path sao acrescentados pelo CI (apontam para o
+# SDK do setup-android, que ja traz platform-34 + build-tools 34.0.0).
+# Sem isso o buildozer tenta instalar o build-tools mais recente da lista
+# (38.0.0rc1, inexistente no canal estavel) e falha.
 android.archs = arm64-v8a,x86_64
 android.allow_backup = true
 # Icone (copiado para o staging pelo CI a partir de packaging/icon.png)

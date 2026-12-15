@@ -84,6 +84,13 @@ jobs:
           cp packaging/main.py .build/app-src/main.py
           cp packaging/icon.png .build/app-src/icon.png
           cp packaging/android/buildozer.spec .build/app-src/buildozer.spec
+          # Aponta o buildozer para o SDK do setup-android (platform-34 +
+          # build-tools 34.0.0 ja instalados) e pula os updates automaticos
+          # (o "latest" da lista publica hoje eh um RC inexistente).
+          {
+            echo "android.sdk_path = $ANDROID_HOME"
+            echo "android.skip_update = true"
+          } >> .build/app-src/buildozer.spec
           ls -la .build/app-src/
       - name: Build APK debug
         working-directory: .build/app-src
