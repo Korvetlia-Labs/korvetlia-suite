@@ -112,12 +112,17 @@ jobs:
           set -o pipefail
           buildozer -v android debug 2>&1 | tee buildozer-debug.log
           ls -lh bin/
-      - name: Verificar APK (badging)
+      - name: Verificar APK (badging + ABIs nativas)
         working-directory: .build/app-src
         run: |
           APK=$(ls bin/*debug*.apk | head -1)
           echo "APK=$APK"
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | head -20
+          echo "--- ABIs no APK ---"
+          unzip -l "$APK" | grep -E "lib/[^/]+/libpython" | head -10
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/" || { echo "ERRO: sem libs arm64-v8a"; exit 1; }
+          unzip -l "$APK" | grep -q "lib/x86_64/" || { echo "ERRO: sem libs x86_64 (emulador)"; exit 1; }
+          echo "ABIs arm64-v8a + x86_64 presentes"
       - name: Keystore (secrets de produção ou efêmera de CI)
         id: keystore
         working-directory: .build/app-src

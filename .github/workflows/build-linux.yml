@@ -34,7 +34,18 @@ env:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-24.04
+    name: Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            linuxdeploy_asset: linuxdeploy-x86_64.AppImage
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            linuxdeploy_asset: linuxdeploy-aarch64.AppImage
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -75,21 +86,23 @@ jobs:
       - name: Pacote DEB (script próprio, sem download externo)
         run: |
           python scripts/release/make_deb.py dist/KorvetliaSuite "${{ steps.ver.outputs.version }}" \
-            "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.deb"
+            "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.deb" "${{ matrix.arch }}"
           ls -la dist/*.deb
           python3 -c "
           import subprocess
-          subprocess.run(['dpkg-deb','--info','dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.deb'],check=True)"
+          subprocess.run(['dpkg-deb','--info','dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.deb'],check=True)
+          subprocess.run(['file','dist/KorvetliaSuite/KorvetliaSuite'],check=True)"
       - name: Pacote RPM (nfpm via go install)
         run: |
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.38.0
-          sed -i "s/__VERSION__/${{ steps.ver.outputs.version }}/g; s/__ARCH__/amd64/g" packaging/linux/nfpm.yaml
-          "$HOME/go/bin/nfpm" package -p rpm -t "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.rpm" -f packaging/linux/nfpm.yaml
+          sed -i "s/__VERSION__/${{ steps.ver.outputs.version }}/g" packaging/linux/nfpm.yaml
+          sed -i "s/^arch:.*/arch: ${{ matrix.arch }}/" packaging/linux/nfpm.yaml
+          "$HOME/go/bin/nfpm" package -p rpm -t "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.rpm" -f packaging/linux/nfpm.yaml
           ls -la dist/*.rpm
       - name: AppImage (linuxdeploy)
         run: |
           curl -sL -o linuxdeploy.AppImage \
-            https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/linuxdeploy-x86_64.AppImage
+            "https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/${{ matrix.linuxdeploy_asset }}"
           chmod +x linuxdeploy.AppImage
           # O Desktop Entry pede Icon=korvetlia-suite: o arquivo precisa
           # se chamar korvetlia-suite.png para o linuxdeploy resolver.
@@ -108,7 +121,7 @@ jobs:
             --desktop-file packaging/linux/KorvetliaSuite.desktop \
             --icon-file packaging/linux/korvetlia-suite.png \
             --output appimage
-          mv Korvetlia*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64.AppImage"
+          mv Korvetlia*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.AppImage"
           ls -la dist/
           SDL_VIDEODRIVER=dummy ./dist/korvetlia-suite-*.AppImage --appimage-extract-and-run --check
       - name: Checksums + relatório
@@ -116,7 +129,8 @@ jobs:
           mkdir -p dist/reports
           (cd dist && sha256sum korvetlia-suite-*.deb korvetlia-suite-*.rpm korvetlia-suite-*.AppImage > SHA256SUMS.txt)
           {
-            echo "plataforma=linux runner=$RUNNER_OS/$RUNNER_ARCH imagem=$ImageOS"
+            echo "plataforma=linux arch=${{ matrix.arch }} runner=$RUNNER_OS/$RUNNER_ARCH imagem=$ImageOS"
+            file dist/KorvetliaSuite/KorvetliaSuite || true
             echo "python=$(python --version 2>&1) pyinstaller=${PYINSTALLER_VERSION}"
             python -m pip freeze | grep -iE "^(kivy|openpyxl|cryptography|pyinstaller)=="
             echo "versao_app=${{ steps.ver.outputs.version }}"
@@ -125,7 +139,7 @@ jobs:
           cat dist/reports/build-report.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}
           path: |
             dist/korvetlia-suite-*.deb
             dist/korvetlia-suite-*.rpm

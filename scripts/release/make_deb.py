@@ -31,7 +31,11 @@ def _tar(entries: dict[str, bytes]) -> bytes:
     return buf.getvalue()
 
 
-def build(dist_dir: Path, version: str, out: Path) -> Path:
+DEB_ARCH = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}
+
+
+def build(dist_dir: Path, version: str, out: Path, arch: str = "x86_64") -> Path:
+    deb_arch = DEB_ARCH.get(arch, arch)
     files: dict[str, bytes] = {}
     for p in sorted(dist_dir.rglob("*")):
         if p.is_file():
@@ -48,7 +52,7 @@ def build(dist_dir: Path, version: str, out: Path) -> Path:
         f"Version: {version}\n"
         "Section: utils\n"
         "Priority: optional\n"
-        "Architecture: amd64\n"
+        f"Architecture: {deb_arch}\n"
         "Maintainer: Korvetlia Suite\n"
         "Depends: libgl1, libegl1, libx11-6\n"
         "Description: Korvetlia Suite — gestao empresarial offline (CRM+ERP)\n"
@@ -69,10 +73,12 @@ def build(dist_dir: Path, version: str, out: Path) -> Path:
 
 
 def main():
-    if len(sys.argv) != 4:
-        print("uso: make_deb.py DIST_DIR VERSAO SAIDA.deb", file=sys.stderr)
+    if len(sys.argv) not in (4, 5):
+        print("uso: make_deb.py DIST_DIR VERSAO SAIDA.deb [x86_64|aarch64]",
+              file=sys.stderr)
         return 2
-    out = build(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
+    arch = sys.argv[4] if len(sys.argv) == 5 else "x86_64"
+    out = build(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), arch)
     print(f"DEB: {out} ({out.stat().st_size} bytes)")
     return 0
 

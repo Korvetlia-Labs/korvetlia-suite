@@ -34,9 +34,16 @@ env:
 
 jobs:
   build-macos:
-    # macos-15 = Apple Silicon (arm64) nos runners hosted atuais.
-    # runners hosted; se voltar a ficar disponivel, adicionar outra perna.
-    runs-on: macos-15
+    name: macOS ${{ matrix.arch_label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch_label: arm64
+            runner: macos-15
+          - arch_label: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
       HAS_MACOS_CERT: ${{ secrets.MACOS_CERT_P12_BASE64 != '' }}
@@ -80,7 +87,7 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           hdiutil create -volname "Korvetlia Suite" -srcfolder dist/KorvetliaSuite.app \
-            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-arm64.dmg"
+            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}.dmg"
           ls -lh dist/
       - name: Assinatura + notarização (opcional, gated por Secrets)
         if: ${{ env.HAS_MACOS_CERT == 'true' }}
@@ -96,7 +103,7 @@ jobs:
           codesign --verify --deep --strict dist/KorvetliaSuite.app
           V="${{ steps.ver.outputs.version }}"
           hdiutil create -volname "Korvetlia Suite" -srcfolder dist/KorvetliaSuite.app \
-            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-arm64-signed.dmg"
+            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}-signed.dmg"
           rm -f "$RUNNER_TEMP/cert.p12"
         env:
           MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
@@ -121,7 +128,7 @@ jobs:
           cat dist/reports/build-report.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: korvetlia-suite-${{ steps.ver.outputs.version }}-macos-arm64
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-macos-${{ matrix.arch_label }}
           path: |
             dist/korvetlia-suite-*.dmg
             dist/SHA256SUMS.txt
