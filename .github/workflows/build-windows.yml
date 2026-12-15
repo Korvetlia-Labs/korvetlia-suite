@@ -70,8 +70,10 @@ jobs:
       - name: Build PyInstaller (onedir)
         shell: pwsh
         run: |
-          # Sem --collect-submodules: executar imports do Kivy no runner
-          # travou a analise (sessao sem display). O grafo estatico basta.
+          # Sem --collect-submodules e com SDL/GL em modo headless: os hooks
+          # do PyInstaller importam o Kivy e travam sem display (sessao 0).
+          $env:SDL_VIDEODRIVER = "dummy"
+          $env:KIVY_GL_BACKEND = "mock"
           python -m PyInstaller --noconfirm --clean --onedir `
             --name KorvetliaSuite `
             --paths . `
