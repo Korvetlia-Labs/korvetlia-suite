@@ -70,7 +70,10 @@ jobs:
         run: |
           python3 -m venv .venv-ci
           .venv-ci/bin/pip install --upgrade pip
-          .venv-ci/bin/pip install "buildozer==${BUILDOZER_VERSION}" "Cython==3.0.11"
+          # buildozer 1.6.0 depende de cython<3.0 (resolvido pelo pip) e
+          # procura o executavel `cython` no PATH nas etapas de build.
+          .venv-ci/bin/pip install "buildozer==${BUILDOZER_VERSION}"
+          ls .venv-ci/bin/cython && .venv-ci/bin/cython --version
           .venv-ci/bin/buildozer --version
           .venv-ci/bin/pip freeze | grep -iE "^(buildozer|python-for-android)==" || true
       - name: Staging do app (fonte + shim + spec + ícone)
@@ -85,6 +88,7 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          export PATH="$GITHUB_WORKSPACE/.venv-ci/bin:$PATH"
           ../../.venv-ci/bin/buildozer -v android debug 2>&1 | tee buildozer-debug.log
           ls -lh bin/
       - name: Verificar APK (badging)
@@ -126,6 +130,7 @@ jobs:
         working-directory: .build/app-src
         run: |
           set -o pipefail
+          export PATH="$GITHUB_WORKSPACE/.venv-ci/bin:$PATH"
           ../../.venv-ci/bin/buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
       - name: Smoke em emulador (instala e abre o app)

@@ -14,7 +14,7 @@ AppVersion={#MyAppVersion}
 AppPublisher=Korvetlia Suite
 DefaultDirName={autopf}\Korvetlia Suite
 DefaultGroupName=Korvetlia Suite
-OutputDir=dist-installer
+OutputDir=..\..\dist-installer
 OutputBaseFilename=korvetlia-suite-{#MyAppVersion}-windows-setup
 Compression=lzma
 SolidCompression=yes
@@ -30,7 +30,7 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar atalho na area de trabalho"; GroupDescription: "Atalhos:"
 
 [Files]
-Source: "dist\KorvetliaSuite\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\dist\KorvetliaSuite\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Korvetlia Suite"; Filename: "{app}\{#MyAppExeName}"
