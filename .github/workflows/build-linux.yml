@@ -94,13 +94,21 @@ jobs:
           # O Desktop Entry pede Icon=korvetlia-suite: o arquivo precisa
           # se chamar korvetlia-suite.png para o linuxdeploy resolver.
           cp packaging/icon.png packaging/linux/korvetlia-suite.png
+          # AppDir completo: o onedir do PyInstaller precisa do _internal/
+          # ao lado do executavel (o --executable sozinho nao o copia).
+          mkdir -p AppDir/usr/bin \
+                   AppDir/usr/share/applications \
+                   AppDir/usr/share/icons/hicolor/512x512/apps
+          cp -r dist/KorvetliaSuite/* AppDir/usr/bin/
+          cp packaging/linux/KorvetliaSuite.desktop AppDir/usr/share/applications/
+          cp packaging/linux/korvetlia-suite.png AppDir/usr/share/icons/hicolor/512x512/apps/
           ./linuxdeploy.AppImage --appimage-extract-and-run \
             --appdir AppDir \
-            --executable dist/KorvetliaSuite/KorvetliaSuite \
+            --executable AppDir/usr/bin/KorvetliaSuite \
             --desktop-file packaging/linux/KorvetliaSuite.desktop \
             --icon-file packaging/linux/korvetlia-suite.png \
             --output appimage
-          mv KorvetliaSuite-*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64.AppImage"
+          mv Korvetlia*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64.AppImage"
           ls -la dist/
           SDL_VIDEODRIVER=dummy ./dist/korvetlia-suite-*.AppImage --appimage-extract-and-run --check
       - name: Checksums + relatório

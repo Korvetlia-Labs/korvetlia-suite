@@ -70,7 +70,7 @@ jobs:
         run: |
           python3 -m venv .venv-ci
           .venv-ci/bin/pip install --upgrade pip
-          .venv-ci/bin/pip install "buildozer==${BUILDOZER_VERSION}"
+          .venv-ci/bin/pip install "buildozer==${BUILDOZER_VERSION}" "Cython==3.0.11"
           .venv-ci/bin/buildozer --version
           .venv-ci/bin/pip freeze | grep -iE "^(buildozer|python-for-android)==" || true
       - name: Staging do app (fonte + shim + spec + ícone)
