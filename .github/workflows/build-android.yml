@@ -84,6 +84,7 @@ jobs:
       - name: Build APK debug
         working-directory: .build/app-src
         run: |
+          set -o pipefail
           ../../.venv-ci/bin/buildozer -v android debug 2>&1 | tee buildozer-debug.log
           ls -lh bin/
       - name: Verificar APK (badging)
@@ -124,6 +125,7 @@ jobs:
       - name: Build AAB release
         working-directory: .build/app-src
         run: |
+          set -o pipefail
           ../../.venv-ci/bin/buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
       - name: Smoke em emulador (instala e abre o app)

@@ -91,11 +91,14 @@ jobs:
           curl -sL -o linuxdeploy.AppImage \
             https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/linuxdeploy-x86_64.AppImage
           chmod +x linuxdeploy.AppImage
+          # O Desktop Entry pede Icon=korvetlia-suite: o arquivo precisa
+          # se chamar korvetlia-suite.png para o linuxdeploy resolver.
+          cp packaging/icon.png packaging/linux/korvetlia-suite.png
           ./linuxdeploy.AppImage --appimage-extract-and-run \
             --appdir AppDir \
             --executable dist/KorvetliaSuite/KorvetliaSuite \
             --desktop-file packaging/linux/KorvetliaSuite.desktop \
-            --icon-file packaging/icon.png \
+            --icon-file packaging/linux/korvetlia-suite.png \
             --output appimage
           mv KorvetliaSuite-*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64.AppImage"
           ls -la dist/
