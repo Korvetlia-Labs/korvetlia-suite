@@ -186,6 +186,14 @@ jobs:
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
+      - name: Liberar disco para o emulador (artefatos ja construidos)
+        run: |
+          # As arvores de receita/build consomem >10GB; o APK/AAB ja estao
+          # em bin/. Sem espaco, o sdkmanager do emulador falha ("No space left").
+          df -h . || true
+          rm -rf .build/app-src/.buildozer/android/platform/build-arm64-v8a_x86_64/build
+          rm -rf .build/app-src/.buildozer/android/app
+          df -h . || true
       - name: Smoke em emulador (instala e abre o app)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
@@ -206,6 +214,7 @@ jobs:
             fi
             adb shell dumpsys activity activities | grep -i korvetlia | head -5 || true
       - name: Checksums + relatório
+        if: ${{ !cancelled() }}
         working-directory: .build/app-src
         run: |
           V="${{ steps.ver.outputs.version }}"
@@ -221,6 +230,7 @@ jobs:
           } > dist-final/build-report.txt
           cat dist-final/build-report.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
         with:
           name: korvetlia-suite-${{ steps.ver.outputs.version }}-android
           path: |
