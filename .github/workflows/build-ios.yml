@@ -95,10 +95,14 @@ jobs:
           ls -la "${{ env.APP_TITLE }}-ios/"
       - name: Build para simulador
         run: |
+          set -o pipefail
           PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
           echo "Projeto: $PROJ"
           xcodebuild -project "$PROJ" -list
-          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/^    Schemes:/{flag=1;next} flag && NF {gsub(/^[ \t]+/,""); print; exit}')
+          echo "Scheme descoberto: $SCHEME"
+          test -n "$SCHEME"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" \
             -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/DerivedData \
@@ -138,14 +142,18 @@ jobs:
           xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" || true
       - name: Archive de dispositivo (NAO assinado) + IPA unsigned
         run: |
+          set -o pipefail
           PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
-          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/^    Schemes:/{flag=1;next} flag && NF {gsub(/^[ \t]+/,""); print; exit}')
+          echo "Scheme descoberto: $SCHEME"
+          test -n "$SCHEME"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" \
             -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath .build/${{ env.APP_TITLE }}.xcarchive \
             archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ADHOC_CODE_SIGNING_ALLOWED=YES \
             2>&1 | tee archive-build.log
-          APP=$(find .build/${{ env.APP_TITLE }}.xcarchive -name "${{ env.APP_TITLE }}.app" | head -1)
+          APP=$(find .build/${{ env.APP_TITLE }}.xcarchive -iname "*korvetlia*.app" | head -1)
           echo "APP=$APP"
           V="${{ steps.ver.outputs.version }}"
           mkdir -p .build/Payload .build/dist
