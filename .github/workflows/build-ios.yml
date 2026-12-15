@@ -103,13 +103,19 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/DerivedData \
             build CODE_SIGNING_ALLOWED=NO 2>&1 | tee simulator-build.log
-          find .build/DerivedData -name "*.app" -maxdepth 6
+          echo "--- produtos gerados ---"
+          find .build -name "*.app" 2>/dev/null | head -10
+          find "$HOME/Library/Developer/Xcode/DerivedData" -name "*.app" 2>/dev/null | head -10
+          ls .build/DerivedData/Build/Products/ 2>/dev/null || true
       - name: Smoke no simulador (instala e abre)
         run: |
           # O .app pode estar no DerivedData do projeto ou no padrao do Xcode
-          APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
+          APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
           if [ -z "$APP" ]; then
-            APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | head -1)
+            APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "${{ env.APP_TITLE }}.app" 2>/dev/null | head -1)
+          fi
+          if [ -z "$APP" ]; then
+            APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "*korvetlia*.app" 2>/dev/null | head -1)
           fi
           if [ -z "$APP" ]; then
             echo "Nenhum .app encontrado. Estrutura presente:"
@@ -176,9 +182,9 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           mkdir -p dist-final
-          SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
+          SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
           if [ -z "$SIM_APP" ]; then
-            SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | head -1)
+            SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "*korvetlia*.app" 2>/dev/null | head -1)
           fi
           ditto -c -k --keepParent "$SIM_APP" \
             "dist-final/korvetlia-suite-${V}-ios-simulator-app.zip"

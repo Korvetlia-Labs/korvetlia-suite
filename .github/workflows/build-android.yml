@@ -80,7 +80,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y libtool libtool-bin autoconf automake
-          ls /usr/share/aclocal/ltobsolete.m4 /usr/share/aclocal/libtool.m4
+          ls /usr/share/aclocal/ | grep -E "libtool|lt" || true
       - name: Instalar Buildozer (versão fixada)
         run: |
           # Python do SISTEMA (nao venv): o bootstrap do buildozer roda
