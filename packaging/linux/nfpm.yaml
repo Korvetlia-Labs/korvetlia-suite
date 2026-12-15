@@ -1,0 +1,33 @@
+# nfpm — gera .deb e .rpm a partir do onedir do PyInstaller.
+# O CI substitui __VERSION__ e __ARCH__ (amd64) via envsubst/sed.
+name: korvetlia-suite
+arch: amd64
+platform: linux
+version: "__VERSION__"
+maintainer: Korvetlia Suite
+description: |
+  Korvetlia Suite — ecossistema empresarial proprietario e offline:
+  aplicativo Python/Kivy com CRM, ERP, calculadoras, templates e kits,
+  com planilha universal ODS/XLSX. Sem telemetria, sem nuvem obrigatoria.
+vendor: Korvetlia Suite
+license: Proprietary
+homepage: https://github.com/Korvetlia-Suite/korvetlia-suite
+contents:
+  - src: ./dist/KorvetliaSuite/
+    dst: /opt/korvetlia-suite
+  - src: ./packaging/linux/KorvetliaSuite.desktop
+    dst: /usr/share/applications/KorvetliaSuite.desktop
+  - src: ./packaging/icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/korvetlia-suite.png
+overrides:
+  deb:
+    depends:
+      - libgl1
+      - libegl1
+      - libx11-6
+      - libasound2t64 | libasound2
+  rpm:
+    depends:
+      - mesa-libGL
+      - libX11
+      - alsa-lib

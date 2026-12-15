@@ -1,0 +1,193 @@
+name: Build iOS (simulator + unsigned device/IPA)
+
+# Build REAL no runner macOS com Xcode + kivy-ios (versao fixada):
+# toolchain (python3+kivy para device+simulator), projeto Xcode, build
+# para simulador com smoke (simctl), archive de dispositivo SEM assinatura
+# (CODE_SIGNING_ALLOWED=NO) e IPA nao-assinado rotulado como tal.
+# Assinatura real (IPA de distribuicao) exige Secrets iOS — ver
+# docs/developer/CI_SECRETS.md. Nada eh fingido como assinado.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/build-ios.yml"
+      - ".github/workflows/build-matrix.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/build-ios.yml"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PYTHON_VERSION: "3.12"
+  KIVY_IOS_VERSION: "2025.5.17"
+  APP_TITLE: "KorvetliaSuite"
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Xcode e pelo menos versao
+        run: |
+          xcodebuild -version
+          xcode-select -p || true
+          uname -m
+      - name: Versão do app
+        id: ver
+        run: |
+          echo "version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")" >> "$GITHUB_OUTPUT"
+      - name: Testes de domínio (host macOS)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt ruff
+          ruff check app scripts tests
+          python -m pytest tests -q
+      - name: Dependências de sistema (brew) e kivy-ios
+        run: |
+          brew install autoconf automake libtool pkg-config
+          python3 -m venv .venv-ios
+          .venv-ios/bin/pip install --upgrade pip
+          .venv-ios/bin/pip install "kivy-ios==${KIVY_IOS_VERSION}"
+          export PATH="$PWD/.venv-ios/bin:$PATH"
+          which toolchain || ls .venv-ios/bin | head -30
+          toolchain --help 2>&1 | head -30 || true
+      - name: Cache do toolchain kivy-ios
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.kivy-ios
+          key: kivy-ios-${{ env.KIVY_IOS_VERSION }}-${{ runner.os }}-v1
+          restore-keys: |
+            kivy-ios-${{ env.KIVY_IOS_VERSION }}-${{ runner.os }}-
+      - name: Compilar toolchain python3 + kivy (device + simulator)
+        run: |
+          export PATH="$PWD/.venv-ios/bin:$PATH"
+          toolchain build python3 kivy 2>&1 | tee toolchain-build.log
+      - name: Staging + criar projeto Xcode
+        run: |
+          mkdir -p .build/ios-src
+          cp -r app .build/ios-src/
+          cp packaging/main.py .build/ios-src/main.py
+          cp packaging/icon.png .build/ios-src/icon.png || true
+          export PATH="$PWD/.venv-ios/bin:$PATH"
+          toolchain create "${{ env.APP_TITLE }}" .build/ios-src
+          ls -la
+          ls -la "${{ env.APP_TITLE }}-ios/"
+      - name: Build para simulador
+        run: |
+          PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
+          echo "Projeto: $PROJ"
+          xcodebuild -project "$PROJ" -list
+          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .build/DerivedData \
+            build CODE_SIGNING_ALLOWED=NO 2>&1 | tee simulator-build.log
+          find .build/DerivedData -name "*.app" -maxdepth 6
+      - name: Smoke no simulador (instala e abre)
+        run: |
+          APP=$(find .build/DerivedData/Build/Products -name "${{ env.APP_TITLE }}.app" | head -1)
+          echo "APP=$APP"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          echo "BUNDLE_ID=$BUNDLE_ID"
+          # Primeiro iPhone disponivel no runtime padrao
+          DEVICE_ID=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "DEVICE_ID=$DEVICE_ID"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b || true
+          xcrun simctl install "$DEVICE_ID" "$APP"
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" | tee simulator-launch.log
+          sleep 12
+          xcrun simctl spawn "$DEVICE_ID" launchctl list | grep -iE "korvetlia|210" | head -5 || true
+          xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" || true
+      - name: Archive de dispositivo (NAO assinado) + IPA unsigned
+        run: |
+          PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
+          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath .build/${{ env.APP_TITLE }}.xcarchive \
+            archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ADHOC_CODE_SIGNING_ALLOWED=YES \
+            2>&1 | tee archive-build.log
+          APP=$(find .build/${{ env.APP_TITLE }}.xcarchive -name "${{ env.APP_TITLE }}.app" | head -1)
+          echo "APP=$APP"
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p .build/Payload .build/dist
+          cp -r "$APP" .build/Payload/
+          (cd .build && zip -r "dist/korvetlia-suite-${V}-ios-unsigned.ipa" Payload)
+          ls -lh .build/dist/ || ls -lh dist/ 2>/dev/null || true
+      - name: Assinatura iOS (opcional, gated por Secrets)
+        if: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_TEAM_ID != '' }}
+        run: |
+          echo "Certificado presente: importar identidade e gerar archive assinado + exportar IPA."
+          echo "REQUER tambem: IOS_PROVISIONING_PROFILE (perfil de distribuicao/desenvolvimento compativel)."
+          echo "Ver docs/developer/CI_SECRETS.md — etapa nao executada sem o perfil completo."
+          PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
+          KEYCHAIN="$RUNNER_TEMP/ios-signing.keychain-db"
+          echo "$IOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/ios-cert.p12"
+          security create-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security default-keychain -s "$KEYCHAIN"
+          security unlock-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/ios-cert.p12" -k "$KEYCHAIN" -P "$IOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath .build/${{ env.APP_TITLE }}-signed.xcarchive \
+            archive DEVELOPMENT_TEAM="${{ secrets.IOS_TEAM_ID }}" \
+            CODE_SIGN_IDENTITY="Apple Distribution" CODE_SIGN_STYLE=Manual
+          echo "Archive assinado gerado (exportar IPA conforme CI_SECRETS.md)."
+        env:
+          IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      - name: Empacotar artefatos + checksums + relatório
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p dist-final
+          SIM_APP=$(find .build/DerivedData/Build/Products -name "${{ env.APP_TITLE }}.app" | head -1)
+          ditto -c -k --keepParent "$SIM_APP" \
+            "dist-final/korvetlia-suite-${V}-ios-simulator-app.zip"
+          cp .build/dist/*.ipa dist-final/ 2>/dev/null || cp dist/*.ipa dist-final/ 2>/dev/null || true
+          (cd dist-final && shasum -a 256 * > SHA256SUMS.txt 2>/dev/null || true)
+          {
+            echo "plataforma=ios runner=$RUNNER_OS arquiteturas=$(uname -m)"
+            echo "python_host=$(python --version 2>&1) kivy_ios=${KIVY_IOS_VERSION}"
+            xcodebuild -version | head -2
+            echo "versao_app=$V xcodebuild_archive=unsigned (CODE_SIGNING_ALLOWED=NO)"
+            if [ -n "${{ secrets.IOS_CERT_P12_BASE64 }}" ]; then
+              echo "assinatura=upload de certificado presente (etapa gated separada)"
+            else
+              echo "assinatura=nao-assinado (Secrets IOS_CERT_P12_BASE64/IOS_TEAM_ID ausentes)"
+            fi
+          } > dist-final/build-report.txt
+          cat dist-final/build-report.txt
+          ls -la dist-final/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-ios
+          path: |
+            dist-final/korvetlia-suite-*-ios-unsigned.ipa
+            dist-final/korvetlia-suite-*-ios-simulator-app.zip
+            dist-final/SHA256SUMS.txt
+            dist-final/build-report.txt
+          retention-days: 30
+          if-no-files-found: warn

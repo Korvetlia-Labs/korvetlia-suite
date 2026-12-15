@@ -1,0 +1,24 @@
+# Korvetlia Suite — spec do Buildozer (Android)
+# Gerado/copiado pelo workflow build-android.yml para a raiz do staging.
+# Versoes fixadas: ver docs/developer/CI_MULTIPLATFORM.md.
+title = Korvetlia Suite
+package.name = suite
+package.domain = org.korvetlia
+source.dir = .
+version = 0.1.0
+requirements = python3==3.11.9,kivy==2.3.2,cryptography,openpyxl==3.1.5
+orientation = portrait,landscape
+android.permissions =
+android.api = 34
+android.minapi = 24
+android.archs = arm64-v8a,x86_64
+android.allow_backup = true
+# Icone (copiado para o staging pelo CI a partir de packaging/icon.png)
+icon.filename = icon.png
+# Preset do Kivy (usa a Activity padrao do python-for-android)
+android.intent_filters =
+p4a.branch =
+# Assinatura de release: o CI injeta um keystore efemero de teste OU o
+# keystore de producao a partir de Secrets (android.keystore etc.).
+# Sem essas chaves, `buildozer android release` usa o keystore de debug
+# apenas para o APK de teste — nunca para distribuicao publica.

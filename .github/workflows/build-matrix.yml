@@ -1,0 +1,27 @@
+name: Build Matrix (todas as plataformas)
+
+# Execucao integral manual: chama os workflows reutilizaveis de cada
+# plataforma como jobs separados. Falha em uma plataforma NAO cancela as
+# demais (sem matriz com fail-fast; jobs independentes).
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    uses: ./.github/workflows/build-linux.yml
+    secrets: inherit
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+    secrets: inherit
+  macos:
+    uses: ./.github/workflows/build-macos.yml
+    secrets: inherit
+  android:
+    uses: ./.github/workflows/build-android.yml
+    secrets: inherit
+  ios:
+    uses: ./.github/workflows/build-ios.yml
+    secrets: inherit

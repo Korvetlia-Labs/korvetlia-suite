@@ -22,7 +22,10 @@ from kivy.uix.widget import Widget
 
 from app.application.i18n import translate
 from app.domain import schema_def
-from app.domain.calculations import preco_por_margem, preco_por_markup
+from app.domain.calculations import (
+    cac, juros_compostos, margem_lucro, ponto_equilibrio, preco_por_margem,
+    preco_por_markup, ticket_medio,
+)
 from app.ui.theme import resolve_theme
 
 # (rotulo i18n, entidade) — telas genericas derivadas do contrato canonico.
@@ -383,23 +386,55 @@ class KorvetliaApp(App):
             Clock.schedule_once(lambda _dt: setattr(button, "_armed", False), 5)
 
     def _show_calculators(self):
-        custo = TextInput(text="55.00", multiline=False, hint_text="Custo")
-        margem = TextInput(text="40", multiline=False, hint_text="Margem %")
-        out = Label(text="", size_hint_y=None, height=80)
-        def calc(_b):
-            try:
-                r1 = preco_por_margem(custo.text, margem.text)
-                r2 = preco_por_markup(custo.text, margem.text)
-                out.text = (f"Preco por margem: R$ {r1['resultado']}\n"
-                            f"Preco por markup: R$ {r2['resultado']}\n"
-                            f"Formula: {r1['formula']} | Premissas: {r1['premissas']}")
-            except Exception as e:
-                out.text = str(e)
-        btn = Button(text="Calcular", size_hint_y=None, height=42)
-        btn.bind(on_press=calc)
-        for w in (Label(text="Custo total (R$)"), custo,
-                  Label(text="Margem/markup %"), margem, btn, out):
-            self.body.add_widget(w)
+        # Entradas genericas A/B/C reutilizadas pelas calculadoras expostas.
+        # Todas as 31 funcoes vivem em app/domain/calculations.py (testadas);
+        # esta tela expoe as principais com formula+premissas lado a lado.
+        in_a = TextInput(text="55.00", multiline=False, hint_text="Valor A")
+        in_b = TextInput(text="40", multiline=False, hint_text="Valor B (%)")
+        in_c = TextInput(text="100", multiline=False, hint_text="Valor C")
+        out = Label(text="", size_hint_y=None, height=110)
+
+        def run(fn):
+            def pressed(_b):
+                try:
+                    r = fn(in_a.text, in_b.text, in_c.text)
+                    if isinstance(r, dict) and "resultado" in r:
+                        out.text = (f"{r.get('calculadora','calc')}: {r['resultado']}\n"
+                                    f"Formula: {r.get('formula','')}\n"
+                                    f"Premissas: {r.get('premissas','')}")
+                    else:
+                        out.text = str(r)
+                except Exception as e:
+                    out.text = str(e)
+            return pressed
+
+        botoes = [
+            ("Preço por margem (A=custo, B=margem%)",
+             lambda a, b, c: preco_por_margem(a, b)),
+            ("Preço por markup (A=custo, B=markup%)",
+             lambda a, b, c: preco_por_markup(a, b)),
+            ("Margem de lucro (A=preço, C=custo)",
+             lambda a, b, c: margem_lucro(a, c)),
+            ("Ponto de equilíbrio (A=fixos, B=preço, C=custo var.)",
+             lambda a, b, c: ponto_equilibrio(a, b, c)),
+            ("Ticket médio (A=receita, C=nº vendas)",
+             lambda a, b, c: ticket_medio(a, c)),
+            ("CAC (A=custo aquisição, C=clientes novos)",
+             lambda a, b, c: cac(a, c)),
+            ("Juros compostos (A=capital, B=taxa%, C=períodos)",
+             lambda a, b, c: juros_compostos(a, b, int(float(c)))),
+        ]
+        self.body.add_widget(Label(text="Valor A (custo/preço/receita/capital)"))
+        self.body.add_widget(in_a)
+        self.body.add_widget(Label(text="Valor B (margem/markup % ou taxa)"))
+        self.body.add_widget(in_b)
+        self.body.add_widget(Label(text="Valor C (custo/preço var./nº/períodos)"))
+        self.body.add_widget(in_c)
+        for rotulo, fn in botoes:
+            btn = Button(text=rotulo, size_hint_y=None, height=40)
+            btn.bind(on_press=run(fn))
+            self.body.add_widget(btn)
+        self.body.add_widget(out)
 
     def _show_reports(self):
         dre = self.service.dre_gerencial()

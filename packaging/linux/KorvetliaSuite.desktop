@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Korvetlia Suite
+GenericName=Gestão empresarial (CRM + ERP)
+Comment=Sistema empresarial offline: CRM, ERP, planilha universal, templates e kits
+Exec=KorvetliaSuite %U
+Icon=korvetlia-suite
+Terminal=false
+Categories=Office;Finance;Utility;
+StartupWMClass=KorvetliaSuite

@@ -104,6 +104,33 @@ class Database:
         cur.execute(
             "INSERT OR IGNORE INTO _meta(key, value) VALUES ('app', 'korvetlia-suite')")
         self.conn.commit()
+        self._migrate_columns()
+
+    def _migrate_columns(self):
+        """Evolucao compativel: adiciona colunas novas a tabelas existentes.
+
+        Nunca remove/renomeia colunas nem apaga dados. Executado a cada
+        abertura; idempotente. Mudancas destrutivas exigem migracao SQL
+        numerada em schema/migrations/ (processo documentado).
+        """
+        added = []
+        for entity in schema_def.ENTITIES:
+            existing = {r[1] for r in self.conn.execute(
+                f'PRAGMA table_info("{entity}")').fetchall()}
+            if not existing:
+                continue
+            for col in entity_columns(entity):
+                if col["name"] not in existing:
+                    self.conn.execute(
+                        f'ALTER TABLE "{entity}" ADD COLUMN "{col["name"]}" '
+                        f'{_sql_type(col["type"])}')
+                    added.append(f"{entity}.{col['name']}")
+        if added:
+            self.conn.execute(
+                "UPDATE _meta SET value=? WHERE key='schema_version'",
+                (schema_def.SCHEMA_VERSION,))
+            self.conn.commit()
+        return added
 
     def schema_version(self) -> str:
         row = self.conn.execute(

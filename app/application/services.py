@@ -695,3 +695,104 @@ class KorvetliaService:
                     rep["erros"].append(f"{rid or '?'}: {e.code} {e.message}")
             report[entity] = rep
         return report
+
+    # ---------- OFX / emprestimos / deduplicacao / favoritos ----------
+    def import_ofx(self, path, *, account_id=None, apply=False,
+                   categoria_receita_id=None, categoria_despesa_id=None,
+                   cliente_id=None, fornecedor_id=None) -> dict:
+        """Previa (apply=False) ou aplicacao de extrato OFX.
+
+        Na aplicacao, cada lancamento vira titulo (RECEBER se positivo,
+        PAGAR se negativo) ja liquidado na data do extrato — representacao
+        gerencial; a conciliacao fina com titulos existentes fica para
+        mapeamento manual do usuario (nada eh casado silenciosamente).
+        """
+        from app.infrastructure.ofx import parse_ofx_zip
+        txs = parse_ofx_zip(path)
+        report = {"arquivo": str(path), "lidos": len(txs), "aplicados": 0,
+                  "erros": [], "transacoes": txs}
+        if not apply:
+            report["modo"] = "previa"
+            return report
+        for tx in txs:
+            try:
+                valor = int(tx["valor_cents"])
+                if valor == 0:
+                    report["erros"].append(f"{tx.get('fitid','?')}: valor zero ignorado")
+                    continue
+                tipo = "RECEBER" if valor > 0 else "PAGAR"
+                titulo = self.db.insert("TITULOS_FINANCEIROS", {
+                    "tipo": tipo,
+                    "descricao": tx["descricao"][:120],
+                    "cliente_id": cliente_id if tipo == "RECEBER" else None,
+                    "fornecedor_id": fornecedor_id if tipo == "PAGAR" else None,
+                    "categoria_id": (categoria_receita_id if tipo == "RECEBER"
+                                     else categoria_despesa_id),
+                    "conta_id": account_id,
+                    "valor_total_cents": abs(valor),
+                    "valor_liquido_cents": abs(valor),
+                    "data_emissao": tx["data"],
+                    "data_vencimento": tx["data"],
+                    "data_competencia": tx["data"],
+                    "status": "ABERTO",
+                    "observacoes": f"OFX fitid={tx.get('fitid','')} tipo={tx.get('tipo','')}"})
+                self.settle_title(titulo["id"], abs(valor), account_id=account_id,
+                                  settlement_date=tx["data"], cash_date=tx["data"],
+                                  forma_pagamento="OFX")
+                report["aplicados"] += 1
+            except KorvetliaError as e:
+                report["erros"].append(f"{tx.get('fitid','?')}: {e.code} {e.message}")
+        report["modo"] = "aplicado"
+        return report
+
+    def register_loan(self, *, principal_cents: int, parcelas: int,
+                      primeira_data_vencimento: str, descricao: str,
+                      categoria_id=None, conta_id=None, fornecedor_id=None) -> list[dict]:
+        """Emprestimo/divida parcelado como TITULOS PAGAR (sem entidade propria).
+
+        Juros nao sao embutidos: informe `principal_cents` ja como total a
+        pagar, ou crie os titulos com juros/multa pelos campos proprios.
+        """
+        parts = split_installments(int(principal_cents), int(parcelas))
+        from datetime import date, timedelta
+        base = date.fromisoformat(primeira_data_vencimento)
+        out = []
+        for i, part in enumerate(parts, 1):
+            venc = base + timedelta(days=30 * (i - 1))
+            out.append(self.db.insert("TITULOS_FINANCEIROS", {
+                "tipo": "PAGAR", "descricao": f"{descricao} ({i}/{parcelas})",
+                "fornecedor_id": fornecedor_id, "categoria_id": categoria_id,
+                "conta_id": conta_id, "valor_total_cents": part,
+                "valor_liquido_cents": part,
+                "data_emissao": base.isoformat(), "data_vencimento": venc.isoformat(),
+                "data_competencia": base.isoformat(),
+                "numero_parcela": i, "total_parcelas": int(parcelas),
+                "status": "ABERTO",
+                "observacoes": "Parcela de emprestimo/divida (gerencial)."}))
+        return out
+
+    def find_duplicates(self) -> dict:
+        """Deduplicacao ASSISTIDA: grupos por documento/e-mail/telefone (so sugere)."""
+        def norm(s, digits=False):
+            v = str(s or "")
+            return "".join(c for c in v if c.isdigit()) if digits else v.strip().lower()
+
+        grupos = {"documento": {}, "email": {}, "telefone": {}}
+        for c in self.db.list("CLIENTES", limit=1000000):
+            for chave, valor in (("documento", norm(c.get("documento"), True)),
+                                 ("email", norm(c.get("email"))),
+                                 ("telefone", norm(c.get("telefone"), True))):
+                if valor:
+                    grupos[chave].setdefault(valor, []).append(c)
+        return {k: [{"chave": chave, "clientes": [
+                        {"id": c["id"], "codigo": c.get("codigo"), "nome": c.get("nome")}
+                        for c in v]}
+                    for chave, v in g.items() if len(v) > 1]
+                for k, g in grupos.items()}
+
+    def toggle_template_favorite(self, template_id: str) -> dict:
+        tpl = self.db.get("TEMPLATES", template_id)
+        if not tpl:
+            raise KorvetliaError("TPL-FLD-001", f"Template nao encontrado: {template_id}")
+        return self.db.update("TEMPLATES", template_id,
+                              {"favorito": not bool(tpl.get("favorito"))})

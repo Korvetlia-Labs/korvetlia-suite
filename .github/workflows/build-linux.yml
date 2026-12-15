@@ -1,0 +1,122 @@
+name: Build Linux (AppImage/DEB/RPM)
+
+# Build REAL no runner Ubuntu: testes + PyInstaller + DEB (script proprio)
+# + RPM (nfpm) + AppImage (linuxdeploy). Artefatos privados do workflow.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-linux.yml"
+      - ".github/workflows/build-matrix.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-linux.yml"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYINSTALLER_VERSION: "6.22.3"
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Versão do app (pyproject)
+        id: ver
+        run: |
+          echo "version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")" >> "$GITHUB_OUTPUT"
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "pyinstaller==${PYINSTALLER_VERSION}" ruff
+      - name: Lint + testes + schema drift
+        run: |
+          ruff check app scripts tests
+          python scripts/generate_schema.py
+          git diff --exit-code -- schema
+          python -m pytest tests -q
+          python -m app.main --check
+      - name: Build PyInstaller (onedir)
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir \
+            --name KorvetliaSuite \
+            --paths . \
+            --collect-submodules app \
+            --add-data "app/i18n:app/i18n" \
+            --add-data "app/catalogs:app/catalogs" \
+            --add-data "packaging/icon.png:packaging" \
+            packaging/main.py
+      - name: Smoke test do binário
+        run: |
+          SDL_VIDEODRIVER=dummy ./dist/KorvetliaSuite/KorvetliaSuite --check
+      - name: Pacote DEB (script próprio, sem download externo)
+        run: |
+          python scripts/release/make_deb.py dist/KorvetliaSuite "${{ steps.ver.outputs.version }}" \
+            "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.deb"
+          ls -la dist/*.deb
+          python3 -c "
+          import subprocess
+          subprocess.run(['dpkg-deb','--info','dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.deb'],check=True)"
+      - name: Pacote RPM (nfpm via go install)
+        run: |
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.38.0
+          sed -i "s/__VERSION__/${{ steps.ver.outputs.version }}/g; s/__ARCH__/amd64/g" packaging/linux/nfpm.yaml
+          "$HOME/go/bin/nfpm" package -p rpm -t "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-amd64.rpm" -f packaging/linux/nfpm.yaml
+          ls -la dist/*.rpm
+      - name: AppImage (linuxdeploy)
+        run: |
+          curl -sL -o linuxdeploy.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy.AppImage
+          ./linuxdeploy.AppImage --appimage-extract-and-run \
+            --executable dist/KorvetliaSuite/KorvetliaSuite \
+            --desktop-file packaging/linux/KorvetliaSuite.desktop \
+            --icon-file packaging/icon.png \
+            --output appimage
+          mv KorvetliaSuite-*.AppImage "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64.AppImage"
+          ls -la dist/
+          SDL_VIDEODRIVER=dummy ./dist/korvetlia-suite-*.AppImage --appimage-extract-and-run --check
+      - name: Checksums + relatório
+        run: |
+          mkdir -p dist/reports
+          (cd dist && sha256sum korvetlia-suite-*.deb korvetlia-suite-*.rpm korvetlia-suite-*.AppImage > SHA256SUMS.txt)
+          {
+            echo "plataforma=linux runner=$RUNNER_OS/$RUNNER_ARCH imagem=$ImageOS"
+            echo "python=$(python --version 2>&1) pyinstaller=${PYINSTALLER_VERSION}"
+            python -m pip freeze | grep -iE "^(kivy|openpyxl|cryptography|pyinstaller)=="
+            echo "versao_app=${{ steps.ver.outputs.version }}"
+            echo "assinatura=nao-aplicavel-linux"
+          } > dist/reports/build-report.txt
+          cat dist/reports/build-report.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-linux-x86_64
+          path: |
+            dist/korvetlia-suite-*.deb
+            dist/korvetlia-suite-*.rpm
+            dist/korvetlia-suite-*.AppImage
+            dist/SHA256SUMS.txt
+            dist/reports/build-report.txt
+          retention-days: 30
+          if-no-files-found: error

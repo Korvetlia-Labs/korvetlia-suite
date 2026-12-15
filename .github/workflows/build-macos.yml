@@ -1,0 +1,128 @@
+name: Build macOS (.app/DMG)
+
+# Build REAL no runner macOS (arm64): testes + PyInstaller --windowed (.app)
+# + DMG. Assinatura/notarizacao: etapas opcionais gated por Secrets.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-macos.yml"
+      - ".github/workflows/build-matrix.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-macos.yml"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYINSTALLER_VERSION: "6.22.3"
+
+jobs:
+  build-macos:
+    # macos-14 = Apple Silicon (arm64). Intel (macos-13) esta em desuso nos
+    # runners hosted; se voltar a ficar disponivel, adicionar outra perna.
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Versão do app (pyproject)
+        id: ver
+        run: |
+          echo "version=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")" >> "$GITHUB_OUTPUT"
+          uname -m
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "pyinstaller==${PYINSTALLER_VERSION}" ruff
+      - name: Lint + testes + smoke
+        run: |
+          ruff check app scripts tests
+          python scripts/generate_schema.py
+          git diff --exit-code -- schema
+          python -m pytest tests -q
+          python -m app.main --check
+      - name: Build PyInstaller (.app)
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed \
+            --name KorvetliaSuite \
+            --paths . \
+            --collect-submodules app \
+            --add-data "app/i18n:app/i18n" \
+            --add-data "app/catalogs:app/catalogs" \
+            --add-data "packaging/icon.png:packaging" \
+            packaging/main.py
+          ls -la dist/
+      - name: Smoke test do binário do .app
+        run: |
+          SDL_VIDEODRIVER=dummy ./dist/KorvetliaSuite.app/Contents/MacOS/KorvetliaSuite --check
+      - name: DMG
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          hdiutil create -volname "Korvetlia Suite" -srcfolder dist/KorvetliaSuite.app \
+            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-arm64.dmg"
+          ls -lh dist/
+      - name: Assinatura + notarização (opcional, gated por Secrets)
+        if: ${{ secrets.MACOS_CERT_P12_BASE64 != '' }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$MACOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security default-keychain -s "$KEYCHAIN"
+          security unlock-keychain -p "$MACOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$MACOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          codesign --force --deep --sign "$MACOS_IDENTITY" dist/KorvetliaSuite.app
+          codesign --verify --deep --strict dist/KorvetliaSuite.app
+          V="${{ steps.ver.outputs.version }}"
+          hdiutil create -volname "Korvetlia Suite" -srcfolder dist/KorvetliaSuite.app \
+            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-arm64-signed.dmg"
+          rm -f "$RUNNER_TEMP/cert.p12"
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
+          MACOS_IDENTITY: ${{ secrets.MACOS_IDENTITY }}
+      - name: Checksums + relatório
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p dist/reports
+          (cd dist && shasum -a 256 korvetlia-suite-*.dmg > SHA256SUMS.txt)
+          {
+            echo "plataforma=macos runner=$RUNNER_OS arquiteturas=$(uname -m) imagem=$ImageOS"
+            echo "python=$(python --version 2>&1) pyinstaller=${PYINSTALLER_VERSION} xcode=$(xcodebuild -version | head -1)"
+            echo "versao_app=$V"
+            if [ -n "${{ secrets.MACOS_CERT_P12_BASE64 }}" ]; then
+              echo "assinatura=codesign (notarizacao requer APPLE_ID/APPLE_APP_PASSWORD separados)"
+            else
+              echo "assinatura=nao-assinado (secret MACOS_CERT_P12_BASE64 ausente)"
+            fi
+          } > dist/reports/build-report.txt
+          cat dist/reports/build-report.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-macos-arm64
+          path: |
+            dist/korvetlia-suite-*.dmg
+            dist/SHA256SUMS.txt
+            dist/reports/build-report.txt
+          retention-days: 30
+          if-no-files-found: error

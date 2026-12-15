@@ -1,0 +1,146 @@
+name: Build Windows (EXE/installer/portable)
+
+# Build REAL no runner Windows: testes + PyInstaller (onedir) + ZIP portatil
+# + instalador Inno Setup quando a ferramenta esta presente na imagem.
+# Assinatura Authenticode: etapa opcional gated por Secrets (sem segredos,
+# o artefato sai nao-assinado e isso fica registrado no relatorio).
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-windows.yml"
+      - ".github/workflows/build-matrix.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "packaging/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - "schema/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYINSTALLER_VERSION: "6.22.3"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Versão do app (pyproject)
+        id: ver
+        shell: python
+        run: |
+          import tomllib
+          v = tomllib.load(open('pyproject.toml','rb'))['project']['version']
+          open('version.txt','w').write(v)
+          print(f"version={v}")
+      - name: Dependências
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt "pyinstaller==$env:PYINSTALLER_VERSION" ruff
+      - name: Lint + testes + smoke (sem janela)
+        shell: pwsh
+        run: |
+          ruff check app scripts tests
+          python scripts/generate_schema.py
+          git diff --exit-code -- schema
+          python -m pytest tests -q
+          python -m app.main --check
+      - name: Build PyInstaller (onedir)
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir `
+            --name KorvetliaSuite `
+            --paths . `
+            --collect-submodules app `
+            --add-data "app/i18n;app/i18n" `
+            --add-data "app/catalogs;app/catalogs" `
+            --add-data "packaging/icon.png;packaging" `
+            packaging/main.py
+      - name: Smoke test do executável
+        shell: pwsh
+        run: |
+          & .\dist\KorvetliaSuite\KorvetliaSuite.exe --check
+          if ($LASTEXITCODE -ne 0) { throw "smoke check falhou: $LASTEXITCODE" }
+      - name: Versão portátil (ZIP)
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          New-Item -ItemType Directory -Force -Path dist-final | Out-Null
+          Compress-Archive -Path dist\KorvetliaSuite\* -DestinationPath "dist-final\korvetlia-suite-$v-windows-x64-portable.zip" -Force
+          Get-ChildItem dist-final
+      - name: Instalador (Inno Setup, quando presente na imagem)
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          $iss = Get-Content packaging\windows\korvetlia.iss -Raw
+          $iss = $iss -replace '__VERSION__', $v
+          Set-Content -Path packaging\windows\korvetlia.iss -Value $iss
+          $candidates = @("$env:ProgramFiles\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($iscc) {
+            & $iscc packaging\windows\korvetlia.iss
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou: $LASTEXITCODE" }
+            Copy-Item dist-installer\*.exe "dist-final\korvetlia-suite-$v-windows-x64-setup.exe" -Force
+            echo "instalador=gerado" | Out-File -Append -Encoding utf8 dist-final\installer-status.txt
+          } else {
+            echo "instalador=indisponivel-na-imagem (artefato principal continua sendo o portatil)" | Out-File -Encoding utf8 dist-final\installer-status.txt
+            Write-Warning "ISCC.exe nao encontrado nesta imagem; instalador nao gerado (documentado)."
+          }
+          Get-ChildItem dist-final
+      - name: Assinatura Authenticode (opcional, gated por Secrets)
+        if: ${{ secrets.WINDOWS_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          $pfx = "$env:RUNNER_TEMP\sign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+          $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+          if (-not $signtool) { throw "signtool.exe nao encontrado no runner" }
+          & $signtool.Source sign /fd SHA256 /f $pfx /p $env:WINDOWS_PFX_PASSWORD `
+            "dist-final\korvetlia-suite-$v-windows-x64-setup.exe"
+          Remove-Item $pfx -Force
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+      - name: Checksums + relatório
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          New-Item -ItemType Directory -Force -Path dist-final\reports | Out-Null
+          Get-ChildItem dist-final -File | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)" } | Out-File -Encoding utf8 dist-final\SHA256SUMS.txt
+          @(
+            "plataforma=windows runner=$env:RUNNER_OS/$env:RUNNER_ARCH imagem=$env:ImageOS",
+            "python=$(python --version 2>&1) pyinstaller=$env:PYINSTALLER_VERSION",
+            "versao_app=$v",
+            "assinatura=$(if ('${{ secrets.WINDOWS_PFX_BASE64 }}' -ne '') { 'authenticode' } else { 'nao-assinado (secret WINDOWS_PFX_BASE64 ausente)' })"
+          ) | Out-File -Encoding utf8 dist-final\reports\build-report.txt
+          Get-Content dist-final\reports\build-report.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-windows-x64
+          path: |
+            dist-final/**
+          retention-days: 30
+          if-no-files-found: error
