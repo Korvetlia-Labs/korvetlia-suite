@@ -67,6 +67,7 @@ MODULES = [
     ("nav.training", "TREINAMENTOS"),
     ("nav.reports", "__reports__"),
     ("nav.io", "__io__"),
+    ("nav.licensing", "__licensing__"),
     ("nav.calculators", "__calculators__"),
     ("nav.settings", "__backup__"),
 ]
@@ -187,6 +188,8 @@ class KorvetliaApp(App):
             self._show_reports()
         elif entity == "__io__":
             self._show_io()
+        elif entity == "__licensing__":
+            self._show_licensing()
         else:
             self._show_entity(entity)
 
@@ -516,6 +519,141 @@ class KorvetliaApp(App):
         self.body.add_widget(Label(
             text="Faca backup ZIP antes de importar. Arquivos sao tratados como nao confiaveis.",
             size_hint_y=None, height=36))
+
+    def _show_licensing(self):
+        """Licenciamento offline: estado, .req da instalacao e importacao .lic.
+
+        Falhas aqui NUNCA bloqueiam banco, backup ou exportacao (secao 9).
+        """
+        import json
+        import os
+        from pathlib import Path
+
+        from app.infrastructure import licensing as lic_mod
+        from app.infrastructure.secure_storage import (
+            FileSecureStorage,
+            SecureStorageUnavailable,
+            get_default_storage,
+        )
+
+        data_dir = Path(self.db.path).parent
+        status = Label(text="", size_hint_y=None, height=110)
+
+        def storage_or_none():
+            try:
+                return get_default_storage()
+            except SecureStorageUnavailable:
+                if os.environ.get("KORVETLIA_ALLOW_INSECURE_DEV_STORAGE") == "1":
+                    return FileSecureStorage(data_dir, allow_insecure_dev=True)
+                return None
+
+        def identity_or_none():
+            storage = storage_or_none()
+            if storage is None:
+                return None, None
+            try:
+                ident = lic_mod.get_or_create_installation_identity(storage)
+                return ident, storage
+            except Exception:
+                return None, storage
+
+        def refresh():
+            ident, _storage = identity_or_none()
+            lic_path = data_dir / "license.lic"
+            lines = []
+            if ident:
+                lines.append(f"Instalacao: {ident['device_id']}")
+            else:
+                lines.append("Instalacao: armazenamento seguro indisponivel "
+                             "(ver docs/licensing/KEY_MANAGEMENT.md)")
+            if not lic_path.exists():
+                lines.append("Estado: SEM LICENCA — exporte a solicitacao (.req) "
+                             "e importe o arquivo .lic recebido do emissor.")
+            else:
+                try:
+                    lic = json.loads(lic_path.read_text(encoding="utf-8"))
+                    res = lic_mod.verify_license(
+                        lic, device_public_key=(ident or {}).get("public_key_b64", ""))
+                    lines.append(f"Estado: {res['status']} ({res.get('reason','')})")
+                    if lic.get("licensee_reference"):
+                        lines.append(f"Titular: {lic['licensee_reference']}")
+                    if lic.get("edition"):
+                        lines.append(f"Edicao: {lic['edition']} | Recursos: "
+                                     f"{', '.join(res.get('features') or [])}")
+                    if lic.get("issued_at"):
+                        lines.append(f"Emitida em: {lic['issued_at']}")
+                    if lic.get("maintenance_until"):
+                        lines.append(f"Manutencao ate: {lic['maintenance_until']} "
+                                     f"(uso: {'valida' if res.get('maintenance_valid') else 'vencida — uso continua liberado'})")
+                except Exception as e:
+                    lines.append(f"Estado: INVALIDA ({e})")
+            status.text = "\n".join(lines)
+
+        def export_req(_b):
+            from cryptography.hazmat.primitives.serialization import load_pem_private_key
+            ident, storage = identity_or_none()
+            if ident is None:
+                status.text = ("Sem armazenamento seguro: a identidade nao foi "
+                               "criada e NADA foi salvo em texto puro. Configure "
+                               "keyring/secret-tool ou (dev) "
+                               "KORVETLIA_ALLOW_INSECURE_DEV_STORAGE=1.")
+                status.color = self.theme["error"]
+                return
+            try:
+                pem = storage.get_secret(ident["account"])
+                priv = load_pem_private_key(pem.encode("utf-8"), password=None)
+                req = lic_mod.build_activation_request(
+                    device_public_key_b64=ident["public_key_b64"],
+                    device_id=ident["device_id"], app_version="0.1.0")
+                signed = lic_mod.sign_activation_request(req, priv)
+                dest = Path.home() / "korvetlia-activation.req"
+                dest.write_text(json.dumps(signed, indent=2, ensure_ascii=False),
+                                encoding="utf-8")
+                status.text = f"Solicitacao exportada: {dest}\nEnvie ao emissor para receber a .lic. Sua chave privada nunca sai da instalacao."
+                status.color = self.theme["success"]
+            except Exception as e:
+                status.text = str(e)
+                status.color = self.theme["error"]
+
+        lic_path_input = TextInput(
+            text=str(Path.home() / "korvetlia-license.lic"), multiline=False,
+            hint_text="Caminho do arquivo .lic recebido", size_hint_y=None, height=42)
+
+        def import_lic(_b):
+            src = Path(lic_path_input.text.strip())
+            if not src.exists():
+                status.text = f"Arquivo nao encontrado: {src}"
+                status.color = self.theme["error"]
+                return
+            try:
+                lic = json.loads(src.read_text(encoding="utf-8"))
+                ident, _s = identity_or_none()
+                res = lic_mod.verify_license(
+                    lic, device_public_key=(ident or {}).get("public_key_b64", ""))
+                if res["status"] in ("VALIDA", "MANUTENCAO_VENCIDA"):
+                    (data_dir / "license.lic").write_bytes(src.read_bytes())
+                    status.text = f"Licenca ativada ({res['status']}). Uso e dados liberados."
+                    status.color = self.theme["success"]
+                else:
+                    status.text = f"Nao ativada: {res['status']} — {res.get('reason','')}"
+                    status.color = self.theme["error"]
+                refresh()
+            except Exception as e:
+                status.text = str(e)
+                status.color = self.theme["error"]
+
+        b1 = Button(text="Exportar solicitação (.req)", size_hint_y=None, height=44)
+        b1.bind(on_press=export_req)
+        b2 = Button(text="Importar licença (.lic)", size_hint_y=None, height=44)
+        b2.bind(on_press=import_lic)
+        self.body.add_widget(status)
+        self.body.add_widget(b1)
+        self.body.add_widget(lic_path_input)
+        self.body.add_widget(b2)
+        self.body.add_widget(Label(
+            text="Sem licenca ativa o sistema continua acessivel (dados, backup e exportacao nao sao bloqueados).",
+            size_hint_y=None, height=40))
+        refresh()
 
     def _show_settings(self):
         status = Label(text="", size_hint_y=None, height=60)

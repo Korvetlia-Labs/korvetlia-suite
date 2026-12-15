@@ -9,7 +9,9 @@ package.name = suite
 package.domain = org.korvetlia
 source.dir = .
 version = 0.1.0
-requirements = python3==3.11.9,kivy==2.3.2,cryptography,openpyxl==3.1.5
+# Sem pins de python3/kivy: o p4a atual exige python3 == hostpython3
+# (ex.: 3.14.2) e suas receitas casam versoes entre si. Fixar 3.11.9 diverge.
+requirements = python3,kivy,cryptography,openpyxl==3.1.5
 orientation = portrait,landscape
 android.permissions =
 android.api = 34
