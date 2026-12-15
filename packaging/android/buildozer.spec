@@ -20,7 +20,8 @@ android.allow_backup = true
 icon.filename = icon.png
 # Preset do Kivy (usa a Activity padrao do python-for-android)
 android.intent_filters =
-p4a.branch =
+# Sem p4a.branch: o buildozer clona o branch padrao do python-for-android.
+# (p4a.branch vazio quebra o clone: "Remote branch not found".)
 # Assinatura de release: o CI injeta um keystore efemero de teste OU o
 # keystore de producao a partir de Secrets (android.keystore etc.).
 # Sem essas chaves, `buildozer android release` usa o keystore de debug

@@ -132,9 +132,14 @@ jobs:
         run: |
           $v = Get-Content version.txt
           New-Item -ItemType Directory -Force -Path dist-final\reports | Out-Null
-          Get-ChildItem dist-final -File | ForEach-Object {
-            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$h  $($_.Name)" } | Out-File -Encoding utf8 dist-final\SHA256SUMS.txt
+          # Lista primeiro, hasheia depois: hashear o proprio SHA256SUMS.txt
+          # enquanto Out-File escreve falha com "file being used".
+          $files = Get-ChildItem dist-final -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' }
+          $lines = foreach ($f in $files) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($f.Name)"
+          }
+          $lines | Out-File -Encoding utf8 dist-final\SHA256SUMS.txt
           @(
             "plataforma=windows runner=$env:RUNNER_OS/$env:RUNNER_ARCH imagem=$env:ImageOS",
             "python=$(python --version 2>&1) pyinstaller=$env:PYINSTALLER_VERSION",

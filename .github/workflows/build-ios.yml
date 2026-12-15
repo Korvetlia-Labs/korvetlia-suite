@@ -106,7 +106,17 @@ jobs:
           find .build/DerivedData -name "*.app" -maxdepth 6
       - name: Smoke no simulador (instala e abre)
         run: |
-          APP=$(find .build/DerivedData/Build/Products -name "${{ env.APP_TITLE }}.app" | head -1)
+          # O .app pode estar no DerivedData do projeto ou no padrao do Xcode
+          APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
+          if [ -z "$APP" ]; then
+            APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | head -1)
+          fi
+          if [ -z "$APP" ]; then
+            echo "Nenhum .app encontrado. Estrutura presente:"
+            find .build -maxdepth 4 2>/dev/null | head -40
+            find "$HOME/Library/Developer/Xcode/DerivedData" -maxdepth 4 -name "*.app" 2>/dev/null | head -10
+            exit 1
+          fi
           echo "APP=$APP"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           echo "BUNDLE_ID=$BUNDLE_ID"
@@ -166,7 +176,10 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           mkdir -p dist-final
-          SIM_APP=$(find .build/DerivedData/Build/Products -name "${{ env.APP_TITLE }}.app" | head -1)
+          SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | grep -i simulator | head -1)
+          if [ -z "$SIM_APP" ]; then
+            SIM_APP=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -name "${{ env.APP_TITLE }}.app" 2>/dev/null | head -1)
+          fi
           ditto -c -k --keepParent "$SIM_APP" \
             "dist-final/korvetlia-suite-${V}-ios-simulator-app.zip"
           cp .build/dist/*.ipa dist-final/ 2>/dev/null || cp dist/*.ipa dist-final/ 2>/dev/null || true
