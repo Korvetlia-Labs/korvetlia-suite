@@ -76,6 +76,10 @@ jobs:
           pip install -r requirements.txt ruff
           ruff check app scripts tests
           python -m pytest tests -q
+      - name: Ferramentas de build do host (autoconf/libtool p/ receitas p4a)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libtool autoconf automake
       - name: Instalar Buildozer (versão fixada)
         run: |
           # Python do SISTEMA (nao venv): o bootstrap do buildozer roda

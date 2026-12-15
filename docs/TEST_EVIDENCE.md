@@ -50,8 +50,17 @@ Total: **54 testes, 0 falhas, 0 ignorados** neste ambiente.
 | `scripts/issuer.py` issue/inspect/transfer com `--test-key` (subprocesso, teste) | emissão + ledger `issued`/`transferred`; inspeção confirma `key_id desconhecido` p/ chave efêmera (esperado) |
 
 Nenhum teste usa a chave privada real como fixture; o teste de
-correspondência dev↔pública só roda quando o arquivo existe localmente
-e é pulado no CI (arquivo fora do Git).
+correspondência dev↔pública só roda quando o arquivo externo existe
+localmente e é pulado no CI (arquivo fora do Git e do workspace).
+
+## Etapa final de segurança (mesma sessão)
+
+| Comando | Resultado real |
+|---|---|
+| Migração da chave dev (cmp + fingerprint + assinar/verificar com cópia externa + decrypt do backup `.enc`) | idêntica; fingerprint bate; `VALIDA`; round-trip do backup confere |
+| `.venv/bin/python -m pytest tests -q` | **86 passed** (80 + 6 adaptadores móveis com fakes) |
+| Ruff (E9,F) | limpo |
+| CI remoto @1e52f0d | CI ✓ · Linux ✓ · Windows ✓ · macOS ✓ · Android ✗ (receitas p4a: libtool — corrigido) · iOS em toolchain longa |
 Testes **não executados** (pendentes, não mascarados): builds móveis,
 editores proprietários de planilha, CI remoto (sem push autorizado),
 acessibilidade com usuários, volumes ≥10k registros.

@@ -11,7 +11,7 @@ source.dir = .
 version = 0.1.0
 # Sem pins de python3/kivy: o p4a atual exige python3 == hostpython3
 # (ex.: 3.14.2) e suas receitas casam versoes entre si. Fixar 3.11.9 diverge.
-requirements = python3,kivy,cryptography,openpyxl==3.1.5
+requirements = python3,kivy,cryptography,openpyxl==3.1.5,pyjnius
 orientation = portrait,landscape
 android.permissions =
 android.api = 34

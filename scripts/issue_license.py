@@ -2,6 +2,7 @@
 
 A chave privada NUNCA fica no repositorio. Informe via:
   --key-file <caminho_fora_do_repo>   ou   variavel KORVETLIA_LICENSE_PRIVATE_KEY_PEM
+  ou padrao externo: $KORVETLIA_DEV_KEY_PATH (~/.config/korvetlia/keys/dev_private.pem)
 
 Exemplo:
   python scripts/issue_license.py --licensee "Cliente Exemplo" \
@@ -44,6 +45,12 @@ def main():
     pem = os.environ.get("KORVETLIA_LICENSE_PRIVATE_KEY_PEM", "").encode()
     if args.key_file:
         pem = Path(args.key_file).read_bytes()
+    elif not pem:
+        default_path = Path(os.environ.get(
+            "KORVETLIA_DEV_KEY_PATH",
+            str(Path.home() / ".config" / "korvetlia" / "keys" / "dev_private.pem")))
+        if default_path.exists():
+            pem = default_path.read_bytes()
     if not pem:
         ap.error("Informe --key-file (fora do repo) ou KORVETLIA_LICENSE_PRIVATE_KEY_PEM.")
     lic = issue_license(

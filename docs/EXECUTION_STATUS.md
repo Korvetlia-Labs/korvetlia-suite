@@ -4,6 +4,27 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
+## Etapa final de segurança do licenciamento (2026-12-15, continuação)
+
+- **Chave de desenvolvedor migrada para fora do workspace**:
+  `~/.config/korvetlia/keys/dev_private.pem` (700/600), fingerprint
+  `a2f6b1e3…d39a` e `key_id dev-a2f6b1e31a441905` idênticos, assinatura
+  com a cópia externa `VALIDA`, suíte verde antes de remover a cópia do
+  workspace. Backup criptografado AES-256 ao lado (round-trip conferido;
+  frase-passe para o gerenciador do proprietário — ver preservação).
+- **Android Keystore**: envelope AES-GCM (chave no Keystore via Pyjnius,
+  ciphertext no filesDir). **iOS Keychain**: item `genp`
+  `WhenUnlockedThisDeviceOnly` via ctypes/SecItem. Lógica testada com
+  fakes; exercício em aparelho/emulador com a tela aberta não automatizado
+  (limitação documentada em `docs/licensing/ANDROID_KEYSTORE.md` /
+  `IOS_KEYCHAIN.md` / `PLATFORM_STORAGE_MATRIX.md`).
+- Desktop: sem backend seguro ⇒ erro explícito (nunca texto puro);
+  dev-file somente com opt-in. Testes: **86 passed**, ruff limpo.
+- CI: Linux/Windows/macOS verdes repetidos; Android em iteração
+  (deps do host p4a/libtool) e iOS com toolchain longa em execução —
+  estados finais conferidos no Actions a cada push. Chave de produção
+  **não gerada** (aguarda autorização expressa).
+
 ## Licenciamento comercial Ed25519 (sessão dedicada, 2026-12-15)
 
 - **Chave de desenvolvedor preservada e comprovada**: privada em

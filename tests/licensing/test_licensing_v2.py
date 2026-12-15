@@ -64,9 +64,12 @@ def test_dev_public_key_preserved():
 
 
 def test_dev_key_correspondence_when_present_locally():
-    pem_path = ROOT / "licensing" / "keys" / "dev_private.pem"
+    import os
+    pem_path = Path(os.environ.get(
+        "KORVETLIA_DEV_KEY_PATH",
+        str(Path.home() / ".config" / "korvetlia" / "keys" / "dev_private.pem")))
     if not pem_path.exists():
-        pytest.skip("chave dev ausente neste ambiente (esperado no CI)")
+        pytest.skip("chave dev externa ausente neste ambiente (esperado no CI)")
     from cryptography.hazmat.primitives.serialization import load_pem_private_key
     priv = load_pem_private_key(pem_path.read_bytes(), password=None)
     derived = base64.b64encode(

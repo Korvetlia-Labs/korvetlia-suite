@@ -31,6 +31,11 @@ apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 - [ ] (R44) Validar planilha em Excel/Sheets/ONLYOFFICE/WPS quando disponíveis.
 - [ ] (R11) Exercitar migração v1→v2 de schema com banco populado.
 
+## Validação em aparelho (licenciamento móvel)
+- [ ] Exercitar Android Keystore real (abrir Licenciamento no emulador/aparelho e gerar `.req`).
+- [ ] Exercitar iOS Keychain real (simulador/aparelho via SecItem).
+- [ ] Mover `BACKUP_PASSPHRASE.txt` (~/.config/korvetlia/keys/) para o gerenciador de senhas do proprietário e apagar o arquivo local.
+
 ## P3 — Distribuição e publicação
 - [ ] (R67–R70) Builds Windows/macOS/Android/iOS: runners, certificados,
       notarização, testes em dispositivo; matriz de compatibilidade real.

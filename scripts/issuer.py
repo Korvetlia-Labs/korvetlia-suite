@@ -63,6 +63,13 @@ def _load_signing_key(args):
     pem = os.environ.get("KORVETLIA_ISSUER_KEY_PEM", "").encode()
     if getattr(args, "key_file", ""):
         pem = Path(args.key_file).read_bytes()
+    elif not pem:
+        # Padrao externo protegido (chave de desenvolvedor fora do workspace).
+        default_path = Path(os.environ.get(
+            "KORVETLIA_DEV_KEY_PATH",
+            str(Path.home() / ".config" / "korvetlia" / "keys" / "dev_private.pem")))
+        if default_path.exists():
+            pem = default_path.read_bytes()
     if not pem:
         raise SystemExit(
             "Informe --key-file (fora do repo) ou KORVETLIA_ISSUER_KEY_PEM, "

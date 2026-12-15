@@ -4,7 +4,7 @@
 
 | Identidade | Papel | Onde vive a privada | Onde vive a pública |
 |---|---|---|---|
-| **Desenvolvedor** (existente) | Dev/autorização interna do proprietário | `licensing/keys/dev_private.pem` (600, fora do Git) | Embutida no app + registro `dev-a2f6b1e31a441905` |
+| **Desenvolvedor** (existente) | Dev/autorização interna do proprietário | `~/.config/korvetlia/keys/dev_private.pem` (700/600, fora do workspace e do Git; backup `.enc` AES-256) | Embutida no app + registro `dev-a2f6b1e31a441905` |
 | **Emissora de produção** | Assinar licenças comerciais | **Fora do repo/GitHub** (cofre do emissor) — **ainda não gerada** | Registro `TRUSTED_KEYS` ao entrar em operação |
 | **Instalação do cliente** | Vincular licença ao dispositivo | Armazenamento seguro do aparelho | Dentro do payload da licença (e do `.req`) |
 | **Teste** | Testes automatizados | Memória (efêmera) | Registro em runtime nos testes |
