@@ -65,7 +65,7 @@ localmente e é pulado no CI (arquivo fora do Git e do workspace).
 
 | Verificação | Resultado real |
 |---|---|
-| `gh auth status` | token de `XjonathandebritoX` inválido (conta suspensa) |
+| `gh auth status` | token de `Korvetlia-Labs` inválido (conta suspensa) |
 | `gh repo view` (temp suite e org) | HTTP 403 “Your account was suspended” |
 | `git ls-remote origin` | `remote: Your account is suspended` (403) |
 | Estado local | `main @ 8bba217` íntegro, árvore limpa, suíte local 90 passed (pré-bloqueio) |

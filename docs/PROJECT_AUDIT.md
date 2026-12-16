@@ -4,9 +4,9 @@
 
 - Workspace OpenCode: `Projetos/Korvetlia/` (pasta-mãe, **sem** Git próprio — correto).
 - `korvetlia-suite/`: pasta **vazia**, sem `.git` local. Remoto
-  `Korvetlia-Suite/korvetlia-suite` existe e é **PRIVATE** (vazio).
+  `Korvetlia-Labs/korvetlia-suite` existe e é **PRIVATE** (vazio).
 - `korvetlia-website/`: pasta **vazia**, sem `.git` local. Remoto
-  `Korvetlia-Suite/korvetlia-website` existe e é **PUBLIC** (vazio).
+  `Korvetlia-Labs/korvetlia-suite-website` existe e é **PUBLIC** (vazio).
   **Não tocado** nesta fase (site somente após o Gate + aprovação).
 - Logos oficiais encontrados em `~/Documentos/Korvetlia Suite/`
   (`logo com tipografia.png`, `logo sem tipografia.png` + variantes `CP_*`).

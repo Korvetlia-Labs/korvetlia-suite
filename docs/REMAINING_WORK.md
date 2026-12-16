@@ -4,7 +4,7 @@ Priorizado (P0 integridade/segurança → P3 distribuição). Nada abaixo é
 apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 
 ## P0 — Conta GitHub suspensa + billing (ação do proprietário)
-- [ ] Restabelecer a conta `XjonathandebritoX` junto ao Suporte do GitHub
+- [ ] Restabelecer a conta `Korvetlia-Labs` junto ao Suporte do GitHub
       (suspensão em 2026-12-15; API/git 403 em ambos os remotes) e
       reautenticar o `gh`. Depois: conferir remotes, retomar CI (Android
       @8bba217 interrompido) e só então avaliar o billing da organização.

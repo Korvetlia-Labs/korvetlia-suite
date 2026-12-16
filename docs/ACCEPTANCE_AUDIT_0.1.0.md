@@ -1,6 +1,6 @@
 # Auditoria de Aceite da Versão 0.1.0 — Korvetlia Suite (2026-12-15)
 
-Base auditada: repositório privado `Korvetlia-Suite/korvetlia-suite`, branch
+Base auditada: repositório privado `Korvetlia-Labs/korvetlia-suite`, branch
 `main`, commit `5a2592d` (87 arquivos). Método: leitura integral dos docs,
 reexecução da suíte, sondas executáveis (schema, planilha, segurança, UI,
 REST, backup) e confronto requisito a requisito (`ACCEPTANCE_MATRIX.md`).

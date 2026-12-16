@@ -3,7 +3,7 @@
 Última atualização: 2026-12-15 (temporário GitHub pessoal + CI retomado) ·
 
 > **Remote temporário:** devido ao billing da organização, `origin` da
-> suite aponta para `XjonathandebritoX/korvetlia-suite` (privado;
+> suite aponta para `Korvetlia-Labs/korvetlia-suite` (privado;
 > histórico completo publicado e conferido). Website temporário existe
 > vazio e intocado. Retorno à org somente com autorização expressa.
 
@@ -13,7 +13,7 @@ do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
 ## ⛔ Bloqueio externo crítico — conta GitHub suspensa (2026-12-15)
 
-- A conta pessoal `XjonathandebritoX` (remoto temporário) foi **suspensa
+- A conta pessoal `Korvetlia-Labs` (remoto temporário) foi **suspensa
   pelo GitHub**: API e transporte git retornam `HTTP 403 — Your account
   was suspended` também para o repositório da organização (a identidade
   autenticada é a conta suspensa).
@@ -232,5 +232,5 @@ do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 ## Estado do código
 
 Commit inicial da suite em `main` (push para o repositório **privado**
-`Korvetlia-Suite/korvetlia-suite`). Nenhum segredo/chave/licença emitida,
+`Korvetlia-Labs/korvetlia-suite`). Nenhum segredo/chave/licença emitida,
 banco local ou `.venv` versionados (`.gitignore` conferido).

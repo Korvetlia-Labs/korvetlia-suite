@@ -16,10 +16,10 @@ de workflow nem de código — é a conta que administra o repositório.
 Devido ao esgotamento da franquia da organização, o desenvolvimento
 passou temporariamente para a conta pessoal do proprietário:
 
-- Suite (privado): `XjonathandebritoX/korvetlia-suite` — **remote `origin`
+- Suite (privado): `Korvetlia-Labs/korvetlia-suite` — **remote `origin`
   local atualizado**; histórico completo publicado (30 commits, HEAD
   conferido). É o destino de pushes enquanto durar o adendo.
-- Website: `XjonathandebritoX/korvetlia-website` (criado vazio; **sem
+- Website: `Korvetlia-Labs/korvetlia-suite-website` (criado vazio; **sem
   desenvolvimento** até o Gate — não tocar).
 
 Retorno à organização somente com autorização expressa (preservar

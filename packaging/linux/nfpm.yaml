@@ -11,7 +11,7 @@ description: |
   com planilha universal ODS/XLSX. Sem telemetria, sem nuvem obrigatoria.
 vendor: Korvetlia Suite
 license: Proprietary
-homepage: https://github.com/Korvetlia-Suite/korvetlia-suite
+homepage: https://github.com/Korvetlia-Labs/korvetlia-suite
 contents:
   - src: ./dist/KorvetliaSuite/
     dst: /opt/korvetlia-suite
