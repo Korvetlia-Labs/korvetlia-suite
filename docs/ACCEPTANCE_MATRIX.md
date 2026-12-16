@@ -135,9 +135,9 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | R65 | CI: lint/testes/contratos/schema-drift/planilha/SBOM/checksums | CI/CD | Runs remotos verdes repetidos (`ci.yml` success em pushes recentes); SHAs fixados; SBOM no job Linux | IT |
 | R66 | Linux desktop x86_64 + AArch64: build + inicialização reais | Plataformas | Runs verdes nas duas archs (matriz nativa; DEB/RPM/AppImage + smoke) | IT |
 | R67 | Windows x86_64 validado; Windows ARM64 nativo | Plataformas | x64: EXE/portátil/Inno verdes. ARM64: no runner nativo, vcpkg compilou SDL2/GLEW, GStreamer 1.28 ARM64 oficial instalado, wheel `Kivy-2.3.2-cp312-win_arm64` gerado e testes executados (87 passed/2 skipped/1 falha POSIX corrigida, run 49895839790); empacotamento final pendente por billing do Actions (externo). Ver `docs/developer/WINDOWS_ARM64.md` | IP |
-| R68 | macOS arm64 + x86_64 (+Universal2); assinatura/notarização | Plataformas | .app/DMG verdes nas duas archs e merge lipo Universal2 verificado; assinatura segue gated por Secrets | IT |
+| R68 | macOS arm64 + x86_64 (+Universal2); assinatura/notarização | Plataformas | .app/DMG verdes nas duas archs e merge lipo Universal2 verificado; assinatura/notarização gated por Secrets (não testada) | ITI |
 | R69 | Android (APK/AAB) | Plataformas | Build verde no run 49859899020 @b4ce6c9: APK debug + AAB release; badging+ABIs nativas (arm64-v8a+x86_64) verificadas; smoke no emulador success; artefato 96,9 MB | IT |
-| R70 | iOS (IPA) | Plataformas | Run 49846231955 @5117c5a verde: toolchain+projeto Xcode+build simulador+smoke+IPA unsigned (37,96 MB); assinatura gated por Secrets (por desenho) | IT |
+| R70 | iOS (IPA) | Plataformas | Run 49846231955 @5117c5a verde: toolchain+projeto Xcode+build simulador+smoke+IPA unsigned (37,96 MB); IPA assinado para distribuição não testado (gated por Secrets) | ITI |
 
 ## Resumo quantitativo
 
