@@ -120,13 +120,21 @@ jobs:
           # do PyInstaller importam o Kivy e travam sem display (sessao 0).
           $env:SDL_VIDEODRIVER = "dummy"
           $env:KIVY_GL_BACKEND = "mock"
+          # No ARM64 os plugins oficiais do GStreamer usam "gst*.dll"; o hook
+          # adicional coleta esse layout (ver packaging/pyinstaller_hooks_arm64).
+          $extra = @()
+          if ('${{ matrix.arch_tag }}' -eq 'arm64') {
+            $extra = @('--additional-hooks-dir', 'packaging/pyinstaller_hooks_arm64')
+          }
           python -m PyInstaller --noconfirm --clean --onedir `
             --name KorvetliaSuite `
             --paths . `
             --add-data "app/i18n;app/i18n" `
             --add-data "app/catalogs;app/catalogs" `
             --add-data "packaging/icon.png;packaging" `
+            @extra `
             packaging/main.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller falhou: $LASTEXITCODE" }
       - name: Smoke test do executável
         shell: pwsh
         run: |
