@@ -86,8 +86,17 @@ if (-not (Test-Path (Join-Path $gstRoot "bin\gst-inspect-1.0.exe"))) {
 if (-not (Test-Path (Join-Path $gstRoot "bin\gst-inspect-1.0.exe"))) {
     Fail "GStreamer ARM64 nao encontrado em $gstRoot apos a instalacao"
 }
-$gstPluginDir = Join-Path $gstRoot "lib\gstreamer-1.0"
-if (-not (Test-Path $gstPluginDir)) { Fail "plugins do GStreamer ausentes em $gstPluginDir" }
+$gstPluginSrc = Join-Path $gstRoot "lib\gstreamer-1.0"
+if (-not (Test-Path $gstPluginSrc)) { Fail "plugins do GStreamer ausentes em $gstPluginSrc" }
+# O hook do Kivy faz glob de libgst* e passa TUDO como binario ao PyInstaller;
+# um .pdb/.lib no diretorio quebraria o pefile ("DOS Header magic not found").
+# Curamos um diretorio somente com as DLLs de plugin.
+$gstPluginDir = Join-Path $root "gst-plugins"
+New-Item -ItemType Directory -Force -Path $gstPluginDir | Out-Null
+Get-ChildItem -Path $gstPluginSrc -Filter "libgst*.dll" | Copy-Item -Destination $gstPluginDir -Force
+$pluginCount = (Get-ChildItem -Path $gstPluginDir -Filter "*.dll").Count
+if ($pluginCount -eq 0) { Fail "nenhum plugin libgst*.dll copiado de $gstPluginSrc" }
+Write-Host "Plugins GStreamer curados: $pluginCount DLLs em $gstPluginDir"
 
 # ---------------------------------------------------------------------------
 Step "pkg-config (pkgconf)"

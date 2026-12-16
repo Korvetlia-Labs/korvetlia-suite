@@ -90,20 +90,29 @@ jobs:
           # Kivy nao publica wheels win_arm64: compila do sdist com SDL2 via
           # vcpkg e GStreamer MSVC ARM64 oficial (ver setup_arm64.ps1).
           ./packaging/windows/setup_arm64.ps1
+          if ($LASTEXITCODE -ne 0) { throw "setup ARM64 falhou: $LASTEXITCODE" }
           pip install "pyinstaller==$env:PYINSTALLER_VERSION" ruff
+          if ($LASTEXITCODE -ne 0) { throw "instalacao de pyinstaller/ruff falhou" }
           # Demais dependencias do app sem o Kivy (ja instalado pelo script).
           Get-Content requirements.txt |
             Where-Object { $_ -notmatch '^\s*kivy==' } |
             Set-Content "$env:RUNNER_TEMP\requirements-arm64.txt"
           pip install -r "$env:RUNNER_TEMP\requirements-arm64.txt"
+          if ($LASTEXITCODE -ne 0) { throw "instalacao das dependencias do app falhou" }
       - name: Lint + testes + smoke (sem janela)
         shell: pwsh
         run: |
+          # pwsh nao para em exit code de comando nativo: cada etapa checa.
           ruff check app scripts tests
+          if ($LASTEXITCODE -ne 0) { throw "ruff falhou: $LASTEXITCODE" }
           python scripts/generate_schema.py
+          if ($LASTEXITCODE -ne 0) { throw "generate_schema falhou: $LASTEXITCODE" }
           git diff --exit-code -- schema
+          if ($LASTEXITCODE -ne 0) { throw "schema drift detectado" }
           python -m pytest tests -q
+          if ($LASTEXITCODE -ne 0) { throw "pytest falhou: $LASTEXITCODE" }
           python -m app.main --check
+          if ($LASTEXITCODE -ne 0) { throw "app check falhou: $LASTEXITCODE" }
       - name: Build PyInstaller (onedir)
         shell: pwsh
         run: |

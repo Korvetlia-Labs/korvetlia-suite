@@ -241,7 +241,11 @@ def test_file_storage_refuses_without_optin(tmp_path, monkeypatch):
     storage.set_secret("conta", "valor")
     assert storage.get_secret("conta") == "valor"
     import os
-    assert os.stat(tmp_path / ".secret-conta").st_mode & 0o777 == 0o600
+    # No Windows o chmod so altera o atributo read-only; st_mode continua 0666.
+    # FileSecureStorage eh DEV-ONLY e a protecao real vem dos adaptadores de
+    # armazenamento seguro do sistema (DPAPI/Credential Locker/Keychain).
+    if os.name == "posix":
+        assert os.stat(tmp_path / ".secret-conta").st_mode & 0o777 == 0o600
 
 
 # --- emissor administrativo (subprocesso, chave efemera) ---
