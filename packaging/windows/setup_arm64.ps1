@@ -58,8 +58,15 @@ if (-not (Test-Path $gstDl)) {
     curl.exe -L --retry 3 --fail -o $gstDl "$gstBase/$gstExeName"
     if ($LASTEXITCODE -ne 0) { Fail "download do GStreamer falhou" }
 }
-$shaText = (Invoke-WebRequest -Uri "$gstBase/$gstExeName.sha256sum" -UseBasicParsing).Content
-$expected = ($shaText -split '\s+')[0].Trim().ToLower()
+$shaResponse = Invoke-WebRequest -Uri "$gstBase/$gstExeName.sha256sum" -UseBasicParsing
+# PS 5.1 pode devolver Content como byte[]; decodifica antes de parsear.
+$shaText = if ($shaResponse.Content -is [byte[]]) {
+    [System.Text.Encoding]::ASCII.GetString($shaResponse.Content)
+} else {
+    [string]$shaResponse.Content
+}
+$expected = ([regex]::Match($shaText, '[0-9a-fA-F]{64}')).Value.ToLower()
+if (-not $expected) { Fail "sha256sum do GStreamer ilegivel: $shaText" }
 $actual = (Get-FileHash $gstDl -Algorithm SHA256).Hash.ToLower()
 if ($expected -ne $actual) { Fail "SHA256 do GStreamer nao confere (esperado $expected, obtido $actual)" }
 Write-Host "SHA256 OK: $actual"
