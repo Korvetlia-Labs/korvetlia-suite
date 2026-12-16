@@ -61,6 +61,15 @@ localmente e é pulado no CI (arquivo fora do Git e do workspace).
 | Execução real do script de recuperação nesta sessão | `ABORTADO: terminal interativo necessario` — frase-passe e backup intactos (esperado: agente sem TTY) |
 | Últimos runs @32839ce | falham com anotação de billing (0 steps) — bloqueio externo, não de código |
 
+## Suspensão da conta GitHub (2026-12-15, fim da sessão)
+
+| Verificação | Resultado real |
+|---|---|
+| `gh auth status` | token de `XjonathandebritoX` inválido (conta suspensa) |
+| `gh repo view` (temp suite e org) | HTTP 403 “Your account was suspended” |
+| `git ls-remote origin` | `remote: Your account is suspended` (403) |
+| Estado local | `main @ 8bba217` íntegro, árvore limpa, suíte local 90 passed (pré-bloqueio) |
+
 ## Continuidade final — verificações complementares (2026-12-15)
 
 | Evidência | Resultado real |

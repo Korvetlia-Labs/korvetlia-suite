@@ -11,6 +11,23 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
+## ⛔ Bloqueio externo crítico — conta GitHub suspensa (2026-12-15)
+
+- A conta pessoal `XjonathandebritoX` (remoto temporário) foi **suspensa
+  pelo GitHub**: API e transporte git retornam `HTTP 403 — Your account
+  was suspended` também para o repositório da organização (a identidade
+  autenticada é a conta suspensa).
+- Estado local íntegro: `main @ 8bba217` (temporário recebeu até esse
+  commit), árvore limpa, 90 testes verdes. **Pushes/pulls impossíveis**
+  até a conta ser restabelecida.
+- Ação do proprietário: verificar o e-mail da conta e tratar com o
+  **Suporte do GitHub** (support.github.com). Após o restabelecimento:
+  reautenticar o `gh`, conferir os dois remotes e retomar o CI
+  (o run Android @8bba217 foi interrompido pela suspensão; artefatos
+  podem não existir).
+- Evidências do CI antes do bloqueio estão em `TEST_EVIDENCE.md`
+  (verdes: CI, Linux x2 archs, Windows x64, macOS x2+Universal2, iOS).
+
 ## Continuidade final (2026-12-15, última sessão)
 
 - **Backup da chave dev**: formato v2 autenticado (AES-256-GCM) implementado
