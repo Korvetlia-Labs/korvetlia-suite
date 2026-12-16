@@ -73,8 +73,14 @@ Write-Host "SHA256 OK: $actual"
 
 $gstRoot = "C:\gstreamer"
 if (-not (Test-Path (Join-Path $gstRoot "bin\gst-inspect-1.0.exe"))) {
-    # NSIS: /S silencioso; /D precisa ser o ultimo argumento e sem aspas.
-    $p = Start-Process -FilePath $gstDl -ArgumentList "/S", "/D=$gstRoot" -Wait -PassThru
+    # Instalador oficial do GStreamer = Inno Setup (verificado: PE32 x86,
+    # "Inno Setup Setup Data 6.7.0"). /S nao e valido no Inno; usar
+    # /VERYSILENT e /DIR (com aspas para o path).
+    $innoArgs = @(
+        "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+        "/DIR=`"$gstRoot`""
+    )
+    $p = Start-Process -FilePath $gstDl -ArgumentList $innoArgs -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "instalador do GStreamer retornou $($p.ExitCode)" }
 }
 if (-not (Test-Path (Join-Path $gstRoot "bin\gst-inspect-1.0.exe"))) {

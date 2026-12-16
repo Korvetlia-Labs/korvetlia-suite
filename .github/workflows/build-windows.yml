@@ -51,7 +51,7 @@ jobs:
           - arch_tag: arm64
             runner: windows-11-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_PFX_BASE64 != '' }}
     steps:
@@ -60,6 +60,14 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
+      - name: Cache de dependências ARM64 (vcpkg + GStreamer)
+        if: matrix.arch_tag == 'arm64'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            C:\vcpkg\installed
+            C:\gstreamer
+          key: win-arm64-deps-${{ hashFiles('packaging/windows/setup_arm64.ps1') }}
       - name: Versão do app (pyproject)
         id: ver
         shell: python

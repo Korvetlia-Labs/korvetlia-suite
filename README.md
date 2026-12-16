@@ -63,3 +63,4 @@ simuladas · histórico preservado (arquivamento lógico, snapshots, auditoria).
 
 Será construído **somente após** o Gate de conclusão do software (seção 26 da especificação),
 no repositório público irmão `Korvetlia-Labs/korvetlia-suite-website`. Não iniciar antes da aprovação.
+
