@@ -61,6 +61,8 @@ simuladas · histórico preservado (arquivamento lógico, snapshots, auditoria).
 
 ## Site institucional
 
-Será construído **somente após** o Gate de conclusão do software (seção 26 da especificação),
-no repositório público irmão `Korvetlia-Labs/korvetlia-suite-website`. Não iniciar antes da aprovação.
+Publicado no repositório público irmão `Korvetlia-Labs/korvetlia-suite-website`
+(presença institucional em tons de cinza oficiais; sem downloads públicos, sem
+telemetria). O Gate de conclusão do software (seção 26 da especificação) continua
+sendo o marco para releases e distribuição; o site não publica código do Suite.
 

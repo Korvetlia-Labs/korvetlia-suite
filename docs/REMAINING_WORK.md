@@ -10,9 +10,15 @@ apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
       `TEST_EVIDENCE.md`): CI 49859898822, Linux 49846231809, Windows x64
       (job do run 49846231998), macOS 49846231933, Android 49859899020,
       iOS 49846231955.
-- [ ] Windows ARM64 continua bloqueado por ausência de wheel
-      `kivy_deps.gstreamer_dev` para win_arm64 (Kivy upstream) — não
-      declarado como plataforma suportada. Reavaliar em versões futuras do Kivy.
+- [ ] **Billing do Actions recorrente**: em 2026-12-16 os jobs do repo
+      privado voltaram a ser recusados ("recent account payments have
+      failed or your spending limit needs to be increased"). Ação do
+      proprietário; nada é gasto ou contornado pelo projeto.
+- [ ] Windows ARM64: cadeia nativa comprovada (Kivy wheel win_arm64 +
+      GStreamer 1.28 ARM64 + SDL2 vcpkg; testes executados), mas o
+      empacotamento final (PyInstaller/smoke/ZIP/Inno) ficou pendente pelo
+      billing. Ver `docs/developer/WINDOWS_ARM64.md` para critérios de
+      liberação. Não declarado suportado.
 
 ## P0 — Integridade e segurança
 - [ ] (R58/R63) Gerar **chave de produção** Ed25519 **fora do repositório**

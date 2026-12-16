@@ -11,18 +11,30 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
-## ✅ Bloqueio externo resolvido (2026-12-16)
+## Billing do Actions (recorrente, 2026-12-16)
 
-Conta restabelecida pelo Suporte do GitHub; billing da organização
-desbloqueado; `gh auth status` válido para `Korvetlia-Labs`. CI remoto
-retomado e verde em todos os builds individuais (ver run IDs em
-`TEST_EVIDENCE.md`, seção "Sessão final de validação multiplataforma"):
-CI 49859898822, Linux 49846231809, Windows x64 (job do run 49846231998),
-macOS 49846231933, Android 49859899020, iOS 49846231955.
+Conta restabelecida pelo Suporte do GitHub e CI já verde em todos os builds
+individuais (CI 49859898822, Linux 49846231809, Windows x64 no run
+49846231998, macOS 49846231933, Android 49859899020, iOS 49846231955).
+Porém, ao final de 2026-12-16 o GitHub voltou a recusar jobs no repositório
+privado: "recent account payments have failed or your spending limit needs
+to be increased". É ação do proprietário (billing/limite), não de código.
+O site público continua publicando (minutos públicos gratuitos).
 
-Permanece como bloqueio documentado (não de código): Windows ARM64 por
-ausência de wheel `kivy_deps.gstreamer_dev` para win_arm64 (Kivy
-upstream) — não declarado como plataforma suportada.
+## Windows ARM64 (investigação, 2026-12-16)
+
+Viabilidade comprovada no runner nativo `windows-11-arm`: SDL2/GLEW via
+vcpkg, GStreamer 1.28 ARM64 oficial, wheel `Kivy-2.3.2-cp312-win_arm64`
+gerado e testes executados. Falta validar o empacotamento final
+(PyInstaller/smoke/ZIP/Inno), bloqueado pelo billing. Detalhes e
+critérios em `docs/developer/WINDOWS_ARM64.md`. **Não é plataforma
+declarada suportada.**
+
+## Website (Korvetlia-Labs/korvetlia-suite-website)
+
+Site institucional estático publicado (identidade cinza oficial, sem
+telemetria/cookies). O Suite permanece privado; o site não expõe código,
+modelos internos, credenciais ou downloads inexistentes.
 
 ## Continuidade final (2026-12-15, última sessão)
 

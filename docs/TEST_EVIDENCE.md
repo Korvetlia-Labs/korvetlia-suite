@@ -140,3 +140,22 @@ Windows ARM64 permanece bloqueado por ausência de wheel
 `kivy_deps.gstreamer_dev~=0.3.3` para win_arm64 (Kivy upstream); não
 declarado como plataforma suportada. Nenhum segredo/chave/licença emitida;
 nenhuma release/tag criada; website intocado (Gate pendente).
+
+## Windows ARM64 — investigação nativa (2026-12-16)
+
+Ambiente real: runner `windows-11-arm` (Windows 11, VS 2022 Enterprise com
+ferramentas MSVC ARM64, Python 3.12 ARM64).
+
+| Evidência | Resultado real |
+|---|---|
+| Upstream Kivy | 2.3.2 sem wheel `win_arm64`; `kivy_deps.*` somente `win_amd64` (PyPI JSON) |
+| GStreamer ARM64 | Instalador MSVC ARM64 oficial 1.28.0 (SHA256 `99c41b2a…1b9357` verificado); `.pc` presente |
+| SDL2/GLEW ARM64 | Compilados para `arm64-windows` via vcpkg (SDL2, SDL2_ttf, SDL2_image, SDL2_mixer, GLEW, pkgconf) |
+| Kivy ARM64 | `Kivy-2.3.2-cp312-cp312-win_arm64.whl` gerado do sdist oficial e instalado; `kivy 2.3.2 python ARM64` |
+| Testes no ARM64 | `87 passed, 2 skipped, 1 failed` no run 49895839790 — a falha era o assert de modo POSIX 0600; teste corrigido |
+| PyInstaller | Falhou no glob de plugins `gst*.dll` (pefile em arquivo não-PE); hook adicional criado |
+| Bloqueio atual | Billing do Actions no repositório privado: "recent account payments have failed or your spending limit needs to be increased" — jobs novos não iniciam |
+
+O estado acima **não** declara Windows ARM64 suportado: falta validar
+PyInstaller, smoke do executável, ZIP portátil e instalador Inno ARM64
+quando o billing for restabelecido pelo proprietário.
