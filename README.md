@@ -1,6 +1,8 @@
 # Korvetlia Suite
 
-![Korvetlia Suite](assets/brand/original/CP_logo-com-tipografia.png)
+<p align="center">
+  <img src="assets/brand/original/CP_logo-com-tipografia.png" alt="Korvetlia Suite — logotipo oficial" width="360">
+</p>
 
 **Ecossistema empresarial proprietário**: planilha universal (ODS/XLSX) + aplicativo
 Python/Kivy multiplataforma com CRM, ERP, calculadoras, dashboards, templates e kits
