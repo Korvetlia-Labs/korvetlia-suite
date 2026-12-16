@@ -186,6 +186,31 @@ jobs:
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
+      - name: Checksums + relatório
+        working-directory: .build/app-src
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p dist-final
+          cp bin/*.apk bin/*.aab dist-final/
+          (cd dist-final && sha256sum * > SHA256SUMS.txt)
+          {
+            echo "plataforma=android runner=ubuntu-24.04"
+            echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=gerenciado-pelo-buildozer"
+            pip freeze | grep -iE "^(buildozer|python-for-android|kivy|cython)==" || true
+            echo "versao_app=$V keystore=${{ steps.keystore.outputs.modo }}"
+            echo "arquiteturas=arm64-v8a,x86_64"
+          } > dist-final/build-report.txt
+          cat dist-final/build-report.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korvetlia-suite-${{ steps.ver.outputs.version }}-android
+          path: |
+            .build/app-src/dist-final/*.apk
+            .build/app-src/dist-final/*.aab
+            .build/app-src/dist-final/SHA256SUMS.txt
+            .build/app-src/dist-final/build-report.txt
+          retention-days: 14
+          if-no-files-found: error
       - name: Liberar disco para o emulador (artefatos ja construidos)
         run: |
           # As arvores de receita/build consomem >10GB; o APK/AAB ja estao
@@ -213,30 +238,3 @@ jobs:
               exit 1
             fi
             adb shell dumpsys activity activities | grep -i korvetlia | head -5 || true
-      - name: Checksums + relatório
-        if: ${{ !cancelled() }}
-        working-directory: .build/app-src
-        run: |
-          V="${{ steps.ver.outputs.version }}"
-          mkdir -p dist-final
-          cp bin/*.apk bin/*.aab dist-final/
-          (cd dist-final && sha256sum * > SHA256SUMS.txt)
-          {
-            echo "plataforma=android runner=ubuntu-24.04"
-            echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=gerenciado-pelo-buildozer"
-            pip freeze | grep -iE "^(buildozer|python-for-android|kivy|cython)==" || true
-            echo "versao_app=$V keystore=${{ steps.keystore.outputs.modo }}"
-            echo "arquiteturas=arm64-v8a,x86_64"
-          } > dist-final/build-report.txt
-          cat dist-final/build-report.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ !cancelled() }}
-        with:
-          name: korvetlia-suite-${{ steps.ver.outputs.version }}-android
-          path: |
-            .build/app-src/dist-final/*.apk
-            .build/app-src/dist-final/*.aab
-            .build/app-src/dist-final/SHA256SUMS.txt
-            .build/app-src/dist-final/build-report.txt
-          retention-days: 14
-          if-no-files-found: error
