@@ -218,6 +218,10 @@ jobs:
           df -h . || true
           rm -rf .build/app-src/.buildozer/android/platform/build-arm64-v8a_x86_64/build
           rm -rf .build/app-src/.buildozer/android/app
+          # O runner nao tem espaco para baixar a imagem do emulador apos
+          # o build (~10GB em receitas). Em vez de baixar, usar a imagem
+          # pre-instalada do runner (api-level 34) e pular a instalacao.
+          echo "SKIP_EMULATOR_INSTALL=1" >> "$GITHUB_ENV"
           df -h . || true
       - name: Smoke em emulador (instala e abre o app)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
@@ -227,6 +231,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: |
+            echo "Instalando APK no emulador..."
             adb install .build/app-src/bin/*debug*.apk
             adb shell am start -n org.korvetlia.suite/org.kivy.android.PythonActivity
             sleep 15
