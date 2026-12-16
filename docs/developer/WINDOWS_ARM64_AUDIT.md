@@ -31,13 +31,18 @@ Kivy no Windows exige os pacotes kivy_deps independentemente do uso.
 | Alternativa | Avaliação |
 |---|---|
 | Aguardar wheel win_arm64 do Kivy/kivy-deps | Caminho limpo; job já está na matriz e passará sozinho quando existir |
-| Compilar SDL2+GStreamer+Kivy ARM64 da fonte | Pesquisa multi-dia (meson/gstreamer ARM64 Windows + patches); desproporcional agora |
+| Compilar SDL2+GStreamer+Kivy ARM64 da fonte | ✅ Viável (2026-12-16): SDL2/GLEW via vcpkg, GStreamer 1.28 ARM64 oficial, wheel `win_arm64` do Kivy; empacotamento final pendente de billing (ver `WINDOWS_ARM64.md`) |
 | Patch do setup do Kivy p/ pular gstreamer | Frágil: SDL2 continua necessário p/ janela/input; alto risco de regressão |
 | Declarar x64 emulado como suporte | ❌ Explicitamente proibido pela especificação (não é build nativo) |
 
-## Decisão registrada
+## Decisão registrada (atualizada em 2026-12-16)
 
-Manter a perna `windows-11-arm` na matriz (evidência contínua do
-bloqueio e passagem automática futura). Windows ARM64 **não** é
-declarado suportado até: dependências ARM64 verificadas + build nativo
-verde + exe inspecionado (PE/COFF ARM64) + smoke executado.
+A alternativa "compilar da fonte" foi executada com sucesso parcial no
+runner nativo: SDL2/GLEW via vcpkg, GStreamer 1.28 ARM64 oficial e wheel
+`Kivy-2.3.2-cp312-win_arm64` gerado/instalado, com testes executados.
+Detalhes, evidências e critérios em `WINDOWS_ARM64.md`.
+
+A perna `windows-11-arm` permanece na matriz. Windows ARM64 **não** é
+declarado suportado até: empacotamento final verde + exe inspecionado
+(PE/COFF ARM64) + smoke executado. O billing do Actions no repositório
+privado é o bloqueio externo atual.

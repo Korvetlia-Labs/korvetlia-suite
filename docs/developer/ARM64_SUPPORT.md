@@ -9,18 +9,20 @@
   físico não executada nesta etapa (runner nativo é a evidência).
 
 ## Windows ARM64
-- Runner `windows-11-arm`; Python ARM64 (setup-python), cryptography tem
-  wheel `win_arm64` (verificado no PyPI).
-- **Bloqueio identificado e comprovado no runner** (`windows-11-arm`):
-  o pip cai para o sdist do Kivy e falha em
-  `kivy_deps.gstreamer_dev~=0.3.3` — **nenhuma distribuição para
-  win_arm64** (a cadeia kivy-deps publica somente amd64). Compilar
-  Kivy+SDL2+gstreamer da fonte para ARM64 é trabalho de pesquisa próprio
-  (fora do escopo viável agora). O job ARM64 permanece na matriz como
-  evidência contínua do bloqueio: passará automaticamente quando wheels
-  win_arm64 existirem. Até lá, Windows ARM64 **não** é declarado
-  suportado — o executável x64 roda sob emulação, o que não conta como
-  build nativo.
+- Runner `windows-11-arm`; Python ARM64 (setup-python); PyInstaller tem
+  wheel `win_arm64`; cryptography também.
+- **Atualização 2026-12-16** (detalhes em `WINDOWS_ARM64.md`): o binário
+  oficial do GStreamer 1.28 passou a existir para ARM64; SDL2/SDL2_ttf/
+  SDL2_image/SDL2_mixer/GLEW foram compilados para `arm64-windows` via
+  vcpkg; o Kivy 2.3.2 compilou do sdist oficial gerando
+  `Kivy-2.3.2-cp312-win_arm64.whl`. No runner nativo, os testes de domínio
+  executaram (`87 passed, 2 skipped, 1 failed`; a falha era um assert
+  POSIX 0600 e foi corrigida).
+- **Pendente**: empacotamento final (PyInstaller, smoke do executável,
+  ZIP portátil, instalador Inno ARM64), bloqueado pelo billing do Actions
+  no repositório privado.
+- Windows ARM64 **não** é declarado suportado até essa validação completa.
+  O executável x64 sob emulação não conta como build nativo.
 
 ## macOS
 - Apple Silicon (arm64): validado (`.app`/DMG em `macos-15`).
