@@ -123,26 +123,37 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pytest falhou: $LASTEXITCODE" }
           python -m app.main --check
           if ($LASTEXITCODE -ne 0) { throw "app check falhou: $LASTEXITCODE" }
-      - name: Build PyInstaller (onedir)
+      - name: Build PyInstaller (onedir, x64)
+        if: matrix.arch_tag == 'x64'
         shell: pwsh
         run: |
           # Sem --collect-submodules e com SDL/GL em modo headless: os hooks
           # do PyInstaller importam o Kivy e travam sem display (sessao 0).
           $env:SDL_VIDEODRIVER = "dummy"
           $env:KIVY_GL_BACKEND = "mock"
-          # No ARM64 os plugins oficiais do GStreamer usam "gst*.dll"; o hook
-          # adicional coleta esse layout (ver packaging/pyinstaller_hooks_arm64).
-          $extra = @()
-          if ('${{ matrix.arch_tag }}' -eq 'arm64') {
-            $extra = @('--additional-hooks-dir', 'packaging/pyinstaller_hooks_arm64')
-          }
           python -m PyInstaller --noconfirm --clean --onedir `
             --name KorvetliaSuite `
             --paths . `
             --add-data "app/i18n;app/i18n" `
             --add-data "app/catalogs;app/catalogs" `
             --add-data "packaging/icon.png;packaging" `
-            @extra `
+            packaging/main.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller falhou: $LASTEXITCODE" }
+      - name: Build PyInstaller ARM64 (onedir + hook GStreamer)
+        if: matrix.arch_tag == 'arm64'
+        shell: pwsh
+        run: |
+          # No ARM64 os plugins oficiais do GStreamer usam "gst*.dll"; o hook
+          # adicional coleta esse layout (ver packaging/pyinstaller_hooks_arm64).
+          $env:SDL_VIDEODRIVER = "dummy"
+          $env:KIVY_GL_BACKEND = "mock"
+          python -m PyInstaller --noconfirm --clean --onedir `
+            --name KorvetliaSuite `
+            --paths . `
+            --add-data "app/i18n;app/i18n" `
+            --add-data "app/catalogs;app/catalogs" `
+            --add-data "packaging/icon.png;packaging" `
+            --additional-hooks-dir packaging/pyinstaller_hooks_arm64 `
             packaging/main.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller falhou: $LASTEXITCODE" }
       - name: Smoke test do executável
