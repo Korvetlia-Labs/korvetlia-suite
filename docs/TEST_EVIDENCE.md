@@ -105,3 +105,38 @@ localmente e é pulado no CI (arquivo fora do Git e do workspace).
 Testes **não executados** (pendentes, não mascarados): builds móveis,
 editores proprietários de planilha, CI remoto (sem push autorizado),
 acessibilidade com usuários, volumes ≥10k registros.
+
+## Sessão final de validação multiplataforma (2026-12-16)
+
+Conta `Korvetlia-Labs` restabelecida; billing desbloqueado; remote
+`origin` → `https://github.com/Korvetlia-Labs/korvetlia-suite` (privado).
+Regressão local re-executada: **90 passed**, ruff limpo, YAML dos 7
+workflows válido. Chave dev fora do workspace verificada (perms 600/600,
+backup AES-256-GCM v2 presente, passphrase removida).
+
+| Workflow | Run ID | Commit | Resultado |
+|---|---|---|---|
+| `CI Korvetlia Suite` | 49859898822 | b4ce6c9 | ✅ success (lint+drift+pytest+planilha+SBOM) |
+| Build Linux (x86_64+AArch64) | 49846231809 | 5117c5a | ✅ success (DEB/RPM/AppImage + smoke nas duas) |
+| Build Windows x64 | 49846231998 (job x64) | 5117c5a | ✅ success (EXE/portátil/Inno) |
+| Build Windows ARM64 | 49846231998 (job arm64) | 5117c5a | ❌ `kivy_deps.gstreamer_dev` sem distribuição win_arm64 (bloqueio upstream, documentado) |
+| Build macOS (arm64+x86_64+Universal2) | 49846231933 | 5117c5a | ✅ success (.app/DMG + merge lipo verificado) |
+| Build Android (APK/AAB) | 49859899020 | b4ce6c9 | ✅ success (APK debug + AAB release; badging+ABIs nativas verificadas; smoke no emulador success) |
+| Build iOS (sim+device IPA unsigned) | 49846231955 | 5117c5a | ✅ success (toolchain+projeto+build simulador+smoke+IPA unsigned) |
+| Build Matrix | — | — | não redispatchado; todos os builds individuais verdes acima |
+
+Artefatos publicados (run IDs acima): Android
+`korvetlia-suite-0.1.0-android` (96.894.407 bytes); iOS
+`korvetlia-suite-0.1.0-ios` (37.962.101 bytes); macOS arm64/x86_64/
+Universal2 (~50 MB cada); Windows x64 (~48 MB); Linux x86_64+AArch64
+(~175-180 MB).
+
+Android ABI verificado no job: APK badging + ABIs nativas (arm64-v8a +
+x86_64) presentes; AAB release gerado com keystore de produção ou
+fallback efêmero documentado. Smoke no emulador (instala+abre) success no
+run 49859899020.
+
+Windows ARM64 permanece bloqueado por ausência de wheel
+`kivy_deps.gstreamer_dev~=0.3.3` para win_arm64 (Kivy upstream); não
+declarado como plataforma suportada. Nenhum segredo/chave/licença emitida;
+nenhuma release/tag criada; website intocado (Gate pendente).

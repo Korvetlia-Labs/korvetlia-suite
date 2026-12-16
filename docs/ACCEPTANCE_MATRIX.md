@@ -136,8 +136,8 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | R66 | Linux desktop x86_64 + AArch64: build + inicialização reais | Plataformas | Runs verdes nas duas archs (matriz nativa; DEB/RPM/AppImage + smoke) | IT |
 | R67 | Windows x86_64 validado; Windows ARM64 nativo | Plataformas | x64: EXE/portátil/Inno verdes. ARM64: job nativo falha em `kivy_deps.gstreamer_dev` (sem distribuição win_arm64) — bloqueio de dependência comprovado, não de runner | IP |
 | R68 | macOS arm64 + x86_64 (+Universal2); assinatura/notarização | Plataformas | .app/DMG verdes nas duas archs e merge lipo Universal2 verificado; assinatura segue gated por Secrets | IT |
-| R69 | Android (APK/AAB) | Plataformas | Cadeia p4a avançou (SDK/NDK/libffi/cython resolvidos por fixes); conclusão do build bloqueada por limite de gastos do Actions (ver R70) | IP |
-| R70 | iOS (IPA) | Plataformas | Toolchain+projeto+build simulador comprovados; scheme corrigido; runs recentes não iniciam por limite de gastos do Actions ("recent account payments have failed") | IP |
+| R69 | Android (APK/AAB) | Plataformas | Build verde no run 49859899020 @b4ce6c9: APK debug + AAB release; badging+ABIs nativas (arm64-v8a+x86_64) verificadas; smoke no emulador success; artefato 96,9 MB | IT |
+| R70 | iOS (IPA) | Plataformas | Run 49846231955 @5117c5a verde: toolchain+projeto Xcode+build simulador+smoke+IPA unsigned (37,96 MB); assinatura gated por Secrets (por desenho) | IT |
 
 ## Resumo quantitativo
 

@@ -3,15 +3,16 @@
 Priorizado (P0 integridade/segurança → P3 distribuição). Nada abaixo é
 apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 
-## P0 — Conta GitHub suspensa + billing (ação do proprietário)
-- [ ] Restabelecer a conta `Korvetlia-Labs` junto ao Suporte do GitHub
-      (suspensão em 2026-12-15; API/git 403 em ambos os remotes) e
-      reautenticar o `gh`. Depois: conferir remotes, retomar CI (Android
-      @8bba217 interrompido) e só então avaliar o billing da organização.
-- [ ] Regularizar pagamento/limite de gastos ("recent account payments have
-      failed or your spending limit needs to be increased") — sem isso,
-      **nenhum** workflow novo inicia (jobs com 0 steps). Depois, redisparar
-      `build-matrix` para concluir Android/iOS pendentes.
+## P0 — Conta GitHub suspensa + billing (resolvido 2026-12-16)
+- [x] Conta `Korvetlia-Labs` restabelecida pelo Suporte do GitHub;
+      `gh auth status` válido; remote final `Korvetlia-Labs/korvetlia-suite`.
+- [x] Billing desbloqueado; CI remoto retomado e verde (run IDs em
+      `TEST_EVIDENCE.md`): CI 49859898822, Linux 49846231809, Windows x64
+      (job do run 49846231998), macOS 49846231933, Android 49859899020,
+      iOS 49846231955.
+- [ ] Windows ARM64 continua bloqueado por ausência de wheel
+      `kivy_deps.gstreamer_dev` para win_arm64 (Kivy upstream) — não
+      declarado como plataforma suportada. Reavaliar em versões futuras do Kivy.
 
 ## P0 — Integridade e segurança
 - [ ] (R58/R63) Gerar **chave de produção** Ed25519 **fora do repositório**
@@ -24,7 +25,8 @@ apresentado como concluído. IDs referem-se a `docs/ACCEPTANCE_MATRIX.md`.
 - [x] Corrigido: normalização de tipos na persistência (bool `"NAO"`) — R09.
 
 ## P1 — Funcionalidade essencial
-- [ ] (R65) **Push autorizado → CI remoto verde** (lint/testes/build/SBOM).
+- [x] (R65) **CI remoto verde** (lint/testes/build/SBOM/checksums) — run
+      49859898822 @b4ce6c9 success; SHAs fixados; SBOM no job Linux.
 - [ ] (R14) Deduplicação assistida de clientes (sugestão por documento/nome/telefone).
 - [ ] (R31) Expor todas as 31 calculadoras na UI (hoje: 2) — manter fórmulas/premissas.
 - [ ] (R39) Editor visual de kits (arrastar/reordenar) sobre os serviços já prontos.

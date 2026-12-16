@@ -1,32 +1,28 @@
 # Estado de Execução — Korvetlia Suite (registro permanente)
 
-Última atualização: 2026-12-15 (temporário GitHub pessoal + CI retomado) ·
+Última atualização: 2026-12-16 (conta restabelecida; remoto final) ·
 
-> **Remote temporário:** devido ao billing da organização, `origin` da
-> suite aponta para `Korvetlia-Labs/korvetlia-suite` (privado;
-> histórico completo publicado e conferido). Website temporário existe
-> vazio e intocado. Retorno à org somente com autorização expressa.
+> **Remote final:** `origin` da suite aponta para
+> `Korvetlia-Labs/korvetlia-suite` (privado; organização). Website
+> `Korvetlia-Labs/korvetlia-suite-website` (público) existe vazio e
+> intocado — Gate pendente. Nenhuma release/tag criada.
 
 
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
-## ⛔ Bloqueio externo crítico — conta GitHub suspensa (2026-12-15)
+## ✅ Bloqueio externo resolvido (2026-12-16)
 
-- A conta pessoal `Korvetlia-Labs` (remoto temporário) foi **suspensa
-  pelo GitHub**: API e transporte git retornam `HTTP 403 — Your account
-  was suspended` também para o repositório da organização (a identidade
-  autenticada é a conta suspensa).
-- Estado local íntegro: `main @ 8bba217` (temporário recebeu até esse
-  commit), árvore limpa, 90 testes verdes. **Pushes/pulls impossíveis**
-  até a conta ser restabelecida.
-- Ação do proprietário: verificar o e-mail da conta e tratar com o
-  **Suporte do GitHub** (support.github.com). Após o restabelecimento:
-  reautenticar o `gh`, conferir os dois remotes e retomar o CI
-  (o run Android @8bba217 foi interrompido pela suspensão; artefatos
-  podem não existir).
-- Evidências do CI antes do bloqueio estão em `TEST_EVIDENCE.md`
-  (verdes: CI, Linux x2 archs, Windows x64, macOS x2+Universal2, iOS).
+Conta restabelecida pelo Suporte do GitHub; billing da organização
+desbloqueado; `gh auth status` válido para `Korvetlia-Labs`. CI remoto
+retomado e verde em todos os builds individuais (ver run IDs em
+`TEST_EVIDENCE.md`, seção "Sessão final de validação multiplataforma"):
+CI 49859898822, Linux 49846231809, Windows x64 (job do run 49846231998),
+macOS 49846231933, Android 49859899020, iOS 49846231955.
+
+Permanece como bloqueio documentado (não de código): Windows ARM64 por
+ausência de wheel `kivy_deps.gstreamer_dev` para win_arm64 (Kivy
+upstream) — não declarado como plataforma suportada.
 
 ## Continuidade final (2026-12-15, última sessão)
 
