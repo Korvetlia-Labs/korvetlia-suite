@@ -159,3 +159,20 @@ ferramentas MSVC ARM64, Python 3.12 ARM64).
 O estado acima **não** declara Windows ARM64 suportado: falta validar
 PyInstaller, smoke do executável, ZIP portátil e instalador Inno ARM64
 quando o billing for restabelecido pelo proprietário.
+
+## Release v0.1.0 publicada (2026-12-16)
+
+Tag `v0.1.0` criada em `751463d` e publicada como release pré-release no
+repositório privado. 17 artefatos validados (SHA256 conferidos por
+download remoto via `gh release download`):
+
+- Linux x86_64 e ARM64: DEB, RPM, AppImage (6 arquivos)
+- Windows x64: portátil (ZIP) e instalador (Inno Setup) — 2 arquivos
+- macOS ARM64, x86_64 e Universal2: DMG + app.zip — 5 arquivos
+- Android: APK debug + AAB release — 2 arquivos
+- iOS: IPA não assinado + simulador app — 2 arquivos
+
+Não publicados (não validados): Windows ARM64 (empacotamento pendente),
+iOS assinado (certificados ausentes), macOS assinado (certificados ausentes).
+
+URL: https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0

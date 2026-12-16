@@ -1,6 +1,6 @@
 # Estado de Execução — Korvetlia Suite (registro permanente)
 
-Última atualização: 2026-12-16 (conta restabelecida; remoto final) ·
+Última atualização: 2026-12-16 (release v0.1.0 publicada) ·
 
 > **Remote final:** `origin` da suite aponta para
 > `Korvetlia-Labs/korvetlia-suite` (privado; organização). Website
@@ -10,6 +10,12 @@
 
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
+
+## Release v0.1.0 publicada (2026-12-16)
+
+Tag `v0.1.0` em commit `751463d`, 17 artefatos, pré-release, checksums
+validados por download remoto. URL:
+https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0
 
 ## Billing do Actions (recorrente, 2026-12-16)
 
