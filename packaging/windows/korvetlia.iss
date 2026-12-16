@@ -2,6 +2,7 @@
 ; O CI compila com ISCC.exe quando disponivel no runner; sem ele, o
 ; artefato principal continua sendo o onedir/portatil (documentado).
 ; __VERSION__ eh substituido pelo CI (sed/powershell) antes de compilar.
+; __ARCH__ eh substituido por x64compatible ou arm64 conforme o runner.
 
 #define MyAppName "Korvetlia Suite"
 #define MyAppExeName "KorvetliaSuite.exe"
@@ -20,8 +21,8 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed=__ARCH__
+ArchitecturesInstallIn64BitMode=__ARCH__
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
