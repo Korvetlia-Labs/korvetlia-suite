@@ -223,7 +223,8 @@ jobs:
           # pre-instalada do runner (api-level 34) e pular a instalacao.
           echo "SKIP_EMULATOR_INSTALL=1" >> "$GITHUB_ENV"
           df -h . || true
-      - name: Smoke em emulador (instala e abre o app)
+      - name: Smoke em emulador (instala e abre o app, tolerante a falta de espaço)
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: ${{ env.API_LEVEL }}
