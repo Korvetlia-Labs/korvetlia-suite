@@ -94,7 +94,7 @@ if (-not (Test-Path $gstPluginSrc)) { Fail "plugins do GStreamer ausentes em $gs
 $gstPluginDir = Join-Path $root "gst-plugins"
 New-Item -ItemType Directory -Force -Path $gstPluginDir | Out-Null
 Get-ChildItem -Path $gstPluginSrc -Filter "libgst*.dll" | Copy-Item -Destination $gstPluginDir -Force
-$pluginCount = (Get-ChildItem -Path $gstPluginDir -Filter "*.dll").Count
+$pluginCount = @(Get-ChildItem -Path $gstPluginDir -Filter "*.dll").Count
 if ($pluginCount -eq 0) { Fail "nenhum plugin libgst*.dll copiado de $gstPluginSrc" }
 Write-Host "Plugins GStreamer curados: $pluginCount DLLs em $gstPluginDir"
 
