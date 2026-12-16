@@ -87,16 +87,33 @@ if (-not (Test-Path (Join-Path $gstRoot "bin\gst-inspect-1.0.exe"))) {
     Fail "GStreamer ARM64 nao encontrado em $gstRoot apos a instalacao"
 }
 $gstPluginSrc = Join-Path $gstRoot "lib\gstreamer-1.0"
-if (-not (Test-Path $gstPluginSrc)) { Fail "plugins do GStreamer ausentes em $gstPluginSrc" }
+# Diagnostico: onde estao as DLLs de plugin nesta instalacao? O layout do
+# GStreamer MSVC pode variar (lib\gstreamer-1.0, libexec, bin).
+Write-Host "DLLs gst* encontradas na instalacao:"
+$candidatos = Get-ChildItem -Path $gstRoot -Recurse -Filter "gst*.dll" -File |
+    Group-Object DirectoryName | Sort-Object Count -Descending
+$candidatos | ForEach-Object { Write-Host "  $($_.Count) em $($_.Name)" }
+& (Join-Path $gstRoot "bin\gst-inspect-1.0.exe") --version 2>&1 | Select-Object -First 2
+& (Join-Path $gstRoot "bin\gst-inspect-1.0.exe") --plugins 2>&1 | Select-Object -First 5
+
+# Prefere o diretorio canonico de plugins; senao, o diretorio com mais DLLs.
+$dllDir = $candidatos | Where-Object { $_.Name -eq $gstPluginSrc } | Select-Object -First 1
+if (-not $dllDir) {
+    $dllDir = $candidatos | Where-Object { $_.Name -ne (Join-Path $gstRoot "bin") } | Select-Object -First 1
+}
+if (-not $dllDir) { Fail "nenhum diretorio de DLLs do GStreamer encontrado em $gstRoot" }
+$gstPluginSrc = $dllDir.Name
+Write-Host "Diretorio de plugins escolhido: $gstPluginSrc ($($dllDir.Count) DLLs)"
+
 # O hook do Kivy faz glob de libgst* e passa TUDO como binario ao PyInstaller;
 # no Windows oficial os plugins sao "gst*.dll" (sem prefixo lib) e pode haver
 # .pdb/.lib no diretorio, o que quebraria o pefile. Curamos um diretorio
-# somente com as DLLs de plugin (lib\gstreamer-1.0 so contem plugins).
+# somente com as DLLs de plugin.
 $gstPluginDir = Join-Path $root "gst-plugins"
 New-Item -ItemType Directory -Force -Path $gstPluginDir | Out-Null
 Get-ChildItem -Path $gstPluginSrc -Filter "*.dll" | Copy-Item -Destination $gstPluginDir -Force
 $pluginCount = @(Get-ChildItem -Path $gstPluginDir -Filter "*.dll").Count
-if ($pluginCount -eq 0) { Fail "nenhum plugin libgst*.dll copiado de $gstPluginSrc" }
+if ($pluginCount -eq 0) { Fail "nenhum plugin DLL copiado de $gstPluginSrc" }
 Write-Host "Plugins GStreamer curados: $pluginCount DLLs em $gstPluginDir"
 
 # ---------------------------------------------------------------------------
