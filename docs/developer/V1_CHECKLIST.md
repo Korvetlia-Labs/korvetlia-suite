@@ -10,7 +10,7 @@ Responsável: **Agente** (executável tecnicamente) · **Proprietário** (creden
 
 | Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
 |---|---|---|---|---|---|---|
-| Suíte de testes | Agente | APROVADO | `pytest tests -q` → 194 passed | `python -m pytest tests -q` | — | manter verde |
+| Suíte de testes | Agente | APROVADO | `pytest tests -q` → 195 passed | `python -m pytest tests -q` | — | manter verde |
 | Lint | Agente | APROVADO | `ruff check app scripts tests` → All checks passed | idem | — | manter limpo |
 | Diagnóstico sem janela | Agente | APROVADO | `python -m app.main --check` → OK, schema 1.0.0, 78 entidades | idem | — | — |
 | Dependências (vulnerabilidades) | Agente | APROVADO | `pip-audit -r requirements.txt` → sem vulnerabilidades | idem | — | reexecutar no CI |
