@@ -39,7 +39,8 @@ jobs:
           python scripts/generate_schema.py
           git diff --exit-code -- schema
       - name: Testes
-        run: python -m pytest tests -q
+        # xvfb: o shell Kivy precisa de contexto OpenGL mesmo em testes headless.
+        run: xvfb-run -a python -m pytest tests -q
       - name: Smoke check do aplicativo (sem janela)
         run: python -m app.main --check
       - name: Construir planilha XLSX (ODS requer LibreOffice no runner)

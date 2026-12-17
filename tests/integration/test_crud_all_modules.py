@@ -9,7 +9,7 @@ import pytest
 
 from app.bootstrap import open_application
 from app.domain import schema_def
-from app.ui.app_shell import MODULES
+from app.ui.modules import MODULES
 
 ENTIDADES = sorted({e for _, e in MODULES if e and not e.startswith("__")})
 
