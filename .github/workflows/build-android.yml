@@ -33,6 +33,11 @@ on:
       - "schema/**"
       - ".github/workflows/build-android.yml"
   workflow_dispatch:
+    inputs:
+      require_production_signing:
+        description: "Falhar se o keystore de producao (Secrets) nao estiver configurado"
+        type: boolean
+        default: false
   workflow_call:
 
 env:
@@ -162,6 +167,10 @@ jobs:
             } >> buildozer.spec
             echo "modo=producao (Secrets)" >> "$GITHUB_OUTPUT"
           else
+            if [ "${{ inputs.require_production_signing }}" = "true" ]; then
+              echo "::error::Assinatura de producao exigida, mas os Secrets ANDROID_KEYSTORE_BASE64/ANDROID_KEY_ALIAS/ANDROID_KEYSTORE_PASSWORD/ANDROID_KEY_PASSWORD nao estao configurados."
+              exit 1
+            fi
             PASS="$(openssl rand -base64 24)"
             keytool -genkeypair -keystore release.keystore -alias korvetlia \
               -keyalg RSA -keysize 2048 -validity 3650 \

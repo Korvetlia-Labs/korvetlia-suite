@@ -189,6 +189,19 @@ jobs:
             Write-Warning "ISCC.exe nao encontrado nesta imagem; instalador nao gerado (documentado)."
           }
           Get-ChildItem dist-final
+      - name: Smoke do instalador Inno (instala silencioso e executa o app)
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          $setup = "dist-final\korvetlia-suite-$v-windows-${{ matrix.arch_tag }}-setup.exe"
+          if (-not (Test-Path $setup)) { throw "instalador ausente: $setup" }
+          $dest = Join-Path $env:RUNNER_TEMP "korvetlia-install"
+          $args = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dest`"")
+          $p = Start-Process -FilePath $setup -ArgumentList $args -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "instalador retornou $($p.ExitCode)" }
+          if (-not (Test-Path "$dest\KorvetliaSuite.exe")) { throw "exe nao instalado em $dest" }
+          & "$dest\KorvetliaSuite.exe" --check
+          if ($LASTEXITCODE -ne 0) { throw "app instalado falhou no --check: $LASTEXITCODE" }
       - name: Assinatura Authenticode (opcional, gated por Secrets)
         if: ${{ env.HAS_WINDOWS_CERT == 'true' }}
         shell: pwsh

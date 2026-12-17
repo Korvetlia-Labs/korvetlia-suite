@@ -97,6 +97,13 @@ jobs:
           import subprocess
           subprocess.run(['dpkg-deb','--info','dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.deb'],check=True)
           subprocess.run(['file','dist/KorvetliaSuite/KorvetliaSuite'],check=True)"
+      - name: Instala e executa o DEB (validação real do pacote)
+        run: |
+          tmp=$(mktemp -d)
+          dpkg-deb -x dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.deb "$tmp"
+          test -x "$tmp/opt/korvetlia-suite/KorvetliaSuite"
+          test -L "$tmp/usr/bin/KorvetliaSuite"
+          SDL_VIDEODRIVER=dummy "$tmp/opt/korvetlia-suite/KorvetliaSuite" --check
       - name: Pacote RPM (nfpm via go install)
         run: |
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.38.0
@@ -104,6 +111,15 @@ jobs:
           sed -i "s/^arch:.*/arch: ${{ matrix.arch }}/" packaging/linux/nfpm.yaml
           "$HOME/go/bin/nfpm" package -p rpm -t "dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.rpm" -f packaging/linux/nfpm.yaml
           ls -la dist/*.rpm
+      - name: Instala e executa o RPM (validação real do pacote)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm cpio
+          tmp=$(mktemp -d)
+          (cd "$tmp" && rpm2cpio "$GITHUB_WORKSPACE/dist/korvetlia-suite-${{ steps.ver.outputs.version }}-linux-${{ matrix.arch }}.rpm" | cpio -idm --no-absolute-filenames 2>/dev/null)
+          test -x "$tmp/opt/korvetlia-suite/KorvetliaSuite"
+          test -L "$tmp/usr/bin/KorvetliaSuite"
+          SDL_VIDEODRIVER=dummy "$tmp/opt/korvetlia-suite/KorvetliaSuite" --check
       - name: AppImage (linuxdeploy)
         run: |
           curl -sL -o linuxdeploy.AppImage \

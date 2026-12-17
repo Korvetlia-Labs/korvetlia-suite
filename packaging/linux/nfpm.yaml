@@ -19,6 +19,10 @@ contents:
     dst: /usr/share/applications/KorvetliaSuite.desktop
   - src: ./packaging/icon.png
     dst: /usr/share/icons/hicolor/512x512/apps/korvetlia-suite.png
+  # Launcher usado pelo KorvetliaSuite.desktop (Exec=KorvetliaSuite).
+  - src: /opt/korvetlia-suite/KorvetliaSuite
+    dst: /usr/bin/KorvetliaSuite
+    type: symlink
 overrides:
   deb:
     depends:

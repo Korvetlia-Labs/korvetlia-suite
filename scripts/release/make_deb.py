@@ -1,15 +1,31 @@
-"""Constroi um .deb sem dependencias externas (ar + tar.gz padres).
+"""Constroi um .deb sem dependencias externas (ar + tar.gz padroes).
 
 Uso (no CI Linux, apos o build PyInstaller):
-  python scripts/release/make_deb.py DIST_DIR VERSAO SAIDA.deb
+  python scripts/release/make_deb.py DIST_DIR VERSAO SAIDA.deb [x86_64|aarch64]
+
 Estrutura: debian-binary, control.tar.gz (control+md5sums), data.tar.gz.
-"""
+
+Preserva o bit de execucao do binario principal, instala o aplicativo em
+/opt/korvetlia-suite e cria o launcher /usr/bin/KorvetliaSuite (usado pelo
+KorvetliaSuite.desktop)."""
 
 import hashlib
 import io
+import stat
 import sys
 import tarfile
+from dataclasses import dataclass
 from pathlib import Path
+
+APP_DIR = "/opt/korvetlia-suite"
+LAUNCHER = "KorvetliaSuite"
+
+
+@dataclass
+class Entry:
+    data: bytes | None = None
+    mode: int = 0o644
+    linkname: str | None = None
 
 
 def _ar_entry(name: str, data: bytes) -> bytes:
@@ -19,34 +35,55 @@ def _ar_entry(name: str, data: bytes) -> bytes:
     return header + data + pad
 
 
-def _tar(entries: dict[str, bytes]) -> bytes:
+def _tar(entries: dict[str, Entry]) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        for name, data in sorted(entries.items()):
+        for name, entry in sorted(entries.items()):
             info = tarfile.TarInfo(name)
-            info.size = len(data)
             info.mtime = 0
-            info.mode = 0o644
-            tf.addfile(info, io.BytesIO(data))
+            info.mode = entry.mode
+            if entry.linkname is not None:
+                info.type = tarfile.SYMTYPE
+                info.linkname = entry.linkname
+                info.size = 0
+                tf.addfile(info)
+            else:
+                data = entry.data or b""
+                info.size = len(data)
+                tf.addfile(info, io.BytesIO(data))
     return buf.getvalue()
 
 
 DEB_ARCH = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}
 
 
+def _arch_mode(path: Path) -> int:
+    """Modo do arquivo sem bits de escrita de grupo/outros."""
+    mode = stat.S_IMODE(path.stat().st_mode)
+    return mode & 0o755
+
+
 def build(dist_dir: Path, version: str, out: Path, arch: str = "x86_64") -> Path:
     deb_arch = DEB_ARCH.get(arch, arch)
-    files: dict[str, bytes] = {}
+    files: dict[str, Entry] = {}
     for p in sorted(dist_dir.rglob("*")):
         if p.is_file():
             rel = "./opt/korvetlia-suite/" + p.relative_to(dist_dir).as_posix()
-            files[rel] = p.read_bytes()
+            files[rel] = Entry(data=p.read_bytes(), mode=_arch_mode(p))
     desktop = Path("packaging/linux/KorvetliaSuite.desktop")
     icon = Path("packaging/icon.png")
     if desktop.exists():
-        files["./usr/share/applications/KorvetliaSuite.desktop"] = desktop.read_bytes()
+        files["./usr/share/applications/KorvetliaSuite.desktop"] = Entry(
+            data=desktop.read_bytes(), mode=0o644
+        )
     if icon.exists():
-        files["./usr/share/icons/hicolor/512x512/apps/korvetlia-suite.png"] = icon.read_bytes()
+        files["./usr/share/icons/hicolor/512x512/apps/korvetlia-suite.png"] = Entry(
+            data=icon.read_bytes(), mode=0o644
+        )
+    # O .desktop chama "KorvetliaSuite": garante o launcher em /usr/bin.
+    files[f"./usr/bin/{LAUNCHER}"] = Entry(
+        mode=0o777, linkname=f"{APP_DIR}/{LAUNCHER}"
+    )
     control = (
         "Package: korvetlia-suite\n"
         f"Version: {version}\n"
@@ -54,14 +91,19 @@ def build(dist_dir: Path, version: str, out: Path, arch: str = "x86_64") -> Path
         "Priority: optional\n"
         f"Architecture: {deb_arch}\n"
         "Maintainer: Korvetlia Suite\n"
-        "Depends: libgl1, libegl1, libx11-6\n"
+        "Depends: libgl1, libegl1, libx11-6, libasound2t64 | libasound2\n"
         "Description: Korvetlia Suite — gestao empresarial offline (CRM+ERP)\n"
         " Aplicativo proprietario Python/Kivy com planilha universal ODS/XLSX.\n"
     ).encode()
     md5s = "".join(
-        f"{hashlib.md5(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
+        f"{hashlib.md5(entry.data).hexdigest()}  {name}\n"
+        for name, entry in sorted(files.items())
+        if entry.data is not None
     ).encode()
-    control_tar = _tar({"./control": control, "./md5sums": md5s})
+    control_tar = _tar({
+        "./control": Entry(data=control, mode=0o644),
+        "./md5sums": Entry(data=md5s, mode=0o644),
+    })
     data_tar = _tar(files)
     out.parent.mkdir(parents=True, exist_ok=True)
     blob = (b"!<arch>\n"
