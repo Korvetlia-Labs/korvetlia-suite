@@ -14,7 +14,7 @@ Detalhes reproduzíveis em `docs/TEST_EVIDENCE.md`.
 | ID | Requisito | Módulo | Evidência | Estado |
 |---|---|---|---|---|
 | R01 | Estrutura física Projetos/Korvetlia com repos irmãos; pai sem Git; site intocado | Workspace | `git rev-parse/status` nas duas pastas (suite limpo @5a2592d; website sem Git, vazio) | IT |
-| R02 | EULA, licença comercial, privacidade, terceiros, copyright | Jurídico | `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md` (revisão jurídica pendente) | IP |
+| R02 | EULA, licença comercial, privacidade, terceiros, copyright | Jurídico | `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md` presentes; revisão jurídica pendente (BRE) | ITI |
 | R03 | Auditoria de dependências (licença/versão/transitivas) | Distribuição | `THIRD_PARTY_NOTICES.md` + SBOM SPDX gerado (`scripts/release/sbom.py`, 20 pacotes) | IT |
 
 ## 4. Benchmarking
