@@ -7,6 +7,7 @@ from pathlib import Path
 from app.application.services import KorvetliaService
 from app.infrastructure.catalogs import seed_catalogs
 from app.infrastructure.database import Database
+from app.infrastructure.license_gate import GatedDatabase, LicenseGate
 
 
 def _writable(candidate: Path) -> bool:
@@ -49,8 +50,21 @@ def default_db_path() -> Path:
     return Path(tempfile.gettempdir()) / "korvetlia-suite" / "korvetlia.db"
 
 
-def open_application(db_path: str | Path | None = None):
+def open_application(db_path: str | Path | None = None, *, enforce_license: bool = True,
+                     gate: LicenseGate | None = None, storage=None):
+    """Abre o banco e os servicos.
+
+    `enforce_license=True` (padrao na UI) envolve o banco num portao que exige
+    licenca vitalicia valida. `--check` e diagnosticos usam False.
+    Retorna (db, service); `service.gate` expoe o estado do licenciamento.
+    """
     path = Path(db_path) if db_path else default_db_path()
     db = Database(path)
     seed_catalogs(db)
-    return db, KorvetliaService(db)
+    gate = gate or LicenseGate(path.parent, storage=storage)
+    if enforce_license:
+        db = GatedDatabase(db, gate)
+    service = KorvetliaService(db)
+    service.gate = gate
+    service.license_enforced = enforce_license
+    return db, service

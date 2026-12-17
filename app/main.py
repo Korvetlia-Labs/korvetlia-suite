@@ -19,11 +19,15 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     from app.bootstrap import open_application
-    db, service = open_application(args.db or None)
+    db, service = open_application(args.db or None, enforce_license=not args.check)
     if args.check:
         ic = db.integrity_check()
+        lic = service.gate.diagnostic_status() if service.gate else {}
+        tipo = (lic.get("license") or {}).get("license_type", "")
         print(f"Korvetlia Suite OK | schema={ic['schema_version']} | "
               f"integridade={ic['integrity_check']} | entidades={len(ic['counts'])}")
+        print(f"Licenca: {lic.get('status', 'DESCONHECIDA')}"
+              f"{' (' + tipo + ')' if tipo else ''} | {lic.get('reason', '')}")
         db.close()
         return 0
 

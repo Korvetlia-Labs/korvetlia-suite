@@ -22,7 +22,8 @@ SCRIPT = textwrap.dedent(
     from app.ui.app_shell import MODULES, KorvetliaApp
 
     tmp = Path(tempfile.mkdtemp()) / "ui.db"
-    db, svc = open_application(tmp)
+    # enforce_license=False: o objetivo aqui eh varrer todas as telas.
+    db, svc = open_application(tmp, enforce_license=False)
     app = KorvetliaApp(svc)
     root = app.build()
     assert root is not None
@@ -55,6 +56,43 @@ SCRIPT = textwrap.dedent(
     assert app.body_scroll.children
 
     db.close()
+
+    # --- cenario sem licenca: somente ativacao abre; ativar libera ---
+    import base64, uuid
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from app.infrastructure import licensing as L
+    from app.infrastructure.license_gate import LicenseGate
+    from app.infrastructure.secure_storage import MemorySecureStorage
+
+    storage = MemorySecureStorage()
+    ident = L.get_or_create_installation_identity(storage)
+    priv = Ed25519PrivateKey.generate()
+    pub = base64.b64encode(priv.public_key().public_bytes(
+        Encoding.Raw, PublicFormat.Raw)).decode()
+    kid = "test-" + uuid.uuid4().hex[:8]
+    L.register_trusted_key({
+        "key_id": kid, "purpose": "test", "environment": "test",
+        "status": "active", "public_key_b64": pub,
+        "not_before": "2026-01-01", "not_after": ""})
+    lic = L.issue_license_v2(
+        licensee_reference="Teste UI", edition="pro", features=["crm"],
+        device_public_key=ident["public_key_b64"], key_id=kid,
+        license_type="perpetual", private_key=priv)
+
+    gate = LicenseGate(tmp.parent / "gated", storage=storage)
+    db2, svc2 = open_application(tmp.parent / "gated" / "ui.db", gate=gate)
+    app2 = KorvetliaApp(svc2)
+    app2.build()
+    app2.show_module("CLIENTES")
+    assert "Ativa" in app2.crumb.text, app2.crumb.text
+    assert not gate.is_active()
+    gate.activate(lic)
+    app2._refresh_license_ui()
+    app2.show_module("CLIENTES")
+    assert "Ativa" not in app2.crumb.text, app2.crumb.text
+    assert app2.body.children
+    db2.close()
     print("UI_SMOKE_OK")
     """
 )

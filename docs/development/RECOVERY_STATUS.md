@@ -50,3 +50,18 @@ Atualizado: 2026-12-17. Documento de continuidade: leia antes de retomar.
 - [ ] Windows ARM64: empacotamento final pendente de billing.
 - [ ] Assinatura/notarização e chave Ed25519 de produção: dependem do
   proprietário.
+
+## Licenciamento vitalício obrigatório (2026-12-17)
+
+- `LicenseGate` + `GatedDatabase`: sem licença válida, o banco e os módulos
+  ficam bloqueados; ativação, estado, diagnóstico, backup e exportação de
+  suporte permanecem livres. `--check` continua diagnóstico.
+- Modelo comercial: pagamento único, uso vitalício, sem mensalidade ou
+  expiração; manutenção não bloqueia o uso.
+- Tela de ativação com logo, estado, `.req`, colagem da chave `.lic`,
+  importação por arquivo e diagnóstico de suporte.
+- 12 testes integrados do portão + cenário de ativação no smoke de UI.
+- Documentos atualizados: `docs/licensing/LIFETIME_LICENSE_MODEL.md`,
+  `docs/user/licenciamento.md`, `EULA.md`, `LICENSE-COMMERCIAL.md`.
+- Pendente: chave de produção (proprietário), política de transferência e
+  revisão jurídica.

@@ -22,14 +22,29 @@ suporte param) · `EXPIRADA` (somente licenças temporárias) · `INVALIDA` ·
 `REVOGADA` · `PRODUTO_INCOMPATIVEL` · `INSTALACAO_INCOMPATIVEL` ·
 `SEM LICENCA`.
 
-## Garantias
+## Modelo comercial definitivo: licença única vitalícia
 
-- **Sem licença ou com falha, nada é bloqueado**: banco, backup,
-  exportação e restauração continuam livres.
-- Licença perpétua não expira o uso; manutenção é separada do uso.
-- Troca de equipamento: nova solicitação + reemissão (transferência
-  administrativa) — ver `docs/licensing/TRANSFER_AND_RECOVERY.md`.
+- **Pagamento único, uso vitalício**: a licença adquirida não expira, não
+  tem mensalidade, anuidade ou renovação periódica.
+- **Sem internet após a ativação**: a validação é local (Ed25519).
+- **Sem licença válida, as funcionalidades protegidas ficam bloqueadas**
+  no núcleo do aplicativo. Permanecem livres apenas: tela de ativação,
+  estado da licença, diagnóstico, recuperação e exportação de suporte.
+- Baixar o programa **não** concede licença de uso.
+- Manutenção (quando contratada) é separada e **não bloqueia o uso**:
+  licença vitalícia com manutenção vencida continua funcionando.
+- Troca de equipamento/reinstalação: nova solicitação + reemissão
+  (transferência administrativa) — ver `docs/licensing/TRANSFER_AND_RECOVERY.md`.
 - Sua chave privada nunca sai do dispositivo.
+
+> A política de transferência entre computadores diferentes ainda depende
+> de aprovação do proprietário; o mecanismo técnico de reemissão já existe.
+
+Limitação honesta: em um aplicativo executado no computador do usuário,
+com código-fonte visível, é impossível impedir totalmente a modificação do
+próprio binário. O bloqueio cobre o uso normal, rotas internas e chamadas
+diretas ao serviço/banco; proteção contra um usuário que altere o código é
+responsabilidade dos termos comerciais.
 
 ## Chaves
 

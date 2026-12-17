@@ -18,15 +18,12 @@ from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.spinner import Spinner
 from kivy.uix.textinput import TextInput
 from kivy.uix.widget import Widget
 
 from app.application.i18n import translate
 from app.domain import schema_def
-from app.domain.calculations import (
-    cac, juros_compostos, margem_lucro, ponto_equilibrio, preco_por_margem,
-    preco_por_markup, ticket_medio,
-)
 from app.ui import branding
 from app.ui.theme import resolve_theme
 
@@ -105,6 +102,9 @@ class KorvetliaApp(App):
         super().__init__(**kwargs)
         self.service = service
         self.db = service.db
+        self.gate = getattr(service, "gate", None)
+        self.license_enforced = getattr(service, "license_enforced",
+                                        self.gate is not None)
         self.theme = resolve_theme(self.theme_mode)
 
     # ---------- construcao ----------
@@ -210,8 +210,17 @@ class KorvetliaApp(App):
         self.root_box.add_widget(self.content)
         self._apply_width(Window.width or 1024)
         Window.bind(size=lambda _w, size: self._apply_width(size[0]))
+        self._refresh_license_ui()
         Clock.schedule_once(lambda _dt: self.show_module(None), 0.1)
         return self.root_box
+
+    def _refresh_license_ui(self):
+        ativo = (not self.license_enforced) or self.gate is None \
+            or self.gate.is_active()
+        for entity, btn in getattr(self, "nav_buttons", {}).items():
+            btn.disabled = (not ativo) and entity != "__licensing__"
+        if hasattr(self, "global_search"):
+            self.global_search.disabled = not ativo
 
     def _apply_width(self, width):
         narrow = width < 720
@@ -236,8 +245,14 @@ class KorvetliaApp(App):
             self.content.size_hint = (0.78, 1)
 
     def _run_global_search(self):
+        from app.infrastructure.license_gate import LicenseRequired
         q = self.global_search.text.strip()
-        results = self.service.search_global(q, limit=15)
+        try:
+            results = self.service.search_global(q, limit=15)
+        except LicenseRequired as exc:
+            self.search_results.text = str(exc)
+            self.search_results.height = 64
+            return
         if not q:
             self.search_results.text = ""
             self.search_results.height = 0
@@ -249,9 +264,17 @@ class KorvetliaApp(App):
 
     # ---------- telas ----------
     def show_module(self, entity):
+        # Sem licenca vitalicia ativa somente a tela de ativacao/estado abre.
+        if self.license_enforced and self.gate is not None \
+                and not self.gate.is_active() and entity != "__licensing__":
+            entity = "__licensing__"
         self.body.clear_widgets()
+        self.body_scroll.scroll_y = 1
         key = next((k for k, e in MODULES if e == entity), "nav.dashboard")
         self.crumb.text = f"Korvetlia Suite / {translate(key, self.locale)}"
+        if self.license_enforced and self.gate is not None \
+                and not self.gate.is_active():
+            self.crumb.text = "Korvetlia Suite / Ativação de licença"
         if entity is None:
             self._show_dashboard()
         elif entity == "__calculators__":
@@ -462,56 +485,149 @@ class KorvetliaApp(App):
             status.text = "Clique novamente para arquivar (exclusao logica; historico preservado)."
             Clock.schedule_once(lambda _dt: setattr(button, "_armed", False), 5)
 
+    def _parse_calc(self, nome, texto, default):
+        """Converte o texto do campo conforme o parametro real da funcao."""
+        import inspect
+        from decimal import Decimal
+        t = (texto or "").strip()
+        if t == "":
+            if default is not inspect.Parameter.empty and default is not None:
+                return default
+            raise ValueError(f"O campo '{nome}' é obrigatório.")
+        if isinstance(default, list) or nome in (
+                "pesos", "entradas_por_periodo", "saidas_por_periodo"):
+            return [Decimal(x.strip().replace(",", "."))
+                    for x in t.split(",") if x.strip()]
+        if isinstance(default, dict) or nome == "aliquotas_pct":
+            out = {}
+            for parte in t.split(","):
+                k, _, v = parte.partition("=")
+                if not v:
+                    raise ValueError("Use o formato NOME=VALOR separado por vírgula.")
+                out[k.strip()] = Decimal(v.strip().replace(",", "."))
+            return out
+        if nome == "regra_tipo":
+            return t.upper()
+        if nome in ("n_parcelas", "periodos", "horas_produtivas_mes", "horas_totais",
+                    "lead_time_dias", "compras_por_periodo", "clientes_novos",
+                    "oportunidades_ganhas", "oportunidades_total", "numero_vendas"):
+            return int(Decimal(t.replace(",", ".")))
+        return Decimal(t.replace(",", "."))
+
     def _show_calculators(self):
-        # Entradas genericas A/B/C reutilizadas pelas calculadoras expostas.
-        # Todas as 31 funcoes vivem em app/domain/calculations.py (testadas);
-        # esta tela expoe as principais com formula+premissas lado a lado.
-        in_a = self._input(text="55.00", multiline=False, hint_text="Valor A")
-        in_b = self._input(text="40", multiline=False, hint_text="Valor B (%)")
-        in_c = self._input(text="100", multiline=False, hint_text="Valor C")
-        out = self._lbl(text="", size_hint_y=None, height=110)
+        """Todas as 31 calculadoras do dominio, com formulario por assinatura."""
+        import inspect
 
-        def run(fn):
-            def pressed(_b):
-                try:
-                    r = fn(in_a.text, in_b.text, in_c.text)
-                    if isinstance(r, dict) and "resultado" in r:
-                        out.text = (f"{r.get('calculadora','calc')}: {r['resultado']}\n"
-                                    f"Formula: {r.get('formula','')}\n"
-                                    f"Premissas: {r.get('premissas','')}")
-                    else:
-                        out.text = str(r)
-                except Exception as e:
-                    out.text = str(e)
-            return pressed
+        from app.domain import calculations as calc
 
-        botoes = [
-            ("Preço por margem (A=custo, B=margem%)",
-             lambda a, b, c: preco_por_margem(a, b)),
-            ("Preço por markup (A=custo, B=markup%)",
-             lambda a, b, c: preco_por_markup(a, b)),
-            ("Margem de lucro (A=preço, C=custo)",
-             lambda a, b, c: margem_lucro(a, c)),
-            ("Ponto de equilíbrio (A=fixos, B=preço, C=custo var.)",
-             lambda a, b, c: ponto_equilibrio(a, b, c)),
-            ("Ticket médio (A=receita, C=nº vendas)",
-             lambda a, b, c: ticket_medio(a, c)),
-            ("CAC (A=custo aquisição, C=clientes novos)",
-             lambda a, b, c: cac(a, c)),
-            ("Juros compostos (A=capital, B=taxa%, C=períodos)",
-             lambda a, b, c: juros_compostos(a, b, int(float(c)))),
+        lista = [
+            ("Preço por margem", calc.preco_por_margem),
+            ("Preço por markup", calc.preco_por_markup),
+            ("Margem de lucro", calc.margem_lucro),
+            ("Markup", calc.markup),
+            ("Lucro líquido estimado", calc.lucro_liquido_estimado),
+            ("Margem de contribuição unitária", calc.margem_contribuicao_unitaria),
+            ("Ponto de equilíbrio (unidades)", calc.ponto_equilibrio),
+            ("Ponto de equilíbrio (R$)", calc.ponto_equilibrio_reais),
+            ("Capital de giro", calc.capital_giro),
+            ("Impacto de desconto", calc.impacto_desconto),
+            ("Comissão", calc.comissao),
+            ("Parcelamento", calc.parcelamento),
+            ("Juros simples", calc.juros_simples),
+            ("Juros compostos", calc.juros_compostos),
+            ("Valor da hora", calc.valor_hora),
+            ("Custo de serviço", calc.custo_servico),
+            ("Rateio de frete", calc.rateio_frete),
+            ("Simulação de impostos", calc.simulacao_impostos),
+            ("Ticket médio", calc.ticket_medio),
+            ("CAC", calc.cac),
+            ("LTV", calc.ltv),
+            ("Conversão", calc.conversao),
+            ("ROI", calc.roi),
+            ("ROAS", calc.roas),
+            ("Projeção de vendas", calc.projecao_vendas),
+            ("Valor do estoque", calc.estoque_valor),
+            ("Quantidade de reposição", calc.quantidade_reposicao),
+            ("Fluxo de caixa projetado", calc.fluxo_caixa_projetado),
+            ("Produtividade", calc.produtividade),
+            ("Rentabilidade", calc.rentabilidade),
+            ("Meta comercial", calc.meta_comercial),
         ]
-        self.body.add_widget(self._lbl(text="Valor A (custo/preço/receita/capital)"))
-        self.body.add_widget(in_a)
-        self.body.add_widget(self._lbl(text="Valor B (margem/markup % ou taxa)"))
-        self.body.add_widget(in_b)
-        self.body.add_widget(self._lbl(text="Valor C (custo/preço var./nº/períodos)"))
-        self.body.add_widget(in_c)
-        for rotulo, fn in botoes:
-            btn = self._btn(text=rotulo, size_hint_y=None, height=40)
-            btn.bind(on_press=run(fn))
-            self.body.add_widget(btn)
-        self.body.add_widget(out)
+        por_rotulo = dict(lista)
+        estado = {"fn": lista[0][1]}
+        entradas = BoxLayout(orientation="vertical", size_hint_y=None, spacing=4)
+        entradas.bind(minimum_height=entradas.setter("height"))
+        campos = {}
+        saida = self._wrap_label("", height=200, color=self.theme["text"])
+
+        def limpar_form(*_args):
+            entradas.clear_widgets()
+            campos.clear()
+            fn = estado["fn"]
+            for nome, param in inspect.signature(fn).parameters.items():
+                row = BoxLayout(size_hint_y=None, height=38)
+                row.add_widget(self._lbl(text=nome.replace("_", " "),
+                                         size_hint_x=0.42, shorten=True,
+                                         shorten_from="right"))
+                default = param.default
+                hint = ""
+                if isinstance(default, list):
+                    hint = "valores separados por vírgula"
+                elif isinstance(default, dict):
+                    hint = "ex.: ICMS=18, ISS=5"
+                elif nome == "regra_tipo":
+                    hint = "PERCENTUAL_VENDA / PERCENTUAL_MARGEM / VALOR_FIXO / META_BONUS"
+                elif default not in (inspect.Parameter.empty, None):
+                    hint = f"padrão: {default}"
+                ti = self._input(multiline=False, hint_text=hint)
+                if default not in (inspect.Parameter.empty, None) \
+                        and not isinstance(default, (list, dict)):
+                    ti.text = str(default)
+                campos[nome] = (ti, default)
+                row.add_widget(ti)
+                entradas.add_widget(row)
+
+        def calcular(_b):
+            try:
+                kwargs = {nome: self._parse_calc(nome, ti.text, default)
+                          for nome, (ti, default) in campos.items()}
+                r = estado["fn"](**kwargs)
+                if isinstance(r, dict):
+                    linhas = []
+                    for k, v in r.items():
+                        if isinstance(v, list):
+                            v = ", ".join(str(x) for x in v)
+                        elif isinstance(v, dict):
+                            v = ", ".join(f"{kk}={vv}" for kk, vv in v.items())
+                        linhas.append(f"{k}: {v}")
+                    saida.text = "\n".join(linhas)
+                else:
+                    saida.text = str(r)
+                saida.color = self.theme["text"]
+            except Exception as e:
+                saida.text = f"Erro: {e}"
+                saida.color = self.theme["error"]
+
+        spinner = Spinner(text=lista[0][0], values=[rot for rot, _ in lista],
+                          size_hint_y=None, height=44,
+                          background_color=self.theme["button"],
+                          color=self.theme["button_text"])
+
+        def selecionou(_sp, texto):
+            estado["fn"] = por_rotulo.get(texto, lista[0][1])
+            limpar_form()
+
+        spinner.bind(text=selecionou)
+        btn_calc = self._btn(text="Calcular", size_hint_y=None, height=44)
+        btn_calc.bind(on_press=calcular)
+        self.body.add_widget(self._lbl(
+            text="Calculadoras (fórmulas do domínio, testadas)",
+            bold=True, size_hint_y=None, height=30))
+        self.body.add_widget(spinner)
+        self.body.add_widget(entradas)
+        self.body.add_widget(btn_calc)
+        self.body.add_widget(saida)
+        limpar_form()
 
     def _show_reports(self):
         dre = self.service.dre_gerencial()
@@ -594,15 +710,17 @@ class KorvetliaApp(App):
             size_hint_y=None, height=36))
 
     def _show_licensing(self):
-        """Licenciamento offline: estado, .req da instalacao e importacao .lic.
+        """Ativacao/estado da licenca vitalicia.
 
-        Falhas aqui NUNCA bloqueiam banco, backup ou exportacao (secao 9).
+        Sem licenca ativa, este e o UNICO modulo acessivel (alem de
+        diagnostico/exportacao de suporte). A ativacao e offline.
         """
         import json
         import os
         from pathlib import Path
 
         from app.infrastructure import licensing as lic_mod
+        from app.infrastructure.license_gate import LicenseGate
         from app.infrastructure.secure_storage import (
             FileSecureStorage,
             SecureStorageUnavailable,
@@ -610,7 +728,6 @@ class KorvetliaApp(App):
         )
 
         data_dir = Path(self.db.path).parent
-        status = self._lbl(text="", size_hint_y=None, height=110)
 
         def storage_or_none():
             try:
@@ -620,56 +737,72 @@ class KorvetliaApp(App):
                     return FileSecureStorage(data_dir, allow_insecure_dev=True)
                 return None
 
+        gate = self.gate or LicenseGate(data_dir, storage=storage_or_none())
+
+        self.body.add_widget(Image(source=str(branding.LOGO),
+                                   size_hint_y=None, height=140,
+                                   fit_mode="contain"))
+        self.body.add_widget(self._lbl(
+            text="Ativação de licença", font_size=22, bold=True,
+            size_hint_y=None, height=36, halign="center"))
+        self.body.add_widget(self._wrap_label(
+            "O Korvetlia Suite é um software proprietário. A licença é adquirida "
+            "por pagamento único e dá direito de uso vitalício, sem mensalidade ou "
+            "renovação. Baixar o programa não concede licença de uso.",
+            height=64, color=self.theme["text_muted"]))
+
+        status = self._lbl(text="", size_hint_y=None, height=170)
+
         def identity_or_none():
             storage = storage_or_none()
             if storage is None:
                 return None, None
             try:
-                ident = lic_mod.get_or_create_installation_identity(storage)
-                return ident, storage
+                return lic_mod.get_or_create_installation_identity(storage), storage
             except Exception:
                 return None, storage
 
         def refresh():
-            ident, _storage = identity_or_none()
-            lic_path = data_dir / "license.lic"
-            lines = []
-            if ident:
-                lines.append(f"Instalacao: {ident['device_id']}")
-            else:
-                lines.append("Instalacao: armazenamento seguro indisponivel "
-                             "(ver docs/licensing/KEY_MANAGEMENT.md)")
-            if not lic_path.exists():
-                lines.append("Estado: SEM LICENCA — exporte a solicitacao (.req) "
-                             "e importe o arquivo .lic recebido do emissor.")
-            else:
-                try:
-                    lic = json.loads(lic_path.read_text(encoding="utf-8"))
-                    res = lic_mod.verify_license(
-                        lic, device_public_key=(ident or {}).get("public_key_b64", ""))
-                    lines.append(f"Estado: {res['status']} ({res.get('reason','')})")
-                    if lic.get("licensee_reference"):
-                        lines.append(f"Titular: {lic['licensee_reference']}")
-                    if lic.get("edition"):
-                        lines.append(f"Edicao: {lic['edition']} | Recursos: "
-                                     f"{', '.join(res.get('features') or [])}")
-                    if lic.get("issued_at"):
-                        lines.append(f"Emitida em: {lic['issued_at']}")
-                    if lic.get("maintenance_until"):
-                        lines.append(f"Manutencao ate: {lic['maintenance_until']} "
-                                     f"(uso: {'valida' if res.get('maintenance_valid') else 'vencida — uso continua liberado'})")
-                except Exception as e:
-                    lines.append(f"Estado: INVALIDA ({e})")
-            status.text = "\n".join(lines)
+            res = gate.status(refresh=True)
+            lic = res.get("license") or {}
+            linhas = [f"Estado: {res.get('status', '-')} ({res.get('reason', '')})"]
+            if res.get("device_id"):
+                linhas.append(f"Instalação: {res['device_id']}")
+            elif not res.get("has_identity"):
+                linhas.append("Instalação: armazenamento seguro indisponível")
+            if lic.get("licensee_reference"):
+                linhas.append(f"Titular: {lic['licensee_reference']}")
+            if lic.get("edition"):
+                linhas.append(f"Edição: {lic['edition']}")
+            if lic.get("license_type"):
+                tipo = lic["license_type"]
+                linhas.append("Tipo: " + ("vitalícia (pagamento único)"
+                                          if tipo == "perpetual" else tipo))
+            if lic.get("issued_at"):
+                linhas.append(f"Emitida em: {lic['issued_at']}")
+            if lic.get("maintenance_until"):
+                linhas.append(f"Manutenção até: {lic['maintenance_until']} "
+                              "(não afeta o uso)")
+            status.text = "\n".join(linhas)
+            status.color = (self.theme["success"] if gate.is_active()
+                            else self.theme["text_muted"])
+
+        def sucesso(res):
+            refresh()
+            self._refresh_license_ui()
+            status.text = ("Licença ativada. Uso vitalício liberado, inclusive "
+                           "offline. Abrindo o sistema...")
+            status.color = self.theme["success"]
+            Clock.schedule_once(lambda _dt: self.show_module(None), 1.2)
 
         def export_req(_b):
             from cryptography.hazmat.primitives.serialization import load_pem_private_key
             ident, storage = identity_or_none()
             if ident is None:
-                status.text = ("Sem armazenamento seguro: a identidade nao foi "
-                               "criada e NADA foi salvo em texto puro. Configure "
-                               "keyring/secret-tool ou (dev) "
-                               "KORVETLIA_ALLOW_INSECURE_DEV_STORAGE=1.")
+                status.text = ("Sem armazenamento seguro: nenhuma identidade foi "
+                               "criada e nada foi salvo em texto puro. Configure "
+                               "keyring/secret-tool (ou use "
+                               "KORVETLIA_ALLOW_INSECURE_DEV_STORAGE=1 em teste).")
                 status.color = self.theme["error"]
                 return
             try:
@@ -682,50 +815,77 @@ class KorvetliaApp(App):
                 dest = Path.home() / "korvetlia-activation.req"
                 dest.write_text(json.dumps(signed, indent=2, ensure_ascii=False),
                                 encoding="utf-8")
-                status.text = f"Solicitacao exportada: {dest}\nEnvie ao emissor para receber a .lic. Sua chave privada nunca sai da instalacao."
+                status.text = (f"Solicitação exportada: {dest}\nEnvie ao emissor "
+                               "para receber a licença. Sua chave privada nunca "
+                               "sai desta instalação.")
                 status.color = self.theme["success"]
             except Exception as e:
                 status.text = str(e)
                 status.color = self.theme["error"]
 
-        lic_path_input = self._input(
+        cola = self._input(
+            multiline=True, hint_text="Cole aqui a chave de licença (.lic) recebida",
+            size_hint_y=None, height=110)
+        caminho = self._input(
             text=str(Path.home() / "korvetlia-license.lic"), multiline=False,
-            hint_text="Caminho do arquivo .lic recebido", size_hint_y=None, height=42)
+            hint_text="Ou informe o caminho do arquivo .lic",
+            size_hint_y=None, height=42)
 
-        def import_lic(_b):
-            src = Path(lic_path_input.text.strip())
-            if not src.exists():
-                status.text = f"Arquivo nao encontrado: {src}"
+        def ativar_texto(_b):
+            if not cola.text.strip():
+                status.text = "Cole a chave de licença antes de ativar."
                 status.color = self.theme["error"]
                 return
             try:
-                lic = json.loads(src.read_text(encoding="utf-8"))
-                ident, _s = identity_or_none()
-                res = lic_mod.verify_license(
-                    lic, device_public_key=(ident or {}).get("public_key_b64", ""))
-                if res["status"] in ("VALIDA", "MANUTENCAO_VENCIDA"):
-                    (data_dir / "license.lic").write_bytes(src.read_bytes())
-                    status.text = f"Licenca ativada ({res['status']}). Uso e dados liberados."
-                    status.color = self.theme["success"]
-                else:
-                    status.text = f"Nao ativada: {res['status']} — {res.get('reason','')}"
-                    status.color = self.theme["error"]
-                refresh()
+                sucesso(gate.activate(cola.text.strip()))
             except Exception as e:
-                status.text = str(e)
+                status.text = f"Não ativada: {e}"
                 status.color = self.theme["error"]
 
-        b1 = self._btn(text="Exportar solicitação (.req)", size_hint_y=None, height=44)
-        b1.bind(on_press=export_req)
-        b2 = self._btn(text="Importar licença (.lic)", size_hint_y=None, height=44)
-        b2.bind(on_press=import_lic)
+        def ativar_arquivo(_b):
+            src = Path(caminho.text.strip())
+            if not src.exists():
+                status.text = f"Arquivo não encontrado: {src}"
+                status.color = self.theme["error"]
+                return
+            try:
+                sucesso(gate.activate(json.loads(src.read_text(encoding="utf-8"))))
+            except Exception as e:
+                status.text = f"Não ativada: {e}"
+                status.color = self.theme["error"]
+
+        def exportar_suporte(_b):
+            dest = Path.home() / "korvetlia-suporte.json"
+            dest.write_text(json.dumps(gate.support_info(), indent=2,
+                                       ensure_ascii=False), encoding="utf-8")
+            status.text = f"Diagnóstico exportado: {dest}"
+            status.color = self.theme["success"]
+
+        b_req = self._btn(text="1. Exportar solicitação (.req)",
+                          size_hint_y=None, height=44)
+        b_req.bind(on_press=export_req)
+        b_texto = self._btn(text="2. Ativar licença colada",
+                            size_hint_y=None, height=44)
+        b_texto.bind(on_press=ativar_texto)
+        b_arq = self._btn(text="Ativar a partir do arquivo",
+                          size_hint_y=None, height=44)
+        b_arq.bind(on_press=ativar_arquivo)
+        b_sup = self._btn(text="Exportar diagnóstico de suporte",
+                          size_hint_y=None, height=40)
+        b_sup.bind(on_press=exportar_suporte)
+
         self.body.add_widget(status)
-        self.body.add_widget(b1)
-        self.body.add_widget(lic_path_input)
-        self.body.add_widget(b2)
-        self.body.add_widget(self._lbl(
-            text="Sem licenca ativa o sistema continua acessivel (dados, backup e exportacao nao sao bloqueados).",
-            size_hint_y=None, height=40))
+        self.body.add_widget(b_req)
+        self.body.add_widget(cola)
+        self.body.add_widget(b_texto)
+        self.body.add_widget(caminho)
+        self.body.add_widget(b_arq)
+        self.body.add_widget(b_sup)
+        self.body.add_widget(self._wrap_label(
+            "A aquisição é feita pelos canais oficiais da Korvetlia Labs. "
+            "Após a ativação, o programa funciona offline indefinidamente; "
+            "reinstalar ou trocar de computador usa o processo de recuperação "
+            "documentado.", height=56, color=self.theme["text_muted"]))
         refresh()
 
     def _show_settings(self):

@@ -25,8 +25,11 @@ divergência sobre o uso).
 
 ## Dados do cliente
 
-Problemas de licença, expiração de manutenção ou assinatura **não bloqueiam**
-o acesso, a leitura, a exportação ou o backup dos dados do cliente.
+A licença de uso adquirida é **vitalícia** (pagamento único, sem renovação).
+Sem licença válida, as funcionalidades protegidas do software ficam
+bloqueadas; a tela de ativação, o diagnóstico e a exportação de suporte
+permanecem disponíveis. Problemas de licença **não apagam nem corrompem** os
+dados do cliente, e o backup continua acessível.
 
 ## Suporte e atualização
 

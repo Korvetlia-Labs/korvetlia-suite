@@ -19,7 +19,7 @@ operacionais. Offline-first, local, sem telemetria, sem servidor obrigatório.
 | Contrato de dados | `schema/` (JSON + SQL, gerado de `app/domain/schema_def.py`) | 78 entidades, 1.114 campos, 124 relações |
 | Aplicativo | `app/` (Kivy + SQLite) | Desktop Linux validado; demais plataformas na matriz de builds |
 | Templates/Kits | `app/catalogs/` (30 templates, 12 kits originais) | Proprietários, semeados no banco |
-| Licenciamento | `app/infrastructure/licensing.py` (Ed25519, `.lic`) | Offline; chave privada fora do repo |
+| Licenciamento | `app/infrastructure/licensing.py` + `license_gate.py` (Ed25519, `.lic`) | Licença vitalícia obrigatória; offline; bloqueio sem licença; chave privada fora do repo |
 | API | Interna (`KorvetliaService`) + REST local opcional (127.0.0.1) | Desktop apenas |
 
 ## Início rápido

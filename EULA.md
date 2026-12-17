@@ -46,4 +46,6 @@ explicitamente adquiridas.
 
 Emissão, assinatura Ed25519, validação local, transferência, reemissão e
 comportamento offline estão descritos em `docs/user/licenciamento.md`.
-Falhas de licença não bloqueiam o acesso aos dados.
+Sem licença válida, as funcionalidades protegidas ficam bloqueadas;
+ativação, diagnóstico e exportação de suporte permanecem disponíveis.
+Falhas de licença não apagam nem corrompem os dados do licenciado.
