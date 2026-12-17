@@ -65,3 +65,27 @@ Atualizado: 2026-12-17. Documento de continuidade: leia antes de retomar.
   `docs/user/licenciamento.md`, `EULA.md`, `LICENSE-COMMERCIAL.md`.
 - Pendente: chave de produção (proprietário), política de transferência e
   revisão jurídica.
+
+## Validações empíricas adicionais (2026-12-17)
+
+- **Instalação limpa**: venv novo (`/tmp/opencode/venv-limpo`) + `pip install -r
+  requirements.txt` + `python -m app.main --check` → OK (exit 0) e
+  `python -m app.main` atinge o main loop do Kivy no X11. Kivy 2.3.2,
+  openpyxl 3.1.5, cryptography 51.0.1.
+- **CRUD dos 34 módulos de entidade** (teste integrado em banco temporário):
+  criar com dependências FK obrigatórias, consultar, atualizar, arquivar,
+  confirmar sumiço da lista ativa, reaparecer com `include_archived` e
+  reabrir (`Database.unarchive`, botão "Reabrir" na UI). 34/34 passando.
+- **Calculadoras**: as 31 funções do domínio estão expostas na UI por
+  formulário gerado da assinatura real; 32 testes cobrem todas com valores
+  conhecidos e afirmam a contagem total.
+- **ODS/XLSX**: recalculados no LibreOffice headless. 106 abas, 2.653 células,
+  725 fórmulas, **zero** células de erro. ODS recalculado × XLSX recalculado:
+  **zero divergências** de valor.
+- Suíte total: **170 passed**, ruff limpo.
+
+## Limitações registradas
+
+- Interação real de clique/teclado na UI não foi automatizada (sem xdotool);
+  a abertura gráfica e a varredura headless dos 40 módulos foram executadas.
+- Windows ARM64, assinaturas e builds novos dependem de billing/certificados.
