@@ -22,7 +22,10 @@ def test_keygen_grava_privada_fora_do_repo_e_imprime_so_a_publica(tmp_path):
     r = _run("keygen", "--out", str(out), "--key-id", "prod-teste")
     assert r.returncode == 0, r.stderr
     assert out.exists()
-    assert oct(out.stat().st_mode & 0o777) == "0o600"
+    # No Windows o chmod não altera st_mode (fica 0666); permissão 600 é POSIX.
+    import os
+    if os.name == "posix":
+        assert oct(out.stat().st_mode & 0o777) == "0o600"
     conteudo = out.read_text(encoding="utf-8")
     assert "PRIVATE KEY" in conteudo
     assert "prod-teste" in r.stdout

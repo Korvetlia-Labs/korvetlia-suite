@@ -94,7 +94,6 @@ $candidatos = Get-ChildItem -Path $gstRoot -Recurse -Filter "gst*.dll" -File |
     Group-Object DirectoryName | Sort-Object Count -Descending
 $candidatos | ForEach-Object { Write-Host "  $($_.Count) em $($_.Name)" }
 & (Join-Path $gstRoot "bin\gst-inspect-1.0.exe") --version 2>&1 | Select-Object -First 2
-& (Join-Path $gstRoot "bin\gst-inspect-1.0.exe") --plugins 2>&1 | Select-Object -First 5
 
 # Prefere o diretorio canonico de plugins; senao, o diretorio com mais DLLs.
 $dllDir = $candidatos | Where-Object { $_.Name -eq $gstPluginSrc } | Select-Object -First 1
