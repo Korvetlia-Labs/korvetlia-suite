@@ -85,7 +85,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt ruff
           ruff check app scripts tests
-          python -m pytest tests -q
+          xvfb-run -a python -m pytest tests -q
       - name: Ferramentas de build do host (autoconf/libtool p/ receitas p4a)
         run: |
           sudo apt-get update -y

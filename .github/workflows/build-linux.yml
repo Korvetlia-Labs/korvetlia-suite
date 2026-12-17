@@ -71,7 +71,7 @@ jobs:
           ruff check app scripts tests
           python scripts/generate_schema.py
           git diff --exit-code -- schema
-          python -m pytest tests -q
+          xvfb-run -a python -m pytest tests -q
           python -m app.main --check
       - name: Build PyInstaller (onedir)
         run: |

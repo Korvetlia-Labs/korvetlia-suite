@@ -14,7 +14,6 @@ import pytest
 SCRIPT = textwrap.dedent(
     """
     import os
-    os.environ["SDL_VIDEODRIVER"] = "dummy"
     os.environ["KIVY_NO_ARGS"] = "1"
     import tempfile
     from pathlib import Path
@@ -102,8 +101,7 @@ def test_ui_smoke_headless_subprocess():
     proc = subprocess.run(
         [sys.executable, "-c", SCRIPT],
         capture_output=True, text=True, timeout=180,
-        env={**__import__("os").environ, "SDL_VIDEODRIVER": "dummy",
-             "KIVY_NO_ARGS": "1", "PYTHONPATH": "."},
+        env={**__import__("os").environ, "KIVY_NO_ARGS": "1", "PYTHONPATH": "."},
     )
     stderr = proc.stderr or ""
     if proc.returncode != 0 and "No module named 'kivy'" in stderr:
