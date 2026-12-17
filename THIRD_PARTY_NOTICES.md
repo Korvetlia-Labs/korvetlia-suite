@@ -24,6 +24,25 @@ Nenhuma licença abaixo se aplica ao código/material original Korvetlia.
 |---|---|---|---|
 | pytest | 9.x | MIT | Testes automatizados |
 
+## Bibliotecas nativas incorporadas nos binários
+
+Estas bibliotecas são empacotadas pelo PyInstaller (e pelos builds móveis)
+junto do aplicativo. Elas mantêm suas próprias licenças e são distribuídas
+como DLLs/objetos separados, substituíveis no diretório de instalação.
+
+| Componente | Licença | Uso |
+|---|---|---|
+| SDL2, SDL2_ttf, SDL2_image, SDL2_mixer | zlib | Janela, entrada, áudio, texto e imagens (Kivy) |
+| FreeType (via SDL2_ttf) | FTL ou GPL-2.0 | Renderização de fontes |
+| libpng (via SDL2_image) | libpng | Imagens PNG |
+| GStreamer (core, plugins-base, good, bad, libav e dependências) | LGPL-2.0-or-later (plugins podem ter licenças próprias) | Reprodução de mídia no desktop |
+| zlib | zlib | Compressão (GStreamer/libpng/backup) |
+
+Obrigações LGPL do GStreamer: manter o vínculo dinâmico (DLLs separadas,
+como já ocorre), permitir a substituição das bibliotecas pelo usuário e
+disponibilizar o código-fonte das versões usadas (gstreamer.freedesktop.org).
+Nenhum código GStreamer foi modificado.
+
 ## Ferramentas externas (não incorporadas)
 
 | Ferramenta | Papel | Observação |
