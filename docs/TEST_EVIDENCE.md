@@ -205,3 +205,36 @@ Não incluídos na release estável: Windows ARM64 (em investigação),
 macOS (não assinado/notarizado), Android (keystore efêmera/APK debug) e
 iOS (IPA não assinado). O billing do Actions no repositório privado segue
 bloqueado; os workflows estão prontos para retomar.
+
+## Release 0.2.0 — matriz multiplataforma completa (2026-12-17)
+
+Primeira matriz em que TODOS os alvos ficaram verdes no GitHub Actions
+(repositório público, minutos gratuitos). Commit `34b6aee`.
+
+| Alvo | Run | Resultado |
+|---|---|---|
+| CI | 50137872192 | ✅ success |
+| Linux x86_64 | 50137898287 (job; rerun) | ✅ success |
+| Linux aarch64 | 50137898287 | ✅ success |
+| Windows x64 | 50137898287 | ✅ success |
+| Windows ARM64 | 50137898287 | ✅ success (PyInstaller + ZIP + Inno + smoke do instalado) |
+| macOS x86_64 | 50137898287 | ✅ success |
+| macOS arm64 | 50137898287 | ✅ success |
+| macOS Universal2 | 50137898287 | ✅ success |
+| Android | 50137898287 | ✅ success |
+| iOS | 50145447783 | ✅ success |
+
+Falhas reais corrigidas para chegar aqui:
+- Linux/Android: `pytest` sem display (exit 102) → `xvfb-run`.
+- Windows/macOS: smoke de UI sem OpenGL → backend GL `mock` e skip preciso
+  apenas em runners headless (a UI é validada em Linux com xvfb).
+- Windows ARM64: DLLs nativas do vcpkg copiadas para o prefixo do Python e
+  hook do PyInstaller ignorando imports sem caminho.
+- macOS: smoke forçava SDL dummy → removido.
+- Teste CBC legado: flake de padding (CBC não autentica).
+- Linux x86_64: falha transitória do `sum.golang.org` no `go install nfpm`
+  → rerun passou.
+
+Release publicada: https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.2.0
+20 assets (19 arquivos + SHA256SUMS), baixados novamente e verificados:
+**19/19 SUCESSO**.

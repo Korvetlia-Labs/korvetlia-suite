@@ -10,9 +10,9 @@ REST, backup) e confronto requisito a requisito (`ACCEPTANCE_MATRIX.md`).
 
 | Estado | Qtde |
 |---|---|
-| Implementado e Testado (IT) | 38 |
+| Implementado e Testado (IT) | 39 |
 | Implementado, Teste Incompleto (ITI) | 15 |
-| Implementado Parcialmente (IP) | 14 |
+| Implementado Parcialmente (IP) | 13 |
 | Não Implementado (NI) | 0 |
 | Bloqueado por Recurso Externo (BRE) | 3 |
 | Não Aplicável | 0 |
