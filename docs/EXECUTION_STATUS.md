@@ -14,8 +14,11 @@ do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 ## Release v0.1.0 publicada (2026-12-16)
 
 Tag `v0.1.0` em commit `751463d`, 17 artefatos, pré-release, checksums
-validados por download remoto. URL:
+validados por download remoto (17/17 SUCESSO). Auditoria individual em
+`/tmp/opencode/audit_17.md`. URL:
 https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0
+
+Diferença tag→main: apenas documentação (2 arquivos). Nenhum código alterado.
 
 ## Billing do Actions (recorrente, 2026-12-16)
 
