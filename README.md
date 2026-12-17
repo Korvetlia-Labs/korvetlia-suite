@@ -8,8 +8,9 @@
 Python/Kivy multiplataforma com CRM, ERP, calculadoras, dashboards, templates e kits
 operacionais. Offline-first, local, sem telemetria, sem servidor obrigatório.
 
-> Produto e materiais originais são **privados e comerciais** (ver `LICENSE-COMMERCIAL.md`).
-> Este repositório é **privado**: `Korvetlia-Labs/korvetlia-suite`.
+> Produto e materiais originais são **proprietários** (ver `LICENSE`, `LICENSE-COMMERCIAL.md` e `EULA.md`).
+> O código é público para visualização; isso **não** concede licença de uso.
+> Repositório: `Korvetlia-Labs/korvetlia-suite`.
 
 ## Componentes
 
