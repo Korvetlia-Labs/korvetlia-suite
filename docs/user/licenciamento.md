@@ -27,6 +27,9 @@ suporte param) · `EXPIRADA` (somente licenças temporárias) · `INVALIDA` ·
 - **Pagamento único, uso vitalício**: a licença adquirida não expira, não
   tem mensalidade, anuidade ou renovação periódica.
 - **Sem internet após a ativação**: a validação é local (Ed25519).
+- A ativação grava um recibo local (`activation.json`, assinado pela
+  instalação). O suporte pode pedi-lo para registrar a ativação no
+  histórico do emissor.
 - **Sem licença válida, as funcionalidades protegidas ficam bloqueadas**
   no núcleo do aplicativo. Permanecem livres apenas: tela de ativação,
   estado da licença, diagnóstico, recuperação e exportação de suporte.

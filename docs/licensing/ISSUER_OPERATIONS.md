@@ -25,7 +25,43 @@ python scripts/issuer.py transfer --license cliente.lic --to-req novo.req \
 
 # Historico
 python scripts/issuer.py list
+
+# Registrar o recibo de ativacao gerado pelo cliente (activation.json)
+python scripts/issuer.py import-activation --receipt activation.json
+
+# Consultar ativacoes por licenca/dispositivo (e revogacoes)
+python scripts/issuer.py activations
+
+# Registrar revogacao (vale quando a licenca for reemitida/atualizada)
+python scripts/issuer.py revoke --license-id KOR-XXXX --reason "chargeback"
+
+# Backup e restauracao do ledger (com checksum)
+python scripts/issuer.py backup-ledger --out /seguro/ledger-backup.jsonl
+python scripts/issuer.py restore-ledger --backup /seguro/ledger-backup.jsonl \
+  --ledger ~/.korvetlia-issuer/ledger.jsonl
 ```
+
+## Registro de ativacoes e "um computador ativo"
+
+Ao ativar, o aplicativo grava `activation.json` no diretorio de dados,
+assinado com a chave privada da instalacao (a mesma do `.req`). O emissor
+confere a assinatura antes de registrar no ledger:
+
+```bash
+python scripts/issuer.py import-activation --receipt activation.json
+python scripts/issuer.py activations
+```
+
+`activations` mostra cada licenca, os dispositivos que a ativaram e se
+houve revogacao. Se a mesma licenca aparecer em mais de um dispositivo, o
+proprietario deve solicitar a desativacao/transferencia do anterior (ver
+limitacoes offline abaixo).
+
+**Limites reais (offline):** uma instalacao desconectada nao pode ser
+desligada remotamente. A transferencia emite uma nova `.lic` vinculada ao
+novo dispositivo e registra o evento; a antiga continua funcionando se
+copiada integralmente (licenca + identidade). Isso e uma limitacao do
+modelo offline, mitigada por termos comerciais e auditoria do ledger.
 
 ## Garantias operacionais
 

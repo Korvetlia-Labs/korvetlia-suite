@@ -216,6 +216,7 @@ PRODUCT_ID = "korvetlia-suite"
 PRODUCT_NAME = "Korvetlia Suite"
 LICENSE_FORMAT_V2 = "korvetlia-license/2"
 ACTIVATION_FORMAT = "korvetlia-activation/1"
+ACTIVATION_RECEIPT_FORMAT = "korvetlia-activation-receipt/1"
 SCHEMA_VERSION_DEFAULT = "1.0.0"
 
 DEV_FINGERPRINT_SHA256 = (
@@ -350,6 +351,30 @@ def verify_activation_request(req: dict) -> bool:
     try:
         key = load_public_key(str(req.get("device_public_key", "")))
         key.verify(base64.b64decode(str(req.get("signature", ""))), _canonical(req))
+        return True
+    except Exception:
+        return False
+
+
+# --- recibo de ativacao (registro no ledger do emissor) --------------------
+
+def sign_activation_receipt(receipt: dict, installation_private_key) -> dict:
+    """Assina o recibo de ativacao com a chave privada da INSTALACAO."""
+    out = dict(receipt)
+    sig = installation_private_key.sign(_canonical(receipt))
+    out["signature"] = base64.b64encode(sig).decode("ascii")
+    return out
+
+
+def verify_activation_receipt(receipt: dict) -> bool:
+    """Confere o recibo com a chave publica da instalacao contida nele."""
+    if not isinstance(receipt, dict) \
+            or receipt.get("format") != ACTIVATION_RECEIPT_FORMAT:
+        return False
+    try:
+        key = load_public_key(str(receipt.get("device_public_key", "")))
+        key.verify(base64.b64decode(str(receipt.get("signature", ""))),
+                   _canonical(receipt))
         return True
     except Exception:
         return False

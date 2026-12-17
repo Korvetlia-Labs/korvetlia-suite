@@ -140,8 +140,42 @@ class LicenseGate:
         tmp = self.license_path.with_suffix(".lic.tmp")
         tmp.write_text(json.dumps(lic, indent=2, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, self.license_path)
+        self._write_activation_receipt(lic)
         self.status(refresh=True)
         return self.status()
+
+    def _write_activation_receipt(self, lic: dict) -> None:
+        """Grava recibo assinado pela instalacao (registro no ledger emissor).
+
+        Best-effort: falha de armazenamento nao desfaz a ativacao ja gravada.
+        """
+        from datetime import UTC, datetime
+
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        ident = self.identity()
+        if not ident or self.storage is None:
+            return
+        try:
+            pem = self.storage.get_secret(ident["account"])
+            priv = load_pem_private_key(str(pem).encode("utf-8"), password=None)
+            recibo = {
+                "format": L.ACTIVATION_RECEIPT_FORMAT,
+                "product_id": L.PRODUCT_ID,
+                "license_id": str(lic.get("license_id", "")),
+                "licensee_reference": str(lic.get("licensee_reference", "")),
+                "device_public_key": ident["public_key_b64"],
+                "device_id": ident["device_id"],
+                "activated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            }
+            assinado = L.sign_activation_receipt(recibo, priv)
+            destino = self.data_dir / "activation.json"
+            tmp = destino.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(assinado, indent=2, ensure_ascii=False),
+                           encoding="utf-8")
+            os.replace(tmp, destino)
+        except Exception:
+            return
 
     def support_info(self) -> dict:
         """Diagnóstico para suporte: sem dados do negócio."""

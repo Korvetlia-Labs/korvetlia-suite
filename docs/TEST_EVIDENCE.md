@@ -238,3 +238,14 @@ Falhas reais corrigidas para chegar aqui:
 Release publicada: https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.2.0
 20 assets (19 arquivos + SHA256SUMS), baixados novamente e verificados:
 **19/19 SUCESSO**.
+
+## Gerenciador de licenças de produção (2026-12-17)
+
+Implementado por TDD (4 testes escritos e vistos falhar antes):
+- Recibo de ativação assinado pela instalação (`activation.json`) e
+  verificação criptográfica; recibo adulterado é rejeitado.
+- Emissor: `import-activation`, `activations`, `revoke`, `backup-ledger`,
+  `restore-ledger` (backup com SHA256; restauração recusa adulteração).
+- Ativações por licença/dispositivo com alerta quando a mesma licença
+  aparece em mais de um dispositivo.
+- Suíte: **174 passed**, ruff limpo.

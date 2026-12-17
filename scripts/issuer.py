@@ -44,6 +44,7 @@ from app.infrastructure.licensing import (  # noqa: E402
     DEV_FINGERPRINT_SHA256,
     fingerprint_of_public,
     issue_license_v2,
+    verify_activation_receipt,
     verify_activation_request,
     verify_license,
 )
@@ -194,6 +195,109 @@ def cmd_list(args) -> int:
     return 0
 
 
+def _eventos(args) -> list[dict]:
+    p = _ledger_path(args)
+    if not p.exists():
+        return []
+    eventos = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            eventos.append(json.loads(line))
+    return eventos
+
+
+def cmd_import_activation(args) -> int:
+    recibo = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
+    if not verify_activation_receipt(recibo):
+        print("Recibo invalido: assinatura nao confere ou formato desconhecido.",
+              file=sys.stderr)
+        return 2
+    lic_id = str(recibo.get("license_id", ""))
+    dev = str(recibo.get("device_id", ""))
+    if not lic_id or not dev:
+        print("Recibo sem license_id/device_id.", file=sys.stderr)
+        return 2
+    for ev in _eventos(args):
+        if (ev.get("event") == "activated" and ev.get("license_id") == lic_id
+                and ev.get("device_id") == dev):
+            print(f"ativacao ja registrada: {lic_id} em {dev}")
+            return 0
+    _ledger(args, {"event": "activated", "license_id": lic_id,
+                   "device_id": dev,
+                   "device_public_key": recibo.get("device_public_key", ""),
+                   "licensee_reference": recibo.get("licensee_reference", ""),
+                   "activated_at": recibo.get("activated_at", "")})
+    print(f"ativacao registrada: {lic_id} em {dev}")
+    return 0
+
+
+def cmd_activations(args) -> int:
+    ativacoes: dict[str, dict[str, dict]] = {}
+    revogadas: dict[str, str] = {}
+    for ev in _eventos(args):
+        if ev.get("event") == "activated":
+            ativacoes.setdefault(ev["license_id"], {})[ev.get("device_id", "?")] = ev
+        elif ev.get("event") == "revoked":
+            revogadas[ev["license_id"]] = ev.get("reason", "")
+    if not ativacoes:
+        print("(nenhuma ativacao registrada)")
+        return 0
+    for lic_id, devices in sorted(ativacoes.items()):
+        motivo = revogadas.get(lic_id)
+        estado = f"REVOGADA ({motivo})" if motivo else "ativa"
+        print(f"{lic_id}: {estado} | {len(devices)} dispositivo(s)")
+        for dev, ev in sorted(devices.items()):
+            print(f"  - {dev}  desde {ev.get('activated_at', '?')}  "
+                  f"({ev.get('licensee_reference', '')})")
+    return 0
+
+
+def cmd_revoke(args) -> int:
+    _ledger(args, {"event": "revoked", "license_id": args.license_id,
+                   "reason": args.reason or ""})
+    print(f"revogacao registrada no ledger: {args.license_id}")
+    print("Nota: a revogacao offline vale quando a licenca for reemitida/"
+          "atualizada; instalacoes antigas desconectadas nao sao notificadas.")
+    return 0
+
+
+def cmd_backup_ledger(args) -> int:
+    import hashlib
+    p = _ledger_path(args)
+    if not p.exists():
+        print("Ledger inexistente; nada a copiar.", file=sys.stderr)
+        return 2
+    destino = Path(args.out)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    dados = p.read_bytes()
+    destino.write_bytes(dados)
+    sha = hashlib.sha256(dados).hexdigest()
+    Path(str(destino) + ".sha256").write_text(f"{sha}  {destino.name}\n",
+                                             encoding="utf-8")
+    print(f"backup do ledger: {destino} (sha256={sha[:16]}...)")
+    return 0
+
+
+def cmd_restore_ledger(args) -> int:
+    import hashlib
+    origem = Path(args.backup)
+    soma = Path(str(origem) + ".sha256")
+    if not origem.exists() or not soma.exists():
+        print("Backup ou checksum ausente.", file=sys.stderr)
+        return 2
+    esperado = soma.read_text(encoding="utf-8").split()[0]
+    real = hashlib.sha256(origem.read_bytes()).hexdigest()
+    if esperado != real:
+        print("Checksum do backup nao confere; restauracao recusada.",
+              file=sys.stderr)
+        return 2
+    destino = Path(args.ledger)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(origem.read_bytes())
+    print(f"ledger restaurado: {destino}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Emissor administrativo Korvetlia")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -238,6 +342,33 @@ def main(argv=None) -> int:
     p_list = sub.add_parser("list", help="Listar historico (ledger)")
     p_list.add_argument("--ledger", default="")
     p_list.set_defaults(fn=cmd_list)
+
+    p_imp = sub.add_parser("import-activation",
+                          help="Registrar recibo de ativacao no ledger")
+    p_imp.add_argument("--receipt", required=True)
+    p_imp.add_argument("--ledger", default="")
+    p_imp.set_defaults(fn=cmd_import_activation)
+
+    p_act = sub.add_parser("activations",
+                          help="Consultar ativacoes por licenca/dispositivo")
+    p_act.add_argument("--ledger", default="")
+    p_act.set_defaults(fn=cmd_activations)
+
+    p_rev = sub.add_parser("revoke", help="Registrar revogacao no ledger")
+    p_rev.add_argument("--license-id", required=True)
+    p_rev.add_argument("--reason", default="")
+    p_rev.add_argument("--ledger", default="")
+    p_rev.set_defaults(fn=cmd_revoke)
+
+    p_bkp = sub.add_parser("backup-ledger", help="Backup do ledger + checksum")
+    p_bkp.add_argument("--ledger", default="")
+    p_bkp.add_argument("--out", required=True)
+    p_bkp.set_defaults(fn=cmd_backup_ledger)
+
+    p_res = sub.add_parser("restore-ledger", help="Restaurar ledger de backup")
+    p_res.add_argument("--backup", required=True)
+    p_res.add_argument("--ledger", required=True)
+    p_res.set_defaults(fn=cmd_restore_ledger)
 
     args = ap.parse_args(argv)
     return args.fn(args)
