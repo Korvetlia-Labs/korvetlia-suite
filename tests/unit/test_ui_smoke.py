@@ -15,6 +15,9 @@ SCRIPT = textwrap.dedent(
     """
     import os
     os.environ["KIVY_NO_ARGS"] = "1"
+    # mock GL: o smoke constroi widgets, nao renderiza; evita o messagebox
+    # modal de "OpenGL 1.1" em runners sem aceleracao (Windows).
+    os.environ["KIVY_GL_BACKEND"] = "mock"
     import tempfile
     from pathlib import Path
     from app.bootstrap import open_application
@@ -103,7 +106,8 @@ def test_ui_smoke_headless_subprocess():
         proc = subprocess.run(
             [sys.executable, "-c", SCRIPT],
             capture_output=True, text=True, timeout=600,
-            env={**__import__("os").environ, "KIVY_NO_ARGS": "1", "PYTHONPATH": "."},
+            env={**__import__("os").environ, "KIVY_NO_ARGS": "1",
+                 "KIVY_GL_BACKEND": "mock", "PYTHONPATH": "."},
         )
     except subprocess.TimeoutExpired as exc:
         parcial = (exc.stderr or b"")[-1500:] if isinstance(exc.stderr, bytes) else (exc.stderr or "")[-1500:]
