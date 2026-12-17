@@ -3,6 +3,8 @@
 Objetivo: só publicar a `v1.0.0` quando todos os requisitos abaixo estiverem
 **APROVADOS** pelo portão objetivo (`scripts/release/production_gate.py`).
 
+Checklist persistente de conclusão: `docs/developer/V1_CHECKLIST.md`.
+
 Estados possíveis:
 
 - **APROVADO** — verificado automaticamente e comprovado.

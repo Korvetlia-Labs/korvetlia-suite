@@ -2,7 +2,8 @@
 
 Estado em 2026-12-17 (base: `v0.2.0`, tag preservada).
 
-O portão objetivo de produção está em `docs/developer/PRODUCTION_GATE.md` e
+O portão objetivo de produção está em `docs/developer/PRODUCTION_GATE.md`
+(checklist persistente em `docs/developer/V1_CHECKLIST.md`) e
 é executado por `scripts/release/production_gate.py` (e pelo workflow
 `.github/workflows/release-gate.yml`). A publicação da `v1.0.0` só deve
 ocorrer com todos os requisitos **APROVADOS**.
