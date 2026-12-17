@@ -108,6 +108,7 @@ jobs:
         run: |
           mkdir -p .build/app-src
           cp -r app .build/app-src/
+          cp -r assets .build/app-src/
           cp packaging/main.py .build/app-src/main.py
           cp packaging/icon.png .build/app-src/icon.png
           cp packaging/android/buildozer.spec .build/app-src/buildozer.spec

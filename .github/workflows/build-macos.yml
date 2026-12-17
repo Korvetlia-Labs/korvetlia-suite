@@ -83,6 +83,7 @@ jobs:
             --add-data "app/i18n:app/i18n" \
             --add-data "app/catalogs:app/catalogs" \
             --add-data "packaging/icon.png:packaging" \
+            --add-data "assets/icons/generated:assets/icons/generated" \
             packaging/main.py
           ls -la dist/
       - name: Smoke test do binário do .app

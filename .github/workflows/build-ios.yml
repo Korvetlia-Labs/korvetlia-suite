@@ -92,6 +92,7 @@ jobs:
         run: |
           mkdir -p .build/ios-src
           cp -r app .build/ios-src/
+          cp -r assets .build/ios-src/
           cp packaging/main.py .build/ios-src/main.py
           cp packaging/icon.png .build/ios-src/icon.png || true
           export PATH="$PWD/.venv-ios/bin:$PATH"
