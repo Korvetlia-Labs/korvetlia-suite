@@ -11,7 +11,7 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
-## Release v0.1.0 publicada (2026-12-16)
+## Release v0.1.0 publicada (2026-12-16, pré-release)
 
 Tag `v0.1.0` em commit `751463d`, 17 artefatos, pré-release, checksums
 validados por download remoto (17/17 SUCESSO). Auditoria individual em
@@ -19,6 +19,10 @@ validados por download remoto (17/17 SUCESSO). Auditoria individual em
 https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0
 
 Diferença tag→main: apenas documentação (2 arquivos). Nenhum código alterado.
+
+**Nota:** A promoção para release estável requer builds assinados
+(Windows/macOS/iOS), chave de produção Ed25519 e revisão jurídica.
+A pré-release v0.1.0 permanece como a versão publicada mais recente.
 
 ## Billing do Actions (recorrente, 2026-12-16)
 
