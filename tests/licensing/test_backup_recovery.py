@@ -39,8 +39,14 @@ def test_legacy_cbc_not_authenticated_but_v2_is():
     pem = _fake_pem()
     legacy = _legacy_encrypt(pem, "frase-falsa-teste")
     assert mig.decrypt_legacy(legacy, "frase-falsa-teste") == pem
-    with pytest.raises(ValueError):
-        mig.decrypt_legacy(legacy, "frase-errada")
+    # CBC legado NAO autentica: com frase errada pode ate "decifrar" lixo
+    # (padding valido por acaso). O correto eh nunca devolver o PEM original.
+    try:
+        errado = mig.decrypt_legacy(legacy, "frase-errada")
+    except ValueError:
+        pass
+    else:
+        assert errado != pem
     v2 = mig.encrypt_v2(pem, "frase-falsa-teste")
     assert mig.decrypt_v2(v2, "frase-falsa-teste") == pem
     # adulteracao no v2 (GCM) e detectada; no CBC legado, nao ha autenticacao
