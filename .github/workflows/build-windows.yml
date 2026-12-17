@@ -219,6 +219,17 @@ jobs:
         env:
           WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
           WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+      - name: Verificar assinatura Authenticode (quando assinado)
+        if: ${{ env.HAS_WINDOWS_CERT == 'true' }}
+        shell: pwsh
+        run: |
+          $v = Get-Content version.txt
+          $setup = "dist-final\korvetlia-suite-$v-windows-${{ matrix.arch_tag }}-setup.exe"
+          $sig = Get-AuthenticodeSignature $setup
+          if ($sig.Status -ne 'Valid') {
+            throw "assinatura Authenticode invalida ($($sig.Status)): $($sig.StatusMessage)"
+          }
+          Write-Host "assinatura verificada: $($sig.SignerCertificate.Subject)"
       - name: Checksums + relatório
         shell: pwsh
         run: |

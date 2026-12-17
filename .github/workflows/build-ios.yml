@@ -166,32 +166,79 @@ jobs:
           cp -r "$APP" .build/Payload/
           (cd .build && zip -r "dist/korvetlia-suite-${V}-ios-unsigned.ipa" Payload)
           ls -lh .build/dist/ || ls -lh dist/ 2>/dev/null || true
-      - name: Assinatura iOS (opcional, gated por Secrets)
+      - name: Assinatura iOS (gated por Secrets; falha se incompleto)
         if: ${{ env.HAS_IOS_CERT == 'true' }}
         run: |
-          echo "Certificado presente: importar identidade e gerar archive assinado + exportar IPA."
-          echo "REQUER tambem: IOS_PROVISIONING_PROFILE (perfil de distribuicao/desenvolvimento compativel)."
-          echo "Ver docs/developer/CI_SECRETS.md — etapa nao executada sem o perfil completo."
+          set -euo pipefail
+          for var in IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_KEYCHAIN_PASSWORD IOS_TEAM_ID IOS_PROVISIONING_PROFILE; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Secret obrigatorio ausente para assinatura iOS: $var"
+              exit 1
+            fi
+          done
           PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -1)
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/^    Schemes:/{flag=1;next} flag && NF {gsub(/^[ \t]+/,""); print; exit}')
+          echo "Projeto=$PROJ Scheme=$SCHEME"
+          test -n "$SCHEME"
           KEYCHAIN="$RUNNER_TEMP/ios-signing.keychain-db"
           echo "$IOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/ios-cert.p12"
+          echo "$IOS_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
           security create-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security default-keychain -s "$KEYCHAIN"
           security unlock-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security import "$RUNNER_TEMP/ios-cert.p12" -k "$KEYCHAIN" -P "$IOS_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          xcodebuild -project "$PROJ" -scheme "${{ env.APP_TITLE }}" \
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/profile.plist")
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+          echo "Perfil instalado: $PROFILE_NAME ($PROFILE_UUID)"
+          APP_SIM=$(find .build "$HOME/Library/Developer/Xcode/DerivedData" -iname "*${{ env.APP_TITLE }}*.app" 2>/dev/null | head -1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_SIM/Info.plist")
+          echo "BUNDLE_ID=$BUNDLE_ID"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" \
             -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -archivePath .build/${{ env.APP_TITLE }}-signed.xcarchive \
-            archive DEVELOPMENT_TEAM="${{ secrets.IOS_TEAM_ID }}" \
-            CODE_SIGN_IDENTITY="Apple Distribution" CODE_SIGN_STYLE=Manual
-          echo "Archive assinado gerado (exportar IPA conforme CI_SECRETS.md)."
+            archive DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME"
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
+            echo '<plist version="1.0">'
+            echo '<dict>'
+            echo '  <key>method</key><string>app-store-connect</string>'
+            echo "  <key>teamID</key><string>${IOS_TEAM_ID}</string>"
+            echo '  <key>signingStyle</key><string>manual</string>'
+            echo '  <key>uploadSymbols</key><false/>'
+            echo '  <key>stripSwiftSymbols</key><true/>'
+            echo '  <key>provisioningProfiles</key>'
+            echo '  <dict>'
+            echo "    <key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string>"
+            echo '  </dict>'
+            echo '</dict>'
+            echo '</plist>'
+          } > "$RUNNER_TEMP/ExportOptions.plist"
+          rm -rf .build/signed-export
+          xcodebuild -exportArchive \
+            -archivePath .build/${{ env.APP_TITLE }}-signed.xcarchive \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath .build/signed-export
+          V="${{ steps.ver.outputs.version }}"
+          mkdir -p dist-final
+          cp .build/signed-export/*.ipa "dist-final/korvetlia-suite-${V}-ios-signed.ipa"
+          SIGNED_APP=$(find .build/${{ env.APP_TITLE }}-signed.xcarchive -iname "*korvetlia*.app" | head -1)
+          codesign --verify --deep --strict "$SIGNED_APP"
+          codesign -dv --verbose=2 "$SIGNED_APP" 2>&1 | grep -E "Authority|TeamIdentifier" || true
+          echo "IPA assinado gerado: dist-final/korvetlia-suite-${V}-ios-signed.ipa"
         env:
           IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
           IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
           IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
       - name: Empacotar artefatos + checksums + relatório
         run: |
           V="${{ steps.ver.outputs.version }}"
@@ -209,8 +256,10 @@ jobs:
             echo "python_host=$(python --version 2>&1) kivy_ios=${KIVY_IOS_VERSION}"
             xcodebuild -version | head -2
             echo "versao_app=$V xcodebuild_archive=unsigned (CODE_SIGNING_ALLOWED=NO)"
-            if [ -n "${{ secrets.IOS_CERT_P12_BASE64 }}" ]; then
-              echo "assinatura=upload de certificado presente (etapa gated separada)"
+            if [ -f "dist-final/korvetlia-suite-${V}-ios-signed.ipa" ]; then
+              echo "assinatura=Apple Distribution (IPA assinado)"
+            elif [ -n "${{ secrets.IOS_CERT_P12_BASE64 }}" ]; then
+              echo "assinatura=certificado informado mas IPA assinado ausente (verificar secrets)"
             else
               echo "assinatura=nao-assinado (Secrets IOS_CERT_P12_BASE64/IOS_TEAM_ID ausentes)"
             fi
@@ -221,6 +270,7 @@ jobs:
         with:
           name: korvetlia-suite-${{ steps.ver.outputs.version }}-ios
           path: |
+            dist-final/korvetlia-suite-*-ios-signed.ipa
             dist-final/korvetlia-suite-*-ios-unsigned.ipa
             dist-final/korvetlia-suite-*-ios-simulator-app.zip
             dist-final/SHA256SUMS.txt

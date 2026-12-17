@@ -34,8 +34,8 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 | `licensing_dev_key` | Chave de desenvolvimento preservada | **APROVADO** | — |
 | `licensing_no_private_key` | Nenhum bloco PEM privado no repositório | **APROVADO** | — |
 | `signing_windows` | Secrets `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD` | **BLOQUEADO** | Certificado Authenticode em Settings → Secrets |
-| `signing_macos` | Secrets `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY` | **BLOQUEADO** | Certificado Developer ID em Secrets |
-| `signing_ios` | Secrets `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE` | **BLOQUEADO** | Conta Apple Developer + perfil em Secrets |
+| `signing_macos` | Secrets `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY`, `APPLE_ID`, `APPLE_APP_PASSWORD`, `APPLE_TEAM_ID` | **BLOQUEADO** | Certificado Developer ID + credenciais de notarização em Secrets |
+| `signing_ios` | Secrets `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`, `IOS_KEYCHAIN_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE` | **BLOQUEADO** | Conta Apple Developer + perfil em Secrets |
 | `signing_android` | Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` | **BLOQUEADO** | Keystore definitiva em cofre e em Secrets |
 | `version_target` | Arquivos de versão em `1.0.0` | **BLOQUEADO** | `python scripts/release/set_version.py --set 1.0.0` (após resolver os demais) |
 | `legal_approval` | `docs/legal/LEGAL_APPROVAL.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Revisão jurídica real de EULA/LGPD |
@@ -73,11 +73,15 @@ and variables → Actions → New repository secret**:
 
 - Windows: `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD`
 - macOS: `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`,
-  `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY`
-- iOS: `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`, `IOS_TEAM_ID`,
-  `IOS_PROVISIONING_PROFILE`
+  `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY`, `APPLE_ID`,
+  `APPLE_APP_PASSWORD`, `APPLE_TEAM_ID`
+- iOS: `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`,
+  `IOS_KEYCHAIN_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE`
 - Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`
+
+São 18 secrets no total; nome, finalidade, origem, formato e validação de
+cada um estão em `docs/developer/SIGNING_AND_NOTARIZATION.md`.
 
 Detalhes em `docs/developer/SIGNING_AND_NOTARIZATION.md`.
 

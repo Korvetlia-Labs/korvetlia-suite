@@ -1,85 +1,74 @@
-# Checklist persistente — conclusão da v1.0.0
+# Checklist persistente de conclusão — v1.0.0
 
-Atualizado em 2026-12-17. Base atual: `v0.2.0` (preservada). Próxima versão:
-**v1.0.0** (sem versões intermediárias). Este checklist é a fonte única do
-estado de conclusão; atualize-o a cada etapa.
+Atualizado em 2026-12-17. Base: `v0.2.0` (preservada). Próxima versão: **v1.0.0**
+(sem versões intermediárias). Fonte única do estado de conclusão.
 
-Estados: **APROVADO** · **REPROVADO** · **BLOQUEADO** · **PENDENTE DE VALIDAÇÃO HUMANA**
+Estados permitidos: **APROVADO** · **PENDENTE** · **BLOQUEADO** · **NÃO APLICÁVEL**
+Responsável: **Agente** (executável tecnicamente) · **Proprietário** (credencial/decisão/aprovação humana)
 
-## Produto e qualidade
+## 1. Produto, testes e qualidade
 
-| Item | Estado | Evidência |
-|---|---|---|
-| Suíte de testes | APROVADO | `pytest tests -q` → 194 passed |
-| Lint | APROVADO | `ruff check app scripts tests` → All checks passed |
-| Verificação sem janela | APROVADO | `python -m app.main --check` → OK, schema 1.0.0, 78 entidades |
-| Dependências | APROVADO | `pip-audit -r requirements.txt` → sem vulnerabilidades |
-| Análise estática (bandit) | APROVADO | 0 achados altos |
-| CRUD (34 módulos de entidade) | APROVADO | `tests/integration/test_crud_all_modules.py` |
-| Calculadoras (31) | APROVADO | `tests/calculations/` (31 funções mapeadas e testadas) |
-| ODS/XLSX no LibreOffice | APROVADO | 106 abas, 725 fórmulas, 0 erros, 0 divergências |
-| API local autenticada | APROVADO | token obrigatório (gera aleatório se omitido), loopback only |
-| Identidade visual | APROVADO | ícone/sidebar/dashboard/sobre + site + documentação |
-| Licenciamento obrigatório vitalício | APROVADO | `LicenseGate`/`GatedDatabase`, 16+ testes |
-| Ciclo comercial ponta a ponta (chave de teste) | APROVADO | `tests/licensing/test_commercial_cycle_e2e.py` |
-| Gerenciador do emissor | APROVADO | issue/inspect/transfer/activation/revoke/ledger backup + `keygen` |
+| Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|
+| Suíte de testes | Agente | APROVADO | `pytest tests -q` → 194 passed | `python -m pytest tests -q` | — | manter verde |
+| Lint | Agente | APROVADO | `ruff check app scripts tests` → All checks passed | idem | — | manter limpo |
+| Diagnóstico sem janela | Agente | APROVADO | `python -m app.main --check` → OK, schema 1.0.0, 78 entidades | idem | — | — |
+| Dependências (vulnerabilidades) | Agente | APROVADO | `pip-audit -r requirements.txt` → sem vulnerabilidades | idem | — | reexecutar no CI |
+| Análise estática (bandit) | Agente | APROVADO | 0 altos; 7 médios de SQL com identificadores constantes | `bandit -q -r app scripts -x "*/__pycache__/*" -ll` | — | — |
+| CRUD dos 34 módulos de entidade | Agente | APROVADO | `tests/integration/test_crud_all_modules.py` (34/34) | pytest | — | — |
+| 31 calculadoras | Agente | APROVADO | `tests/calculations/test_all_calculators.py` (31 mapeadas) | pytest | — | — |
+| ODS/XLSX (fórmulas) | Agente | APROVADO | 106 abas, 725 fórmulas, 0 erros, 0 divergências no LibreOffice | `scripts/build_workbook.py` + recálculo LibreOffice | — | — |
+| API local autenticada | Agente | APROVADO | token obrigatório (aleatório se omitido), loopback only | `tests/integration/test_audit_fixes.py` | — | — |
+| Identidade visual | Agente | APROVADO | ícone/sidebar/dashboard/sobre + assets no empacotamento + site | testes de branding / build | — | — |
 
-## Distribuição
+## 2. Licenciamento comercial
 
-| Item | Estado | Evidência |
-|---|---|---|
-| Matriz de builds (Linux x2, Windows x2, macOS x3, Android, iOS) | APROVADO | runs `50137898287`, `50145447783` (v0.2.0) |
-| Instalação Linux DEB/RPM + launcher | APROVADO | validado no CI (instala em árvore temporária e executa `--check`) |
-| Instalação Windows Inno silenciosa + execução | APROVADO | validado no CI |
-| Validação gráfica em ambiente limpo (macOS/Windows) | BLOQUEADO | runners headless; requer validação humana em máquina real |
-| Assinatura Authenticode (Windows) | BLOQUEADO | secrets `WINDOWS_PFX_*` ausentes |
-| Developer ID + notarização (macOS) | BLOQUEADO | secrets `MACOS_*` ausentes |
-| Certificado/provisionamento Apple (iOS) | BLOQUEADO | secrets `IOS_*` ausentes |
-| Keystore de produção Android | BLOQUEADO | secrets `ANDROID_*` ausentes (AAB atual é efêmero) |
+| Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|
+| `LicenseGate`/`GatedDatabase` no núcleo | Agente | APROVADO | `app/infrastructure/license_gate.py` + 16 testes | pytest | — | — |
+| Emissor/ledger/recibo/transferência/revogação/backup | Agente | APROVADO | `scripts/issuer.py`, `tests/licensing/` | pytest | — | — |
+| `keygen` de produção (fora do repo) | Agente | APROVADO | `tests/licensing/test_issuer_keygen.py` | pytest | — | — |
+| Ciclo comercial E2E (chave de teste) | Agente | APROVADO | `tests/licensing/test_commercial_cycle_e2e.py` | pytest | — | — |
+| Chave pública Ed25519 de produção em `TRUSTED_KEYS` | Agente | APROVADO | `key_id=prod-0293b1939c314088`; `tests/licensing/test_production_key_registered.py` | `production_gate.py` | — | — |
+| Chave de desenvolvimento preservada | Agente | APROVADO | `dev-a2f6b1e31a441905`, fora do repo, 600 | `production_gate.py` | — | — |
+| Nenhuma chave privada no repositório | Agente | APROVADO | verificado pelo portão | `production_gate.py` | — | — |
+| Validação comercial com a chave privada real | Proprietário | PENDENTE | — | proprietário emite uma `.lic` real com `prod_private.pem` e ativa em instalação limpa; conferir com `issuer.py inspect-license` | chave privada é exclusiva do proprietário | executar o teste real em máquina própria |
 
-## Licenciamento de produção
+## 3. Assinaturas e distribuição
 
-| Item | Estado | Evidência / ação |
-|---|---|---|
-| Chave Ed25519 de produção em `TRUSTED_KEYS` | APROVADO | pública registrada como `prod-0293b1939c314088` (fingerprint `0293b193…af04`) |
-| Chave de desenvolvimento preservada | APROVADO | `dev-a2f6b1e31a441905`, fora do repo, permissões 600 |
-| Nenhuma chave privada no repositório | APROVADO | verificado pelo portão |
-| Validação comercial com a chave definitiva | PENDENTE DE VALIDAÇÃO HUMANA | proprietário emite uma `.lic` real com a privada e ativa; testes automatizados cobrem o ciclo com chave de teste |
+| Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|
+| Matriz de builds (Linux x2, Windows x2, macOS x3, Android, iOS) | Agente | APROVADO | runs `50137898287`, `50145447783` (v0.2.0) | `gh run view` | — | reexecutar na tag v1.0.0 |
+| Instalação Linux DEB/RPM + launcher | Agente | APROVADO | validado no CI (instala e executa `--check`) | job `build-linux.yml` | — | — |
+| Instalação Windows Inno silenciosa + execução | Agente | APROVADO | validado no CI | job `build-windows.yml` | — | — |
+| Assinatura Authenticode Windows (+ verificação) | Proprietário | BLOQUEADO | workflow assina e verifica; secrets ausentes | `production_gate.py` → `signing_windows` | `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD` | configurar secrets e rodar build |
+| Developer ID + notarização macOS | Proprietário | BLOQUEADO | workflow assina/notariza/grampeia; secrets ausentes | `production_gate.py` → `signing_macos` | `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY`, `APPLE_ID`, `APPLE_APP_PASSWORD`, `APPLE_TEAM_ID` | configurar secrets e rodar build |
+| Certificado/provisionamento iOS (IPA assinado) | Proprietário | BLOQUEADO | workflow instala perfil/exporta IPA assinado; secrets ausentes | `production_gate.py` → `signing_ios` | `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`, `IOS_KEYCHAIN_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE` | configurar secrets e rodar build |
+| Keystore de produção Android | Proprietário | BLOQUEADO | workflow usa secrets ou falha com `require_production_signing=true` | `production_gate.py` → `signing_android` | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` | gerar/guardar keystore e configurar secrets |
+| Validação gráfica em ambiente limpo (macOS/Windows) | Proprietário | BLOQUEADO | runners headless; não há dispositivo real | manual em máquina limpa | ausência de dispositivo/ambiente real | instalar pacote assinado em máquina limpa |
+| Publicação em Play Store / App Store | Proprietário | BLOQUEADO | — | — | contas de desenvolvedor + assinaturas | decisão/contas do proprietário |
 
-## Jurídico e comercial
+## 4. Jurídico e comercial
 
-| Item | Estado | Ação |
-|---|---|---|
-| Revisão jurídica EULA/LGPD | PENDENTE DE VALIDAÇÃO HUMANA | editar `docs/legal/LEGAL_APPROVAL.md` após assessoria |
-| Decisões comerciais (preço/canal/políticas) | PENDENTE DE VALIDAÇÃO HUMANA | editar `docs/commercial/COMMERCIAL_DECISIONS.md` |
-| Documentos base (EULA, privacidade, licença comercial, terceiros) | APROVADO (técnico) | presentes; revisão jurídica acima |
+| Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|
+| Documentos base (EULA, privacidade, licença comercial, terceiros, PI, políticas) | Agente | APROVADO (técnico) | `EULA.md`, `PRIVACY_POLICY.md`, `LICENSE-COMMERCIAL.md`, `THIRD_PARTY_NOTICES.md`, `docs/legal/*`, `docs/commercial/*` | revisão de conteúdo | — | — |
+| Revisão jurídica humana (EULA/LGPD/CDC) | Proprietário | PENDENTE | `docs/legal/EULA_REVIEW_CHECKLIST.md` | editar `docs/legal/LEGAL_APPROVAL.md` e registrar aprovação | assessoria jurídica | contratar/realizar revisão |
+| Decisões comerciais (preço, canal/pagamento, transferência, atualizações) | Proprietário | PENDENTE | `docs/commercial/COMMERCIAL_DECISIONS.md`, `UPDATES_POLICY.md`, `COMMERCIAL_POLICIES.md` | registrar aprovação no documento | decisão do proprietário | definir e registrar |
 
-## Versão e publicação
+## 5. Versão e publicação
 
-| Item | Estado | Ação |
-|---|---|---|
-| Portão de produção (`production_gate.py`) | APROVADO (implementado) | 12 requisitos; execução atual 5/12 → NÃO APROVADO |
-| Workflow `release-gate.yml` | APROVADO (implementado) | run `50160118556`: portão bloqueia corretamente; `publish` skipped |
-| Transição coordenada para 1.0.0 | BLOQUEADO | `scripts/release/set_version.py --set 1.0.0` após resolver bloqueios |
-| Tag `v1.0.0` | BLOQUEADO | somente após portão 100% aprovado |
-| Release `v1.0.0` publicada | BLOQUEADO | workflow com `confirm_publish=true` + `build_run_id` |
-| Atualização do site para 1.0.0 | BLOQUEADO | após a release |
-
-## Próxima ação exata
-
-Proprietário:
-1. `python scripts/issuer.py keygen --out "$HOME/.config/korvetlia/keys/prod_private.pem"`
-   e registrar a entrada pública em `TRUSTED_KEYS`.
-2. Configurar os 14 secrets de assinatura (ver `docs/developer/PRODUCTION_GATE.md`).
-3. Revisão jurídica → `docs/legal/LEGAL_APPROVAL.md` (`Status:` de aprovação).
-4. Decisões comerciais → `docs/commercial/COMMERCIAL_DECISIONS.md`.
-
-Depois: `set_version.py --set 1.0.0` → commit/tag `v1.0.0` → build-matrix na
-tag → `release-gate.yml` com `confirm_publish=true` → verificar downloads →
-atualizar site.
+| Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
+|---|---|---|---|---|---|---|
+| Portão de produção (12 requisitos) | Agente | APROVADO (implementado) | `scripts/release/production_gate.py`; execução atual 5/12 → NÃO APROVADO | `python scripts/release/production_gate.py --target-version 1.0.0` | — | — |
+| Workflow `release-gate.yml` | Agente | APROVADO (implementado) | run `50160118556`: portão bloqueia; `publish` skipped | `gh workflow run release-gate.yml` | — | — |
+| Transição de versão para 1.0.0 | Agente | BLOQUEADO | `scripts/release/set_version.py --check` → 0.2.0 | `set_version.py --set 1.0.0` após aprovar o portão | requisitos de assinatura/jurídico/comercial | executar após desbloqueio |
+| Tag `v1.0.0` | Agente | BLOQUEADO | tags atuais: v0.1.0, v0.1.0-stable, v0.2.0 | `git tag v1.0.0` | portão 100% APROVADO | criar após portão |
+| Release `v1.0.0` publicada | Agente | BLOQUEADO | — | `release-gate.yml` com `confirm_publish=true` + `build_run_id` | portão 100% APROVADO | publicar após portão |
+| Site atualizado para 1.0.0 | Agente | BLOQUEADO | site em 0.2.0 | `scripts/check_site.py` + HTTPS 200 | release 1.0.0 publicada | atualizar após release |
 
 ## Veredito atual
 
-**NÃO PRONTO PARA PRODUÇÃO** — existem 5 requisitos BLOQUEADOS por
-credenciais/configuração do proprietário e 2 PENDENTES DE VALIDAÇÃO HUMANA.
-A chave Ed25519 de produção já está integrada (APROVADO).
+**NÃO PRONTO PARA PRODUÇÃO** — 5/12 requisitos aprovados no portão. Bloqueios:
+4 conjuntos de assinatura (secrets), transição de versão, aprovação jurídica
+e decisões comerciais — todos dependem do proprietário.

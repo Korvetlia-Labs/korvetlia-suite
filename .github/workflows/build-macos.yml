@@ -108,14 +108,31 @@ jobs:
           codesign --force --deep --sign "$MACOS_IDENTITY" dist/KorvetliaSuite.app
           codesign --verify --deep --strict dist/KorvetliaSuite.app
           V="${{ steps.ver.outputs.version }}"
+          DMG="dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}-signed.dmg"
           hdiutil create -volname "Korvetlia Suite" -srcfolder dist/KorvetliaSuite.app \
-            -ov -format UDZO "dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}-signed.dmg"
+            -ov -format UDZO "$DMG"
+          codesign --force --sign "$MACOS_IDENTITY" "$DMG"
+          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "Notarizando $DMG..."
+            xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" \
+              --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+            xcrun stapler staple "$DMG"
+            xcrun stapler validate "$DMG"
+          else
+            echo "AVISO: secrets APPLE_ID/APPLE_APP_PASSWORD/APPLE_TEAM_ID ausentes; notarizacao nao executada."
+          fi
+          # O DMG canonico da release passa a ser o assinado (e notarizado, se aplicavel).
+          cp "$DMG" "dist/korvetlia-suite-${V}-macos-${{ matrix.arch_label }}.dmg"
+          rm -f "$DMG"
           rm -f "$RUNNER_TEMP/cert.p12"
         env:
           MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
           MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
           MACOS_IDENTITY: ${{ secrets.MACOS_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - name: Checksums + relatório
         run: |
           V="${{ steps.ver.outputs.version }}"
@@ -126,7 +143,11 @@ jobs:
             echo "python=$(python --version 2>&1) pyinstaller=${PYINSTALLER_VERSION} xcode=$(xcodebuild -version | head -1)"
             echo "versao_app=$V"
             if [ -n "${{ secrets.MACOS_CERT_P12_BASE64 }}" ]; then
-              echo "assinatura=codesign (notarizacao requer APPLE_ID/APPLE_APP_PASSWORD separados)"
+              if [ -n "${{ secrets.APPLE_ID }}" ] && [ -n "${{ secrets.APPLE_APP_PASSWORD }}" ] && [ -n "${{ secrets.APPLE_TEAM_ID }}" ]; then
+                echo "assinatura=codesign+notarizado (notarytool+stapler)"
+              else
+                echo "assinatura=codesign (nao notarizado: APPLE_ID/APPLE_APP_PASSWORD/APPLE_TEAM_ID ausentes)"
+              fi
             else
               echo "assinatura=nao-assinado (secret MACOS_CERT_P12_BASE64 ausente)"
             fi

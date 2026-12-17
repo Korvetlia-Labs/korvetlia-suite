@@ -56,8 +56,10 @@ def test_gate_signing_checks_blocked_when_secrets_absent():
         "WINDOWS_PFX_BASE64": "x", "WINDOWS_PFX_PASSWORD": "x",
         "MACOS_CERT_P12_BASE64": "x", "MACOS_CERT_PASSWORD": "x",
         "MACOS_KEYCHAIN_PASSWORD": "x", "MACOS_IDENTITY": "x",
+        "APPLE_ID": "x", "APPLE_APP_PASSWORD": "x", "APPLE_TEAM_ID": "x",
         "IOS_CERT_P12_BASE64": "x", "IOS_CERT_PASSWORD": "x",
-        "IOS_TEAM_ID": "x", "IOS_PROVISIONING_PROFILE": "x",
+        "IOS_KEYCHAIN_PASSWORD": "x", "IOS_TEAM_ID": "x",
+        "IOS_PROVISIONING_PROFILE": "x",
         "ANDROID_KEYSTORE_BASE64": "x", "ANDROID_KEY_ALIAS": "x",
         "ANDROID_KEYSTORE_PASSWORD": "x", "ANDROID_KEY_PASSWORD": "x",
     }
@@ -115,3 +117,24 @@ def test_gate_ignores_approval_line_inside_code_block(tmp_path):
         encoding="utf-8")
     r = gate.check_human_approval(tmp_path, "docs/legal/LEGAL_APPROVAL.md", "legal")
     assert r["status"] == gate.STATUS_HUMAN
+
+
+def test_gate_signing_requires_notarization_and_ios_keychain():
+    env = {
+        "WINDOWS_PFX_BASE64": "x", "WINDOWS_PFX_PASSWORD": "x",
+        "MACOS_CERT_P12_BASE64": "x", "MACOS_CERT_PASSWORD": "x",
+        "MACOS_KEYCHAIN_PASSWORD": "x", "MACOS_IDENTITY": "x",
+        "IOS_CERT_P12_BASE64": "x", "IOS_CERT_PASSWORD": "x",
+        "IOS_TEAM_ID": "x", "IOS_PROVISIONING_PROFILE": "x",
+        "ANDROID_KEYSTORE_BASE64": "x", "ANDROID_KEY_ALIAS": "x",
+        "ANDROID_KEYSTORE_PASSWORD": "x", "ANDROID_KEY_PASSWORD": "x",
+    }
+    checks = {c["id"]: c for c in gate.check_signing(env)}
+    # Sem secrets de notarizacao (macOS) e sem senha do keychain iOS -> bloqueado
+    assert checks["signing_macos"]["status"] == gate.STATUS_BLOCKED
+    assert checks["signing_ios"]["status"] == gate.STATUS_BLOCKED
+    env.update({"APPLE_ID": "x", "APPLE_APP_PASSWORD": "x",
+                "APPLE_TEAM_ID": "x", "IOS_KEYCHAIN_PASSWORD": "x"})
+    checks2 = {c["id"]: c for c in gate.check_signing(env)}
+    assert checks2["signing_macos"]["status"] == gate.STATUS_APPROVED
+    assert checks2["signing_ios"]["status"] == gate.STATUS_APPROVED
