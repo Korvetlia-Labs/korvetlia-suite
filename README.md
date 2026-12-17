@@ -18,7 +18,7 @@ operacionais. Offline-first, local, sem telemetria, sem servidor obrigatório.
 |---|---|---|
 | Planilha universal | `workbook/ods/korvetlia-suite.ods` + `workbook/xlsx/korvetlia-suite.xlsx` | Funcional, sem macros (28 abas visíveis + 78 tabelas técnicas) |
 | Contrato de dados | `schema/` (JSON + SQL, gerado de `app/domain/schema_def.py`) | 78 entidades, 1.114 campos, 124 relações |
-| Aplicativo | `app/` (Kivy + SQLite) | Desktop Linux validado; demais plataformas na matriz de builds |
+| Aplicativo | `app/` (Kivy + SQLite) | Linux x86_64/ARM64, Windows x64/ARM64, macOS Intel/Apple Silicon/Universal2, Android e iOS compilados no CI |
 | Templates/Kits | `app/catalogs/` (30 templates, 12 kits originais) | Proprietários, semeados no banco |
 | Licenciamento | `app/infrastructure/licensing.py` + `license_gate.py` (Ed25519, `.lic`) | Licença vitalícia obrigatória; offline; bloqueio sem licença; chave privada fora do repo |
 | API | Interna (`KorvetliaService`) + REST local opcional (127.0.0.1) | Desktop apenas |
