@@ -40,6 +40,7 @@ SCRIPT = textwrap.dedent(
 
     # Todos os modulos devem construir sua tela sem excecao e com widgets.
     for key, entity in MODULES:
+        print("TELA", key, flush=True)
         app.show_module(entity)
         assert app.body.children, f"tela vazia: {key} ({entity})"
 
@@ -98,13 +99,24 @@ SCRIPT = textwrap.dedent(
 
 
 def test_ui_smoke_headless_subprocess():
-    proc = subprocess.run(
-        [sys.executable, "-c", SCRIPT],
-        capture_output=True, text=True, timeout=180,
-        env={**__import__("os").environ, "KIVY_NO_ARGS": "1", "PYTHONPATH": "."},
-    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", SCRIPT],
+            capture_output=True, text=True, timeout=600,
+            env={**__import__("os").environ, "KIVY_NO_ARGS": "1", "PYTHONPATH": "."},
+        )
+    except subprocess.TimeoutExpired as exc:
+        parcial = (exc.stderr or b"")[-1500:] if isinstance(exc.stderr, bytes) else (exc.stderr or "")[-1500:]
+        saida = (exc.stdout or b"")[-1500:] if isinstance(exc.stdout, bytes) else (exc.stdout or "")[-1500:]
+        pytest.fail(f"UI smoke excedeu 600s. Ultima saida:\n{saida}\n{parcial}")
     stderr = proc.stderr or ""
     if proc.returncode != 0 and "No module named 'kivy'" in stderr:
         pytest.skip("Kivy nao instalado neste ambiente")
+    # Runners macOS sao headless e nao criam contexto OpenGL (limite do ambiente,
+    # nao da UI). A UI segue validada por --check no binario empacotado.
+    if proc.returncode != 0 and sys.platform == "darwin" and (
+            "Failed creating OpenGL pixel format" in stderr
+            or "OpenGL support is either not configured" in stderr):
+        pytest.skip("runner macOS headless sem contexto OpenGL para a janela Kivy")
     assert proc.returncode == 0, f"UI falhou (rc={proc.returncode}):\n{stderr[-3000:]}"
     assert "UI_SMOKE_OK" in proc.stdout

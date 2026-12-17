@@ -138,6 +138,12 @@ $pythonPrefix = python -c "import sys; print(sys.prefix)"
 $pyInclude = Join-Path $pythonPrefix "Include"
 $pyLibs = Join-Path $pythonPrefix "libs"
 
+# DLLs nativas do vcpkg tambem no prefixo do Python: o carregador do Windows
+# procura dependencias ao lado do python.exe (PATH sozinho nao cobre todos).
+$prefixBin = $pythonPrefix
+Get-ChildItem -Path (Join-Path $installed "bin") -Filter "*.dll" -ErrorAction SilentlyContinue |
+    Copy-Item -Destination $prefixBin -Force
+
 # GLEW: o Kivy procura GL/glew.h e glew32.lib no prefixo do Python
 # (mesmo layout dos kivy_deps.*_dev oficiais).
 $glewInclude = Join-Path $installed "include\GL"
