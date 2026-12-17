@@ -8,7 +8,7 @@ title = Korvetlia Suite
 package.name = suite
 package.domain = org.korvetlia
 source.dir = .
-version = 0.1.0
+version = 0.2.0
 # Python 3.11.9 casado (python3 + hostpython3): o default atual do p4a
 # (3.14) nao tem wheels Android de cryptography/charset_normalizer;
 # 3.11 tem ecossistema completo. Kivy segue o default da receita p4a.

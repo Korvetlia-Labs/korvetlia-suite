@@ -239,7 +239,7 @@ def test_openapi_matches_rest_routes():
     spec = json.loads((Path(__file__).resolve().parents[2] / "docs" / "api"
                        / "openapi.json").read_text(encoding="utf-8"))
     assert set(spec["paths"]) == {"/health", "/dashboard", "/entities/{entity}"}
-    assert spec["info"]["version"] == "0.1.0"
+    assert spec["info"]["version"] == "0.2.0"
 
 
 def test_catalogs_expanded_counts(db):
