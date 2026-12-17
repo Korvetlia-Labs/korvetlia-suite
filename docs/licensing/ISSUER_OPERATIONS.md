@@ -5,6 +5,9 @@ Ferramenta privada do emissor: `scripts/issuer.py` (não vai aos instaladores).
 ## Comandos
 
 ```bash
+# Gerar chave de producao FORA do repositorio (imprime so a publica)
+python scripts/issuer.py keygen --out ~/.config/korvetlia/keys/prod_private.pem
+
 # Conferir uma solicitacao recebida do cliente
 python scripts/issuer.py inspect-request cliente.req
 

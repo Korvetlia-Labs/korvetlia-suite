@@ -184,6 +184,69 @@ def cmd_transfer(args) -> int:
     return 0
 
 
+def cmd_keygen(args) -> int:
+    """Gera par Ed25519 de PRODUÇÃO fora do repositório e imprime só a pública.
+
+    A chave privada é gravada com permissão 600 no caminho informado; nunca
+    dentro do repositório. O proprietário deve guardá-la em cofre e fazer
+    backup off-line.
+    """
+    import base64
+
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding,
+        NoEncryption,
+        PrivateFormat,
+        PublicFormat,
+    )
+
+    out = Path(args.out).expanduser().resolve()
+    repo = ROOT.resolve()
+    try:
+        out.relative_to(repo)
+        print("Recusado: a chave privada nao pode ficar dentro do repositorio.",
+              file=sys.stderr)
+        return 2
+    except ValueError:
+        pass
+    if out.exists() and not args.force:
+        print("Arquivo ja existe; use --force para sobrescrever.", file=sys.stderr)
+        return 2
+
+    priv = Ed25519PrivateKey.generate()
+    pem = priv.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, pem)
+    finally:
+        os.close(fd)
+    os.chmod(out, 0o600)
+
+    pub_b64 = base64.b64encode(
+        priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode("ascii")
+    fp = fingerprint_of_public(pub_b64)
+    key_id = args.key_id or f"prod-{fp[:16]}"
+    entrada = {
+        "key_id": key_id,
+        "purpose": "production",
+        "environment": "production",
+        "status": "active",
+        "public_key_b64": pub_b64,
+        "not_before": datetime.now(UTC).date().isoformat(),
+        "not_after": "",
+    }
+    print(f"Chave privada gravada em: {out} (permissao 600)")
+    print("Guarde-a em cofre e faca backup off-line. NUNCA versione esta chave.")
+    print(f"key_id: {key_id}")
+    print(f"fingerprint_sha256: {fp}")
+    print("Entrada para TRUSTED_KEYS em app/infrastructure/licensing.py "
+          "(somente a chave publica):")
+    print(json.dumps(entrada, indent=4))
+    return 0
+
+
 def cmd_list(args) -> int:
     p = _ledger_path(args)
     if not p.exists():
@@ -342,6 +405,14 @@ def main(argv=None) -> int:
     p_list = sub.add_parser("list", help="Listar historico (ledger)")
     p_list.add_argument("--ledger", default="")
     p_list.set_defaults(fn=cmd_list)
+
+    p_key = sub.add_parser("keygen",
+                           help="Gerar par Ed25519 de producao FORA do repositorio")
+    p_key.add_argument("--out", required=True,
+                       help="Caminho da chave privada (fora do repositorio)")
+    p_key.add_argument("--key-id", default="")
+    p_key.add_argument("--force", action="store_true")
+    p_key.set_defaults(fn=cmd_keygen)
 
     p_imp = sub.add_parser("import-activation",
                           help="Registrar recibo de ativacao no ledger")

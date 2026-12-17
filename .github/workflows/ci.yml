@@ -29,7 +29,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install ruff
+          pip install ruff pip-audit
+      - name: Auditoria de dependências (pip-audit)
+        run: pip-audit -r requirements.txt
       - name: Lint (ruff E9,F — ver pyproject)
         run: ruff check app scripts tests
       - name: Compilar fontes

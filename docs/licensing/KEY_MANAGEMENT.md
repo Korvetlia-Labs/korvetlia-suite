@@ -26,9 +26,27 @@ Cada entrada: `key_id`, `purpose` (developer/production/test),
 5. A chave de **desenvolvedor permanece** no registro ao lado da de
    produção; sua remoção não está prevista.
 
-## Criação da chave de produção (ação futura do proprietário)
+## Criação da chave de produção (ação do proprietário)
 
-Não gerada nesta etapa. Procedimento: gerar par Ed25519 em máquina/cofre
-controlado pelo emissor → registrar **somente a pública** (`prod-<fp16>`)
-em `TRUSTED_KEYS` → testar emissão/verificação com par de teste →
-guardar a privada com backup off-line. Detalhes em `ISSUER_OPERATIONS.md`.
+Não gerada nesta etapa. O emissor já tem o comando `keygen`, que recusa
+gravar dentro do repositório, grava a privada com permissão 600 e imprime
+apenas a chave pública e a entrada pronta para `TRUSTED_KEYS`:
+
+```bash
+.venv/bin/python scripts/issuer.py keygen \
+  --out "$HOME/.config/korvetlia/keys/prod_private.pem"
+```
+
+Depois:
+
+1. Guardar a privada em cofre e fazer backup off-line (nunca versionar
+   nem enviar por chat/CI).
+2. Copiar a entrada JSON impressa (`purpose: production`) para
+   `TRUSTED_KEYS` em `app/infrastructure/licensing.py`, sem remover a
+   entrada de desenvolvimento.
+3. Testar emissão/verificação com par de teste separado
+   (`tests/licensing/` cobre o fluxo; a chave real nunca é usada em teste).
+4. Rodar `scripts/release/production_gate.py` e confirmar
+   `licensing_production_key = APROVADO`.
+
+Detalhes em `ISSUER_OPERATIONS.md` e `docs/developer/PRODUCTION_GATE.md`.
