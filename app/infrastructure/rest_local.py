@@ -12,6 +12,7 @@ docs/api/). Nunca abrir para a rede automaticamente.
 """
 
 import json
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -62,5 +63,9 @@ def make_handler(service, token: str = ""):
 def serve_local(service, host="127.0.0.1", port=8765, token=""):
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("A API local deve bindar somente em loopback (127.0.0.1).")
+    # Nunca sobe sem autenticacao: sem token informado, gera um aleatorio.
+    if not token:
+        token = secrets.token_urlsafe(32)
     server = ThreadingHTTPServer((host, port), make_handler(service, token))
+    server.auth_token = token
     return server

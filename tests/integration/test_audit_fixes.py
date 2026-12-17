@@ -222,6 +222,16 @@ def test_rest_token_and_loopback_only(service):
         srv.shutdown()
     with pytest.raises(ValueError):
         serve_local(service, host="0.0.0.0", port=18768)
+    # Sem token informado a API gera um token aleatorio e continua exigindo auth.
+    srv2 = serve_local(service, port=18769)
+    assert srv2.auth_token
+    threading.Thread(target=srv2.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(urllib.error.HTTPError) as exc2:
+            urllib.request.urlopen("http://127.0.0.1:18769/health", timeout=5)
+        assert exc2.value.code == 401
+    finally:
+        srv2.shutdown()
 
 
 def test_openapi_matches_rest_routes():

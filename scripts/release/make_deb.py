@@ -96,7 +96,7 @@ def build(dist_dir: Path, version: str, out: Path, arch: str = "x86_64") -> Path
         " Aplicativo proprietario Python/Kivy com planilha universal ODS/XLSX.\n"
     ).encode()
     md5s = "".join(
-        f"{hashlib.md5(entry.data).hexdigest()}  {name}\n"
+        f"{hashlib.md5(entry.data, usedforsecurity=False).hexdigest()}  {name}\n"
         for name, entry in sorted(files.items())
         if entry.data is not None
     ).encode()
