@@ -223,6 +223,14 @@ DEV_FINGERPRINT_SHA256 = (
     "a2f6b1e31a4419057675cab774d5112f3b4f0291f1635ab29d784a90d03ad39a")
 DEV_KEY_ID = "dev-a2f6b1e31a441905"
 
+# Chave publica de PRODUCAO (par gerado pelo proprietario fora do repo via
+# `scripts/issuer.py keygen`). Somente a publica entra no aplicativo; a
+# privada permanece exclusivamente no computador/cofre do proprietario.
+PROD_PUBLIC_KEY_B64 = "Vu4Cc9XVkW4lDRn3EFOsTnwzEulI+VNYFi/czQ9lAEQ="
+PROD_FINGERPRINT_SHA256 = (
+    "0293b1939c314088df9fac9b47c1d514506e574d68727d56035bb34daaaaaf04")
+PROD_KEY_ID = "prod-0293b1939c314088"
+
 
 def fingerprint_of_public(public_key_b64: str) -> str:
     """SHA-256 dos bytes crus da chave publica (identificador publico)."""
@@ -237,9 +245,8 @@ def fingerprint_of_public(public_key_b64: str) -> str:
 
 
 # Registro de chaves publicas confiaveis (somente publicas entram no app).
-# A chave de PRODUCAO nao foi gerada nesta etapa (decisao do proprietario);
-# quando criada, acrescentar entrada purpose=production SEM remover a de
-# desenvolvedor (licencas antigas continuam verificaveis apos rotacao).
+# A chave de PRODUCAO (purpose=production) fica ao lado da de desenvolvedor;
+# licencas antigas continuam verificaveis apos rotacao (nao remover a dev).
 TRUSTED_KEYS: list[dict] = [
     {
         "key_id": DEV_KEY_ID,
@@ -248,6 +255,15 @@ TRUSTED_KEYS: list[dict] = [
         "status": "active",
         "public_key_b64": DEV_PUBLIC_KEY_B64,
         "not_before": "2026-12-15",
+        "not_after": "",
+    },
+    {
+        "key_id": PROD_KEY_ID,
+        "purpose": "production",
+        "environment": "production",
+        "status": "active",
+        "public_key_b64": PROD_PUBLIC_KEY_B64,
+        "not_before": "2026-12-17",
         "not_after": "",
     },
 ]

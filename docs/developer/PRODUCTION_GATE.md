@@ -30,7 +30,7 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 
 | id | Requisito | Estado atual (0.2.0) | Como obter APROVADO |
 |---|---|---|---|
-| `licensing_production_key` | Chave Ed25519 de produção em `TRUSTED_KEYS` | **BLOQUEADO** | Proprietário gera a chave (comando abaixo) e registra **só a pública** |
+| `licensing_production_key` | Chave Ed25519 de produção em `TRUSTED_KEYS` | **APROVADO** (`prod-0293b1939c314088`) | Registrada somente a pública; privada permanece com o proprietário |
 | `licensing_dev_key` | Chave de desenvolvimento preservada | **APROVADO** | — |
 | `licensing_no_private_key` | Nenhum bloco PEM privado no repositório | **APROVADO** | — |
 | `signing_windows` | Secrets `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD` | **BLOQUEADO** | Certificado Authenticode em Settings → Secrets |

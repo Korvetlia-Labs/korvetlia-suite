@@ -10,7 +10,7 @@ Estados: **APROVADO** · **REPROVADO** · **BLOQUEADO** · **PENDENTE DE VALIDA�
 
 | Item | Estado | Evidência |
 |---|---|---|
-| Suíte de testes | APROVADO | `pytest tests -q` → 191 passed |
+| Suíte de testes | APROVADO | `pytest tests -q` → 194 passed |
 | Lint | APROVADO | `ruff check app scripts tests` → All checks passed |
 | Verificação sem janela | APROVADO | `python -m app.main --check` → OK, schema 1.0.0, 78 entidades |
 | Dependências | APROVADO | `pip-audit -r requirements.txt` → sem vulnerabilidades |
@@ -41,10 +41,10 @@ Estados: **APROVADO** · **REPROVADO** · **BLOQUEADO** · **PENDENTE DE VALIDA�
 
 | Item | Estado | Evidência / ação |
 |---|---|---|
-| Chave Ed25519 de produção em `TRUSTED_KEYS` | BLOQUEADO | proprietário: `scripts/issuer.py keygen --out <fora do repo>` e colar a pública |
+| Chave Ed25519 de produção em `TRUSTED_KEYS` | APROVADO | pública registrada como `prod-0293b1939c314088` (fingerprint `0293b193…af04`) |
 | Chave de desenvolvimento preservada | APROVADO | `dev-a2f6b1e31a441905`, fora do repo, permissões 600 |
 | Nenhuma chave privada no repositório | APROVADO | verificado pelo portão |
-| Validação comercial com a chave definitiva | BLOQUEADO | depende da chave de produção |
+| Validação comercial com a chave definitiva | PENDENTE DE VALIDAÇÃO HUMANA | proprietário emite uma `.lic` real com a privada e ativa; testes automatizados cobrem o ciclo com chave de teste |
 
 ## Jurídico e comercial
 
@@ -58,7 +58,7 @@ Estados: **APROVADO** · **REPROVADO** · **BLOQUEADO** · **PENDENTE DE VALIDA�
 
 | Item | Estado | Ação |
 |---|---|---|
-| Portão de produção (`production_gate.py`) | APROVADO (implementado) | 12 requisitos; execução atual 4/12 → NÃO APROVADO |
+| Portão de produção (`production_gate.py`) | APROVADO (implementado) | 12 requisitos; execução atual 5/12 → NÃO APROVADO |
 | Workflow `release-gate.yml` | APROVADO (implementado) | run `50160118556`: portão bloqueia corretamente; `publish` skipped |
 | Transição coordenada para 1.0.0 | BLOQUEADO | `scripts/release/set_version.py --set 1.0.0` após resolver bloqueios |
 | Tag `v1.0.0` | BLOQUEADO | somente após portão 100% aprovado |
@@ -80,5 +80,6 @@ atualizar site.
 
 ## Veredito atual
 
-**NÃO PRONTO PARA PRODUÇÃO** — existem 6 requisitos BLOQUEADOS por
+**NÃO PRONTO PARA PRODUÇÃO** — existem 5 requisitos BLOQUEADOS por
 credenciais/configuração do proprietário e 2 PENDENTES DE VALIDAÇÃO HUMANA.
+A chave Ed25519 de produção já está integrada (APROVADO).
