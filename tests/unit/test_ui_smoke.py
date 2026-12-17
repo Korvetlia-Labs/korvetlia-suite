@@ -116,11 +116,13 @@ def test_ui_smoke_headless_subprocess():
     stderr = proc.stderr or ""
     if proc.returncode != 0 and "No module named 'kivy'" in stderr:
         pytest.skip("Kivy nao instalado neste ambiente")
-    # Runners macOS sao headless e nao criam contexto OpenGL (limite do ambiente,
-    # nao da UI). A UI segue validada por --check no binario empacotado.
-    if proc.returncode != 0 and sys.platform == "darwin" and (
+    # Runners de CI para macOS e Windows sao headless/sessao 0 e nao criam
+    # contexto OpenGL para a janela Kivy (limite do ambiente, nao da UI).
+    # A UI segue validada por --check no binario e no runner Linux com xvfb.
+    if proc.returncode != 0 and sys.platform in ("darwin", "win32") and (
             "Failed creating OpenGL pixel format" in stderr
-            or "OpenGL support is either not configured" in stderr):
-        pytest.skip("runner macOS headless sem contexto OpenGL para a janela Kivy")
+            or "OpenGL support is either not configured" in stderr
+            or "Minimum required OpenGL version" in stderr):
+        pytest.skip("runner headless sem contexto OpenGL para a janela Kivy")
     assert proc.returncode == 0, f"UI falhou (rc={proc.returncode}):\n{stderr[-3000:]}"
     assert "UI_SMOKE_OK" in proc.stdout

@@ -18,7 +18,8 @@ for _dir in _plugin_dirs.split(os.pathsep):
 _libs = set()
 for _plugin in _plugins:
     for _name, _path in get_imports(_plugin):
-        _libs.add(_path)
+        if _path:  # imports nao resolvidos vem com path None
+            _libs.add(_path)
 
 binaries = [(p, "gst-plugins") for p in _plugins]
 binaries += [(p, ".") for p in sorted(_libs)]
