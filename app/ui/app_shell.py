@@ -14,6 +14,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.checkbox import CheckBox
 from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -372,6 +373,11 @@ class KorvetliaApp(App):
                        color=self.theme["error"])
         search_box = self._input(multiline=False, hint_text="Filtrar lista (titulo/codigo)...",
                                size_hint_y=None, height=40)
+        mostrar_arq = CheckBox(size_hint=(None, None), size=(28, 28), active=False)
+        linha_arq = BoxLayout(size_hint_y=None, height=34)
+        linha_arq.add_widget(mostrar_arq)
+        linha_arq.add_widget(self._lbl(text="Mostrar arquivados (permite reabrir)",
+                                      size_hint_x=0.9))
 
         def save(_btn):
             data = {}
@@ -432,7 +438,8 @@ class KorvetliaApp(App):
         def refresh_list(_ti=None, _text=""):
             lst.clear_widgets()
             q = (search_box.text or "").strip().lower()
-            rows = self.db.list(entity, limit=200)
+            rows = self.db.list(entity, limit=200,
+                                include_archived=bool(mostrar_arq.active))
             shown = 0
             for rec in rows:
                 titulo = str(rec.get(title_f) or "")
@@ -446,9 +453,14 @@ class KorvetliaApp(App):
                     halign="left", size_hint_x=0.82,
                     shorten=True, shorten_from="right")
                 edit_btn.bind(on_press=lambda _b, r=rec: load_for_edit(r))
-                arch_btn = self._btn(text="Arquivar", size_hint_x=0.18)
-                arch_btn.bind(on_press=lambda _b, r=rec, b=arch_btn:
-                              self._archive_two_step(entity, r, b, status))
+                if rec.get("arquivado"):
+                    arch_btn = self._btn(text="Reabrir", size_hint_x=0.18)
+                    arch_btn.bind(on_press=lambda _b, r=rec:
+                                  self._reopen_record(entity, r, status))
+                else:
+                    arch_btn = self._btn(text="Arquivar", size_hint_x=0.18)
+                    arch_btn.bind(on_press=lambda _b, r=rec, b=arch_btn:
+                                  self._archive_two_step(entity, r, b, status))
                 row.add_widget(edit_btn)
                 row.add_widget(arch_btn)
                 lst.add_widget(row)
@@ -459,9 +471,11 @@ class KorvetliaApp(App):
         btn = self._btn(text=translate("common.add", self.locale), size_hint_y=None, height=42)
         btn.bind(on_press=save)
         search_box.bind(text=refresh_list)
+        mostrar_arq.bind(active=refresh_list)
         self.body.add_widget(form)
         self.body.add_widget(btn)
         self.body.add_widget(search_box)
+        self.body.add_widget(linha_arq)
         self.body.add_widget(status)
         lst = BoxLayout(orientation="vertical", size_hint_y=None)
         lst.bind(minimum_height=lst.setter("height"))
@@ -513,6 +527,16 @@ class KorvetliaApp(App):
                     "oportunidades_ganhas", "oportunidades_total", "numero_vendas"):
             return int(Decimal(t.replace(",", ".")))
         return Decimal(t.replace(",", "."))
+
+    def _reopen_record(self, entity, rec, status):
+        try:
+            self.db.unarchive(entity, rec["id"])
+            status.text = f"Reaberto: {rec.get('codigo', '')}"
+            status.color = self.theme["success"]
+            self._show_entity(entity)
+        except Exception as e:
+            status.text = str(e)
+            status.color = self.theme["error"]
 
     def _show_calculators(self):
         """Todas as 31 calculadoras do dominio, com formulario por assinatura."""

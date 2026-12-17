@@ -296,6 +296,10 @@ class Database:
     def archive(self, entity: str, record_id: str) -> dict:
         return self.update(entity, record_id, {"arquivado": True})
 
+    def unarchive(self, entity: str, record_id: str) -> dict:
+        """Reabre um registro arquivado (arquivamento logico reversivel)."""
+        return self.update(entity, record_id, {"arquivado": False})
+
     def integrity_check(self) -> dict:
         fk = self.conn.execute("PRAGMA foreign_key_check").fetchall()
         ok = self.conn.execute("PRAGMA integrity_check").fetchone()[0]
