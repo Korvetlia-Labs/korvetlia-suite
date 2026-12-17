@@ -176,3 +176,32 @@ Não publicados (não validados): Windows ARM64 (empacotamento pendente),
 iOS assinado (certificados ausentes), macOS assinado (certificados ausentes).
 
 URL: https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0
+
+## Release estável v0.1.0-stable (2026-12-16)
+
+Tag `v0.1.0-stable` em `936e094` (a tag `v0.1.0` e seus 17 artefatos foram
+preservados). Release com `prerelease=false` e `draft=false`, 9 assets
+(8 pacotes + `SHA256SUMS.txt`), todos baixados de volta e verificados:
+**8/8 SUCESSO**.
+
+| Plataforma | Pacotes incluídos | Validação |
+|---|---|---|
+| Linux x86_64 | AppImage, DEB, RPM | DEB/RPM instalados em árvore temporária e executados (`--check`); AppImage executado |
+| Linux ARM64 | AppImage | smoke `--check` no runner ARM64 do CI |
+| Linux ARM64 | DEB, RPM | estrutura verificada (exec bit + `/usr/bin` symlink); execução não testada |
+| Windows x64 | portátil ZIP, instalador Inno | `exe --check` validado no runner Windows do CI; instalador não executado |
+
+Defeito real corrigido nesta etapa: o DEB era gerado com todos os arquivos
+em 0644 (binário não executável) e sem launcher em `/usr/bin`, embora o
+`.desktop` chamasse `KorvetliaSuite`. `scripts/release/make_deb.py` agora
+preserva o bit de execução e cria o symlink; `packaging/linux/nfpm.yaml`
+também ganhou o symlink. Os DEB/RPM publicados foram reempacotados a partir
+do payload do CI com árvore da aplicação byte a byte idêntica à original
+(`diff -r` vazio); os workflows Linux passam a instalar e executar DEB e
+RPM de verdade, e o workflow Windows passa a instalar o Inno em silêncio e
+executar o app instalado.
+
+Não incluídos na release estável: Windows ARM64 (em investigação),
+macOS (não assinado/notarizado), Android (keystore efêmera/APK debug) e
+iOS (IPA não assinado). O billing do Actions no repositório privado segue
+bloqueado; os workflows estão prontos para retomar.

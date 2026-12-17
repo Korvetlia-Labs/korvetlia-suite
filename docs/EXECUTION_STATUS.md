@@ -11,6 +11,15 @@
 Fase atual: **Fase 4 (preparação comercial)** · Próximo marco: decisão formal
 do proprietário sobre o Gate (ver `docs/ACCEPTANCE_AUDIT_0.1.0.md`).
 
+## Release estável v0.1.0-stable publicada (2026-12-16)
+
+Tag `v0.1.0-stable` em `936e094`; release com `prerelease=false`, 9 assets
+(8 pacotes + SHA256SUMS), checksums reverificados por download remoto
+(8/8 SUCESSO). Inclui Linux x86_64 (AppImage/DEB/RPM), Linux ARM64
+(AppImage; DEB/RPM estrutura verificada) e Windows x64 (portátil/Inno).
+Não inclui macOS, Android, iOS nem Windows ARM64 (não suportados nesta
+release). URL: https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.1.0-stable
+
 ## Release v0.1.0 publicada (2026-12-16, pré-release)
 
 Tag `v0.1.0` em commit `751463d`, 17 artefatos, pré-release, checksums
