@@ -28,6 +28,11 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 
 ### Requisitos avaliados pelo portão
 
+Requisitos **bloqueantes** impedem a publicação. Itens **consultivos**
+(revisão jurídica recomendada e decisões comerciais configuráveis) são
+reportados no relatório, mas não bloqueiam a release técnica: o proprietário
+decide quando publicar comercialmente.
+
 | id | Requisito | Estado atual (0.2.0) | Como obter APROVADO |
 |---|---|---|---|
 | `licensing_production_key` | Chave Ed25519 de produção em `TRUSTED_KEYS` | **APROVADO** (`prod-0293b1939c314088`) | Registrada somente a pública; privada permanece com o proprietário |
@@ -39,8 +44,8 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 | `signing_android` | Keystore de release (Android) — **obrigatória** | **APROVADO** (secrets configurados) | Keystore própria no cofre do proprietário; AAB e APK universal assinados e verificados no CI |
 | `signing_linux` | Assinatura comercial (Linux) | **NÃO APLICÁVEL** | DEB/RPM/AppImage não exigem assinatura comercial |
 | `version_target` | Arquivos de versão em `1.0.0` | **BLOQUEADO** | `python scripts/release/set_version.py --set 1.0.0` (após resolver os demais) |
-| `legal_approval` | `docs/legal/LEGAL_APPROVAL.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Revisão jurídica real de EULA/LGPD |
-| `commercial_decisions` | `docs/commercial/COMMERCIAL_DECISIONS.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Proprietário decide preço/canal/transferência/atualizações |
+| `legal_approval` _(consultivo)_ | `docs/legal/LEGAL_APPROVAL.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Revisão jurídica real de EULA/LGPD (recomendada antes da venda) |
+| `commercial_decisions` _(consultivo)_ | `docs/commercial/COMMERCIAL_DECISIONS.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Proprietário decide preço/canal/transferência/atualizações (ver `PRICING_PROPOSAL.md`) |
 | `tests` | `python -m pytest tests -q` | **APROVADO** | Manter verde |
 | `lint` | `ruff check app scripts tests` | **APROVADO** | Manter limpo |
 

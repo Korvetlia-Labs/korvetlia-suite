@@ -152,3 +152,21 @@ def test_gate_ignores_approval_line_inside_code_block(tmp_path):
     assert r["status"] == gate.STATUS_HUMAN
 
 
+
+
+def test_gate_itens_consultivos_nao_bloqueiam():
+    resultados = [
+        {"id": "tests", "title": "Testes", "status": gate.STATUS_APPROVED,
+         "evidence": "ok", "blocking": True},
+        {"id": "legal_approval", "title": "Jurídico",
+         "status": gate.STATUS_HUMAN, "evidence": "aguardando revisão",
+         "blocking": False},
+    ]
+    assert gate.overall_approved(resultados) is True
+    md = gate.render_markdown(resultados)
+    assert "consultivo" in md.lower()
+    # Um item bloqueante pendente ainda reprova
+    resultados.append({"id": "version", "title": "Versão",
+                       "status": gate.STATUS_BLOCKED, "evidence": "0.2.0",
+                       "blocking": True})
+    assert gate.overall_approved(resultados) is False

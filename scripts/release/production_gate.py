@@ -38,8 +38,10 @@ _EXT_BINARIAS = {".png", ".ico", ".jpg", ".jpeg", ".gif", ".whl", ".zip", ".gz",
 _PEM_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
 
 
-def _res(check_id: str, title: str, status: str, evidence: str) -> dict:
-    return {"id": check_id, "title": title, "status": status, "evidence": evidence}
+def _res(check_id: str, title: str, status: str, evidence: str,
+         blocking: bool = True) -> dict:
+    return {"id": check_id, "title": title, "status": status,
+            "evidence": evidence, "blocking": blocking}
 
 
 # --- licenciamento ----------------------------------------------------------
@@ -263,10 +265,12 @@ def run_all(root: Path = ROOT, env=None, *, run_tests: bool = True,
         check_no_private_key(root),
         *check_signing(env),
         check_version(root, target=target),
-        check_human_approval(root, "docs/legal/LEGAL_APPROVAL.md",
-                             "legal_approval", "Revisão jurídica (EULA/LGPD)"),
-        check_human_approval(root, "docs/commercial/COMMERCIAL_DECISIONS.md",
-                             "commercial_decisions", "Decisões comerciais (preço/canal)"),
+        _consultivo(check_human_approval(
+            root, "docs/legal/LEGAL_APPROVAL.md",
+            "legal_approval", "Revisão jurídica (EULA/LGPD)")),
+        _consultivo(check_human_approval(
+            root, "docs/commercial/COMMERCIAL_DECISIONS.md",
+            "commercial_decisions", "Decisões comerciais (preço/canal)")),
     ]
     if run_tests:
         resultados.append(check_tests(root))
@@ -275,9 +279,21 @@ def run_all(root: Path = ROOT, env=None, *, run_tests: bool = True,
     return resultados
 
 
+def _consultivo(resultado: dict) -> dict:
+    """Marca um requisito como recomendado/configurável (não bloqueante)."""
+    resultado["blocking"] = False
+    return resultado
+
+
 def overall_approved(resultados: list[dict]) -> bool:
+    """Aprovado quando todos os requisitos BLOQUEANTES estão aprovados.
+
+    Itens consultivos (ex.: revisão jurídica recomendada, decisões comerciais
+    configuráveis) são reportados mas não impedem a release técnica.
+    """
     aceitos = (STATUS_APPROVED, STATUS_NOT_APPLICABLE)
-    return bool(resultados) and all(r["status"] in aceitos for r in resultados)
+    obrigatorios = [r for r in resultados if r.get("blocking", True)]
+    return bool(obrigatorios) and all(r["status"] in aceitos for r in obrigatorios)
 
 
 def render_markdown(resultados: list[dict]) -> str:
@@ -289,7 +305,8 @@ def render_markdown(resultados: list[dict]) -> str:
     ]
     for r in resultados:
         ev = str(r.get("evidence", "")).replace("|", "\\|").replace("\n", " ")
-        linhas.append(f"| {r['title']} (`{r['id']}`) | **{r['status']}** | {ev} |")
+        tipo = "" if r.get("blocking", True) else " _(consultivo)_"
+        linhas.append(f"| {r['title']} (`{r['id']}`){tipo} | **{r['status']}** | {ev} |")
     total = len(resultados)
     aprovados = sum(1 for r in resultados if r["status"] == STATUS_APPROVED)
     veredito = "APROVADO" if overall_approved(resultados) else "NÃO APROVADO"

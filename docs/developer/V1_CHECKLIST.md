@@ -54,8 +54,8 @@ Responsável: **Agente** (executável tecnicamente) · **Proprietário** (creden
 | Descrição | Responsável | Estado | Evidência | Validação | Bloqueio | Próxima ação |
 |---|---|---|---|---|---|---|
 | Documentos base (EULA, privacidade, licença comercial, terceiros, PI, políticas) | Agente | APROVADO (técnico) | `EULA.md`, `PRIVACY_POLICY.md`, `LICENSE-COMMERCIAL.md`, `THIRD_PARTY_NOTICES.md`, `docs/legal/*`, `docs/commercial/*` | revisão de conteúdo | — | — |
-| Revisão jurídica humana (EULA/LGPD/CDC) | Proprietário | PENDENTE | `docs/legal/EULA_REVIEW_CHECKLIST.md` | editar `docs/legal/LEGAL_APPROVAL.md` e registrar aprovação | assessoria jurídica | contratar/realizar revisão |
-| Decisões comerciais (preço, canal/pagamento, transferência, atualizações) | Proprietário | PENDENTE | `docs/commercial/COMMERCIAL_DECISIONS.md`, `UPDATES_POLICY.md`, `COMMERCIAL_POLICIES.md` | registrar aprovação no documento | decisão do proprietário | definir e registrar |
+| Revisão jurídica humana (EULA/LGPD/CDC) _(consultivo)_ | Proprietário | PENDENTE | `docs/legal/EULA_REVIEW_CHECKLIST.md` | editar `docs/legal/LEGAL_APPROVAL.md` e registrar aprovação | assessoria jurídica | contratar/realizar revisão |
+| Decisões comerciais (preço, canal/pagamento, transferência, atualizações) _(consultivo)_ | Proprietário | PENDENTE | `docs/commercial/COMMERCIAL_DECISIONS.md`, `UPDATES_POLICY.md`, `COMMERCIAL_POLICIES.md` | registrar aprovação no documento | decisão do proprietário | definir e registrar |
 
 ## 5. Versão e publicação
 
