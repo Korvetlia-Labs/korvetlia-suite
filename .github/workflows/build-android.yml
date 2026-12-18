@@ -196,6 +196,33 @@ jobs:
           export ACLOCAL_PATH="/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}"
           buildozer -v android release 2>&1 | tee buildozer-release.log
           ls -lh bin/
+      - name: Assinar/verificar AAB e gerar APK universal de produção
+        working-directory: .build/app-src
+        run: |
+          set -euo pipefail
+          KS=$(grep -E '^android\.keystore = ' buildozer.spec | cut -d= -f2- | xargs)
+          ALIAS=$(grep -E '^android\.keyalias = ' buildozer.spec | cut -d= -f2- | xargs)
+          SPASS=$(grep -E '^android\.keystore_password = ' buildozer.spec | cut -d= -f2- | xargs)
+          KPASS=$(grep -E '^android\.keyalias_password = ' buildozer.spec | cut -d= -f2- | xargs)
+          AAB=$(ls bin/*.aab | head -1)
+          # O buildozer gera o AAB sem assinatura JAR; assinamos com a keystore de release.
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore "$KS" -storepass "$SPASS" -keypass "$KPASS" "$AAB" "$ALIAS"
+          jarsigner -verify "$AAB" | grep -q "jar verified"
+          echo "AAB assinado e verificado: $AAB"
+          # APK universal de producao derivado do AAB, assinado com a mesma chave.
+          curl -sSL -o bundletool.jar \
+            "https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar"
+          java -jar bundletool.jar build-apks --bundle="$AAB" \
+            --output=bin/universal.apks --mode=universal \
+            --ks="$KS" --ks-pass="pass:$SPASS" \
+            --ks-key-alias="$ALIAS" --key-pass="pass:$KPASS"
+          unzip -o bin/universal.apks universal.apk -d bin/
+          V="${{ steps.ver.outputs.version }}"
+          cp bin/universal.apk "bin/korvetlia-suite-${V}-universal-release.apk"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "bin/korvetlia-suite-${V}-universal-release.apk" | head -4
+          rm -f bin/universal.apks
       - name: Checksums + relatório
         working-directory: .build/app-src
         run: |
@@ -208,6 +235,8 @@ jobs:
             echo "python=$(python --version 2>&1) buildozer=${BUILDOZER_VERSION} jdk=${JAVA_VERSION} api=${API_LEVEL} ndk=gerenciado-pelo-buildozer"
             pip freeze | grep -iE "^(buildozer|python-for-android|kivy|cython)==" || true
             echo "versao_app=$V keystore=${{ steps.keystore.outputs.modo }}"
+            echo "aab_assinado=jarsigner (verificado)"
+            echo "apk_universal=apksigner (verificado)"
             echo "arquiteturas=arm64-v8a,x86_64"
           } > dist-final/build-report.txt
           cat dist-final/build-report.txt
