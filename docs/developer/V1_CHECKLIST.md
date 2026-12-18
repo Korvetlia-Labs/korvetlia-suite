@@ -44,7 +44,7 @@ Responsável: **Agente** (executável tecnicamente) · **Proprietário** (creden
 | Assinatura Authenticode Windows (opcional) | Proprietário | APROVADO (modalidade sem assinatura) | build Windows verde sem certificado; relatório registra `não assinado` | `production_gate.py` → `signing_windows` | certificado pago (opcional) | configurar `WINDOWS_PFX_*` se quiser assinar |
 | Developer ID + notarização macOS (opcional) | Proprietário | APROVADO (modalidade sem assinatura) | build macOS verde; relatório registra `não assinado` | `production_gate.py` → `signing_macos` | certificado Apple (opcional) | configurar `MACOS_*`/`APPLE_*` se quiser assinar/notarizar |
 | IPA iOS (assinado opcional) | Proprietário | APROVADO (IPA não assinado) | workflow gera IPA não assinado e app de simulador | `production_gate.py` → `signing_ios` | conta Apple Developer (opcional) | configurar `IOS_*` se quiser IPA assinado/TestFlight |
-| Keystore de release Android (obrigatória) | Proprietário | BLOQUEADO | AAB atual assinado com keystore efêmera de CI | `production_gate.py` → `signing_android` | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` | gerar keystore própria (gratuita), guardar em cofre e cadastrar secrets |
+| Keystore de release Android (obrigatória) | Agente | APROVADO | keystore própria gerada fora do repo; 4 secrets no GitHub; run `50321021339`: AAB `jar verified`, APK universal `apksigner` verificado | `production_gate.py` → `signing_android` | — | preservar cofre/backup da keystore |
 | Assinatura comercial Linux | Agente | NÃO APLICÁVEL | DEB/RPM/AppImage sem assinatura comercial | `production_gate.py` → `signing_linux` | — | — |
 | Validação gráfica em ambiente limpo (macOS/Windows) | Proprietário | BLOQUEADO | runners headless; não há dispositivo real | manual em máquina limpa | ausência de dispositivo/ambiente real | instalar pacote assinado em máquina limpa |
 | Publicação em Play Store / App Store | Proprietário | BLOQUEADO | — | — | contas de desenvolvedor + assinaturas | decisão/contas do proprietário |
@@ -71,5 +71,4 @@ Responsável: **Agente** (executável tecnicamente) · **Proprietário** (creden
 ## Veredito atual
 
 **NÃO PRONTO PARA PRODUÇÃO** — 5/12 requisitos aprovados no portão. Bloqueios:
-4 conjuntos de assinatura (secrets), transição de versão, aprovação jurídica
-e decisões comerciais — todos dependem do proprietário.
+transição de versão, aprovação jurídica e decisões comerciais — todos dependem do proprietário.

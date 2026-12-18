@@ -36,7 +36,7 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 | `signing_windows` | Authenticode (Windows) — **opcional** | **APROVADO** (não assinado) | Sem secrets, a modalidade sem assinatura é permitida; com secrets o workflow assina e verifica |
 | `signing_macos` | Developer ID + notarização (macOS) — **opcional** | **APROVADO** (não assinado) | Modalidade sem assinatura/notarização permitida; com secrets assina e notariza |
 | `signing_ios` | Certificado/perfil Apple (iOS) — **opcional** | **APROVADO** (IPA não assinado) | IPA estruturalmente válido é sempre gerado; com secrets exporta o IPA assinado |
-| `signing_android` | Keystore de release (Android) — **obrigatória** | **BLOQUEADO** | Gerar keystore própria (gratuita), guardar em cofre e cadastrar os 4 secrets |
+| `signing_android` | Keystore de release (Android) — **obrigatória** | **APROVADO** (secrets configurados) | Keystore própria no cofre do proprietário; AAB e APK universal assinados e verificados no CI |
 | `signing_linux` | Assinatura comercial (Linux) | **NÃO APLICÁVEL** | DEB/RPM/AppImage não exigem assinatura comercial |
 | `version_target` | Arquivos de versão em `1.0.0` | **BLOQUEADO** | `python scripts/release/set_version.py --set 1.0.0` (após resolver os demais) |
 | `legal_approval` | `docs/legal/LEGAL_APPROVAL.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Revisão jurídica real de EULA/LGPD |
