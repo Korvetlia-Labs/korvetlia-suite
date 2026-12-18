@@ -46,12 +46,20 @@ def test_gate_legal_and_commercial_need_human_approval(tmp_path):
     assert r2["status"] == gate.STATUS_APPROVED
 
 
-def test_gate_signing_checks_blocked_when_secrets_absent():
+def test_gate_signing_sem_secrets_permite_modalidade_sem_assinatura():
     checks = {c["id"]: c for c in gate.check_signing({})}
     assert set(checks) == {"signing_windows", "signing_macos",
-                           "signing_ios", "signing_android"}
-    assert all(c["status"] == gate.STATUS_BLOCKED for c in checks.values())
+                           "signing_ios", "signing_android", "signing_linux"}
+    assert checks["signing_linux"]["status"] == "NÃO APLICÁVEL"
+    # Windows/macOS/iOS: modalidade sem assinatura comercial é permitida.
+    for cid in ("signing_windows", "signing_macos", "signing_ios"):
+        assert checks[cid]["status"] == gate.STATUS_APPROVED
+        assert "não assinado" in checks[cid]["evidence"]
+    # Android: keystore de release própria é obrigatória.
+    assert checks["signing_android"]["status"] == gate.STATUS_BLOCKED
 
+
+def test_gate_signing_com_todos_os_secrets_aprova_todas():
     env = {
         "WINDOWS_PFX_BASE64": "x", "WINDOWS_PFX_PASSWORD": "x",
         "MACOS_CERT_P12_BASE64": "x", "MACOS_CERT_PASSWORD": "x",
@@ -63,8 +71,29 @@ def test_gate_signing_checks_blocked_when_secrets_absent():
         "ANDROID_KEYSTORE_BASE64": "x", "ANDROID_KEY_ALIAS": "x",
         "ANDROID_KEYSTORE_PASSWORD": "x", "ANDROID_KEY_PASSWORD": "x",
     }
-    checks2 = {c["id"]: c for c in gate.check_signing(env)}
-    assert all(c["status"] == gate.STATUS_APPROVED for c in checks2.values())
+    checks = {c["id"]: c for c in gate.check_signing(env)}
+    obrigatorios = {k: v for k, v in checks.items() if k != "signing_linux"}
+    assert all(c["status"] == gate.STATUS_APPROVED for c in obrigatorios.values())
+    assert "notarizado" in checks["signing_macos"]["evidence"]
+
+
+def test_gate_signing_macos_sem_notarizacao_ainda_aprova():
+    env = {
+        "MACOS_CERT_P12_BASE64": "x", "MACOS_CERT_PASSWORD": "x",
+        "MACOS_KEYCHAIN_PASSWORD": "x", "MACOS_IDENTITY": "x",
+    }
+    checks = {c["id"]: c for c in gate.check_signing(env)}
+    assert checks["signing_macos"]["status"] == gate.STATUS_APPROVED
+    assert "sem notarização" in checks["signing_macos"]["evidence"]
+
+
+def test_gate_signing_parcial_bloqueia():
+    checks = {c["id"]: c for c in gate.check_signing(
+        {"WINDOWS_PFX_BASE64": "x", "IOS_CERT_P12_BASE64": "x",
+         "ANDROID_KEYSTORE_BASE64": "x"})}
+    assert checks["signing_windows"]["status"] == gate.STATUS_BLOCKED
+    assert checks["signing_ios"]["status"] == gate.STATUS_BLOCKED
+    assert checks["signing_android"]["status"] == gate.STATUS_BLOCKED
 
 
 def test_gate_rejects_private_key_committed(tmp_path):
@@ -89,6 +118,10 @@ def test_gate_markdown_lists_all_checks_and_overall_blocked():
     assert "BLOQUEADO" in md
     assert gate.overall_approved(resultados) is False
     resultados[0]["status"] = gate.STATUS_APPROVED
+    assert gate.overall_approved(resultados) is True
+    # NÃO APLICÁVEL não impede a aprovação global
+    resultados.append({"id": "na", "title": "Linux", "status": gate.STATUS_NOT_APPLICABLE,
+                       "evidence": "sem assinatura comercial"})
     assert gate.overall_approved(resultados) is True
 
 
@@ -119,22 +152,3 @@ def test_gate_ignores_approval_line_inside_code_block(tmp_path):
     assert r["status"] == gate.STATUS_HUMAN
 
 
-def test_gate_signing_requires_notarization_and_ios_keychain():
-    env = {
-        "WINDOWS_PFX_BASE64": "x", "WINDOWS_PFX_PASSWORD": "x",
-        "MACOS_CERT_P12_BASE64": "x", "MACOS_CERT_PASSWORD": "x",
-        "MACOS_KEYCHAIN_PASSWORD": "x", "MACOS_IDENTITY": "x",
-        "IOS_CERT_P12_BASE64": "x", "IOS_CERT_PASSWORD": "x",
-        "IOS_TEAM_ID": "x", "IOS_PROVISIONING_PROFILE": "x",
-        "ANDROID_KEYSTORE_BASE64": "x", "ANDROID_KEY_ALIAS": "x",
-        "ANDROID_KEYSTORE_PASSWORD": "x", "ANDROID_KEY_PASSWORD": "x",
-    }
-    checks = {c["id"]: c for c in gate.check_signing(env)}
-    # Sem secrets de notarizacao (macOS) e sem senha do keychain iOS -> bloqueado
-    assert checks["signing_macos"]["status"] == gate.STATUS_BLOCKED
-    assert checks["signing_ios"]["status"] == gate.STATUS_BLOCKED
-    env.update({"APPLE_ID": "x", "APPLE_APP_PASSWORD": "x",
-                "APPLE_TEAM_ID": "x", "IOS_KEYCHAIN_PASSWORD": "x"})
-    checks2 = {c["id"]: c for c in gate.check_signing(env)}
-    assert checks2["signing_macos"]["status"] == gate.STATUS_APPROVED
-    assert checks2["signing_ios"]["status"] == gate.STATUS_APPROVED

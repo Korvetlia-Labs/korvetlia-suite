@@ -29,6 +29,7 @@ STATUS_APPROVED = "APROVADO"
 STATUS_FAILED = "REPROVADO"
 STATUS_BLOCKED = "BLOQUEADO"
 STATUS_HUMAN = "PENDENTE DE VALIDAÇÃO HUMANA"
+STATUS_NOT_APPLICABLE = "NÃO APLICÁVEL"
 
 _IGNORAR_DIRS = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache",
                  "dist", "build"}
@@ -125,31 +126,103 @@ def check_human_approval(root: Path, rel_path: str, check_id: str,
 # --- assinaturas ------------------------------------------------------------
 
 def check_signing(env) -> list[dict]:
-    reqs = [
-        ("signing_windows", "Assinatura Authenticode (Windows)",
-         ["WINDOWS_PFX_BASE64", "WINDOWS_PFX_PASSWORD"]),
-        ("signing_macos", "Developer ID + notarização (macOS)",
-         ["MACOS_CERT_P12_BASE64", "MACOS_CERT_PASSWORD",
-          "MACOS_KEYCHAIN_PASSWORD", "MACOS_IDENTITY",
-          "APPLE_ID", "APPLE_APP_PASSWORD", "APPLE_TEAM_ID"]),
-        ("signing_ios", "Certificado/perfil Apple (iOS)",
-         ["IOS_CERT_P12_BASE64", "IOS_CERT_PASSWORD", "IOS_KEYCHAIN_PASSWORD",
-          "IOS_TEAM_ID", "IOS_PROVISIONING_PROFILE"]),
-        ("signing_android", "Keystore de produção (Android)",
-         ["ANDROID_KEYSTORE_BASE64", "ANDROID_KEY_ALIAS",
-          "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_PASSWORD"]),
-    ]
+    """Matriz de assinatura por plataforma.
+
+    - Windows/macOS/iOS: assinatura comercial é OPCIONAL. Sem secrets, a
+      modalidade "não assinado" é permitida e registrada. Secrets parciais
+      são configuração incompleta (BLOQUEADO).
+    - Android: keystore de release própria é OBRIGATÓRIA (gratuita, mas
+      indispensável para a identidade do app).
+    - Linux: não usa assinatura comercial.
+    """
+    def valores(vars_):
+        return [env.get(v, "") for v in vars_]
+
+    def estado(vars_):
+        vals = valores(vars_)
+        if all(vals):
+            return "completo"
+        if not any(vals):
+            return "vazio"
+        return "parcial"
+
     resultados = []
-    for check_id, title, vars_ in reqs:
-        faltando = [v for v in vars_ if not env.get(v)]
-        if faltando:
-            resultados.append(_res(
-                check_id, title, STATUS_BLOCKED,
-                "Secrets ausentes: " + ", ".join(faltando)
-                + " (Settings → Secrets and variables → Actions)."))
-        else:
-            resultados.append(_res(check_id, title, STATUS_APPROVED,
-                                   "todos os secrets presentes no ambiente"))
+
+    # Windows (opcional)
+    win = ["WINDOWS_PFX_BASE64", "WINDOWS_PFX_PASSWORD"]
+    st = estado(win)
+    if st == "completo":
+        resultados.append(_res("signing_windows", "Authenticode (Windows)",
+                               STATUS_APPROVED, "assinado (secrets presentes)"))
+    elif st == "vazio":
+        resultados.append(_res(
+            "signing_windows", "Authenticode (Windows)", STATUS_APPROVED,
+            "não assinado - modalidade permitida (sem assinatura comercial); "
+            "configurável depois com " + ", ".join(win)))
+    else:
+        resultados.append(_res(
+            "signing_windows", "Authenticode (Windows)", STATUS_BLOCKED,
+            "configuração parcial: " + ", ".join(v for v in win if not env.get(v))))
+
+    # macOS (opcional; assinatura e notarização são independentes)
+    mac_cert = ["MACOS_CERT_P12_BASE64", "MACOS_CERT_PASSWORD",
+                "MACOS_KEYCHAIN_PASSWORD", "MACOS_IDENTITY"]
+    mac_notar = ["APPLE_ID", "APPLE_APP_PASSWORD", "APPLE_TEAM_ID"]
+    st_cert, st_notar = estado(mac_cert), estado(mac_notar)
+    if st_cert == "completo" and st_notar == "completo":
+        resultados.append(_res("signing_macos", "Developer ID + notarização (macOS)",
+                               STATUS_APPROVED, "assinado e notarizado"))
+    elif st_cert == "completo" and st_notar == "vazio":
+        resultados.append(_res("signing_macos", "Developer ID + notarização (macOS)",
+                               STATUS_APPROVED,
+                               "assinado (sem notarização: APPLE_* ausentes)"))
+    elif st_cert == "vazio" and st_notar == "vazio":
+        resultados.append(_res(
+            "signing_macos", "Developer ID + notarização (macOS)", STATUS_APPROVED,
+            "não assinado - modalidade permitida (sem Developer ID/notarização); "
+            "Gatekeeper pode exigir abertura manual"))
+    else:
+        resultados.append(_res(
+            "signing_macos", "Developer ID + notarização (macOS)", STATUS_BLOCKED,
+            "configuração parcial: " + ", ".join(
+                v for v in mac_cert + mac_notar if not env.get(v))))
+
+    # iOS (opcional: IPA não assinado é permitido quando não há credenciais)
+    ios = ["IOS_CERT_P12_BASE64", "IOS_CERT_PASSWORD", "IOS_KEYCHAIN_PASSWORD",
+           "IOS_TEAM_ID", "IOS_PROVISIONING_PROFILE"]
+    st = estado(ios)
+    if st == "completo":
+        resultados.append(_res("signing_ios", "Certificado/perfil Apple (iOS)",
+                               STATUS_APPROVED, "assinado (certificado + perfil)"))
+    elif st == "vazio":
+        resultados.append(_res(
+            "signing_ios", "Certificado/perfil Apple (iOS)", STATUS_APPROVED,
+            "não assinado - modalidade permitida (IPA estruturalmente válido, "
+            "sem distribuição pública pela Apple)"))
+    else:
+        resultados.append(_res(
+            "signing_ios", "Certificado/perfil Apple (iOS)", STATUS_BLOCKED,
+            "configuração parcial: " + ", ".join(v for v in ios if not env.get(v))))
+
+    # Android (OBRIGATÓRIO: keystore de release própria)
+    android = ["ANDROID_KEYSTORE_BASE64", "ANDROID_KEY_ALIAS",
+               "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_PASSWORD"]
+    st = estado(android)
+    if st == "completo":
+        resultados.append(_res("signing_android", "Keystore de release (Android)",
+                               STATUS_APPROVED, "keystore de release configurada"))
+    else:
+        resultados.append(_res(
+            "signing_android", "Keystore de release (Android)", STATUS_BLOCKED,
+            "secrets ausentes: " + ", ".join(
+                v for v in android if not env.get(v))
+            + ". Gerar keystore própria (gratuita), guardar em cofre e "
+              "cadastrar em Settings → Secrets."))
+
+    # Linux: não usa assinatura comercial
+    resultados.append(_res("signing_linux", "Assinatura comercial (Linux)",
+                           STATUS_NOT_APPLICABLE,
+                           "DEB/RPM/AppImage distribuídos sem assinatura comercial"))
     return resultados
 
 
@@ -203,7 +276,8 @@ def run_all(root: Path = ROOT, env=None, *, run_tests: bool = True,
 
 
 def overall_approved(resultados: list[dict]) -> bool:
-    return bool(resultados) and all(r["status"] == STATUS_APPROVED for r in resultados)
+    aceitos = (STATUS_APPROVED, STATUS_NOT_APPLICABLE)
+    return bool(resultados) and all(r["status"] in aceitos for r in resultados)
 
 
 def render_markdown(resultados: list[dict]) -> str:

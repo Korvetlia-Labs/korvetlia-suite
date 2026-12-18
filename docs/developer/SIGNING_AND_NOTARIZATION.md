@@ -6,9 +6,20 @@ tratada aqui.
 
 Nenhum certificado é fornecido pelo projeto. Os workflows usam as etapas de
 assinatura condicionadas aos Secrets abaixo. Sem eles, os artefatos saem
-**não assinados** e isso é registrado no relatório de build. Para a release
-de produção, o portão de produção exige a presença de **todos** os secrets
-listados abaixo; ele bloqueia a publicação sem eles.
+**não assinados** e isso é registrado no relatório de build.
+
+## Política de distribuição (matriz por plataforma)
+
+| Plataforma | Assinatura comercial | Regra do portão |
+|---|---|---|
+| Linux | Não aplicável | `signing_linux` = NÃO APLICÁVEL (DEB/RPM/AppImage sem assinatura comercial) |
+| Windows | **Opcional** | Sem secrets: modalidade "não assinado" permitida. Com secrets: Authenticode verificado. Parcial: BLOQUEADO |
+| macOS | **Opcional** | Sem secrets: não assinado/não notarizado permitido (Gatekeeper pode exigir abertura manual). Com Developer ID: assinado; com `APPLE_*`: notarizado. Parcial: BLOQUEADO |
+| iOS | **Opcional** | Sem secrets: IPA estruturalmente válido e NÃO assinado permitido (sem distribuição pública Apple). Com secrets: IPA assinado. Parcial: BLOQUEADO |
+| Android | **Obrigatória** | Keystore de release própria (gratuita) exigida para a identidade do app; sem ela: BLOQUEADO |
+
+Nenhuma compra de certificado é obrigatória para publicar a release no GitHub.
+A assinatura comercial continua configurável depois, sem mudar o código.
 
 ## Onde configurar
 
@@ -107,8 +118,10 @@ o job falha em vez de gerar keystore efêmera.
 
 ## Critérios para uma release de produção
 
-1. Os 18 secrets configurados e validados em um run de cada workflow.
-2. Artefatos assinados verificados (signtool/codesign/stapler/notarytool/codesign iOS).
-3. Notarização macOS concluída.
+1. Portão de produção APROVADO (tests, lint, versão 1.0.0, jurídico e comercial aprovados).
+2. Modalidade de assinatura de cada plataforma registrada no relatório:
+   - Windows/macOS/iOS/Linux: assinado **ou** não assinado (permitido);
+   - Android: keystore de release própria configurada e AAB assinado.
+3. Se assinado: artefatos verificados (signtool/codesign/stapler/notarytool/codesign iOS).
 4. Keystore Android guardado em cofre com backup.
 5. Revisão jurídica concluída antes de distribuição comercial.

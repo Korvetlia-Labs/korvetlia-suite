@@ -33,10 +33,11 @@ de publicação se **todos** os requisitos estiverem APROVADOS.
 | `licensing_production_key` | Chave Ed25519 de produção em `TRUSTED_KEYS` | **APROVADO** (`prod-0293b1939c314088`) | Registrada somente a pública; privada permanece com o proprietário |
 | `licensing_dev_key` | Chave de desenvolvimento preservada | **APROVADO** | — |
 | `licensing_no_private_key` | Nenhum bloco PEM privado no repositório | **APROVADO** | — |
-| `signing_windows` | Secrets `WINDOWS_PFX_BASE64`, `WINDOWS_PFX_PASSWORD` | **BLOQUEADO** | Certificado Authenticode em Settings → Secrets |
-| `signing_macos` | Secrets `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `MACOS_KEYCHAIN_PASSWORD`, `MACOS_IDENTITY`, `APPLE_ID`, `APPLE_APP_PASSWORD`, `APPLE_TEAM_ID` | **BLOQUEADO** | Certificado Developer ID + credenciais de notarização em Secrets |
-| `signing_ios` | Secrets `IOS_CERT_P12_BASE64`, `IOS_CERT_PASSWORD`, `IOS_KEYCHAIN_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE` | **BLOQUEADO** | Conta Apple Developer + perfil em Secrets |
-| `signing_android` | Secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` | **BLOQUEADO** | Keystore definitiva em cofre e em Secrets |
+| `signing_windows` | Authenticode (Windows) — **opcional** | **APROVADO** (não assinado) | Sem secrets, a modalidade sem assinatura é permitida; com secrets o workflow assina e verifica |
+| `signing_macos` | Developer ID + notarização (macOS) — **opcional** | **APROVADO** (não assinado) | Modalidade sem assinatura/notarização permitida; com secrets assina e notariza |
+| `signing_ios` | Certificado/perfil Apple (iOS) — **opcional** | **APROVADO** (IPA não assinado) | IPA estruturalmente válido é sempre gerado; com secrets exporta o IPA assinado |
+| `signing_android` | Keystore de release (Android) — **obrigatória** | **BLOQUEADO** | Gerar keystore própria (gratuita), guardar em cofre e cadastrar os 4 secrets |
+| `signing_linux` | Assinatura comercial (Linux) | **NÃO APLICÁVEL** | DEB/RPM/AppImage não exigem assinatura comercial |
 | `version_target` | Arquivos de versão em `1.0.0` | **BLOQUEADO** | `python scripts/release/set_version.py --set 1.0.0` (após resolver os demais) |
 | `legal_approval` | `docs/legal/LEGAL_APPROVAL.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Revisão jurídica real de EULA/LGPD |
 | `commercial_decisions` | `docs/commercial/COMMERCIAL_DECISIONS.md` com `Status: APROVADO` | **PENDENTE DE VALIDAÇÃO HUMANA** | Proprietário decide preço/canal/transferência/atualizações |
@@ -66,7 +67,23 @@ cd /home/divertidamente/Documentos/Programas/Projetos/Korvetlia/korvetlia-suite
 - Teste a emissão/validação com um par de teste separado (os testes de
   `tests/licensing/` cobrem esse fluxo sem tocar na chave real).
 
-### 2. Configurar os secrets de assinatura
+### 2. Configurar os secrets (somente se quiser a assinatura comercial)
+
+Nenhum certificado pago é obrigatório: Windows, macOS, iOS e Linux podem ser
+distribuídos sem assinatura comercial (a matriz por plataforma está em
+`SIGNING_AND_NOTARIZATION.md`). A única assinatura obrigatória é a do
+**Android**, com uma keystore de release própria (gratuita):
+
+```bash
+keytool -genkeypair -v -keystore korvetlia-release.jks \
+  -alias korvetlia -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=Korvetlia Labs, O=Korvetlia Labs, C=BR"
+```
+Guarde a keystore e as senhas em cofre com backup (perdê-la impede
+atualizações na Play Store) e cadastre `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`.
+
+Opcionalmente (assinatura comercial):
 
 GitHub → repositório `Korvetlia-Labs/korvetlia-suite` → **Settings → Secrets
 and variables → Actions → New repository secret**:
@@ -80,8 +97,9 @@ and variables → Actions → New repository secret**:
 - Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`
 
-São 18 secrets no total; nome, finalidade, origem, formato e validação de
-cada um estão em `docs/developer/SIGNING_AND_NOTARIZATION.md`.
+São 4 secrets obrigatórios (Android) e 14 opcionais (Windows/macOS/iOS);
+nome, finalidade, origem, formato e validação de cada um estão em
+`docs/developer/SIGNING_AND_NOTARIZATION.md`.
 
 Detalhes em `docs/developer/SIGNING_AND_NOTARIZATION.md`.
 
