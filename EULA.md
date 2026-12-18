@@ -49,3 +49,52 @@ comportamento offline estão descritos em `docs/user/licenciamento.md`.
 Sem licença válida, as funcionalidades protegidas ficam bloqueadas;
 ativação, diagnóstico e exportação de suporte permanecem disponíveis.
 Falhas de licença não apagam nem corrompem os dados do licenciado.
+
+## 7. Aceite
+
+7.1. Ao instalar, ativar ou utilizar o software, o licenciado declara ter
+lido e aceitado este contrato. Se não concordar, não instale nem utilize.
+
+7.2. A licença é individual, perpétua e concedida para uso em **um
+computador ativo por vez**, salvo reinstalação/transferência permitida
+(seções 2 e 8). É intransferível a terceiros, não compartilhável, não
+emprestável e não revendável.
+
+## 8. Vigência, transferência e rescisão
+
+8.1. O contrato vigora por prazo indeterminado enquanto a licença for
+legítima. A licença de uso é perpétua; atualizações seguem a política
+própria de atualizações.
+
+8.2. O licenciado pode transferir a licença para outro computador de sua
+titularidade, sem custo adicional, mediante reemissão pelo emissor. Número
+ilimitado de reinstalações e transferências legítimas.
+
+8.3. O contrato se resolve por descumprimento material, fraude, revenda ou
+tentativa de burlar o licenciamento, sem prejuízo das garantias legais.
+
+## 9. Responsabilidade
+
+9.1. O software é fornecido no estado em que se encontra, buscando-se
+qualidade e suporte comercial conforme contratado.
+
+9.2. As limitações de responsabilidade deste contrato **não afastam** os
+direitos básicos do consumidor previstos no Código de Defesa do Consumidor,
+nem responsabilidade por dolo ou culpa grave, na forma da lei aplicável.
+
+9.3. O licenciado é responsável por manter backups dos próprios dados.
+
+## 10. Lei aplicável e foro
+
+10.1. Aplica-se a legislação brasileira.
+
+10.2. Fica eleito o foro do domicílio do consumidor para as relações de
+consumo, na forma do CDC. [FORO DO FORNECEDOR PARA RELAÇÕES EMPRESARIAIS:
+PREENCHER COM REVISÃO JURÍDICA]
+
+## 11. Identificação do fornecedor
+
+[Razão social, CNPJ, endereço e contato do fornecedor a serem preenchidos pelo
+proprietário e validados por assessoria jurídica antes da comercialização.]
+
+> Rascunho preparado para revisão jurídica. Não é parecer jurídico.

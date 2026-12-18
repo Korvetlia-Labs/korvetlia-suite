@@ -36,3 +36,19 @@ dados do cliente, e o backup continua acessível.
 Conforme a política adquirida (manutenção/atualização separada do acesso
 permanente aos próprios dados). Sem telemetria: diagnósticos somente por
 ação explícita do usuário.
+
+## Garantia, arrependimento e atualizações
+
+- **Garantia legal**: os direitos do consumidor (CDC) são preservados; o
+  software é fornecido com as garantias legais aplicáveis.
+- **Direito de arrependimento**: em compra fora do estabelecimento, o
+  consumidor pode exercer o direito do art. 49 do CDC no prazo legal,
+  mediante solicitação pelos canais oficiais. [PROCEDIMENTO E CANAL A
+  DEFINIR PELO PROPRIETÁRIO]
+- **Atualizações**: o uso da versão adquirida é vitalício; o acesso a novas
+  versões depende da política de atualizações aprovada pelo proprietário
+  (ver `docs/commercial/UPDATES_POLICY.md`). A licença perpétua não implica
+  atualizações perpétuas.
+- **Suporte**: canais oficiais da Korvetlia Labs; SLA a definir.
+- **Transferência**: entre computadores do mesmo titular, sem custo, por
+  reemissão; entre pessoas, exige autorização do emissor.

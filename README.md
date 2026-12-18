@@ -46,11 +46,19 @@ python scripts/build_workbook.py   # requer LibreOffice para o ODS
 
 ## Documentação
 
-- **Usuário**: `docs/user/` (instalação, planilha, aplicativo, indicadores, calculadoras, templates e kits, backup)
-- **Desenvolvedor**: `docs/developer/builds.md`, `docs/architecture/overview.md`
-- **API**: `docs/api/rest-local.md`, `docs/api/connector-hub.md`
+Índice completo (os documentos mais úteis primeiro):
+
+- **Usuário**:
+  - [Guia completo](docs/user/GUIA_COMPLETO.md) — instalação, ativação, uso de todos os módulos, backup, importação e problemas.
+  - [Instalação](docs/user/instalacao.md) · [Planilha](docs/user/planilha.md) · [Indicadores](docs/user/indicadores.md) · [Calculadoras](docs/user/calculadoras.md) · [Templates e kits](docs/user/templates-kits.md) · [Backup](docs/user/backup-importacao.md) · [Licenciamento](docs/user/licenciamento.md)
+- **Arquitetura**: [arquitetura completa](docs/architecture/ARCHITECTURE.md) · [visão geral](docs/architecture/overview.md)
+- **Referência**: [módulos e entidades](docs/reference/MODULOS_E_ENTIDADES.md) · [31 calculadoras](docs/reference/CALCULADORAS.md)
+- **Licenciamento**: [modelo vitalício](docs/licensing/LIFETIME_LICENSE_MODEL.md) · [chaves](docs/licensing/KEY_MANAGEMENT.md) · [emissor](docs/licensing/ISSUER_OPERATIONS.md) · [transferência/recuperação](docs/licensing/TRANSFER_AND_RECOVERY.md) · [limitações](docs/licensing/SECURITY_LIMITATIONS.md)
+- **Desenvolvimento e produção**: [builds](docs/developer/builds.md) · [portão de produção](docs/developer/PRODUCTION_GATE.md) · [checklist v1.0.0](docs/developer/V1_CHECKLIST.md) · [assinatura](docs/developer/SIGNING_AND_NOTARIZATION.md)
+- **Jurídico e comercial**: [auditoria jurídica](docs/legal/LEGAL_AUDIT.md) · [estrutura comercial](docs/commercial/COMMERCIAL_STRUCTURE.md) · [proposta de preços](docs/commercial/PRICING_PROPOSAL.md) · [política de atualizações](docs/commercial/UPDATES_POLICY.md)
+- **API**: [REST local](docs/api/rest-local.md) · [OpenAPI](docs/api/openapi.json) · [Connector Hub](docs/api/connector-hub.md)
 - **Benchmarking**: `docs/benchmark/`
-- **Auditoria e estado**: `docs/PROJECT_AUDIT.md`, `docs/EXECUTION_STATUS.md`
+- **Auditoria e estado**: `docs/PROJECT_AUDIT.md`, `docs/EXECUTION_STATUS.md`, `docs/TEST_EVIDENCE.md`
 - **Licenças**: `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md`
 - **Licenciamento comercial**: `docs/licensing/` (formato `.lic`, ativação offline, emissor administrativo, gestão/rotação de chaves; chave de desenvolvedor preservada)
 
