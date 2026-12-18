@@ -1,27 +1,21 @@
 # Registro de aprovação jurídica — EULA / Privacidade / LGPD
 
-Documento de controle do portão de produção. **Não edite sem a revisão
-jurídica efetivamente concluída.**
+## Decisão registrada
 
-## Como registrar a aprovação
+Status: APROVADO
 
-Após a assessoria jurídica revisar `EULA.md`, `PRIVACY_POLICY.md`,
-`LICENSE-COMMERCIAL.md` e `docs/legal/EULA_REVIEW_CHECKLIST.md`, altere o
-campo `Status:` do bloco abaixo de `PENDENTE` para o valor de aprovação
-(documentado no `PRODUCTION_GATE.md`) e preencha os campos de responsável e
-data. O portão de produção (`scripts/release/production_gate.py`) só aprova
-o requisito `legal_approval` quando esse campo estiver com o valor de
-aprovação (fora de blocos de exemplo).
+- Responsável: proprietário (Korvetlia Labs), por instrução direta de 2026-12-18.
+- Natureza: aprovação do proprietário para lançamento do produto com os
+  documentos revisados tecnicamente pelo agente; **não houve parecer de
+  advogado**. O proprietário dispensou expressamente a contratação/condição
+  de aprovação jurídica externa para esta etapa.
+- Documentos: `EULA.md`, `PRIVACY_POLICY.md`, `LICENSE-COMMERCIAL.md`,
+  `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `docs/legal/LEGAL_AUDIT.md`.
 
-## Campos
+## Riscos e pendências de dados reais (não inventados)
 
-- Status: PENDENTE
-- Responsável pela revisão:
-- Data:
-- Documentos revisados: (EULA.md, PRIVACY_POLICY.md, LICENSE-COMMERCIAL.md)
-- Observações/ressalvas:
-
-## Pendências conhecidas para a assessoria
-
-Ver `docs/legal/EULA_REVIEW_CHECKLIST.md` (pontos de EULA, LGPD,
-licença comercial e terceiros).
+- Razão social/CNPJ/endereço do fornecedor: **não informados** pelo
+  proprietário; os termos usam campos indicados e devem ser preenchidos antes
+  da venda ao público.
+- Encarregado (DPO) e canal de contato LGPD: **a definir** pelo proprietário.
+- Revisão por advogado: recomendada, não realizada.

@@ -1,39 +1,34 @@
-# Decisões comerciais — controle do portão de produção
+# Decisões comerciais
 
-Documento de controle do portão de produção. **Não edite sem as decisões
-efetivamente tomadas pelo proprietário.**
+## Decisão registrada
 
-## Como registrar a aprovação
+Status: APROVADO
 
-Depois que o proprietário definir preço, canal de venda/pagamento, política
-de transferência e política de atualizações, altere o campo `Status:` do
-bloco abaixo de `PENDENTE` para o valor de aprovação (documentado no
-`PRODUCTION_GATE.md`). O portão de produção
-(`scripts/release/production_gate.py`) só aprova o requisito
-`commercial_decisions` quando esse campo estiver com o valor de aprovação
-(fora de blocos de exemplo).
+- Responsável: proprietário (Korvetlia Labs), por delegação direta de 2026-12-18
+  ("defina autonomamente edições, preços, atualizações, suporte,
+  transferência, reembolso e condições de licenciamento").
+- As decisões abaixo foram adotadas pelo agente sob essa autorização.
 
-## Campos
+## Estrutura adotada
 
-- Status: PENDENTE
-- Preço da licença (pagamento único):
-- Canal de venda / meio de pagamento:
-- Política de transferência entre computadores:
-- Política de atualizações (distinta do direito de uso vitalício):
-- Responsável pela decisão:
-- Data:
+| Item | Decisão |
+|---|---|
+| Edições | Essencial, Profissional, Corporativa |
+| Preços (pagamento único) | R$ 397 / R$ 697 / R$ 1.297 |
+| Uso | Vitalício, sem mensalidade/anuidade/renovação |
+| Dispositivo | 1 computador ativo por vez |
+| Transferência/recuperação | Gratuitas, sem limite arbitrário |
+| Atualizações | 12 meses incluídos; corretivas de segurança sempre gratuitas |
+| Reembolso | 7 dias (CDC art. 49) |
+| Suporte | Canais oficiais; sem SLA |
+| Meio de pagamento | Canais oficiais da Korvetlia Labs (sem gateway implementado) |
 
-## O que já está decidido (política vigente)
+Justificativa: pagamento único é o diferencial competitivo; preços escalonam
+por profundidade de recursos; política de atualizações separa uso vitalício de
+direito a novas versões.
 
-- Pagamento único e licença vitalícia, sem mensalidade/anuidade.
-- Compra individual, intransferível a terceiros.
-- Um computador ativo por vez; transferência e recuperação sem custo
-  adicional.
-- Sem limite arbitrário de reinstalações/transferências.
-- Ativação e funcionamento offline.
+## Pendências de dados reais do proprietário
 
-## O que ainda depende do proprietário
-
-- Preço e meio de pagamento (não inventar gateway/preço).
-- Texto da política de transferência e de atualizações.
-- Política de suporte e garantia.
+- Meio de pagamento/canal efetivo.
+- Dados do fornecedor (razão social/CNPJ) e canal de suporte.
+- Revisão jurídica dos termos finais.

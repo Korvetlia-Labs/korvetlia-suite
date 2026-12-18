@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Korvetlia Suite — API REST Local (desktop)",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "description": "API opcional, somente loopback (127.0.0.1), desligada por padrao. Ver docs/api/rest-local.md. Schemas de erro usam o catalogo permanente de erros do produto.",
     "x-schema-version": "1.0.0"
   },
