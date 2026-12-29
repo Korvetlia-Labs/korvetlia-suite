@@ -16,15 +16,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: dashboard-desktop-${{ github.ref }}-${{ matrix.slug }}
-  cancel-in-progress: false
-
 jobs:
   build:
     name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    concurrency:
+      group: dashboard-desktop-${{ matrix.slug }}-${{ github.ref }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
