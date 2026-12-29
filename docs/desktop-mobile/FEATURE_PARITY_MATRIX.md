@@ -11,12 +11,12 @@
 
 | Evidência | Comando | Resultado |
 |---|---|---|
-| Testes Rust (10 suítes de integração + unitários) | `cargo test` em `src-tauri/` | **45 testes de integração aprovados** (backup 3, calculators 6, crud_domain 9, http_api 2, interchange 3, library 5, license 4, serial_activation 3, updater 5, workbook 5) + unitários (fingerprint/serial/workbook) |
+| Testes Rust (11 suítes de integração + unitários) | `cargo test` em `src-tauri/` | **49 testes de integração + 8 unitários aprovados** (backup 3, calculators 6, crud_domain 9, http_api 2, interchange 3, library 5, license 4, parity 4, serial_activation 3, updater 5, workbook 5) |
 | Lint | `cargo clippy --all-targets -- -D warnings` | 0 avisos/erros |
 | Formatação | `cargo fmt --check` | ok |
 | Typecheck + build UI | `pnpm build` em `frontend/` | `tsc --noEmit` + Vite 6.4.6 ok |
-| Smoke de API | `scripts/smoke.sh` | **44/44 verificações** (inclui licença/device/keyring, workbook info, export XLSX vazio, import preview roundtrip, import sem confirmação recusado) |
-| Smoke visual | `scripts/ui-smoke.mjs` (Chrome headless via CDP) | **24/24 telas** (desktop e mobile) sem erros de console e sem overflow horizontal; relatório em `screenshots/ui-smoke-report.json` |
+| Smoke de API | `scripts/smoke.sh` | **45/45 verificações** (inclui bloqueio sem token de sessão, licença/device/keyring, workbook info 139 abas/56 entidades, export XLSX vazio, import preview roundtrip, import sem confirmação recusado) |
+| Smoke visual | `scripts/ui-smoke.mjs` (Chrome headless via CDP) | **25/25 telas** (desktop e mobile, inclui `/relatorios`) sem erros de console e sem overflow horizontal; relatório em `screenshots/ui-smoke-report.json` |
 | Fluxo real de ativação por serial | Chrome headless + servidor local sem agente + serial dev | Gate `Ativar Korvetlia Suite` → colar serial → `ATIVAR LICENÇA` → dashboard liberado → `Minha Licença` (Vitalícia/Sem expiração/Pagamento único/Atualizações vitalícias/LIC-661C978529AD) → exportação XLSX com dados (5.724.843 bytes) ok |
 
 ## 2. Calculadoras (schema.json — 45 de 45)
@@ -195,21 +195,24 @@ Todas as 45 são avaliadas pelo motor Rust (`calc.rs`) com as fórmulas originai
 | Execução de kits: iniciar com snapshot, checklist item a item com evidência, formulário validado, concluir/reabrir componente, progresso, atraso, concluir com relatório markdown | Implementado | `kit_execution_end_to_end_...`, `kit_execution_overdue_detection_...`; páginas `/execucoes` |
 | Backup consistente (VACUUM INTO + ZIP + manifesto SHA-256), verificação, restauração com cópia pré-restauração | Implementado | `tests/backup.rs`; página `/backup` |
 | Exportação/importação JSON e CSV com validação, simulação, confirmação e backup automático | Implementado | `tests/interchange.rs`; página `Dados` |
-| Exportação da planilha completa XLSX/ODS (com dados/vazia, 137 abas, fórmulas/gráficos preservados) | Implementado | `tests/workbook.rs` (5 testes, inclui ODS nativo reaberto no LibreOffice) e smoke `POST /api/export/workbook`; página `/planilha/exportar` |
+| Exportação da planilha completa XLSX/ODS (com dados/vazia, 139 abas, fórmulas/gráficos preservados) | Implementado | `tests/workbook.rs` (5 testes, inclui ODS nativo reaberto no LibreOffice) e smoke `POST /api/export/workbook`; página `/planilha/exportar` |
 | Importação controlada XLSX/ODS (pré-visualização, duplicidades, confirmação, backup automático, transação) | Implementado | `tests/workbook.rs`; `POST /api/workbook/import/preview|apply`; página `/planilha/importar` |
 | Exportação PDF / 14 modelos CSV | Pendente | — |
-| Mapeamento Dashboard → planilha | Implementado (38 de 41 entidades; 66 abas mapeadas) | `shared/dashboard/workbook_mapping.json`; `settings`, `settlements` e `stock_balances` não mapeadas (ver `PARITY_GAPS.md`) |
+| Mapeamento Dashboard → planilha | Implementado (56 de 56 entidades; 68 abas mapeadas) | `shared/dashboard/workbook_mapping.json`; `settings`, `settlements` e `stock_balances` não mapeadas (ver `PARITY_GAPS.md`) |
 | Licença UOL (status via `uol-agent`, legado) | Implementado | `tests/license.rs`; página `/licenca` |
 | **Ativação por serial textual KVS1 no Dashboard** (Ed25519, Computer ID `uol-hw-v1`, offline, registro local `0600`, gate de primeira execução) | Implementado | `tests/serial_activation.rs` (3 testes); `POST /api/license/activate-serial`; `fingerprint.rs`, `serial.rs`, `license.rs`; fluxo UI validado em CDP |
 | Minha Licença (modalidade vitalícia, sem expiração, pagamento único, atualizações vitalícias, componentes, dispositivo, ativação, versão) | Implementado | página `/licenca`; campos retornados por `/api/license/status`; validado no fluxo CDP |
-| Keyring público de produção UOL | Pendente (somente chave dev `key_f63ccea8790f87c6` rotulada como desenvolvimento) | `shared/dashboard/uol-keyring-dev.json`; `LICENSING.md` |
+| Keyring público de produção UOL | Implementado (chave pública `key_3b2af21d4909fc85`; privada somente em `.korvetlia-private/lm-prod/`) | `shared/dashboard/uol-keyring.json`; `LICENSING.md`; restauração/emissão/ativação testadas |
+| Novos módulos de paridade (produção, fiscal, pessoas, cotações, depósitos, inventário, caixa/transferências/orçamento, apontamentos) | Implementado (CRUD + derivações + mapeamento; detalhes de fórmulas da planilha ainda parciais) | `tests/parity.rs` (4 testes); 15 entidades novas; `PARITY_GAPS.md` |
+| Relatórios JSON/CSV/PDF nativo + 55 modelos CSV | Implementado | `reports.rs`; `tests/parity.rs`; `/relatorios` |
+| Autenticação local (token de sessão + Host/Origin) e permissões 0600/0700 | Implementado | `server::security_tests`; `smoke.sh` (401 sem token); `SECURITY.md` |
 | Atualizador: manifesto assinado Ed25519 + SHA-256 + modos | Implementado (fundação) | `tests/updater.rs`; `/api/updates/status`, `/api/updates/verify`; página `/atualizacoes` |
 | Atualizador: rede/download/instalação | Pendente | modo `desativada` sem rede; `UPDATER.md` |
 | Runtime desktop local (HTTP 127.0.0.1 + UI embutida) | Implementado | `scripts/smoke.sh`; screenshots |
 | Shell Tauri compilado / instaladores Windows/macOS/Android/iOS | Pendente | sem WebKitGTK neste ambiente; ver `ARCHITECTURE_DESKTOP_MOBILE.md` e `MOBILE.md` |
 | CI (fmt, clippy, testes, build da UI) | Implementado | `.github/workflows/dashboard-ci.yml` (sem release/deploy) |
 
-## 6. Paridade da planilha completa exportada (137 abas × Dashboard 0.3.0)
+## 6. Paridade da planilha completa exportada (139 abas × Dashboard 0.3.0)
 
 | Área | Na planilha completa | No Dashboard | Status de paridade |
 |---|---|---|---|
@@ -217,7 +220,7 @@ Todas as 45 são avaliadas pelo motor Rust (`calc.rs`) com as fórmulas originai
 | Biblioteca e operações (templates, kits, formulários, checklists, POPs, briefings, roteiros, jornadas, planos de ação, manuais) | 16 abas de biblioteca/operações + `BIBLIOTECA` | Catálogo interativo, builder e execução de kits; exporta registros para as abas mapeadas | **Implementado para dados; Parcial para edição na planilha** |
 | Dashboards | 11 dashboards + 25 gráficos | Página inicial + KPIs/séries; DASH_PRODUCAO/ADMINISTRATIVO pendentes | **Parcial** |
 | Calculadoras | 45 na aba CALCULADORAS | 45/45 no motor Rust | **Equivalente (45/45)** |
-| Dados exportados | 137 abas | 38 de 41 entidades mapeadas (66 abas) | **Parcial** |
-| Importação de alterações | — | 38 entidades mapeadas, pré-visualização + transação | **Implementado com escopo mapeado** |
+| Dados exportados | 139 abas | 56 de 56 entidades mapeadas (68 abas) | **Implementado (dados)** |
+| Importação de alterações | — | 56 entidades mapeadas, pré-visualização + transação | **Implementado com escopo mapeado** |
 | Ativação/licença | Painel `LICENCA` informativo, sem 2ª ativação | Serial textual Ed25519 + gate + Minha Licença | **Exclusivo do Dashboard** (a planilha não exige ativação) |
 | Atualização automática | — | Fundação de manifesto assinado; sem rede/download | **Pendente de rede/artefatos** |

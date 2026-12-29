@@ -10,9 +10,9 @@
 |---|---|---|
 | Dashboard (runtime local) | `apps/korvetlia-suite-dashboard/src-tauri` | Servidor HTTP `127.0.0.1` em Rust + SQLite + UI React/Vite embutida; sem shell Tauri compilado nesta build |
 | Frontend | `apps/korvetlia-suite-dashboard/frontend` | React 18 + TypeScript strict + Vite; páginas Dashboard, Dados, Calculadoras, Templates, Kits, Execuções, Minha Licença/Ativação, Exportar/Importar planilha, Backup, Atualizações, Documentos, Ajuda, Configurações, Auditoria |
-| Template de exportação | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` | 137 abas (121 oficiais + 16 biblioteca/operações + BIBLIOTECA), 25 gráficos, fórmulas/validações/estilos; painel LICENCA atualizado |
-| Mapeamento | `shared/dashboard/workbook_mapping.json` | 38 entidades → 66 abas, colunas em letras, linha inicial 5, capacidades/filtros |
-| Keyring público dev | `shared/dashboard/uol-keyring-dev.json` | Chave pública Ed25519 de desenvolvimento `key_f63ccea8790f87c6` (produção pendente) |
+| Template de exportação | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` | 139 abas (121 oficiais + 18 biblioteca/operações/parâmetros/saldos), 25 gráficos, fórmulas/validações/estilos; painel LICENCA atualizado |
+| Mapeamento | `shared/dashboard/workbook_mapping.json` | 56 entidades → 68 abas, colunas em letras, linha inicial 5, capacidades/filtros |
+| Keyring público de produção | `shared/dashboard/uol-keyring.json` | Chave pública Ed25519 `key_3b2af21d4909fc85`; privada somente em `.korvetlia-private/lm-prod/` (fora dos repositórios) |
 | License Manager | repositório privado `korvetlia-suite-license-manager` | Emissão de emissão de serial KVS1, Ed25519, clientes, licenças, dispositivos, auditoria, backup `.uolbackup` |
 | Planilha oficial v1.0.0 | `05_VERSOES_COMERCIAIS/v1.0.0/` | Congelada e intocada; 121 abas; base do template derivado |
 
@@ -31,7 +31,7 @@
 - **XLSX:** abre o template OOXML como ZIP, localiza as abas pelo `workbook.xml`/rels e injeta células apenas nas referências mapeadas, preservando o restante do XML (fórmulas, gráficos, estilos). Datas são gravadas como serial Excel mantendo o estilo `DD/MM/AAAA`; textos são escapados em `inlineStr`.
 - **ODS:** converte o XLSX preenchido com `soffice --headless --convert-to ods` (LibreOffice local). Sem LibreOffice, retorna 503 com orientação; não há renomeação de extensão.
 - **Modos:** com dados (registros reais das 38 entidades mapeadas) ou vazia (mesma estrutura sem negócio). A planilha exportada funciona offline, sem Dashboard e sem segunda ativação/serial/expiração.
-- **Qualidade:** teste Rust verifica 137 abas, gráficos, fórmulas, ausência de dados no modo vazio, datas reais e reabertura do ODS pelo LibreOffice convertendo de volta para XLSX.
+- **Qualidade:** teste Rust verifica 139 abas, gráficos, fórmulas, ausência de dados no modo vazio, datas reais e reabertura do ODS pelo LibreOffice convertendo de volta para XLSX.
 
 ## 4. Importação controlada
 
@@ -42,7 +42,7 @@
 
 ## 5. Limitações conhecidas (não alegar paridade total)
 
-- 38 de 41 entidades mapeadas: `settings`, `settlements` e `stock_balances` não têm alvo de dados na planilha.
-- Paridade funcional parcial com as 121 abas (automações de parcelas/estoque, cotações, depósitos, inventário, produção, fiscal, pessoas, DRE completo, relatórios, dashboards DASH_PRODUCAO/DASH_ADMINISTRATIVO). Ver `docs/desktop-mobile/PARITY_GAPS.md` e `FEATURE_PARITY_MATRIX.md`.
+- 56 de 56 entidades mapeadas (68 abas); `settings`/`stock_balances` usam abas dedicadas e `settlements` vai para recebimentos/pagamentos.
+- Paridade funcional parcial em detalhes de fórmulas da planilha (reversão/edição de itens já sincronizados, ajuste automático de inventário, baixa de produção, rateios fiscais finos, DRE completo). Módulos de produção, fiscal, pessoas, cotações, depósitos, inventário, caixa/transferências/orçamento e dashboards de produção/administração foram adicionados com CRUD e derivações; ver `docs/desktop-mobile/PARITY_GAPS.md`.
 - ODS depende de LibreOffice; Excel Desktop/OnlyOffice/WPS/mobile não homologados.
-- Chave UOL de produção, builds Tauri/instaladores/mobile, atualizador com rede e releases públicas permanecem pendentes.
+- Builds mobile Android/iOS, assinaturas comerciais, atualizador com rede e releases públicas permanecem pendentes; o shell Tauri 2 e o workflow desktop estão em homologação no CI.

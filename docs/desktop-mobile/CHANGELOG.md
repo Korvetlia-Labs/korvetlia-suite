@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico do app (não confundir com a versão 1.0.0 da planilha).
 
+## [0.3.0-continuacao] — 2026-12-29 — paridade ampliada, chave de produção, segurança local e shell Tauri 2
+
+### Adicionado
+- **Paridade funcional ampliada:** 15 novas entidades/tabelas em 2 novos módulos (`produção`, `fiscal`): `quotes`, `warehouses`, `stock_counts`, `bom_items`, `production_orders`, `production_consumptions`, `fiscal_documents`, `fiscal_obligations`, `timesheets`, `absences`, `reimbursements`, `cash_movements`, `transfers`, `budgets`, `service_time_entries`; `stock_movements` ganhou depósito/destino/descrição/responsável. Total: **56 entidades / 15 módulos / 5 migrações**.
+- **Cálculos derivados:** totais/perda de cotações; diferença/valor de inventário; custo de BOM; custo planejado/real, custo unitário, rendimento e variação de OP; tributos/alíquota fiscal; situação de obrigações; custo/hora, ausências e reembolsos de pessoas; efeito de caixa; validação de transferências; realizado/variação/atingimento de orçamento; horas/custo/resultado/margem de OS; saldo de contas incluindo movimentos de caixa e transferências válidas (sem dupla contagem).
+- **Efeitos automáticos idempotentes** via API/UI: pedidos faturados/entregues geram parcelas (`finance_titles`) e saídas de estoque; compras Aprovada/Enviada/Recebida geram títulos a pagar e compras Recebidas geram entrada de estoque (com frete/outras despesas rateados), com auditoria.
+- **Planilha completa:** template com **139 abas** (18 de biblioteca/operações/parâmetros/saldos); mapeamento 56/56 entidades (68 abas); `settings`→`CFG_DASHBOARD`, `stock_balances`→`EST_SALDOS_DASHBOARD`, `settlements`→`FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`; novos módulos mapeados para suas abas oficiais.
+- **Relatórios e PDF:** `reports.rs` com 4 relatórios (vendas, financeiro, estoque, clientes) em JSON/CSV/PDF 1.4 nativo; `GET /api/reports`, `/api/reports/:code`, `GET /api/models/csv[/:entity]` (55 modelos); página `/relatorios`; seções `producao` e `administrativo` no `/api/dashboard` e na página inicial.
+- **Licenciamento de produção:** chave pública Ed25519 `key_3b2af21d4909fc85` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais/backup `0600` fora dos repositórios) e embutida em `shared/dashboard/uol-keyring.json`; chave dev removida do build. Backup de produção restaurado em instalação limpa, licença emitida, serial KVS1 gerado e ativado no Dashboard com a chave de produção (auditoria `license.serial_issued`).
+- **Segurança local:** token de sessão por processo (`/dev/urandom`/getrandom) exigido em `/api` (exceto `/api/health`), via cookie `HttpOnly; SameSite=Strict` ou header `X-Korvetlia-Token`; validação de `Host`/`Origin` locais (anti-DNS-rebinding/CSRF); permissões `0600` para banco/backups e `0700` para diretórios; 2 testes unitários de segurança.
+- **Tauri 2:** shell desktop em `apps/korvetlia-suite-dashboard/desktop/src-tauri/` (runtime local em thread + WebviewWindow apontando para `127.0.0.1:<porta>`), ícones gerados (inclui Android/iOS), `Cargo.lock` próprio e workflow `.github/workflows/dashboard-desktop.yml` para Linux x86_64/ARM64, Windows x86_64/ARM64 e macOS Intel/Apple Silicon (artefatos de validação não assinados; sem publicação).
+
+### Verificação
+- Local: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (**8 unitários + 49 integração**, 11 suítes, todos aprovados; ODS nativo reaberto no LibreOffice), `pnpm build`, smoke **45/45 API** e **24/24 telas** (25ª tela `/relatorios` adicionada ao smoke).
+- Testes novos em `tests/parity.rs` (4) e `server::security_tests` (2).
+- CI remoto: Dashboard CI e builds Tauri em execução/validação (resultado registrado no relatório final).
+
+### Pendente
+- Assinatura comercial (Authenticode/Apple/Android/updater) e publicação de releases; empacotamento mobile Android/iOS e testes em dispositivo real.
+- Atualizador com cliente de rede/download/instalação/rollback; homologação Excel Desktop/OnlyOffice/WPS/mobile.
+- Paridade de detalhes de fórmulas da planilha (inventário gerando ajuste automático, baixa de produção, rateios fiscais finos).
+
 ## [0.3.0] — em desenvolvimento (não publicado como release) — 2026-12-29
 
 > Versão do app atualizada para `0.3.0` (Cargo.toml/package.json). **Nenhuma tag, release ou instalador oficial foi publicado** — o número 0.3.0 evita reutilizar as tags históricas v0.1.0/v0.2.0/v1.0.0. A planilha comercial `v1.0.0` permanece congelada e intocada.

@@ -3,6 +3,20 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-29 — Dashboard 0.3.0 (continuação): paridade ampliada, UOL de produção, segurança e Tauri 2
+
+### Adicionado
+- **15 novas entidades/tabelas** (produção, fiscal gerencial, pessoas, cotações, depósitos, inventário, caixa/transferências/orçamento, apontamentos) totalizando **56 entidades/15 módulos/5 migrações**, com derivações de custo/rendimento/variação, tributos, situação fiscal, custo/hora, ausências, reembolsos, orçamento e efeitos de caixa/transferências.
+- **Efeitos automáticos idempotentes** via API/UI: pedidos faturados/entregues → parcelas e saídas de estoque; compras Aprovada/Enviada/Recebida → títulos a pagar; compras Recebidas → entrada de estoque com custo final rateado.
+- **Planilha completa 139 abas**, mapeamento 56/56 entidades (68 abas), `CFG_DASHBOARD`, `EST_SALDOS_DASHBOARD`, `settlements`→recebimentos/pagamentos.
+- **Relatórios** JSON/CSV/**PDF nativo** (vendas, financeiro, estoque, clientes), **55 modelos CSV**, página `/relatorios`, dashboards de produção e administrativo.
+- **Segurança local:** token de sessão por processo (cookie HttpOnly/SameSite=Strict ou header `X-Korvetlia-Token`), validação Host/Origin locais, permissões `0600`/`0700` em banco/backups.
+- **UOL de produção:** chave pública `key_3b2af21d4909fc85` embutida; privada apenas em `.korvetlia-private/lm-prod/`; backup restaurado e emissão/ativação validadas.
+- **Tauri 2:** shell desktop + ícones + workflow multiplataforma de validação (Linux x86_64/ARM64, Windows x86_64/ARM64, macOS Intel/Apple Silicon), sem assinatura/publicação.
+
+### Pendente
+- Resultado/ajustes finais dos builds Tauri no CI; builds mobile Android/iOS; assinaturas; atualizador com rede/download/rollback; releases oficiais; homologação Excel/OnlyOffice/WPS/mobile; paridade fina de fórmulas.
+
 ## [Não lançado] — 2026-12-29 — Dashboard 0.3.0 (em desenvolvimento, não publicado): ativação por serial e planilha completa ODS/XLSX
 
 > **Não é release oficial publicada.** Versão do app `0.3.0`; nenhuma tag/instalador/artefato foi publicado; `05_VERSOES_COMERCIAIS/v1.0.0/` permanece congelada e inalterada. Detalhes em `docs/desktop-mobile/CHANGELOG.md` e `docs/desktop-mobile/LICENSING.md`.

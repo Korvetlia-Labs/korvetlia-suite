@@ -32,7 +32,7 @@ Dados padrão: `~/.local/share/korvetlia-suite-dashboard/` (`korvetlia.db` + `ba
 
 ## O que está implementado
 
-- **Banco:** SQLite WAL + `foreign_keys=ON` + `busy_timeout`, 4 migrações versionadas, seed do catálogo, 44 tabelas, 71 índices. 41 entidades (40 físicas + `stock_balances` derivada) em 13 módulos.
+- **Banco:** SQLite WAL + `foreign_keys=ON` + `busy_timeout`, 5 migrações versionadas, seed do catálogo, 59 tabelas. **56 entidades** (55 físicas + `stock_balances` derivada) em **15 módulos** (inclui Produção e Fiscal gerencial).
 - **CRUD genérico:** `/api/meta` descreve entidades/campos; UI "Dados" cria/edita/exclui com validação, busca, ordenação, paginação, exportação CSV/JSON e importação com simulação + confirmação + backup.
 - **Regras derivadas (Rust):** totais de pedidos e itens; saldo/custo médio/valor de estoque a partir de movimentos; financeiro com liquidações parciais, situação, aging, juros/multa estimados e saldo de contas; pipeline CRM ponderado; clientes; compras/fornecedores; projetos/tarefas; campanhas (CPL/CAC/ROI/ROAS); documentos; prazos de OS.
 - **Dashboard:** KPIs reais, alertas, metas, 6 gráficos ECharts (vendas mensais, fluxo financeiro, funil, top produtos/serviços, despesas por grupo, metas) e tabelas.
@@ -40,7 +40,7 @@ Dados padrão: `~/.local/share/korvetlia-suite-dashboard/` (`korvetlia.db` + `ba
 - **Templates:** 16 modelos integrados; busca/filtros; preview; instalar (cria instância); personalizar campos/seções; duplicar; atualizar para nova versão do modelo preservando personalizações (rebase); ativar/desativar; desinstalar; CRUD de modelos personalizados.
 - **Kits:** 11 kits integrados (72 componentes) + biblioteca de 63 componentes (formulários, checklists, POPs, briefings, mensagens, jornadas, planos de ação, manuais); criar/derivar/editar/reordenar/remover/versionar; execução ponta a ponta com snapshot, checklist com evidências, formulário validado, progresso, atraso, conclusão e relatório markdown.
 - **Licença UOL por serial textual:** gate de primeira execução `Ativar Korvetlia Suite`, Computer ID copiável (`uol-hw-v1`, sem IP/MAC), verificação **Ed25519** offline do serial `KVS1…` emitido pelo License Manager privado, registro local `activation.json` (`0600` no Unix) e tela **Minha Licença** (vitalícia, sem expiração, pagamento único, atualizações vitalícias gratuitas, componentes, computador, datas e versões). Fallback legado via `uol-agent` mantido; sem chaves privadas.
-- **Planilha completa ODS/XLSX:** `EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE` (137 abas, fórmulas/gráficos/validações preservados; com dados ou vazia; ODS via LibreOffice local) e **importação controlada** (pré-visualização, duplicidades/erros, confirmação, backup automático, transação). A planilha é incluída gratuitamente na licença, funciona offline e sem segunda ativação. Gate de licença ativa para exportar/importar.
+- **Planilha completa ODS/XLSX:** `EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE` (139 abas, fórmulas/gráficos/validações preservados; com dados ou vazia; ODS via LibreOffice local) e **importação controlada** (pré-visualização, duplicidades/erros, confirmação, backup automático, transação). A planilha é incluída gratuitamente na licença, funciona offline e sem segunda ativação. Gate de licença ativa para exportar/importar.
 - **Backup/restauração:** `VACUUM INTO` + ZIP + manifesto SHA-256; verificação; restauração validada com cópia `pre-restore-*.db`.
 - **Atualizador (fundação):** manifesto assinado Ed25519 + SHA-256, modos `assistida`/`manual`/`desativada`; **sem rede** nesta build.
 - **Segurança:** bind `127.0.0.1`, CSP, cabeçalhos, limite de corpo, SQL parametrizado, sem shell, sem CORS.
@@ -58,6 +58,7 @@ Detalhes e lacunas: [`docs/desktop-mobile/FEATURE_PARITY_MATRIX.md`](../../docs/
 | `/kits`, `/kits/:id` | Kits operacionais + builder/detalhe |
 | `/execucoes`, `/execucoes/:id` | Execuções de kits + execução/relatório |
 | `/planilha/exportar` | Exportar planilha completa (XLSX/ODS, com dados ou vazia) |
+| `/relatorios` | Relatórios gerenciais (JSON/CSV/PDF) e modelos CSV |
 | `/planilha/importar` | Importar planilha (pré-visualização, confirmação, backup, relatório) |
 | `/licenca` | Minha Licença / Ativar Korvetlia Suite (serial textual) |
 | `/documentos`, `/ajuda`, `/configuracoes` | Documentos, guia rápido e configurações |
@@ -81,6 +82,7 @@ Detalhes e lacunas: [`docs/desktop-mobile/FEATURE_PARITY_MATRIX.md`](../../docs/
 | `GET/POST /api/kit-executions` · `GET/PUT /api/kit-executions/:id` · `POST .../finish` · `GET .../report` · `POST .../items/:itemId/{complete,reopen,form,checks/:checkId}` | Execuções |
 | `GET /api/license/status`, `GET /api/license/device`, `GET /api/license/keyring`, `POST /api/license/activate-serial` | Status/Minha Licença, Computer ID, keyring público e ativação por serial |
 | `GET /api/workbook/info`, `POST /api/export/workbook`, `POST /api/workbook/import/{preview,apply}` | Planilha completa e importação controlada |
+| `GET /api/reports`, `GET /api/reports/:code?format=json|csv|pdf`, `GET /api/models/csv[/:entity]` | Relatórios, PDF nativo e modelos CSV |
 | `GET /api/updates/status` · `POST /api/updates/verify` | Atualizador |
 | `GET/POST /api/backups` · `POST /api/backups/:id/{verify,restore}` · `GET /api/backups/:id/download` | Backup |
 | `GET /api/export/all` · `GET /api/audit` | Exportação total e auditoria |
@@ -129,9 +131,9 @@ Documentação completa em [`docs/desktop-mobile/`](../../docs/desktop-mobile/):
 - **Sem Tauri compilado / sem instaladores Windows, macOS, Linux empacotados ou apps mobile nativos.** O runtime entregue é o servidor local Rust + navegador; o roteiro para Tauri está em `docs/desktop-mobile/ARCHITECTURE_DESKTOP_MOBILE.md`.
 - **Sem autenticação** na API local (modelo single-user; ver `SECURITY.md`).
 - **Paridade parcial com a planilha de 121 abas**: produção, fiscal, cotações, depósitos, inventário, horas/ausências/reembolsos, transferências/orçamento financeiro, DRE completo, relatórios e geração automática de parcelas/movimentos não existem; dashboards são recortes. Lista completa em `PARITY_GAPS.md`.
-- **Sem PDF nem 14 modelos CSV**; exportação/importação XLSX/ODS cobre 38 das 41 entidades (66 abas mapeadas); `settings`, `settlements` e `stock_balances` não são exportados como dados. ODS exige LibreOffice local; Excel Desktop/OnlyOffice/WPS/mobile não homologados.
+- **Paridade parcial em detalhes:** exportação/importação XLSX/ODS cobre 56/56 entidades (68 abas); relatórios têm PDF/CSV nativo, mas não há PDF do workbook completo; ODS exige LibreOffice local; Excel Desktop/OnlyOffice/WPS/mobile não homologados. Automações cobrem pedidos/compras via API/UI, mas reversão/edição de itens já sincronizados e ajuste automático de inventário/produção ainda não são equivalentes à planilha.
 - **Atualizador sem rede** (verificação de manifesto implementada; download/instalação pendentes).
-- **Chave/keyring UOL de produção ausente** (apenas chave pública dev `key_f63ccea8790f87c6`); ativação por serial já bloqueia o Dashboard e libera exportação/importação; builds Tauri/instaladores/mobile e releases oficiais ainda não existem.
-- **Sem criptografia em repouso** em banco/backups.
+- Shell Tauri 2 em `desktop/` (builds de validação em CI; instaladores assinados/mobile e releases oficiais ainda não publicados). Atualizador sem rede/download/rollback; sem autenticação multiusuário (token de sessão local + Host/Origin + permissões 0600).
+- **Criptografia em repouso:** não há criptografia transparente do SQLite; proteção por permissões `0600`/`0700`, disco do SO e backup manual. API local usa token de sessão por processo e validação de Host/Origin.
 
 Licença do app: proprietária (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite; `docs/desktop-mobile/LICENSING.md`). Política comercial vigente: **pagamento único + licença vitalícia, sem prazo de expiração, com atualizações vitalícias e gratuitas do mesmo produto**; preço definido individualmente por proposta personalizada. O app está em 0.3.0 (paridade parcial; sem release publicada — ver `PARITY_GAPS.md`). Bibliotecas de terceiros: ver `THIRD_PARTY_NOTICES.md`.
