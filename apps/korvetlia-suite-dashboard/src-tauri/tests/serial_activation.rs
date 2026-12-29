@@ -228,7 +228,7 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
 }
 
 #[test]
-fn embedded_dev_keyring_is_public_only_and_valid_json() {
+fn embedded_production_keyring_is_public_only_and_valid_json() {
     let v: serde_json::Value = serde_json::from_str(EMBEDDED_KEYRING).unwrap();
     assert_eq!(v["format"], "uol-keyring");
     assert!(!v["keys"].as_array().unwrap().is_empty());

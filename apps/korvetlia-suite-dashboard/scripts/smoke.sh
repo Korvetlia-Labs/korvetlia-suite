@@ -58,14 +58,23 @@ done
 curl -fsS "$BASE/api/health" >/dev/null || { echo "Servidor não respondeu"; cat "$DATA_DIR/server.log"; exit 1; }
 
 python3 - "$BASE" <<'PY'
-import json, sys, urllib.request, urllib.error
+import base64, json, re, sys, urllib.request, urllib.error
 base = sys.argv[1]
+with urllib.request.urlopen(base + "/", timeout=15) as _r:
+    _html = _r.read().decode("utf-8", "ignore")
+TOKEN = re.search(r'name="korvetlia-token" content="([^"]+)"', _html).group(1)
+def auth_headers(extra=None):
+    h = {"X-Korvetlia-Token": TOKEN}
+    if extra: h.update(extra)
+    return h
 def get(path):
-    with urllib.request.urlopen(base + path, timeout=15) as r:
-        return r.status, dict(r.headers), r.read()
+    r = urllib.request.Request(base + path, headers=auth_headers())
+    with urllib.request.urlopen(r, timeout=15) as resp:
+        return resp.status, dict(resp.headers), resp.read()
 def req(method, path, body=None):
     data = json.dumps(body).encode() if body is not None else None
-    r = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"} if data else {})
+    headers = auth_headers({"Content-Type": "application/json"} if data else None)
+    r = urllib.request.Request(base + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(r, timeout=20) as resp:
             return resp.status, json.loads(resp.read().decode() or "{}")
@@ -77,11 +86,18 @@ def check(name, cond, detail=""):
     checks.append((name, bool(cond), detail))
     print(("  OK  " if cond else " FAIL ") + name + (f" — {detail}" if detail and not cond else ""))
 
+try:
+    urllib.request.urlopen(base + "/api/meta", timeout=10)
+    _unauth = 200
+except urllib.error.HTTPError as e:
+    _unauth = e.code
+check("API local exige token de sessão (sem token = 401)", _unauth == 401, f"status={_unauth}")
+
 st, body = req("GET", "/api/health")
 check("GET /api/health", st == 200 and body["status"] == "ok" and body["product_id"] == "korvetlia-suite", str(body))
 
 st, meta = req("GET", "/api/meta")
-check("GET /api/meta (41 entidades, 13 módulos, 45 calculadoras)", len(meta["entities"]) == 41 and len(meta["modules"]) == 13 and meta["supported_calculators"] == 45, f"{len(meta.get('entities', {}))}")
+check("GET /api/meta (56 entidades, 15 módulos, 45 calculadoras)", len(meta["entities"]) == 56 and len(meta["modules"]) == 15 and meta["supported_calculators"] == 45, f"{len(meta.get('entities', {}))}")
 
 st, dash = req("GET", "/api/dashboard")
 k = dash["kpis"]
@@ -150,14 +166,13 @@ check("GET /api/license/device (Computer ID uol-hw-v1)", st == 200 and dev.get("
 st, kr = req("GET", "/api/license/keyring")
 check("GET /api/license/keyring (somente chaves públicas)", st == 200 and kr.get("ok") is True and kr.get("count", 0) >= 1 and "private" not in json.dumps(kr).lower(), str(kr)[:120])
 st, wi = req("GET", "/api/workbook/info")
-check("GET /api/workbook/info (planilha completa 137 abas, sem segunda ativação)", st == 200 and wi["template_sheets"] == 137 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 38 and wi["formats"] == ["xlsx", "ods"], str(wi)[:160])
+check("GET /api/workbook/info (planilha completa 139 abas, 56 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 56 and wi["formats"] == ["xlsx", "ods"], str(wi)[:160])
 # Exportação XLSX vazia via POST e pré-visualização de roundtrip (sem aplicar)
-r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers={"Content-Type": "application/json"})
+r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers=auth_headers({"Content-Type": "application/json"}))
 with urllib.request.urlopen(r, timeout=120) as resp:
     xlsx_bytes = resp.read()
     xdisp = resp.headers.get("Content-Disposition", "")
 check("POST /api/export/workbook (XLSX completo vazio)", xlsx_bytes[:2] == b"PK" and len(xlsx_bytes) > 1_000_000 and "KORVETLIA-SUITE.xlsx" in xdisp, f"{len(xlsx_bytes)} bytes")
-import base64
 prev = req("POST", "/api/workbook/import/preview", {"file_base64": base64.b64encode(xlsx_bytes).decode()})
 check("POST /api/workbook/import/preview (roundtrip vazio sem erros)", prev[0] == 200 and prev[1]["ok"] is True and prev[1]["totals"]["errors"] == 0, str(prev[1].get("totals") if prev[0] == 200 else prev[1])[:160])
 attrs = req("POST", "/api/workbook/import/apply", {"file_base64": base64.b64encode(xlsx_bytes).decode(), "confirm": False})
@@ -199,10 +214,14 @@ if [ -n "${SHOTS_DIR:-}" ] && [ -n "${KORVETLIA_NODE:-$(command -v node || true)
   # Cria a execução EXE-0001 com formulário respondido, briefing concluído e checklist parcial
   # (estado reproduzível usado nas telas de execução do smoke visual).
   python3 - "$BASE" <<'PYEXEC'
-import datetime, json, sys, urllib.request
-base = sys.argv[1] + "/api"
+import datetime, json, re, sys, urllib.request
+root = sys.argv[1]
+with urllib.request.urlopen(root + "/", timeout=15) as _r:
+    _html = _r.read().decode("utf-8", "ignore")
+_token = re.search(r'name="korvetlia-token" content="([^"]+)"', _html).group(1)
+base = root + "/api"
 def post(path, body):
-    r = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST", headers={"Content-Type": "application/json"})
+    r = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST", headers={"Content-Type": "application/json", "X-Korvetlia-Token": _token})
     with urllib.request.urlopen(r, timeout=20) as resp:
         return json.loads(resp.read().decode())
 today = datetime.date.today()

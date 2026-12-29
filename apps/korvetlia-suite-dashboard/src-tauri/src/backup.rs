@@ -16,6 +16,16 @@ use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
+fn restrict_permissions(path: &Path, mode: u32) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode));
+    }
+    #[cfg(not(unix))]
+    let _ = (path, mode);
+}
+
 pub const BACKUP_FORMAT: &str = "korvetlia-backup";
 pub const BACKUP_VERSION: u32 = 1;
 
@@ -122,6 +132,7 @@ pub fn create_backup(conn: &Connection, data_dir: &Path, label: Option<&str>) ->
     let dir = backups_dir(data_dir);
     fs::create_dir_all(&dir)
         .map_err(|e| AppError::internal(format!("Não foi possível criar pasta de backups: {e}")))?;
+    restrict_permissions(&dir, 0o700);
     let (zip_bytes, manifest) = build_backup_bytes(conn, label)?;
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     let nanos = std::time::SystemTime::now()
@@ -138,6 +149,7 @@ pub fn create_backup(conn: &Connection, data_dir: &Path, label: Option<&str>) ->
     let tmp_path = dir.join(format!(".{id}.tmp"));
     fs::write(&tmp_path, &zip_bytes)
         .map_err(|e| AppError::internal(format!("Falha ao gravar backup: {e}")))?;
+    restrict_permissions(&tmp_path, 0o600);
     fs::rename(&tmp_path, &final_path)
         .map_err(|e| AppError::internal(format!("Falha ao finalizar backup: {e}")))?;
     audit(
@@ -291,6 +303,7 @@ pub fn restore_backup(
     ));
     fs::write(&tmp, &db_bytes)
         .map_err(|e| AppError::internal(format!("Falha ao preparar restauração: {e}")))?;
+    restrict_permissions(&tmp, 0o600);
     let integrity = {
         let probe = Connection::open(&tmp).map_err(|e| {
             AppError::validation(format!("Arquivo restaurado não é um SQLite válido: {e}"))
@@ -322,6 +335,7 @@ pub fn restore_backup(
     let dir = backups_dir(data_dir);
     fs::create_dir_all(&dir)
         .map_err(|e| AppError::internal(format!("Falha ao criar pasta de backups: {e}")))?;
+    restrict_permissions(&dir, 0o700);
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     let pre_name = format!("pre-restore-{stamp}.db");
     let pre_path = dir.join(&pre_name);
@@ -330,6 +344,7 @@ pub fn restore_backup(
         "VACUUM INTO ?1",
         params![pre_path.to_string_lossy().to_string()],
     )?;
+    restrict_permissions(&pre_path, 0o600);
     conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
 
     // 2) Substitui o arquivo do banco e reabre a conexão.
@@ -339,6 +354,7 @@ pub fn restore_backup(
     drop(old);
     fs::copy(&tmp, db_path)
         .map_err(|e| AppError::internal(format!("Falha ao substituir banco: {e}")))?;
+    restrict_permissions(db_path, 0o600);
     let _ = fs::remove_file(&tmp);
     for suffix in ["-wal", "-shm"] {
         let mut p = db_path.as_os_str().to_os_string();

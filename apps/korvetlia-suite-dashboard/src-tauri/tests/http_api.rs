@@ -17,6 +17,7 @@ fn make_state(dir: &Path) -> Arc<AppState> {
         data_dir: dir.to_path_buf(),
         started_at: "teste".into(),
         port: 0,
+        api_token: "teste".into(),
     })
 }
 
@@ -63,10 +64,10 @@ fn api_routes_end_to_end() {
     let hv = json_of(&h);
     assert_eq!(hv["status"], "ok");
     assert_eq!(hv["product_id"], "korvetlia-suite");
-    assert_eq!(hv["schema_migrations"].as_array().unwrap().len(), 4);
+    assert_eq!(hv["schema_migrations"].as_array().unwrap().len(), 5);
     let m = json_of(&call(&st, "GET", "/api/meta", "", None));
-    assert_eq!(m["entities"].as_object().unwrap().len(), 41);
-    assert_eq!(m["modules"].as_array().unwrap().len(), 13);
+    assert_eq!(m["entities"].as_object().unwrap().len(), 56);
+    assert_eq!(m["modules"].as_array().unwrap().len(), 15);
     assert_eq!(m["supported_calculators"], 45);
 
     // CRUD via /api/entities
@@ -412,7 +413,7 @@ fn api_routes_end_to_end() {
     let audit = json_of(&call(&st, "GET", "/api/audit", "limit=10", None));
     assert!(!audit["items"].as_array().unwrap().is_empty());
     let migs = json_of(&call(&st, "GET", "/api/migrations", "", None));
-    assert_eq!(migs["migrations"].as_array().unwrap().len(), 4);
+    assert_eq!(migs["migrations"].as_array().unwrap().len(), 5);
 
     // Rota inexistente
     let nf = call(&st, "GET", "/api/nao-existe", "", None);

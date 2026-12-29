@@ -2,6 +2,8 @@
   "schema_version": "1.0.0",
   "source_workbook": "02_BUILD/excel/KORVETLIA-SUITE.xlsx",
   "library_sheets": [
+    "CFG_DASHBOARD",
+    "EST_SALDOS_DASHBOARD",
     "TPL_MODELOS",
     "TPL_INSTANCIAS",
     "KIT_BIBLIOTECA",
@@ -1049,6 +1051,32 @@
       },
       "capacity": 300
     },
+    "CFG_DASHBOARD": {
+      "columns": {
+        "CHAVE": "A",
+        "VALOR": "B",
+        "GRUPO": "C",
+        "DESCRICAO": "D"
+      },
+      "capacity": 200
+    },
+    "EST_SALDOS_DASHBOARD": {
+      "columns": {
+        "ID_PRODUTO": "A",
+        "CODIGO": "B",
+        "DESCRICAO": "C",
+        "UNIDADE": "D",
+        "SALDO_ATUAL": "E",
+        "CUSTO_MEDIO": "F",
+        "VALOR_ESTOQUE": "G",
+        "ESTOQUE_MINIMO": "H",
+        "ESTOQUE_MAXIMO": "I",
+        "STATUS": "J",
+        "TOTAL_ENTRADAS": "K",
+        "TOTAL_SAIDAS": "L"
+      },
+      "capacity": 600
+    },
     "TPL_MODELOS": {
       "columns": {
         "ID_TEMPLATE": "A",
@@ -1631,9 +1659,13 @@
             "data": "B",
             "tipo": "C",
             "id_produto": "D",
+            "id_deposito": "E",
+            "id_deposito_destino": "F",
             "quantidade": "G",
             "custo_unitario": "H",
             "id_origem": "J",
+            "descricao": "K",
+            "responsavel": "L",
             "observacoes": "N"
           },
           "bool_fields": [],
@@ -2210,6 +2242,418 @@
       ],
       "bool_fields": [
         "ativo"
+      ]
+    },
+    "settings": {
+      "targets": [
+        {
+          "sheet": "CFG_DASHBOARD",
+          "columns": {
+            "id": "A",
+            "valor": "B",
+            "grupo": "C",
+            "descricao": "D"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "stock_balances": {
+      "targets": [
+        {
+          "sheet": "EST_SALDOS_DASHBOARD",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "descricao": "C",
+            "unidade": "D",
+            "saldo_atual": "E",
+            "custo_medio": "F",
+            "valor_estoque": "G",
+            "estoque_minimo": "H",
+            "estoque_maximo": "I",
+            "status": "J",
+            "total_entradas": "K",
+            "total_saidas": "L"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "settlements": {
+      "targets": [
+        {
+          "sheet": "FIN_RECEBIMENTOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_titulo": "C",
+            "id_conta": "E",
+            "forma_pagamento": "F",
+            "valor": "G",
+            "conciliado": "H",
+            "observacao": "I"
+          },
+          "filter": {
+            "field": "tipo_titulo",
+            "contains": "receb"
+          },
+          "bool_fields": [
+            "conciliado"
+          ],
+          "first_row": 5
+        },
+        {
+          "sheet": "FIN_PAGAMENTOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_titulo": "C",
+            "id_conta": "E",
+            "forma_pagamento": "F",
+            "valor": "G",
+            "conciliado": "H",
+            "observacao": "I"
+          },
+          "filter": {
+            "field": "tipo_titulo",
+            "contains": "pag"
+          },
+          "bool_fields": [
+            "conciliado"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "conciliado"
+      ]
+    },
+    "quotes": {
+      "targets": [
+        {
+          "sheet": "COM_COTACOES",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_compra": "C",
+            "id_fornecedor": "D",
+            "id_produto": "E",
+            "descricao": "F",
+            "quantidade": "G",
+            "preco_unitario": "H",
+            "prazo_entrega_dias": "J",
+            "condicao_pagamento": "L",
+            "status": "M",
+            "observacoes": "N"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "warehouses": {
+      "targets": [
+        {
+          "sheet": "EST_DEPOSITOS",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "tipo": "C",
+            "endereco": "D",
+            "responsavel": "E",
+            "situacao": "F",
+            "observacoes": "G"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "stock_counts": {
+      "targets": [
+        {
+          "sheet": "EST_INVENTARIO",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_deposito": "C",
+            "id_produto": "D",
+            "qtd_sistema": "E",
+            "qtd_contada": "F",
+            "custo_unitario": "H",
+            "status": "J",
+            "responsavel": "K",
+            "observacoes": "L"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "bom_items": {
+      "targets": [
+        {
+          "sheet": "PRO_FICHAS",
+          "columns": {
+            "id": "A",
+            "id_produto": "B",
+            "id_componente": "C",
+            "quantidade_por_unidade": "D",
+            "perda_percentual": "E",
+            "unidade": "F",
+            "custo_unitario": "G",
+            "observacoes": "I"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "production_orders": {
+      "targets": [
+        {
+          "sheet": "PRO_ORDENS",
+          "columns": {
+            "id": "A",
+            "data_abertura": "B",
+            "id_produto": "C",
+            "quantidade_planejada": "D",
+            "quantidade_produzida": "E",
+            "perdas": "F",
+            "status": "G",
+            "data_previsao": "H",
+            "data_conclusao": "I",
+            "id_deposito": "J",
+            "custo_mao_obra": "K",
+            "custo_outros": "L",
+            "observacoes": "M"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "production_consumptions": {
+      "targets": [
+        {
+          "sheet": "PRO_CONSUMOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_ordem": "C",
+            "id_componente": "D",
+            "quantidade": "E",
+            "custo_unitario": "F",
+            "observacoes": "H"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "fiscal_documents": {
+      "targets": [
+        {
+          "sheet": "FIS_DOCUMENTOS",
+          "columns": {
+            "id": "A",
+            "tipo": "B",
+            "numero": "C",
+            "serie": "D",
+            "chave_acesso": "E",
+            "data_emissao": "F",
+            "id_fornecedor": "G",
+            "id_cliente": "H",
+            "id_compra": "I",
+            "cnpj_emitente": "J",
+            "valor_total": "K",
+            "base_calculo": "L",
+            "icms": "M",
+            "iss": "N",
+            "pis": "O",
+            "cofins": "P",
+            "irrf": "Q",
+            "inss": "R",
+            "outros_tributos": "S",
+            "status": "T",
+            "observacoes": "U"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "fiscal_obligations": {
+      "targets": [
+        {
+          "sheet": "FIS_OBRIGACOES",
+          "columns": {
+            "id": "A",
+            "tipo": "B",
+            "descricao": "C",
+            "regime": "D",
+            "competencia": "E",
+            "vencimento": "F",
+            "valor_estimado": "G",
+            "data_pagamento": "H",
+            "valor_pago": "I",
+            "guia_arquivo": "J",
+            "observacoes": "K"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "timesheets": {
+      "targets": [
+        {
+          "sheet": "PES_HORAS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_colaborador": "C",
+            "id_projeto": "D",
+            "id_os": "E",
+            "tipo": "F",
+            "horas": "G",
+            "descricao": "H",
+            "observacoes": "I"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "absences": {
+      "targets": [
+        {
+          "sheet": "PES_AUSENCIAS",
+          "columns": {
+            "id": "A",
+            "id_colaborador": "B",
+            "tipo": "C",
+            "data_inicio": "D",
+            "data_fim": "E",
+            "motivo": "G",
+            "observacoes": "H"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "reimbursements": {
+      "targets": [
+        {
+          "sheet": "PES_REEMBOLSOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_colaborador": "C",
+            "tipo": "D",
+            "descricao": "E",
+            "valor": "F",
+            "status": "G",
+            "data_pagamento": "H",
+            "comprovante": "I",
+            "observacoes": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "cash_movements": {
+      "targets": [
+        {
+          "sheet": "FIN_MOV_CAIXA",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_conta": "C",
+            "tipo": "D",
+            "descricao": "E",
+            "id_categoria": "F",
+            "id_centro_custo": "G",
+            "valor": "H",
+            "documento": "I",
+            "conciliado": "J",
+            "observacoes": "K"
+          },
+          "bool_fields": [
+            "conciliado"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "conciliado"
+      ]
+    },
+    "transfers": {
+      "targets": [
+        {
+          "sheet": "FIN_TRANSFERENCIAS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_conta_origem": "C",
+            "id_conta_destino": "D",
+            "valor": "E",
+            "descricao": "F",
+            "conciliado": "G"
+          },
+          "bool_fields": [
+            "conciliado"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "conciliado"
+      ]
+    },
+    "budgets": {
+      "targets": [
+        {
+          "sheet": "FIN_ORCAMENTO",
+          "columns": {
+            "id": "A",
+            "ano": "B",
+            "mes": "C",
+            "tipo": "D",
+            "id_categoria": "E",
+            "descricao": "F",
+            "valor_orcado": "G",
+            "observacoes": "H"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "service_time_entries": {
+      "targets": [
+        {
+          "sheet": "SRV_APONTAMENTOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_os": "C",
+            "tipo": "D",
+            "descricao": "E",
+            "quantidade": "F",
+            "custo_unitario": "G",
+            "responsavel": "H",
+            "observacoes": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
       ]
     }
   }

@@ -6,7 +6,7 @@ use crate::entities::{self, ref_date_from_param, RESERVED_PARAMS};
 use crate::error::{AppError, AppResult};
 use crate::meta::Meta;
 use crate::static_assets;
-use crate::{backup, calc, domain, interchange, library, license, updater, workbook};
+use crate::{backup, calc, domain, interchange, library, license, reports, updater, workbook};
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
 use std::io::Read;
@@ -27,6 +27,28 @@ pub struct AppState {
     pub data_dir: PathBuf,
     pub started_at: String,
     pub port: u16,
+    /// Token de sessão local gerado por processo; obrigatório em /api (exceto /health),
+    /// aceito por header X-Korvetlia-Token ou cookie HttpOnly SameSite=Strict.
+    pub api_token: String,
+}
+
+pub fn generate_token() -> String {
+    let mut buf = [0u8; 32];
+    if getrandom::getrandom(&mut buf).is_err() {
+        // Fallback improvável: mistura tempo/pid/endereço e aplica SHA-256.
+        use sha2::{Digest, Sha256};
+        let mut h = Sha256::new();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        h.update(now.to_le_bytes());
+        h.update(std::process::id().to_le_bytes());
+        h.update((&buf as *const _ as usize).to_le_bytes());
+        let out = h.finalize();
+        buf.copy_from_slice(&out[..32]);
+    }
+    buf.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 pub struct ApiResponse {
@@ -166,24 +188,43 @@ fn last_id<'a>(segs: &'a [&'a str]) -> AppResult<&'a str> {
 
 // ------------------------------------------------------------------ static
 
-fn serve_static(method: &str, path: &str) -> ApiResponse {
+fn serve_static(method: &str, path: &str, token: &str) -> ApiResponse {
     if method != "GET" && method != "HEAD" {
         return ApiResponse::json(405, &json!({"error": "Método não permitido."}));
     }
     match static_assets::resolve(path) {
-        Some((bytes, mime, immutable)) => ApiResponse {
-            status: 200,
-            content_type: mime.to_string(),
-            headers: vec![(
-                "Cache-Control".to_string(),
-                if immutable {
-                    "public, max-age=31536000, immutable".to_string()
-                } else {
-                    "no-cache".to_string()
-                },
-            )],
-            body: bytes.to_vec(),
-        },
+        Some((bytes, mime, immutable)) => {
+            if mime.starts_with("text/html") {
+                let html = String::from_utf8_lossy(bytes);
+                let meta = format!("<meta name=\"korvetlia-token\" content=\"{token}\">");
+                let injected = html.replacen("</head>", &format!("{meta}\n</head>"), 1);
+                return ApiResponse {
+                    status: 200,
+                    content_type: mime.to_string(),
+                    headers: vec![
+                        ("Cache-Control".to_string(), "no-store".to_string()),
+                        (
+                            "Set-Cookie".to_string(),
+                            format!("kv_session={token}; HttpOnly; SameSite=Strict; Path=/"),
+                        ),
+                    ],
+                    body: injected.into_bytes(),
+                };
+            }
+            ApiResponse {
+                status: 200,
+                content_type: mime.to_string(),
+                headers: vec![(
+                    "Cache-Control".to_string(),
+                    if immutable {
+                        "public, max-age=31536000, immutable".to_string()
+                    } else {
+                        "no-cache".to_string()
+                    },
+                )],
+                body: bytes.to_vec(),
+            }
+        }
         None => ApiResponse {
             status: 404,
             content_type: "text/plain; charset=utf-8".to_string(),
@@ -193,7 +234,109 @@ fn serve_static(method: &str, path: &str) -> ApiResponse {
     }
 }
 
+fn header_value<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case(name))
+        .map(|(_, v)| v.as_str())
+}
+
+fn host_is_local(host: &str) -> bool {
+    let h = host.trim().trim_end_matches('.').to_ascii_lowercase();
+    let name = if h.starts_with('[') {
+        h.split(']')
+            .next()
+            .map(|s| format!("{s}]"))
+            .unwrap_or_default()
+    } else {
+        h.split(':').next().unwrap_or("").to_string()
+    };
+    matches!(name.as_str(), "127.0.0.1" | "localhost" | "[::1]" | "::1")
+}
+
+fn origin_is_local(origin: &str) -> bool {
+    let o = origin.trim().to_ascii_lowercase();
+    o == "http://127.0.0.1"
+        || o.starts_with("http://127.0.0.1:")
+        || o == "http://localhost"
+        || o.starts_with("http://localhost:")
+        || o == "http://[::1]"
+        || o.starts_with("http://[::1]:")
+}
+
+/// Validação de fronteira HTTP: bloqueia Host/Origin não locais (DNS rebinding/CSRF)
+/// e exige token de sessão em /api (exceto /api/health).
+pub fn validate_request(
+    path: &str,
+    headers: &[(String, String)],
+    token: &str,
+) -> Result<(), ApiResponse> {
+    if let Some(host) = header_value(headers, "host") {
+        if !host_is_local(host) {
+            return Err(ApiResponse::json(
+                403,
+                &json!({"error": "Host não permitido: acesso restrito a 127.0.0.1/localhost."}),
+            ));
+        }
+    }
+    if let Some(origin) = header_value(headers, "origin") {
+        if !origin_is_local(origin) {
+            return Err(ApiResponse::json(
+                403,
+                &json!({"error": "Origem não permitida para a API local."}),
+            ));
+        }
+    }
+    if path == "/api" || path.starts_with("/api/") {
+        if path == "/api/health" {
+            return Ok(());
+        }
+        let by_header = header_value(headers, "x-korvetlia-token") == Some(token);
+        let by_cookie = header_value(headers, "cookie")
+            .map(|c| {
+                c.split(';')
+                    .any(|p| p.trim().strip_prefix("kv_session=") == Some(token))
+            })
+            .unwrap_or(false);
+        if !by_header && !by_cookie {
+            return Err(ApiResponse::json(
+                401,
+                &json!({"error": "Autenticação local obrigatória: token de sessão ausente ou inválido."}),
+            ));
+        }
+    }
+    Ok(())
+}
+
 // ------------------------------------------------------------------ routing
+
+/// Efeitos automáticos idempotentes ao criar/atualizar pedidos, itens e compras
+/// via API/UI: parcelas em finance_titles e movimentos de estoque.
+fn apply_entity_side_effects(
+    conn: &Connection,
+    entity: &str,
+    rec: &Map<String, Value>,
+) -> AppResult<()> {
+    match entity {
+        "orders" => {
+            if let Some(id) = rec.get("id").and_then(|v| v.as_str()) {
+                domain::sync_order_effects(conn, id, ACTOR)?;
+            }
+        }
+        "order_items" => {
+            if let Some(pid) = rec.get("id_pedido").and_then(|v| v.as_str()) {
+                domain::sync_order_effects(conn, pid, ACTOR)?;
+            }
+        }
+        "purchases" => {
+            if let Some(id) = rec.get("id").and_then(|v| v.as_str()) {
+                domain::sync_purchase_effects(conn, id, ACTOR)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
 
 pub fn route(
     state: &Arc<AppState>,
@@ -361,6 +504,7 @@ pub fn route(
             }
             let payload = parse_json_body(body)?;
             let rec = entities::create_entity(conn, meta, entity, &payload, ACTOR)?;
+            apply_entity_side_effects(conn, entity, &rec)?;
             Ok(ApiResponse::json(201, &Value::Object(rec)))
         }
         ("PUT", "entities") if rest.len() == 3 => {
@@ -369,6 +513,7 @@ pub fn route(
             let payload = parse_json_body(body)?;
             let ref_date = ref_date_from_param(qget(query, "date"))?;
             let rec = entities::update_entity(conn, meta, entity, id, &payload, ACTOR, ref_date)?;
+            apply_entity_side_effects(conn, entity, &rec)?;
             Ok(ApiResponse::ok(&Value::Object(rec)))
         }
         ("DELETE", "entities") if rest.len() == 3 => {
@@ -690,6 +835,59 @@ pub fn route(
             let res = backup::create_backup(conn, &state.data_dir, label)?;
             Ok(ApiResponse::json(201, &res))
         }
+        // ---------------------------------------------------------------- relatórios, PDF e modelos CSV
+        ("GET", "reports") if rest.len() == 1 => Ok(ApiResponse::ok(&reports::list_reports())),
+        ("GET", "reports") if rest.len() == 2 => {
+            let code = seg(1);
+            let ref_date = ref_date_from_param(qget(query, "date"))?;
+            let report = reports::build_report(conn, meta, code, ref_date)?;
+            let format = qget(query, "format").unwrap_or("json").to_lowercase();
+            match format.as_str() {
+                "json" => Ok(ApiResponse::ok(&report)),
+                "csv" => {
+                    crate::db::audit(
+                        conn,
+                        ACTOR,
+                        "exportar_relatorio",
+                        Some("report"),
+                        Some(code),
+                        Some("format=csv"),
+                    );
+                    Ok(ApiResponse::bytes(
+                        "text/csv; charset=utf-8",
+                        reports::report_csv(&report).into_bytes(),
+                    )
+                    .attachment(&format!("relatorio-{code}.csv")))
+                }
+                "pdf" => {
+                    crate::db::audit(
+                        conn,
+                        ACTOR,
+                        "exportar_relatorio",
+                        Some("report"),
+                        Some(code),
+                        Some("format=pdf"),
+                    );
+                    Ok(
+                        ApiResponse::bytes("application/pdf", reports::report_pdf(&report)?)
+                            .attachment(&format!("relatorio-{code}.pdf")),
+                    )
+                }
+                _ => Err(AppError::bad_request(
+                    "format inválido para relatório (use json, csv ou pdf).",
+                )),
+            }
+        }
+        ("GET", "models") if seg(1) == "csv" && rest.len() == 2 => {
+            Ok(ApiResponse::ok(&reports::csv_models(meta)))
+        }
+        ("GET", "models") if seg(1) == "csv" && rest.len() == 3 => {
+            let (filename, csv) = reports::csv_model(meta, seg(2))?;
+            Ok(
+                ApiResponse::bytes("text/csv; charset=utf-8", csv.into_bytes())
+                    .attachment(&filename),
+            )
+        }
         // ---------------------------------------------------------------- planilha completa (exportar/importar)
         ("GET", "workbook") if seg(1) == "info" => {
             Ok(ApiResponse::ok(&workbook::export_capabilities(meta)))
@@ -855,6 +1053,24 @@ fn send_response(request: Request, resp: ApiResponse, head_only: bool) {
 pub fn run_server(state: Arc<AppState>, addr: &str) -> AppResult<()> {
     let server = Server::http(addr)
         .map_err(|e| AppError::internal(format!("Não foi possível abrir {addr}: {e}")))?;
+    serve_loop(server, state);
+    Ok(())
+}
+
+/// Sobe o servidor local em uma thread e retorna a porta efetivamente aberta
+/// (útil para o shell Tauri e testes de integração HTTP).
+pub fn spawn_server(
+    state: Arc<AppState>,
+    addr: &str,
+) -> AppResult<(u16, std::thread::JoinHandle<()>)> {
+    let server = Server::http(addr)
+        .map_err(|e| AppError::internal(format!("Não foi possível abrir {addr}: {e}")))?;
+    let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
+    let handle = std::thread::spawn(move || serve_loop(server, state));
+    Ok((port, handle))
+}
+
+fn serve_loop(server: Server, state: Arc<AppState>) {
     for request in server.incoming_requests() {
         let state = Arc::clone(&state);
         std::thread::spawn(move || {
@@ -863,6 +1079,20 @@ pub fn run_server(state: Arc<AppState>, addr: &str) -> AppResult<()> {
             let url = request.url().to_string();
             let (path, query_str) = url.split_once('?').unwrap_or((url.as_str(), ""));
             let query = parse_query(query_str);
+            let headers_in: Vec<(String, String)> = request
+                .headers()
+                .iter()
+                .map(|h| {
+                    (
+                        format!("{}", h.field).to_ascii_lowercase(),
+                        h.value.as_str().to_string(),
+                    )
+                })
+                .collect();
+            if let Err(resp) = validate_request(path, &headers_in, &state.api_token) {
+                send_response(request, resp, head_only);
+                return;
+            }
             let resp = if path == "/api" || path.starts_with("/api/") {
                 let limit = if path.ends_with("/import") || path.starts_with("/api/workbook/import")
                 {
@@ -887,15 +1117,113 @@ pub fn run_server(state: Arc<AppState>, addr: &str) -> AppResult<()> {
                 }
                 route(&state, &method, path, &query, &[]).unwrap_or_else(ApiResponse::err)
             } else {
-                serve_static(&method, path)
+                serve_static(&method, path, &state.api_token)
             };
             send_response(request, resp, head_only);
         });
     }
-    Ok(())
 }
 
 #[allow(dead_code)]
 pub fn default_timeout() -> Duration {
     Duration::from_secs(30)
+}
+
+#[cfg(test)]
+mod security_tests {
+    use super::*;
+
+    fn h(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn validates_local_host_origin_and_session_token() {
+        let token = "abc123";
+        assert!(validate_request(
+            "/api/meta",
+            &h(&[("host", "127.0.0.1:7878"), ("x-korvetlia-token", token)]),
+            token
+        )
+        .is_ok());
+        assert!(validate_request(
+            "/api/meta",
+            &h(&[
+                ("host", "localhost:7878"),
+                ("cookie", "a=1; kv_session=abc123; b=2")
+            ]),
+            token
+        )
+        .is_ok());
+        assert!(validate_request("/api/health", &h(&[("host", "127.0.0.1")]), token).is_ok());
+        assert_eq!(
+            validate_request("/api/meta", &h(&[("host", "127.0.0.1")]), token)
+                .err()
+                .unwrap()
+                .status,
+            401
+        );
+        assert_eq!(
+            validate_request(
+                "/api/meta",
+                &h(&[("host", "evil.example"), ("x-korvetlia-token", token)]),
+                token
+            )
+            .err()
+            .unwrap()
+            .status,
+            403
+        );
+        assert_eq!(
+            validate_request(
+                "/api/meta",
+                &h(&[
+                    ("host", "127.0.0.1"),
+                    ("origin", "https://evil.example"),
+                    ("x-korvetlia-token", token)
+                ]),
+                token
+            )
+            .err()
+            .unwrap()
+            .status,
+            403
+        );
+        assert!(validate_request(
+            "/api/meta",
+            &h(&[
+                ("host", "127.0.0.1"),
+                ("origin", "http://127.0.0.1:7878"),
+                ("x-korvetlia-token", token)
+            ]),
+            token
+        )
+        .is_ok());
+        assert_eq!(
+            validate_request(
+                "/api/meta",
+                &h(&[("host", "127.0.0.1"), ("x-korvetlia-token", "wrong")]),
+                token
+            )
+            .err()
+            .unwrap()
+            .status,
+            401
+        );
+    }
+
+    #[test]
+    fn static_index_injects_token_and_cookie() {
+        let resp = serve_static("GET", "/", "tok123");
+        assert_eq!(resp.status, 200);
+        let body = String::from_utf8_lossy(&resp.body);
+        assert!(body.contains("name=\"korvetlia-token\" content=\"tok123\""));
+        assert!(resp.headers.iter().any(|(k, v)| k == "Set-Cookie"
+            && v.contains("kv_session=tok123")
+            && v.contains("HttpOnly")
+            && v.contains("SameSite=Strict")));
+    }
 }

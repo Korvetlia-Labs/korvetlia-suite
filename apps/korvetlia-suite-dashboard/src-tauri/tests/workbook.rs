@@ -53,10 +53,19 @@ fn empty_xlsx_has_full_structure_and_no_business_data() {
     assert!(bytes.starts_with(b"PK"));
     let entries = zip_entries(&bytes);
     let wb_xml = String::from_utf8_lossy(&entries["xl/workbook.xml"]).to_string();
-    // 121 abas oficiais + 16 abas de biblioteca/operações (137)
+    // 121 abas oficiais + 18 abas de biblioteca/operações (139)
     assert_eq!(wb_xml.matches("<sheet ").count(), TEMPLATE_SHEETS);
     for sheet in [
         "BIBLIOTECA",
+        "CFG_DASHBOARD",
+        "EST_SALDOS_DASHBOARD",
+        "COM_COTACOES",
+        "PRO_ORDENS",
+        "FIS_OBRIGACOES",
+        "PES_HORAS",
+        "FIN_MOV_CAIXA",
+        "FIN_TRANSFERENCIAS",
+        "FIN_ORCAMENTO",
         "TPL_MODELOS",
         "TPL_INSTANCIAS",
         "KIT_BIBLIOTECA",

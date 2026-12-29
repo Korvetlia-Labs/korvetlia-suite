@@ -38,16 +38,30 @@ pub fn configure_connection(conn: &Connection) -> AppResult<()> {
     Ok(())
 }
 
+fn restrict_permissions(path: &Path, mode: u32) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode));
+    }
+    #[cfg(not(unix))]
+    let _ = (path, mode);
+}
+
 pub fn open(path: &Path) -> AppResult<Connection> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| {
             AppError::internal(format!("Não foi possível criar o diretório de dados: {e}"))
         })?;
+        // Diretório de dados do usuário: somente o dono acessa.
+        restrict_permissions(parent, 0o700);
     }
     let mut conn = Connection::open(path)?;
+    restrict_permissions(path, 0o600);
     configure_connection(&conn)?;
     let meta = Meta::load();
     migrate(&mut conn, &meta)?;
+    restrict_permissions(path, 0o600);
     Ok(conn)
 }
 
@@ -66,6 +80,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (2, "entities"),
     (3, "library_execution"),
     (4, "seed_catalog"),
+    (5, "parity_modules"),
 ];
 
 fn sql_type(typ: &str) -> &'static str {
@@ -214,6 +229,71 @@ fn apply_migration(conn: &mut Connection, meta: &Meta, version: i64, name: &str)
             seed_config(&tx, meta)?;
             seed_pipeline(&tx)?;
             seed_library(&tx)?;
+        }
+        5 => {
+            // Paridade 0.3.0: cria tabelas das novas entidades e adiciona colunas
+            // opcionais em tabelas existentes (ex.: depósitos em stock_movements).
+            // Idempotente para bancos novos (migração 2 já criou tudo) e antigos.
+            for (ename, def) in &meta.defs {
+                if def.is_virtual {
+                    continue;
+                }
+                if let Some(ddl) = ddl_for_entity(ename, def, meta) {
+                    tx.execute_batch(&ddl)?;
+                }
+            }
+            for (ename, def) in &meta.defs {
+                let Some(table) = def.table() else { continue };
+                let mut cols: std::collections::HashSet<String> = std::collections::HashSet::new();
+                {
+                    let mut stmt = tx.prepare(&format!("PRAGMA table_info(\"{table}\")"))?;
+                    let rows = stmt.query_map([], |r| r.get::<_, String>(1))?;
+                    for r in rows {
+                        cols.insert(r?);
+                    }
+                }
+                for f in &def.fields {
+                    if f.typ == "id" || f.computed || (f.readonly && !f.auto) {
+                        continue;
+                    }
+                    if cols.contains(&f.key) {
+                        continue;
+                    }
+                    let mut col = format!("\"{}\" {}", f.key, sql_type(&f.typ));
+                    if f.required && f.default.is_none() {
+                        col.push_str(match f.typ.as_str() {
+                            "integer" | "boolean" | "money" | "number" | "percent" => {
+                                " NOT NULL DEFAULT 0"
+                            }
+                            _ => " NOT NULL DEFAULT ''",
+                        });
+                    }
+                    if let Some(r) = &f.reference {
+                        if let Some(rt) = meta.table(r) {
+                            col.push_str(&format!(
+                                " REFERENCES \"{rt}\"(\"id\") ON DELETE RESTRICT"
+                            ));
+                        }
+                    }
+                    tx.execute_batch(&format!("ALTER TABLE \"{table}\" ADD COLUMN {col}"))?;
+                    cols.insert(f.key.clone());
+                }
+                let _ = ename;
+            }
+            for def in meta.defs.values() {
+                let table = match def.table() {
+                    Some(t) => t,
+                    None => continue,
+                };
+                for f in def.writable_fields() {
+                    if f.reference.is_some() || f.unique {
+                        tx.execute_batch(&format!(
+                            "CREATE INDEX IF NOT EXISTS \"idx_{table}_{col}\" ON \"{table}\"(\"{col}\")",
+                            col = f.key
+                        ))?;
+                    }
+                }
+            }
         }
         _ => {
             return Err(AppError::internal(format!(

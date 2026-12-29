@@ -396,10 +396,14 @@ def build_entities(aux):
             F("data", "Data", "date", True),
             F("tipo", "Tipo de movimento", "select", True, options=A("TIPO_MOV_ESTOQUE"), default="Entrada"),
             F("id_produto", "Produto", "ref", True, ref="products", ref_label="descricao"),
+            F("id_deposito", "Depósito", "ref", ref="warehouses", ref_label="nome"),
+            F("id_deposito_destino", "Depósito de destino (transferência)", "ref", ref="warehouses", ref_label="nome"),
             F("quantidade", "Quantidade", "number", True, default=0),
             F("custo_unitario", "Custo unitário", "money"),
             F("origem", "Origem", "select", options=["Manual", "Compra", "Venda", "Devolução", "Outro"], default="Manual"),
             F("id_origem", "Documento de origem", "text"),
+            F("descricao", "Descrição"),
+            F("responsavel", "Responsável"),
             F("observacoes", "Observações", "textarea"),
         ],
         computed=[C("efeito_saldo", "Efeito no saldo", "number")],
@@ -507,6 +511,10 @@ def build_entities(aux):
         computed=[
             C("dias_execucao", "Dias de execução"),
             C("situacao_prazo", "Situação do prazo", "text"),
+            C("horas_apontadas", "Horas apontadas", "number"),
+            C("custo_total", "Custo total dos apontamentos", "money"),
+            C("resultado", "Resultado", "money"),
+            C("margem", "Margem", "percent"),
         ],
         default_order="data_abertura DESC, id DESC",
     )
@@ -577,6 +585,10 @@ def build_entities(aux):
         computed=[
             C("tarefas_abertas", "Tarefas abertas"),
             C("tarefas_concluidas", "Tarefas concluídas"),
+            C("horas_registradas", "Horas registradas", "number"),
+            C("custo_horas", "Custo das horas", "money"),
+            C("ausencias_dias", "Dias de ausência", "number"),
+            C("reembolsos_pendentes", "Reembolsos pendentes", "money"),
         ],
     )
 
@@ -839,6 +851,272 @@ def build_entities(aux):
         default_order="data_inicio DESC, id DESC",
     )
 
+    # ------------------------------------------------------------------ paridade Prompt Mestre (0.3.0)
+    ent(
+        "quotes", "Cotações de compra", "compras", "COT",
+        [
+            F("data", "Data", "date", True),
+            F("id_compra", "Compra", "ref", ref="purchases", ref_label="id"),
+            F("id_fornecedor", "Fornecedor", "ref", True, ref="suppliers", ref_label="razao_social"),
+            F("id_produto", "Produto", "ref", True, ref="products", ref_label="descricao"),
+            F("descricao", "Descrição"),
+            F("quantidade", "Quantidade", "number", True, default=1, min=0),
+            F("preco_unitario", "Preço unitário", "money", True, default=0),
+            F("prazo_entrega_dias", "Prazo de entrega (dias)", "integer", min=0),
+            F("condicao_pagamento", "Condição de pagamento", "text", suggest=A("CONDICAO_PAGAMENTO")),
+            F("status", "Situação", "select", True, options=A("STATUS_COTACAO"), default="Em análise"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("total", "Total", "money"),
+            C("data_prevista_entrega", "Previsão de entrega", "date"),
+        ],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "warehouses", "Depósitos e armazéns", "estoque", "DEP",
+        [
+            F("nome", "Nome", "text", True),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_DEPOSITO"), default="Depósito"),
+            F("endereco", "Endereço"),
+            F("responsavel", "Responsável"),
+            F("situacao", "Situação", "select", True, options=A("SITUACAO_CADASTRO"), default="Ativo"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+    )
+    ent(
+        "stock_counts", "Inventário físico", "estoque", "INV",
+        [
+            F("data", "Data da contagem", "date", True),
+            F("id_deposito", "Depósito", "ref", ref="warehouses", ref_label="nome"),
+            F("id_produto", "Produto", "ref", True, ref="products", ref_label="descricao"),
+            F("qtd_sistema", "Qtd. no sistema", "number", True, default=0),
+            F("qtd_contada", "Qtd. contada", "number", True, default=0),
+            F("custo_unitario", "Custo unitário", "money"),
+            F("status", "Situação", "select", True, options=A("STATUS_INVENTARIO"), default="Pendente"),
+            F("responsavel", "Responsável"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("diferenca", "Diferença", "number"),
+            C("valor_ajuste", "Valor do ajuste", "money"),
+        ],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "bom_items", "Fichas técnicas (BOM)", "producao", "FIC",
+        [
+            F("id_produto", "Produto acabado", "ref", True, ref="products", ref_label="descricao"),
+            F("id_componente", "Componente / matéria-prima", "ref", True, ref="products", ref_label="descricao"),
+            F("quantidade_por_unidade", "Quantidade por unidade", "number", True, default=1, min=0),
+            F("perda_percentual", "Perda estimada (%)", "percent", default=0),
+            F("unidade", "Unidade"),
+            F("custo_unitario", "Custo unitário (vazio = custo do componente)", "money"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[C("custo_componente", "Custo do componente", "money")],
+    )
+    ent(
+        "production_orders", "Ordens de produção", "producao", "OP",
+        [
+            F("data_abertura", "Data de abertura", "date", True),
+            F("id_produto", "Produto acabado", "ref", True, ref="products", ref_label="descricao"),
+            F("quantidade_planejada", "Quantidade planejada", "number", True, default=1, min=0),
+            F("quantidade_produzida", "Quantidade produzida", "number", default=0, min=0),
+            F("perdas", "Perdas (qtd)", "number", default=0, min=0),
+            F("status", "Situação", "select", True, options=A("STATUS_OP"), default="Planejada"),
+            F("data_previsao", "Previsão de conclusão", "date"),
+            F("data_conclusao", "Data de conclusão", "date"),
+            F("id_deposito", "Depósito de entrada", "ref", ref="warehouses", ref_label="nome"),
+            F("custo_mao_obra", "Mão de obra", "money", default=0),
+            F("custo_outros", "Outros custos", "money", default=0),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("custo_material_planejado", "Custo material planejado", "money"),
+            C("custo_material_real", "Custo material real", "money"),
+            C("custo_total", "Custo total", "money"),
+            C("custo_por_unidade", "Custo por unidade", "money"),
+            C("rendimento", "Rendimento", "percent"),
+            C("variacao_material", "Variação de material", "money"),
+        ],
+        default_order="data_abertura DESC, id DESC",
+    )
+    ent(
+        "production_consumptions", "Consumos de produção", "producao", "CON",
+        [
+            F("data", "Data", "date", True),
+            F("id_ordem", "Ordem de produção", "ref", True, ref="production_orders", ref_label="id"),
+            F("id_componente", "Componente", "ref", True, ref="products", ref_label="descricao"),
+            F("quantidade", "Quantidade consumida", "number", True, default=0, min=0),
+            F("custo_unitario", "Custo unitário", "money"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[C("custo_total", "Custo total", "money")],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "fiscal_documents", "Documentos fiscais (controle gerencial)", "fiscal", "DOF",
+        [
+            F("tipo", "Tipo", "select", True, options=A("TIPO_DOC_FISCAL"), default="NF-e"),
+            F("numero", "Número"),
+            F("serie", "Série"),
+            F("chave_acesso", "Chave de acesso"),
+            F("data_emissao", "Data de emissão", "date", True),
+            F("id_fornecedor", "Fornecedor", "ref", ref="suppliers", ref_label="razao_social"),
+            F("id_cliente", "Cliente", "ref", ref="clients", ref_label="nome"),
+            F("id_compra", "Compra", "ref", ref="purchases", ref_label="id"),
+            F("cnpj_emitente", "CNPJ do emitente"),
+            F("valor_total", "Valor total", "money", default=0),
+            F("base_calculo", "Base de cálculo", "money"),
+            F("icms", "ICMS", "money"),
+            F("iss", "ISS", "money"),
+            F("pis", "PIS", "money"),
+            F("cofins", "COFINS", "money"),
+            F("irrf", "IRRF", "money"),
+            F("inss", "INSS", "money"),
+            F("outros_tributos", "Outros tributos", "money"),
+            F("status", "Situação", "select", True, options=A("STATUS_DOC_FISCAL"), default="Recebido"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("total_tributos", "Total de tributos", "money"),
+            C("aliquota_efetiva", "Alíquota efetiva", "percent"),
+        ],
+    )
+    ent(
+        "fiscal_obligations", "Obrigações fiscais", "fiscal", "OBR",
+        [
+            F("tipo", "Tipo", "select", True, options=A("TIPO_OBRIGACAO"), default="DAS"),
+            F("descricao", "Descrição", "text", True),
+            F("regime", "Regime tributário", "select", options=A("REGIME_TRIBUTARIO")),
+            F("competencia", "Competência", "text", True),
+            F("vencimento", "Vencimento", "date", True),
+            F("valor_estimado", "Valor estimado", "money", default=0),
+            F("data_pagamento", "Data do pagamento", "date"),
+            F("valor_pago", "Valor pago", "money"),
+            F("guia_arquivo", "Guia (caminho local)"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("dias_para_vencer", "Dias para vencer", "integer"),
+            C("situacao", "Situação", "text"),
+        ],
+        default_order="vencimento ASC, id ASC",
+    )
+    ent(
+        "timesheets", "Apontamento de horas", "equipe", "HOR",
+        [
+            F("data", "Data", "date", True),
+            F("id_colaborador", "Colaborador", "ref", True, ref="employees", ref_label="nome"),
+            F("id_projeto", "Projeto", "ref", ref="projects", ref_label="nome"),
+            F("id_os", "Ordem de serviço", "ref", ref="service_orders", ref_label="id"),
+            F("tipo", "Tipo de hora", "select", True, options=A("TIPO_HORA"), default="Hora normal"),
+            F("horas", "Horas", "number", True, default=0, min=0),
+            F("descricao", "Descrição"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("custo_hora", "Custo/hora", "money"),
+            C("custo_total", "Custo total", "money"),
+        ],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "absences", "Ausências", "equipe", "AUS",
+        [
+            F("id_colaborador", "Colaborador", "ref", True, ref="employees", ref_label="nome"),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_AUSENCIA"), default="Férias"),
+            F("data_inicio", "Início", "date", True),
+            F("data_fim", "Fim", "date", True),
+            F("motivo", "Motivo"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[C("dias", "Dias", "integer")],
+        default_order="data_inicio DESC, id DESC",
+    )
+    ent(
+        "reimbursements", "Reembolsos e adiantamentos", "equipe", "REE",
+        [
+            F("data", "Data", "date", True),
+            F("id_colaborador", "Colaborador", "ref", True, ref="employees", ref_label="nome"),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_REEMBOLSO"), default="Reembolso"),
+            F("descricao", "Descrição", "text", True),
+            F("valor", "Valor", "money", True, default=0),
+            F("status", "Situação", "select", True, options=A("STATUS_REEMBOLSO"), default="Pendente"),
+            F("data_pagamento", "Data do pagamento", "date"),
+            F("comprovante", "Comprovante (caminho local)"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "cash_movements", "Movimentos de caixa avulsos", "financeiro", "CX",
+        [
+            F("data", "Data", "date", True),
+            F("id_conta", "Conta", "ref", True, ref="finance_accounts", ref_label="nome"),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_LANCAMENTO"), default="Entrada"),
+            F("descricao", "Descrição", "text", True),
+            F("id_categoria", "Categoria", "ref", ref="finance_categories", ref_label="nome"),
+            F("id_centro_custo", "Centro de custo", "ref", ref="cost_centers", ref_label="nome"),
+            F("valor", "Valor", "money", True, default=0),
+            F("documento", "Documento"),
+            F("conciliado", "Conciliado", "boolean", default=False),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("efeito", "Efeito no caixa", "money"),
+            C("ano", "Ano", "integer"),
+            C("mes", "Mês", "integer"),
+        ],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "transfers", "Transferências entre contas", "financeiro", "TRF",
+        [
+            F("data", "Data", "date", True),
+            F("id_conta_origem", "Conta origem", "ref", True, ref="finance_accounts", ref_label="nome"),
+            F("id_conta_destino", "Conta destino", "ref", True, ref="finance_accounts", ref_label="nome"),
+            F("valor", "Valor", "money", True, default=0),
+            F("descricao", "Descrição"),
+            F("conciliado", "Conciliado", "boolean", default=False),
+        ],
+        computed=[C("valida", "Contas diferentes?", "boolean")],
+        default_order="data DESC, id DESC",
+    )
+    ent(
+        "budgets", "Orçamento empresarial (previsto × realizado)", "financeiro", "BGT",
+        [
+            F("ano", "Ano", "integer", True),
+            F("mes", "Mês (1-12)", "integer", True, min=1, max=12),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_ORCAMENTO"), default="Despesa"),
+            F("id_categoria", "Categoria", "ref", ref="finance_categories", ref_label="nome"),
+            F("descricao", "Descrição", "text", True),
+            F("valor_orcado", "Valor orçado", "money", True, default=0),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("valor_realizado", "Realizado", "money"),
+            C("variacao", "Variação", "money"),
+            C("atingimento", "Atingimento", "percent"),
+        ],
+    )
+    ent(
+        "service_time_entries", "Apontamentos de serviços", "servicos", "APT",
+        [
+            F("data", "Data", "date", True),
+            F("id_os", "Ordem de serviço", "ref", True, ref="service_orders", ref_label="id"),
+            F("tipo", "Tipo", "select", True, options=A("TIPO_APONTAMENTO"), default="Hora"),
+            F("descricao", "Descrição"),
+            F("quantidade", "Quantidade", "number", True, default=0, min=0),
+            F("custo_unitario", "Custo unitário", "money"),
+            F("responsavel", "Responsável"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[C("custo_total", "Custo total", "money")],
+        default_order="data DESC, id DESC",
+    )
+
     return E
 
 
@@ -849,6 +1127,8 @@ MODULES = [
     {"id": "estoque", "label": "Estoque"},
     {"id": "financeiro", "label": "Financeiro"},
     {"id": "servicos", "label": "Serviços"},
+    {"id": "producao", "label": "Produção"},
+    {"id": "fiscal", "label": "Fiscal gerencial"},
     {"id": "projetos", "label": "Projetos"},
     {"id": "equipe", "label": "Equipe"},
     {"id": "marketing", "label": "Marketing"},

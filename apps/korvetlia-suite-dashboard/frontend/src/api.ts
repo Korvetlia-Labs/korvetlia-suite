@@ -35,11 +35,18 @@ export function errorMessage(err: unknown): string {
   return 'Erro inesperado.';
 }
 
+function localAuthHeaders(extra?: Record<string, string>): Record<string, string> | undefined {
+  const token = typeof document !== 'undefined' ? document.querySelector('meta[name="korvetlia-token"]')?.getAttribute('content') ?? '' : '';
+  const headers: Record<string, string> = { ...(extra ?? {}) };
+  if (token) headers['X-Korvetlia-Token'] = token;
+  return Object.keys(headers).length > 0 ? headers : undefined;
+}
+
 export async function api<T>(path: string, opts?: { method?: string; body?: unknown; signal?: AbortSignal }): Promise<T> {
   const method = opts?.method ?? (opts?.body !== undefined ? 'POST' : 'GET');
   const res = await fetch(`/api${path}`, {
     method,
-    headers: opts?.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers: localAuthHeaders(opts?.body !== undefined ? { 'Content-Type': 'application/json' } : undefined),
     body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,
     signal: opts?.signal,
     credentials: 'same-origin',
@@ -78,7 +85,7 @@ export function exportUrl(entity: string, format: 'csv' | 'json'): string {
 export async function downloadPost(path: string, body: unknown, fallbackFilename: string): Promise<{ filename: string; size: number }> {
   const res = await fetch(`/api${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: localAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body),
     credentials: 'same-origin',
     cache: 'no-store',

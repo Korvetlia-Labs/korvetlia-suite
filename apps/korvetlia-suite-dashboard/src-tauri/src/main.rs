@@ -147,6 +147,7 @@ fn run() -> AppResult<()> {
         data_dir: data_dir.clone(),
         started_at: db::now_string(),
         port,
+        api_token: server::generate_token(),
     });
     let url = format!("http://127.0.0.1:{port}");
     println!("KORVETLIA SUITE DASHBOARD v{VERSION}");

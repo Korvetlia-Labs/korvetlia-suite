@@ -22,10 +22,10 @@ fn migrations_are_versioned_and_seeded() {
         .iter()
         .map(|m| m["version"].as_i64().unwrap())
         .collect();
-    assert_eq!(versions, vec![1, 2, 3, 4]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5]);
     let meta = meta();
-    assert_eq!(meta.entity_names().len(), 41);
-    assert_eq!(meta.modules.len(), 13);
+    assert_eq!(meta.entity_names().len(), 56);
+    assert_eq!(meta.modules.len(), 15);
     // Config e pipeline semeados
     let cfg = load_config(&conn).unwrap();
     assert!((cfg["CFG_ABC_A"] - 0.8).abs() < 1e-9);
@@ -46,7 +46,7 @@ fn migrations_are_versioned_and_seeded() {
     // Reabrir migrações é idempotente
     let mut conn2 = mem();
     korvetlia_dashboard::db::migrate(&mut conn2, &meta).unwrap();
-    assert_eq!(applied_migrations(&conn2).unwrap().len(), 4);
+    assert_eq!(applied_migrations(&conn2).unwrap().len(), 5);
 }
 
 #[test]

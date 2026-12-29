@@ -14,7 +14,7 @@ pub const SERIAL_PREFIX: &str = "KVS1";
 pub const KEYRING_ENV: &str = "KORVETLIA_UOL_KEYRING";
 pub const EMBEDDED_KEYRING: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../shared/dashboard/uol-keyring-dev.json"
+    "/../../../shared/dashboard/uol-keyring.json"
 ));
 
 #[derive(Debug, Clone)]
@@ -72,7 +72,7 @@ fn b64_url_decode(field: &str, value: &str) -> Result<Vec<u8>, SerialError> {
     })
 }
 
-/// Carrega o keyring público: env `KORVETLIA_UOL_KEYRING` (arquivo) ou o keyring embutido de desenvolvimento.
+/// Carrega o keyring público: env `KORVETLIA_UOL_KEYRING` (arquivo) ou o keyring público embutido.
 pub fn load_keyring() -> Result<(Vec<KeyEntry>, &'static str), SerialError> {
     if let Ok(path) = std::env::var(KEYRING_ENV) {
         let p = path.trim();
@@ -86,7 +86,7 @@ pub fn load_keyring() -> Result<(Vec<KeyEntry>, &'static str), SerialError> {
             return Ok((parse_keyring(&text)?, "env"));
         }
     }
-    Ok((parse_keyring(EMBEDDED_KEYRING)?, "embutido-dev"))
+    Ok((parse_keyring(EMBEDDED_KEYRING)?, "embutido"))
 }
 
 fn parse_keyring(text: &str) -> Result<Vec<KeyEntry>, SerialError> {

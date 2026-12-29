@@ -46,6 +46,44 @@ fn div(a: f64, b: f64) -> Option<f64> {
     }
 }
 
+fn cfg_number(conn: &Connection, key: &str, default: f64) -> f64 {
+    crate::db::config_value(conn, key)
+        .ok()
+        .flatten()
+        .and_then(|v| v.trim().parse::<f64>().ok())
+        .unwrap_or(default)
+}
+
+/// Efeito líquido das liquidações, movimentos avulsos de caixa e transferências válidas em uma conta.
+pub fn account_delta_cents(conn: &Connection, account_id: &str) -> AppResult<i64> {
+    let settlements = query_one(
+        conn,
+        "SELECT COALESCE(SUM(CASE WHEN t.tipo = 'Pagar' THEN -s.valor ELSE s.valor END), 0) AS total
+         FROM settlements s JOIN finance_titles t ON t.id = s.id_titulo
+         WHERE s.id_conta = ?1 AND t.cancelado = 0",
+        &[SqlValue::Text(account_id.to_string())],
+    )?
+    .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
+    .unwrap_or(0);
+    let cash = query_one(
+        conn,
+        "SELECT COALESCE(SUM(CASE WHEN tipo = 'Saída' THEN -valor ELSE valor END), 0) AS total
+         FROM cash_movements WHERE id_conta = ?1",
+        &[SqlValue::Text(account_id.to_string())],
+    )?
+    .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
+    .unwrap_or(0);
+    let transfers = query_one(
+        conn,
+        "SELECT COALESCE(SUM(CASE WHEN id_conta_origem = ?1 THEN -valor WHEN id_conta_destino = ?1 THEN valor ELSE 0 END), 0) AS total
+         FROM transfers WHERE (id_conta_origem = ?1 OR id_conta_destino = ?1) AND id_conta_origem <> id_conta_destino",
+        &[SqlValue::Text(account_id.to_string())],
+    )?
+    .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
+    .unwrap_or(0);
+    Ok(settlements + cash + transfers)
+}
+
 pub fn is_revenue_status(status: &str) -> bool {
     matches!(status, "Faturado" | "Entregue")
 }
@@ -388,6 +426,306 @@ pub fn order_totals_for(conn: &Connection, order: &Map<String, Value>) -> AppRes
     t.lucro_bruto = t.receita_liquida - t.custo_total;
     t.margem = div(t.lucro_bruto as f64, t.receita_liquida as f64).unwrap_or(0.0);
     Ok(t)
+}
+
+/// Gera, de forma idempotente, parcelas em `finance_titles` e saídas de estoque
+/// para um pedido faturado/entregue. Retorna contagens do que foi criado.
+pub fn sync_order_effects(conn: &Connection, order_id: &str, actor: &str) -> AppResult<Value> {
+    let Some(order) = query_one(
+        conn,
+        "SELECT * FROM orders WHERE id = ?1",
+        &[SqlValue::Text(order_id.to_string())],
+    )?
+    else {
+        return Err(AppError::not_found(format!(
+            "Pedido '{order_id}' não encontrado."
+        )));
+    };
+    if !is_revenue_status(s_of(&order, "status")) {
+        return Ok(
+            json!({"order_id": order_id, "titles_created": 0, "movements_created": 0, "skipped": "status não reconhece receita"}),
+        );
+    }
+    let totals = order_totals_for(conn, &order)?;
+    let exist_titles: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = ?1",
+        params![order_id],
+        |r| r.get(0),
+    )?;
+    let mut titles_created = 0i64;
+    if exist_titles == 0 && totals.receita_liquida > 0 {
+        let parcelas = order
+            .get("parcelas")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(1)
+            .clamp(1, 12);
+        let base_date = order
+            .get("data")
+            .and_then(|v| v.as_str())
+            .and_then(parse_date)
+            .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).unwrap());
+        let first_due = order
+            .get("primeiro_vencimento")
+            .and_then(|v| v.as_str())
+            .and_then(parse_date)
+            .unwrap_or(base_date);
+        let base = totals.receita_liquida / parcelas;
+        let remainder = totals.receita_liquida - base * parcelas;
+        for p in 1..=parcelas {
+            let valor = base + if p == parcelas { remainder } else { 0 };
+            let venc = add_months_date(first_due, (p - 1) as i32);
+            let tid = format!("TIT-{order_id}-{p:02}");
+            let desc = format!("Parcela {p}/{parcelas} — Pedido {order_id}");
+            let n = conn.execute(
+                "INSERT OR IGNORE INTO finance_titles
+                 (id, tipo, descricao, id_cliente, id_categoria, id_centro_custo, documento, data_emissao, vencimento, valor_original, desconto, juros, multa, cancelado, origem, id_origem, parcela, total_parcelas)
+                 VALUES (?1, 'Receber', ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, 0, 0, 0, 0, 'Venda', ?9, ?10, ?11)",
+                params![
+                    tid,
+                    desc,
+                    order.get("id_cliente").and_then(|v| v.as_str()),
+                    order.get("id_centro_custo").and_then(|v| v.as_str()),
+                    format!("{order_id}-{p:02}"),
+                    base_date.format("%Y-%m-%d").to_string(),
+                    venc.format("%Y-%m-%d").to_string(),
+                    valor,
+                    order_id,
+                    p,
+                    parcelas,
+                ],
+            )?;
+            titles_created += n as i64;
+        }
+    }
+    let exist_mov: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Venda' AND id_origem = ?1",
+        params![order_id],
+        |r| r.get(0),
+    )?;
+    let mut movements_created = 0i64;
+    if exist_mov == 0 {
+        let items = query_maps(
+            conn,
+            "SELECT * FROM order_items WHERE id_pedido = ?1 ORDER BY id",
+            &[SqlValue::Text(order_id.to_string())],
+        )?;
+        let data = order
+            .get("data")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let mut seq = 0i64;
+        for it in &items {
+            if s_of(it, "tipo_item") != "Produto" {
+                continue;
+            }
+            let Some(pid) = it
+                .get("id_produto")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            else {
+                continue;
+            };
+            let qty = it.get("quantidade").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            if qty <= 0.0 {
+                continue;
+            }
+            seq += 1;
+            let mov_id = format!("MOV-{order_id}-{seq:02}");
+            let custo = it.get("custo_unitario").and_then(|v| v.as_i64());
+            let n = conn.execute(
+                "INSERT OR IGNORE INTO stock_movements
+                 (id, data, tipo, id_produto, quantidade, custo_unitario, origem, id_origem, descricao)
+                 VALUES (?1, ?2, 'Saída', ?3, ?4, ?5, 'Venda', ?6, ?7)",
+                params![
+                    mov_id,
+                    data,
+                    pid,
+                    qty,
+                    custo,
+                    order_id,
+                    format!("Saída automática — Pedido {order_id}")
+                ],
+            )?;
+            movements_created += n as i64;
+        }
+    }
+    if titles_created > 0 || movements_created > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "gerar_efeitos_pedido",
+            Some("orders"),
+            Some(order_id),
+            Some(&format!(
+                "titles_created={titles_created} movements_created={movements_created}"
+            )),
+        );
+    }
+    Ok(json!({
+        "order_id": order_id,
+        "titles_created": titles_created,
+        "movements_created": movements_created,
+        "idempotent": titles_created == 0 && movements_created == 0,
+    }))
+}
+
+/// Gera, de forma idempotente, títulos a pagar (status Aprovada/Enviada/Recebida)
+/// e entrada de estoque (status Recebida) para uma compra.
+pub fn sync_purchase_effects(
+    conn: &Connection,
+    purchase_id: &str,
+    actor: &str,
+) -> AppResult<Value> {
+    let Some(p) = query_one(
+        conn,
+        "SELECT * FROM purchases WHERE id = ?1",
+        &[SqlValue::Text(purchase_id.to_string())],
+    )?
+    else {
+        return Err(AppError::not_found(format!(
+            "Compra '{purchase_id}' não encontrada."
+        )));
+    };
+    let status = s_of(&p, "status");
+    let payable_statuses = matches!(status, "Aprovada" | "Enviada" | "Recebida");
+    let qty = p.get("quantidade").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let unit = p
+        .get("preco_unitario")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    let frete = p.get("frete").and_then(|v| v.as_i64()).unwrap_or(0);
+    let outras = p
+        .get("outras_despesas")
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    let total = (qty * unit as f64).round() as i64 + frete + outras;
+    let mut titles_created = 0i64;
+    let exist_titles: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Compra' AND id_origem = ?1",
+        params![purchase_id],
+        |r| r.get(0),
+    )?;
+    if payable_statuses && exist_titles == 0 && total > 0 {
+        let parcelas = p
+            .get("parcelas")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(1)
+            .clamp(1, 12);
+        let base_date = p
+            .get("data_pedido")
+            .and_then(|v| v.as_str())
+            .and_then(parse_date)
+            .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).unwrap());
+        let first_due = p
+            .get("primeiro_vencimento")
+            .and_then(|v| v.as_str())
+            .and_then(parse_date)
+            .unwrap_or(base_date);
+        let base = total / parcelas;
+        let remainder = total - base * parcelas;
+        for i in 1..=parcelas {
+            let valor = base + if i == parcelas { remainder } else { 0 };
+            let venc = add_months_date(first_due, (i - 1) as i32);
+            let tid = format!("TIT-{purchase_id}-{i:02}");
+            let desc = format!("Parcela {i}/{parcelas} — Compra {purchase_id}");
+            let n = conn.execute(
+                "INSERT OR IGNORE INTO finance_titles
+                 (id, tipo, descricao, id_fornecedor, id_categoria, id_centro_custo, documento, data_emissao, vencimento, valor_original, desconto, juros, multa, cancelado, origem, id_origem, parcela, total_parcelas)
+                 VALUES (?1, 'Pagar', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, 0, 0, 0, 'Compra', ?10, ?11, ?12)",
+                params![
+                    tid,
+                    desc,
+                    p.get("id_fornecedor").and_then(|v| v.as_str()),
+                    p.get("id_categoria").and_then(|v| v.as_str()),
+                    p.get("id_centro_custo").and_then(|v| v.as_str()),
+                    format!("{purchase_id}-{i:02}"),
+                    base_date.format("%Y-%m-%d").to_string(),
+                    venc.format("%Y-%m-%d").to_string(),
+                    valor,
+                    purchase_id,
+                    i,
+                    parcelas,
+                ],
+            )?;
+            titles_created += n as i64;
+        }
+    }
+    let mut movements_created = 0i64;
+    if status == "Recebida" {
+        let exist_mov: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Compra' AND id_origem = ?1",
+            params![purchase_id],
+            |r| r.get(0),
+        )?;
+        if exist_mov == 0 {
+            if let Some(pid) = p
+                .get("id_produto")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+            {
+                if qty > 0.0 {
+                    let data = p
+                        .get("data_recebimento")
+                        .and_then(|v| v.as_str())
+                        .or_else(|| p.get("data_pedido").and_then(|v| v.as_str()))
+                        .unwrap_or("");
+                    let unit_final = if qty > 0.0 {
+                        ((total as f64) / qty).round() as i64
+                    } else {
+                        unit
+                    };
+                    let mov_id = format!("MOV-{purchase_id}-01");
+                    let n = conn.execute(
+                        "INSERT OR IGNORE INTO stock_movements
+                         (id, data, tipo, id_produto, quantidade, custo_unitario, origem, id_origem, descricao)
+                         VALUES (?1, ?2, 'Entrada', ?3, ?4, ?5, 'Compra', ?6, ?7)",
+                        params![
+                            mov_id,
+                            data,
+                            pid,
+                            qty,
+                            unit_final,
+                            purchase_id,
+                            format!("Entrada automática — Compra {purchase_id}")
+                        ],
+                    )?;
+                    movements_created += n as i64;
+                }
+            }
+        }
+    }
+    if titles_created > 0 || movements_created > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "gerar_efeitos_compra",
+            Some("purchases"),
+            Some(purchase_id),
+            Some(&format!(
+                "titles_created={titles_created} movements_created={movements_created}"
+            )),
+        );
+    }
+    Ok(json!({
+        "purchase_id": purchase_id,
+        "titles_created": titles_created,
+        "movements_created": movements_created,
+        "idempotent": titles_created == 0 && movements_created == 0,
+    }))
+}
+
+fn add_months_date(date: NaiveDate, months: i32) -> NaiveDate {
+    let total = date.year() * 12 + (date.month() as i32 - 1) + months;
+    let y = total.div_euclid(12);
+    let m = (total.rem_euclid(12) + 1) as u32;
+    let mut day = date.day();
+    loop {
+        if let Some(d) = NaiveDate::from_ymd_opt(y, m, day) {
+            return d;
+        }
+        day -= 1;
+    }
 }
 
 pub fn order_totals(conn: &Connection, order_id: &str) -> AppResult<Option<OrderTotals>> {
@@ -878,16 +1216,7 @@ pub fn enrich_record(
         }
         "finance_accounts" => {
             let ini = cents(rec.get("saldo_inicial").unwrap_or(&Value::Null));
-            let moves = query_one(
-                conn,
-                "SELECT COALESCE(SUM(CASE WHEN t.tipo = 'Pagar' THEN -s.valor ELSE s.valor END), 0) AS total
-                 FROM settlements s JOIN finance_titles t ON t.id = s.id_titulo
-                 WHERE s.id_conta = ?1 AND t.cancelado = 0",
-                &[SqlValue::Text(id.clone())],
-            )?;
-            let delta = moves
-                .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
-                .unwrap_or(0);
+            let delta = account_delta_cents(conn, &id)?;
             rec.insert("saldo_atual".into(), money(ini + delta));
         }
         "finance_titles" => {
@@ -978,6 +1307,32 @@ pub fn enrich_record(
                 "No prazo"
             };
             rec.insert("situacao_prazo".into(), json!(situacao));
+            let entries = query_maps(
+                conn,
+                "SELECT tipo, quantidade, custo_unitario FROM service_time_entries WHERE id_os = ?1",
+                &[SqlValue::Text(id.clone())],
+            )?;
+            let mut horas = 0.0f64;
+            let mut custo = 0i64;
+            for e in &entries {
+                let q = e.get("quantidade").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                let cu = e
+                    .get("custo_unitario")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0);
+                if s_of(e, "tipo") == "Hora" {
+                    horas += q;
+                }
+                custo += (q * cu as f64).round() as i64;
+            }
+            let valor = cents(rec.get("valor_cobrado").unwrap_or(&Value::Null));
+            rec.insert("horas_apontadas".into(), json!((horas * 1e6).round() / 1e6));
+            rec.insert("custo_total".into(), money(custo));
+            rec.insert("resultado".into(), money(valor - custo));
+            rec.insert(
+                "margem".into(),
+                json!(div((valor - custo) as f64, valor as f64).unwrap_or(0.0)),
+            );
         }
         "projects" => {
             let tasks = query_maps(
@@ -1068,6 +1423,42 @@ pub fn enrich_record(
                 .count() as i64;
             rec.insert("tarefas_abertas".into(), json!(abertas));
             rec.insert("tarefas_concluidas".into(), json!(concluidas));
+            let ts = query_maps(
+                conn,
+                "SELECT horas FROM timesheets WHERE id_colaborador = ?1",
+                &[SqlValue::Text(id.clone())],
+            )?;
+            let monthly = cents(rec.get("custo_mensal").unwrap_or(&Value::Null));
+            let dias = cfg_number(conn, "CFG_DIAS_UTEIS_MES", 22.0).max(1.0);
+            let ch = (monthly as f64 / (dias * 8.0)).round() as i64;
+            let mut horas = 0.0f64;
+            let mut custo_horas = 0i64;
+            for x in &ts {
+                let h = x.get("horas").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                horas += h;
+                custo_horas += (h * ch as f64).round() as i64;
+            }
+            let aus = query_one(
+                conn,
+                "SELECT COALESCE(SUM(CASE WHEN data_inicio IS NOT NULL AND data_fim IS NOT NULL AND data_fim >= data_inicio THEN CAST(julianday(data_fim) - julianday(data_inicio) AS INTEGER) + 1 ELSE 0 END), 0) AS dias FROM absences WHERE id_colaborador = ?1",
+                &[SqlValue::Text(id.clone())],
+            )?
+            .and_then(|m| m.get("dias").and_then(|v| v.as_i64()))
+            .unwrap_or(0);
+            let reemb = query_one(
+                conn,
+                "SELECT COALESCE(SUM(valor), 0) AS total FROM reimbursements WHERE id_colaborador = ?1 AND status = 'Pendente'",
+                &[SqlValue::Text(id.clone())],
+            )?
+            .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
+            .unwrap_or(0);
+            rec.insert(
+                "horas_registradas".into(),
+                json!((horas * 1e6).round() / 1e6),
+            );
+            rec.insert("custo_horas".into(), money(custo_horas));
+            rec.insert("ausencias_dias".into(), json!(aus));
+            rec.insert("reembolsos_pendentes".into(), money(reemb));
         }
         "campaigns" => {
             let invest = cents(rec.get("investimento").unwrap_or(&Value::Null));
@@ -1188,6 +1579,327 @@ pub fn enrich_record(
         }
         "kit_executions" => {
             enrich_execution_progress(conn, rec)?;
+        }
+        "quotes" => {
+            let qty = rec
+                .get("quantidade")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let pu = cents(rec.get("preco_unitario").unwrap_or(&Value::Null));
+            rec.insert("total".into(), money((qty * pu as f64).round() as i64));
+            let prev = date_of(rec, "data").map(|d| {
+                d + chrono::Duration::days(
+                    rec.get("prazo_entrega_dias")
+                        .and_then(|v| v.as_i64())
+                        .unwrap_or(0),
+                )
+            });
+            rec.insert(
+                "data_prevista_entrega".into(),
+                prev.map(|d| json!(d.format("%Y-%m-%d").to_string()))
+                    .unwrap_or(Value::Null),
+            );
+        }
+        "stock_counts" => {
+            let sis = rec
+                .get("qtd_sistema")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let cnt = rec
+                .get("qtd_contada")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let diff = cnt - sis;
+            let cu = cents(rec.get("custo_unitario").unwrap_or(&Value::Null));
+            rec.insert("diferenca".into(), json!((diff * 1e6).round() / 1e6));
+            rec.insert(
+                "valor_ajuste".into(),
+                money((diff * cu as f64).round() as i64),
+            );
+        }
+        "bom_items" => {
+            let qty = rec
+                .get("quantidade_por_unidade")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let perda = rec
+                .get("perda_percentual")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let cu = match rec.get("custo_unitario").and_then(|v| v.as_i64()) {
+                Some(c) if c > 0 => c,
+                _ => {
+                    let cid = s_of(rec, "id_componente");
+                    if cid.is_empty() {
+                        0
+                    } else {
+                        lookup_field(conn, "products", cid, "preco_custo")?
+                            .and_then(|v| v.as_i64())
+                            .unwrap_or(0)
+                    }
+                }
+            };
+            rec.insert(
+                "custo_componente".into(),
+                money((qty * (1.0 + perda) * cu as f64).round() as i64),
+            );
+        }
+        "production_orders" => {
+            let pid = s_of(rec, "id_produto").to_string();
+            let planejada = rec
+                .get("quantidade_planejada")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let produzida = rec
+                .get("quantidade_produzida")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let bom = query_maps(
+                conn,
+                "SELECT * FROM bom_items WHERE id_produto = ?1",
+                &[SqlValue::Text(pid)],
+            )?;
+            let mut custo_bom = 0i64;
+            for b in &bom {
+                let q = b
+                    .get("quantidade_por_unidade")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let p = b
+                    .get("perda_percentual")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let cu = match b.get("custo_unitario").and_then(|v| v.as_i64()) {
+                    Some(c) if c > 0 => c,
+                    _ => {
+                        let cid = s_of(b, "id_componente");
+                        if cid.is_empty() {
+                            0
+                        } else {
+                            lookup_field(conn, "products", cid, "preco_custo")?
+                                .and_then(|v| v.as_i64())
+                                .unwrap_or(0)
+                        }
+                    }
+                };
+                custo_bom += (q * (1.0 + p) * cu as f64).round() as i64;
+            }
+            let planejado = (planejada * custo_bom as f64).round() as i64;
+            let real = query_one(
+                conn,
+                "SELECT COALESCE(SUM(quantidade * COALESCE(custo_unitario, 0)), 0) AS total FROM production_consumptions WHERE id_ordem = ?1",
+                &[SqlValue::Text(id.clone())],
+            )?
+            .and_then(|m| {
+                m.get("total")
+                    .and_then(|v| v.as_f64())
+                    .map(|x| x.round() as i64)
+            })
+            .unwrap_or(0);
+            let mo = cents(rec.get("custo_mao_obra").unwrap_or(&Value::Null));
+            let outros = cents(rec.get("custo_outros").unwrap_or(&Value::Null));
+            let total = real + mo + outros;
+            rec.insert("custo_material_planejado".into(), money(planejado));
+            rec.insert("custo_material_real".into(), money(real));
+            rec.insert("custo_total".into(), money(total));
+            rec.insert(
+                "custo_por_unidade".into(),
+                if produzida > 0.0 {
+                    money((total as f64 / produzida).round() as i64)
+                } else {
+                    Value::Null
+                },
+            );
+            rec.insert(
+                "rendimento".into(),
+                if planejada > 0.0 {
+                    json!(produzida / planejada)
+                } else {
+                    Value::Null
+                },
+            );
+            rec.insert("variacao_material".into(), money(real - planejado));
+        }
+        "production_consumptions" => {
+            let qty = rec
+                .get("quantidade")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let cu = cents(rec.get("custo_unitario").unwrap_or(&Value::Null));
+            rec.insert(
+                "custo_total".into(),
+                money((qty * cu as f64).round() as i64),
+            );
+        }
+        "fiscal_documents" => {
+            let total: i64 = [
+                "icms",
+                "iss",
+                "pis",
+                "cofins",
+                "irrf",
+                "inss",
+                "outros_tributos",
+            ]
+            .iter()
+            .map(|k| cents(rec.get(*k).unwrap_or(&Value::Null)))
+            .sum();
+            let valor = cents(rec.get("valor_total").unwrap_or(&Value::Null));
+            rec.insert("total_tributos".into(), money(total));
+            rec.insert(
+                "aliquota_efetiva".into(),
+                json!(div(total as f64, valor as f64).unwrap_or(0.0)),
+            );
+        }
+        "fiscal_obligations" => {
+            let venc = date_of(rec, "vencimento");
+            let pago = date_of(rec, "data_pagamento");
+            let dias = venc.map(|v| (v - ref_date).num_days());
+            rec.insert(
+                "dias_para_vencer".into(),
+                dias.map(|d| json!(d)).unwrap_or(Value::Null),
+            );
+            let alerta = cfg_number(conn, "CFG_ALERTA_OBRIG", 7.0) as i64;
+            let sit = if pago.is_some() {
+                "Paga"
+            } else if let Some(d) = dias {
+                if d < 0 {
+                    "Atrasada"
+                } else if d <= alerta {
+                    "A vencer"
+                } else {
+                    "Pendente"
+                }
+            } else {
+                "Pendente"
+            };
+            rec.insert("situacao".into(), json!(sit));
+        }
+        "timesheets" => {
+            let emp = s_of(rec, "id_colaborador");
+            let monthly = if emp.is_empty() {
+                0
+            } else {
+                lookup_field(conn, "employees", emp, "custo_mensal")?
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0)
+            };
+            let dias = cfg_number(conn, "CFG_DIAS_UTEIS_MES", 22.0).max(1.0);
+            let ch = (monthly as f64 / (dias * 8.0)).round() as i64;
+            let horas = rec.get("horas").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            rec.insert("custo_hora".into(), money(ch));
+            rec.insert(
+                "custo_total".into(),
+                money((horas * ch as f64).round() as i64),
+            );
+        }
+        "absences" => {
+            let inicio = date_of(rec, "data_inicio");
+            let fim = date_of(rec, "data_fim");
+            let dias = match (inicio, fim) {
+                (Some(a), Some(b)) if b >= a => Some((b - a).num_days() + 1),
+                _ => None,
+            };
+            rec.insert("dias".into(), dias.map(|d| json!(d)).unwrap_or(Value::Null));
+        }
+        "cash_movements" => {
+            let valor = cents(rec.get("valor").unwrap_or(&Value::Null));
+            let efeito = if s_of(rec, "tipo") == "Saída" {
+                -valor
+            } else {
+                valor
+            };
+            rec.insert("efeito".into(), money(efeito));
+            if let Some(d) = date_of(rec, "data") {
+                rec.insert(
+                    "ano".into(),
+                    json!(d.format("%Y").to_string().parse::<i64>().unwrap_or(0)),
+                );
+                rec.insert(
+                    "mes".into(),
+                    json!(d.format("%m").to_string().parse::<i64>().unwrap_or(0)),
+                );
+            } else {
+                rec.insert("ano".into(), Value::Null);
+                rec.insert("mes".into(), Value::Null);
+            }
+        }
+        "transfers" => {
+            let ok = !s_of(rec, "id_conta_origem").is_empty()
+                && s_of(rec, "id_conta_origem") != s_of(rec, "id_conta_destino")
+                && cents(rec.get("valor").unwrap_or(&Value::Null)) > 0;
+            rec.insert("valida".into(), json!(ok));
+        }
+        "budgets" => {
+            let ano = rec.get("ano").and_then(|v| v.as_i64()).unwrap_or(0);
+            let mes = rec.get("mes").and_then(|v| v.as_i64()).unwrap_or(0);
+            let tipo = s_of(rec, "tipo").to_string();
+            let cat = s_of(rec, "id_categoria").to_string();
+            let realizado = if tipo == "Receita" {
+                let orders = query_maps(conn, "SELECT * FROM orders", &[])?;
+                let mut sum = 0i64;
+                for o in &orders {
+                    if !is_revenue_status(s_of(o, "status")) {
+                        continue;
+                    }
+                    if let Some(d) = o.get("data").and_then(|v| v.as_str()).and_then(parse_date) {
+                        if d.year() as i64 == ano && d.month() as i64 == mes {
+                            sum += order_totals_for(conn, o)?.receita_liquida;
+                        }
+                    }
+                }
+                sum
+            } else {
+                let rows = query_maps(
+                    conn,
+                    "SELECT valor_original, id_categoria, data_emissao, cancelado FROM finance_titles WHERE tipo = 'Pagar'",
+                    &[],
+                )?;
+                let mut sum = 0i64;
+                for r in &rows {
+                    if r.get("cancelado").and_then(|v| v.as_i64()).unwrap_or(0) != 0 {
+                        continue;
+                    }
+                    if !cat.is_empty() && s_of(r, "id_categoria") != cat {
+                        continue;
+                    }
+                    if let Some(d) = r
+                        .get("data_emissao")
+                        .and_then(|v| v.as_str())
+                        .and_then(parse_date)
+                    {
+                        if d.year() as i64 == ano && d.month() as i64 == mes {
+                            sum += r
+                                .get("valor_original")
+                                .and_then(|v| v.as_i64())
+                                .unwrap_or(0);
+                        }
+                    }
+                }
+                sum
+            };
+            let orcado = cents(rec.get("valor_orcado").unwrap_or(&Value::Null));
+            rec.insert("valor_realizado".into(), money(realizado));
+            rec.insert("variacao".into(), money(realizado - orcado));
+            rec.insert(
+                "atingimento".into(),
+                if orcado > 0 {
+                    json!(realizado as f64 / orcado as f64)
+                } else {
+                    Value::Null
+                },
+            );
+        }
+        "service_time_entries" => {
+            let qty = rec
+                .get("quantidade")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let cu = cents(rec.get("custo_unitario").unwrap_or(&Value::Null));
+            rec.insert(
+                "custo_total".into(),
+                money((qty * cu as f64).round() as i64),
+            );
         }
         _ => {}
     }
@@ -1453,15 +2165,7 @@ pub fn dashboard(conn: &Connection, ref_date: NaiveDate) -> AppResult<Value> {
     for a in &accounts {
         let aid = s_of(a, "id").to_string();
         let ini = a.get("saldo_inicial").and_then(|v| v.as_i64()).unwrap_or(0);
-        let delta = query_one(
-            conn,
-            "SELECT COALESCE(SUM(CASE WHEN t.tipo = 'Pagar' THEN -s.valor ELSE s.valor END), 0) AS total
-             FROM settlements s JOIN finance_titles t ON t.id = s.id_titulo
-             WHERE s.id_conta = ?1 AND t.cancelado = 0",
-            &[SqlValue::Text(aid.clone())],
-        )?
-        .and_then(|m| m.get("total").and_then(|v| v.as_i64()))
-        .unwrap_or(0);
+        let delta = account_delta_cents(conn, &aid)?;
         saldo_inicial_total += ini;
         contas_out.push(json!({
             "id": aid,
@@ -1736,6 +2440,154 @@ pub fn dashboard(conn: &Connection, ref_date: NaiveDate) -> AppResult<Value> {
         }));
     }
 
+    // ---- Produção (dashboard DASH_PRODUCAO)
+    let prod_orders = query_maps(
+        conn,
+        "SELECT po.*, COALESCE((SELECT SUM(pc.quantidade * COALESCE(pc.custo_unitario, 0)) FROM production_consumptions pc WHERE pc.id_ordem = po.id), 0) AS material_real FROM production_orders po",
+        &[],
+    )?;
+    let mut prod_planejada = 0.0f64;
+    let mut prod_produzida = 0.0f64;
+    let mut prod_perdas = 0.0f64;
+    let mut prod_custo = 0i64;
+    let mut prod_abertas = 0i64;
+    let mut prod_atrasadas = 0i64;
+    let mut prod_status: BTreeMap<String, i64> = BTreeMap::new();
+    for po in &prod_orders {
+        let st = s_of(po, "status").to_string();
+        *prod_status.entry(st.clone()).or_insert(0) += 1;
+        prod_planejada += po
+            .get("quantidade_planejada")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        prod_produzida += po
+            .get("quantidade_produzida")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        prod_perdas += po.get("perdas").and_then(|v| v.as_f64()).unwrap_or(0.0);
+        prod_custo += po
+            .get("material_real")
+            .and_then(|v| v.as_f64())
+            .map(|x| x.round() as i64)
+            .unwrap_or(0)
+            + po.get("custo_mao_obra")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0)
+            + po.get("custo_outros").and_then(|v| v.as_i64()).unwrap_or(0);
+        if !matches!(st.as_str(), "Concluída" | "Cancelada") {
+            prod_abertas += 1;
+            if let Some(prev) = po
+                .get("data_previsao")
+                .and_then(|v| v.as_str())
+                .and_then(parse_date)
+            {
+                if prev < ref_date {
+                    prod_atrasadas += 1;
+                }
+            }
+        }
+    }
+    let boms_count: i64 = conn.query_row("SELECT COUNT(*) FROM bom_items", [], |r| r.get(0))?;
+
+    // ---- Administrativo / fiscal / pessoas / orçamento
+    let fiscal_obligations = query_maps(
+        conn,
+        "SELECT vencimento, data_pagamento, valor_estimado FROM fiscal_obligations",
+        &[],
+    )?;
+    let mut obrigacoes_atrasadas = 0i64;
+    let mut obrigacoes_valor_estimado = 0i64;
+    let mut obrigacoes_pagas = 0i64;
+    for f in &fiscal_obligations {
+        let pago = f
+            .get("data_pagamento")
+            .and_then(|v| v.as_str())
+            .map(|s| !s.is_empty())
+            .unwrap_or(false);
+        if pago {
+            obrigacoes_pagas += 1;
+        } else if f
+            .get("vencimento")
+            .and_then(|v| v.as_str())
+            .and_then(parse_date)
+            .map(|d| d < ref_date)
+            .unwrap_or(false)
+        {
+            obrigacoes_atrasadas += 1;
+        }
+        obrigacoes_valor_estimado += f
+            .get("valor_estimado")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+    }
+    let fiscal_docs = query_maps(
+        conn,
+        "SELECT valor_total, icms, iss, pis, cofins, irrf, inss, outros_tributos FROM fiscal_documents",
+        &[],
+    )?;
+    let mut fiscal_total = 0i64;
+    let mut fiscal_tributos = 0i64;
+    for d in &fiscal_docs {
+        fiscal_total += d.get("valor_total").and_then(|v| v.as_i64()).unwrap_or(0);
+        fiscal_tributos += [
+            "icms",
+            "iss",
+            "pis",
+            "cofins",
+            "irrf",
+            "inss",
+            "outros_tributos",
+        ]
+        .iter()
+        .map(|k| d.get(*k).and_then(|v| v.as_i64()).unwrap_or(0))
+        .sum::<i64>();
+    }
+    let employees = query_maps(conn, "SELECT status, custo_mensal FROM employees", &[])?;
+    let emp_ativos = employees
+        .iter()
+        .filter(|e| s_of(e, "status") == "Ativo")
+        .count() as i64;
+    let folha = employees
+        .iter()
+        .map(|e| e.get("custo_mensal").and_then(|v| v.as_i64()).unwrap_or(0))
+        .sum::<i64>();
+    let absences = query_maps(conn, "SELECT data_inicio, data_fim FROM absences", &[])?;
+    let dias_ausencia: i64 = absences
+        .iter()
+        .map(|a| {
+            match (
+                a.get("data_inicio")
+                    .and_then(|v| v.as_str())
+                    .and_then(parse_date),
+                a.get("data_fim")
+                    .and_then(|v| v.as_str())
+                    .and_then(parse_date),
+            ) {
+                (Some(i), Some(f)) if f >= i => (f - i).num_days() + 1,
+                _ => 0,
+            }
+        })
+        .sum();
+    let reimbursements = query_maps(conn, "SELECT valor, status FROM reimbursements", &[])?;
+    let reemb_pendentes: i64 = reimbursements
+        .iter()
+        .filter(|r| s_of(r, "status") == "Pendente")
+        .map(|r| r.get("valor").and_then(|v| v.as_i64()).unwrap_or(0))
+        .sum();
+    let budgets = query_maps(conn, "SELECT * FROM budgets", &[])?;
+    let orcado: i64 = budgets
+        .iter()
+        .map(|b| b.get("valor_orcado").and_then(|v| v.as_i64()).unwrap_or(0))
+        .sum();
+    let realizado: i64 = budgets
+        .iter()
+        .map(|b| {
+            b.get("valor_realizado")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0)
+        })
+        .sum();
+
     let margem_meta_atingida = meta_margem > 0.0 && margem_atual >= meta_margem;
     let pct = |part: f64, total: f64| div(part, total).map(round6).unwrap_or(0.0);
 
@@ -1834,6 +2686,34 @@ pub fn dashboard(conn: &Connection, ref_date: NaiveDate) -> AppResult<Value> {
         },
         "contas": contas_out,
         "ultimos_pedidos": ultimos_pedidos,
+        "producao": {
+            "ordens": prod_orders.len() as i64,
+            "abertas": prod_abertas,
+            "atrasadas": prod_atrasadas,
+            "planejada": round6(prod_planejada),
+            "produzida": round6(prod_produzida),
+            "perdas": round6(prod_perdas),
+            "rendimento": pct(prod_produzida, prod_planejada),
+            "custo_total": reais(prod_custo),
+            "boms": boms_count,
+            "status": prod_status.iter().map(|(k, v)| json!({"status": k, "qtd": v})).collect::<Vec<_>>(),
+        },
+        "administrativo": {
+            "funcionarios_ativos": emp_ativos,
+            "folha_mensal": reais(folha),
+            "dias_ausencia": dias_ausencia,
+            "reembolsos_pendentes": reais(reemb_pendentes),
+            "obrigacoes_fiscais": fiscal_obligations.len() as i64,
+            "obrigacoes_atrasadas": obrigacoes_atrasadas,
+            "obrigacoes_pagas": obrigacoes_pagas,
+            "obrigacoes_valor_estimado": reais(obrigacoes_valor_estimado),
+            "documentos_fiscais": fiscal_docs.len() as i64,
+            "documentos_fiscais_valor": reais(fiscal_total),
+            "tributos_documentos": reais(fiscal_tributos),
+            "orcamento_previsto": reais(orcado),
+            "orcamento_realizado": reais(realizado),
+            "orcamento_atingimento": pct(realizado as f64, orcado as f64),
+        },
     }))
 }
 

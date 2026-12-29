@@ -15,6 +15,7 @@ const PRINCIPAL = [
   { to: '/templates', label: 'Templates', icon: LayoutTemplate },
   { to: '/kits', label: 'Kits & Operações', icon: PackageOpen },
   { to: '/execucoes', label: 'Execuções', icon: ListChecks },
+  { to: '/relatorios', label: 'Relatórios', icon: ScrollText },
 ];
 
 const PLANILHA = [
@@ -86,6 +87,7 @@ export function Layout() {
     if (p.startsWith('/planilha/exportar')) return 'Exportar planilha completa';
     if (p.startsWith('/planilha/importar')) return 'Importar planilha';
     if (p.startsWith('/licenca')) return 'Minha Licença';
+    if (p.startsWith('/relatorios')) return 'Relatórios e modelos CSV';
     if (p.startsWith('/backup')) return 'Backup e restauração';
     if (p.startsWith('/atualizacoes')) return 'Atualizações';
     if (p.startsWith('/documentos')) return 'Documentos e manuais';

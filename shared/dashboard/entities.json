@@ -28,6 +28,14 @@
    "label": "Serviços"
   },
   {
+   "id": "producao",
+   "label": "Produção"
+  },
+  {
+   "id": "fiscal",
+   "label": "Fiscal gerencial"
+  },
+  {
    "id": "projetos",
    "label": "Projetos"
   },
@@ -2297,6 +2305,22 @@
      "ref_label": "descricao"
     },
     {
+     "key": "id_deposito",
+     "label": "Depósito",
+     "type": "ref",
+     "required": false,
+     "ref": "warehouses",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_deposito_destino",
+     "label": "Depósito de destino (transferência)",
+     "type": "ref",
+     "required": false,
+     "ref": "warehouses",
+     "ref_label": "nome"
+    },
+    {
      "key": "quantidade",
      "label": "Quantidade",
      "type": "number",
@@ -2326,6 +2350,18 @@
     {
      "key": "id_origem",
      "label": "Documento de origem",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
      "type": "text",
      "required": false
     },
@@ -2925,6 +2961,38 @@
      "required": false,
      "computed": true,
      "readonly": true
+    },
+    {
+     "key": "horas_apontadas",
+     "label": "Horas apontadas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total dos apontamentos",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "resultado",
+     "label": "Resultado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "margem",
+     "label": "Margem",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
     }
    ],
    "default_order": "data_abertura DESC, id DESC"
@@ -3302,6 +3370,38 @@
      "key": "tarefas_concluidas",
      "label": "Tarefas concluídas",
      "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "horas_registradas",
+     "label": "Horas registradas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_horas",
+     "label": "Custo das horas",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "ausencias_dias",
+     "label": "Dias de ausência",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "reembolsos_pendentes",
+     "label": "Reembolsos pendentes",
+     "type": "money",
      "required": false,
      "computed": true,
      "readonly": true
@@ -4742,6 +4842,1528 @@
     }
    ],
    "default_order": "data_inicio DESC, id DESC"
+  },
+  "quotes": {
+   "label": "Cotações de compra",
+   "table": "quotes",
+   "module": "compras",
+   "prefix": "COT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_compra",
+     "label": "Compra",
+     "type": "ref",
+     "required": false,
+     "ref": "purchases",
+     "ref_label": "id"
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor",
+     "type": "ref",
+     "required": true,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade",
+     "type": "number",
+     "required": true,
+     "default": 1,
+     "min": 0
+    },
+    {
+     "key": "preco_unitario",
+     "label": "Preço unitário",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "prazo_entrega_dias",
+     "label": "Prazo de entrega (dias)",
+     "type": "integer",
+     "required": false,
+     "min": 0
+    },
+    {
+     "key": "condicao_pagamento",
+     "label": "Condição de pagamento",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "À vista",
+      "Parcelado",
+      "Entrada + parcelas",
+      "Boleto",
+      "Pix",
+      "Cartão",
+      "Transferência",
+      "Dinheiro",
+      "Prazo 30 dias",
+      "Outro"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Em análise",
+      "Aprovada",
+      "Recusada",
+      "Expirada"
+     ],
+     "default": "Em análise"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "total",
+     "label": "Total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "data_prevista_entrega",
+     "label": "Previsão de entrega",
+     "type": "date",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "warehouses": {
+   "label": "Depósitos e armazéns",
+   "table": "warehouses",
+   "module": "estoque",
+   "prefix": "DEP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Depósito",
+      "Loja",
+      "Armazém",
+      "Fábrica",
+      "Trânsito",
+      "Outro"
+     ],
+     "default": "Depósito"
+    },
+    {
+     "key": "endereco",
+     "label": "Endereço",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ]
+  },
+  "stock_counts": {
+   "label": "Inventário físico",
+   "table": "stock_counts",
+   "module": "estoque",
+   "prefix": "INV",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data da contagem",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_deposito",
+     "label": "Depósito",
+     "type": "ref",
+     "required": false,
+     "ref": "warehouses",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "qtd_sistema",
+     "label": "Qtd. no sistema",
+     "type": "number",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "qtd_contada",
+     "label": "Qtd. contada",
+     "type": "number",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pendente",
+      "Contado",
+      "Ajustado",
+      "Cancelado"
+     ],
+     "default": "Pendente"
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "diferenca",
+     "label": "Diferença",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_ajuste",
+     "label": "Valor do ajuste",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "bom_items": {
+   "label": "Fichas técnicas (BOM)",
+   "table": "bom_items",
+   "module": "producao",
+   "prefix": "FIC",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto acabado",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "id_componente",
+     "label": "Componente / matéria-prima",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "quantidade_por_unidade",
+     "label": "Quantidade por unidade",
+     "type": "number",
+     "required": true,
+     "default": 1,
+     "min": 0
+    },
+    {
+     "key": "perda_percentual",
+     "label": "Perda estimada (%)",
+     "type": "percent",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "unidade",
+     "label": "Unidade",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário (vazio = custo do componente)",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "custo_componente",
+     "label": "Custo do componente",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "production_orders": {
+   "label": "Ordens de produção",
+   "table": "production_orders",
+   "module": "producao",
+   "prefix": "OP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data_abertura",
+     "label": "Data de abertura",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto acabado",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "quantidade_planejada",
+     "label": "Quantidade planejada",
+     "type": "number",
+     "required": true,
+     "default": 1,
+     "min": 0
+    },
+    {
+     "key": "quantidade_produzida",
+     "label": "Quantidade produzida",
+     "type": "number",
+     "required": false,
+     "default": 0,
+     "min": 0
+    },
+    {
+     "key": "perdas",
+     "label": "Perdas (qtd)",
+     "type": "number",
+     "required": false,
+     "default": 0,
+     "min": 0
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Planejada",
+      "Liberada",
+      "Em produção",
+      "Concluída",
+      "Cancelada"
+     ],
+     "default": "Planejada"
+    },
+    {
+     "key": "data_previsao",
+     "label": "Previsão de conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_conclusao",
+     "label": "Data de conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "id_deposito",
+     "label": "Depósito de entrada",
+     "type": "ref",
+     "required": false,
+     "ref": "warehouses",
+     "ref_label": "nome"
+    },
+    {
+     "key": "custo_mao_obra",
+     "label": "Mão de obra",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "custo_outros",
+     "label": "Outros custos",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "custo_material_planejado",
+     "label": "Custo material planejado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_material_real",
+     "label": "Custo material real",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_por_unidade",
+     "label": "Custo por unidade",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "rendimento",
+     "label": "Rendimento",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "variacao_material",
+     "label": "Variação de material",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_abertura DESC, id DESC"
+  },
+  "production_consumptions": {
+   "label": "Consumos de produção",
+   "table": "production_consumptions",
+   "module": "producao",
+   "prefix": "CON",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_ordem",
+     "label": "Ordem de produção",
+     "type": "ref",
+     "required": true,
+     "ref": "production_orders",
+     "ref_label": "id"
+    },
+    {
+     "key": "id_componente",
+     "label": "Componente",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade consumida",
+     "type": "number",
+     "required": true,
+     "default": 0,
+     "min": 0
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "fiscal_documents": {
+   "label": "Documentos fiscais (controle gerencial)",
+   "table": "fiscal_documents",
+   "module": "fiscal",
+   "prefix": "DOF",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "NF-e",
+      "NFS-e",
+      "NFC-e",
+      "CT-e",
+      "Recibo",
+      "Outro"
+     ],
+     "default": "NF-e"
+    },
+    {
+     "key": "numero",
+     "label": "Número",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "serie",
+     "label": "Série",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "chave_acesso",
+     "label": "Chave de acesso",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_emissao",
+     "label": "Data de emissão",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor",
+     "type": "ref",
+     "required": false,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_compra",
+     "label": "Compra",
+     "type": "ref",
+     "required": false,
+     "ref": "purchases",
+     "ref_label": "id"
+    },
+    {
+     "key": "cnpj_emitente",
+     "label": "CNPJ do emitente",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "valor_total",
+     "label": "Valor total",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "base_calculo",
+     "label": "Base de cálculo",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "icms",
+     "label": "ICMS",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "iss",
+     "label": "ISS",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "pis",
+     "label": "PIS",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "cofins",
+     "label": "COFINS",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "irrf",
+     "label": "IRRF",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "inss",
+     "label": "INSS",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "outros_tributos",
+     "label": "Outros tributos",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Recebido",
+      "Em conferência",
+      "Cancelado",
+      "Denegado"
+     ],
+     "default": "Recebido"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "total_tributos",
+     "label": "Total de tributos",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "aliquota_efetiva",
+     "label": "Alíquota efetiva",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "fiscal_obligations": {
+   "label": "Obrigações fiscais",
+   "table": "fiscal_obligations",
+   "module": "fiscal",
+   "prefix": "OBR",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "DAS",
+      "DARF",
+      "ISS",
+      "ICMS",
+      "PIS/COFINS",
+      "FGTS",
+      "INSS",
+      "IRPJ",
+      "CSLL",
+      "Taxa municipal",
+      "Outra"
+     ],
+     "default": "DAS"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "regime",
+     "label": "Regime tributário",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Simples Nacional",
+      "Lucro Presumido",
+      "Lucro Real",
+      "MEI",
+      "Outro"
+     ]
+    },
+    {
+     "key": "competencia",
+     "label": "Competência",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "vencimento",
+     "label": "Vencimento",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "valor_estimado",
+     "label": "Valor estimado",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "data_pagamento",
+     "label": "Data do pagamento",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "valor_pago",
+     "label": "Valor pago",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "guia_arquivo",
+     "label": "Guia (caminho local)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "dias_para_vencer",
+     "label": "Dias para vencer",
+     "type": "integer",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "vencimento ASC, id ASC"
+  },
+  "timesheets": {
+   "label": "Apontamento de horas",
+   "table": "timesheets",
+   "module": "equipe",
+   "prefix": "HOR",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_colaborador",
+     "label": "Colaborador",
+     "type": "ref",
+     "required": true,
+     "ref": "employees",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_projeto",
+     "label": "Projeto",
+     "type": "ref",
+     "required": false,
+     "ref": "projects",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_os",
+     "label": "Ordem de serviço",
+     "type": "ref",
+     "required": false,
+     "ref": "service_orders",
+     "ref_label": "id"
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo de hora",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Hora normal",
+      "Hora extra",
+      "Interno",
+      "Projeto"
+     ],
+     "default": "Hora normal"
+    },
+    {
+     "key": "horas",
+     "label": "Horas",
+     "type": "number",
+     "required": true,
+     "default": 0,
+     "min": 0
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "custo_hora",
+     "label": "Custo/hora",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "absences": {
+   "label": "Ausências",
+   "table": "absences",
+   "module": "equipe",
+   "prefix": "AUS",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_colaborador",
+     "label": "Colaborador",
+     "type": "ref",
+     "required": true,
+     "ref": "employees",
+     "ref_label": "nome"
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Férias",
+      "Falta",
+      "Atestado",
+      "Licença",
+      "Folga",
+      "Outro"
+     ],
+     "default": "Férias"
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "data_fim",
+     "label": "Fim",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "motivo",
+     "label": "Motivo",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "dias",
+     "label": "Dias",
+     "type": "integer",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_inicio DESC, id DESC"
+  },
+  "reimbursements": {
+   "label": "Reembolsos e adiantamentos",
+   "table": "reimbursements",
+   "module": "equipe",
+   "prefix": "REE",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_colaborador",
+     "label": "Colaborador",
+     "type": "ref",
+     "required": true,
+     "ref": "employees",
+     "ref_label": "nome"
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Reembolso",
+      "Adiantamento",
+      "Ajuda de custo",
+      "Outro"
+     ],
+     "default": "Reembolso"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "valor",
+     "label": "Valor",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pendente",
+      "Aprovado",
+      "Pago",
+      "Recusado"
+     ],
+     "default": "Pendente"
+    },
+    {
+     "key": "data_pagamento",
+     "label": "Data do pagamento",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "comprovante",
+     "label": "Comprovante (caminho local)",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "cash_movements": {
+   "label": "Movimentos de caixa avulsos",
+   "table": "cash_movements",
+   "module": "financeiro",
+   "prefix": "CX",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_conta",
+     "label": "Conta",
+     "type": "ref",
+     "required": true,
+     "ref": "finance_accounts",
+     "ref_label": "nome"
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Entrada",
+      "Saída"
+     ],
+     "default": "Entrada"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "id_categoria",
+     "label": "Categoria",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_categories",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_centro_custo",
+     "label": "Centro de custo",
+     "type": "ref",
+     "required": false,
+     "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "valor",
+     "label": "Valor",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "documento",
+     "label": "Documento",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "conciliado",
+     "label": "Conciliado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "efeito",
+     "label": "Efeito no caixa",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "ano",
+     "label": "Ano",
+     "type": "integer",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "mes",
+     "label": "Mês",
+     "type": "integer",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "transfers": {
+   "label": "Transferências entre contas",
+   "table": "transfers",
+   "module": "financeiro",
+   "prefix": "TRF",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_conta_origem",
+     "label": "Conta origem",
+     "type": "ref",
+     "required": true,
+     "ref": "finance_accounts",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_conta_destino",
+     "label": "Conta destino",
+     "type": "ref",
+     "required": true,
+     "ref": "finance_accounts",
+     "ref_label": "nome"
+    },
+    {
+     "key": "valor",
+     "label": "Valor",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "conciliado",
+     "label": "Conciliado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "valida",
+     "label": "Contas diferentes?",
+     "type": "boolean",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "budgets": {
+   "label": "Orçamento empresarial (previsto × realizado)",
+   "table": "budgets",
+   "module": "financeiro",
+   "prefix": "BGT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "ano",
+     "label": "Ano",
+     "type": "integer",
+     "required": true
+    },
+    {
+     "key": "mes",
+     "label": "Mês (1-12)",
+     "type": "integer",
+     "required": true,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Receita",
+      "Despesa"
+     ],
+     "default": "Despesa"
+    },
+    {
+     "key": "id_categoria",
+     "label": "Categoria",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_categories",
+     "ref_label": "nome"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "valor_orcado",
+     "label": "Valor orçado",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "valor_realizado",
+     "label": "Realizado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "variacao",
+     "label": "Variação",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "atingimento",
+     "label": "Atingimento",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "service_time_entries": {
+   "label": "Apontamentos de serviços",
+   "table": "service_time_entries",
+   "module": "servicos",
+   "prefix": "APT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_os",
+     "label": "Ordem de serviço",
+     "type": "ref",
+     "required": true,
+     "ref": "service_orders",
+     "ref_label": "id"
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Hora",
+      "Material",
+      "Deslocamento",
+      "Outro"
+     ],
+     "default": "Hora"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade",
+     "type": "number",
+     "required": true,
+     "default": 0,
+     "min": 0
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
   }
  },
  "config_defaults": [

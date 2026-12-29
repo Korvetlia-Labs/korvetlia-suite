@@ -37,6 +37,18 @@ OUT_MAP = REPO / "shared" / "dashboard" / "workbook_mapping.json"
 # ------------------------------------------------------------------ library sheets
 # cols: (key, header, width, validation/type)  type: text|num|money|date|simnao|json|formula
 LIBRARY = [
+    ("CFG_DASHBOARD", "PARÂMETROS EXPORTADOS DO DASHBOARD", 200, [
+        ("CHAVE", "Parâmetro", 26, "text"), ("VALOR", "Valor", 30, "text"),
+        ("GRUPO", "Grupo", 18, "text"), ("DESCRICAO", "Descrição", 54, "text"),
+    ]),
+    ("EST_SALDOS_DASHBOARD", "SALDOS DE ESTOQUE EXPORTADOS DO DASHBOARD", 600, [
+        ("ID_PRODUTO", "ID Produto", 14, "text"), ("CODIGO", "Código / SKU", 16, "text"),
+        ("DESCRICAO", "Descrição", 36, "text"), ("UNIDADE", "Unidade", 10, "text"),
+        ("SALDO_ATUAL", "Saldo atual", 12, "num"), ("CUSTO_MEDIO", "Custo médio (R$)", 14, "money"),
+        ("VALOR_ESTOQUE", "Valor em estoque (R$)", 16, "money"), ("ESTOQUE_MINIMO", "Estoque mínimo", 12, "num"),
+        ("ESTOQUE_MAXIMO", "Estoque máximo", 12, "num"), ("STATUS", "Status", 16, "text"),
+        ("TOTAL_ENTRADAS", "Entradas", 12, "num"), ("TOTAL_SAIDAS", "Saídas", 12, "num"),
+    ]),
     ("TPL_MODELOS", "BIBLIOTECA DE TEMPLATES", 200, [
         ("ID_TEMPLATE", "ID Template", 14, "text"), ("CODIGO", "Código", 14, "text"),
         ("NOME", "Nome", 34, "text"), ("CATEGORIA", "Categoria", 22, "text"),
@@ -340,12 +352,36 @@ def build_mapping(schema, lib_specs):
     entities.update(t("journeys", "OPS_JORNADAS", {"id": "ID_JORNADA", "codigo": "CODIGO", "nome": "NOME", "descricao": "DESCRICAO", "objetivo": "OBJETIVO", "etapas_json": "ETAPAS_JSON", "categoria": "CATEGORIA", "ativo": "ATIVO"}))
     entities.update(t("action_plans", "OPS_PLANOS_ACAO", {"id": "ID_PLANO", "codigo": "CODIGO", "nome": "NOME", "descricao": "DESCRICAO", "objetivo": "OBJETIVO", "horizonte": "HORIZONTE", "itens_json": "ITENS_JSON", "categoria": "CATEGORIA", "ativo": "ATIVO"}))
     entities.update(t("manuals", "OPS_MANUAIS", {"id": "ID_MANUAL", "codigo": "CODIGO", "titulo": "TITULO", "descricao": "DESCRICAO", "conteudo": "CONTEUDO", "categoria": "CATEGORIA", "versao": "VERSAO", "ativo": "ATIVO"}))
+    # ---- Paridade 0.3.0: novos módulos e entidades antes sem mapeamento
+    entities.update(t("settings", "CFG_DASHBOARD", {"id": "CHAVE", "valor": "VALOR", "grupo": "GRUPO", "descricao": "DESCRICAO"}))
+    entities.update(t("stock_balances", "EST_SALDOS_DASHBOARD", {"id": "ID_PRODUTO", "codigo": "CODIGO", "descricao": "DESCRICAO", "unidade": "UNIDADE", "saldo_atual": "SALDO_ATUAL", "custo_medio": "CUSTO_MEDIO", "valor_estoque": "VALOR_ESTOQUE", "estoque_minimo": "ESTOQUE_MINIMO", "estoque_maximo": "ESTOQUE_MAXIMO", "status": "STATUS", "total_entradas": "TOTAL_ENTRADAS", "total_saidas": "TOTAL_SAIDAS"}))
+    entities["settlements"] = {"targets": [
+        {"sheet": "FIN_RECEBIMENTOS", "columns": {"id": "ID_RECEBIMENTO", "data": "DATA", "id_titulo": "ID_TITULO", "id_conta": "ID_CONTA", "forma_pagamento": "FORMA_PAGAMENTO", "valor": "VALOR", "conciliado": "CONCILIADO", "observacao": "OBSERVACAO"}, "filter": {"field": "tipo_titulo", "contains": "receb"}},
+        {"sheet": "FIN_PAGAMENTOS", "columns": {"id": "ID_PAGAMENTO", "data": "DATA", "id_titulo": "ID_TITULO", "id_conta": "ID_CONTA", "forma_pagamento": "FORMA_PAGAMENTO", "valor": "VALOR", "conciliado": "CONCILIADO", "observacao": "OBSERVACAO"}, "filter": {"field": "tipo_titulo", "contains": "pag"}},
+    ]}
+    entities.update(t("quotes", "COM_COTACOES", {"id": "ID_COTACAO", "data": "DATA", "id_compra": "ID_COMPRA", "id_fornecedor": "ID_FORNECEDOR", "id_produto": "CODIGO_PRODUTO", "descricao": "DESCRICAO", "quantidade": "QUANTIDADE", "preco_unitario": "PRECO_UNITARIO", "prazo_entrega_dias": "PRAZO_ENTREGA_DIAS", "condicao_pagamento": "CONDICAO_PAGAMENTO", "status": "STATUS", "observacoes": "OBSERVACOES"}))
+    entities.update(t("warehouses", "EST_DEPOSITOS", {"id": "ID_DEPOSITO", "nome": "NOME", "tipo": "TIPO", "endereco": "ENDERECO", "responsavel": "RESPONSAVEL", "situacao": "SITUACAO", "observacoes": "OBSERVACOES"}))
+    entities["stock_movements"] = {"targets": [{"sheet": "EST_MOVIMENTOS", "columns": {"id": "ID_MOVIMENTO", "data": "DATA", "tipo": "TIPO", "id_produto": "CODIGO_PRODUTO", "id_deposito": "ID_DEPOSITO", "id_deposito_destino": "ID_DEPOSITO_DESTINO", "quantidade": "QUANTIDADE", "custo_unitario": "CUSTO_UNITARIO", "id_origem": "DOCUMENTO", "descricao": "DESCRICAO", "responsavel": "RESPONSAVEL", "observacoes": "OBSERVACOES"}}]}
+    entities.update(t("stock_counts", "EST_INVENTARIO", {"id": "ID_INVENTARIO", "data": "DATA", "id_deposito": "ID_DEPOSITO", "id_produto": "CODIGO_PRODUTO", "qtd_sistema": "QTD_SISTEMA", "qtd_contada": "QTD_CONTADA", "custo_unitario": "CUSTO_UNITARIO", "status": "STATUS", "responsavel": "RESPONSAVEL", "observacoes": "OBSERVACOES"}))
+    entities.update(t("bom_items", "PRO_FICHAS", {"id": "ID_FICHA", "id_produto": "CODIGO_PRODUTO", "id_componente": "CODIGO_COMPONENTE", "quantidade_por_unidade": "QUANTIDADE_POR_UNIDADE", "perda_percentual": "PERDA_PERCENTUAL", "unidade": "UNIDADE", "custo_unitario": "CUSTO_UNITARIO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("production_orders", "PRO_ORDENS", {"id": "ID_OP", "data_abertura": "DATA_ABERTURA", "id_produto": "CODIGO_PRODUTO", "quantidade_planejada": "QUANTIDADE_PLANEJADA", "quantidade_produzida": "QUANTIDADE_PRODUZIDA", "perdas": "PERDAS", "status": "STATUS", "data_previsao": "DATA_PREVISTA", "data_conclusao": "DATA_CONCLUSAO", "id_deposito": "ID_DEPOSITO", "custo_mao_obra": "CUSTO_MAO_OBRA", "custo_outros": "CUSTO_OUTROS", "observacoes": "OBSERVACOES"}))
+    entities.update(t("production_consumptions", "PRO_CONSUMOS", {"id": "ID_CONSUMO", "data": "DATA", "id_ordem": "ID_OP", "id_componente": "CODIGO_COMPONENTE", "quantidade": "QUANTIDADE", "custo_unitario": "CUSTO_UNITARIO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("fiscal_documents", "FIS_DOCUMENTOS", {"id": "ID_DOC_FISCAL", "tipo": "TIPO", "numero": "NUMERO", "serie": "SERIE", "chave_acesso": "CHAVE_ACESSO", "data_emissao": "DATA_EMISSAO", "id_fornecedor": "ID_FORNECEDOR", "id_cliente": "ID_CLIENTE", "id_compra": "ID_COMPRA", "cnpj_emitente": "CNPJ_EMITENTE", "valor_total": "VALOR_TOTAL", "base_calculo": "BASE_CALCULO", "icms": "ICMS", "iss": "ISS", "pis": "PIS", "cofins": "COFINS", "irrf": "IRRF", "inss": "INSS", "outros_tributos": "OUTROS_TRIBUTOS", "status": "STATUS", "observacoes": "OBSERVACOES"}))
+    entities.update(t("fiscal_obligations", "FIS_OBRIGACOES", {"id": "ID_OBRIGACAO", "tipo": "TIPO", "descricao": "DESCRICAO", "regime": "REGIME", "competencia": "COMPETENCIA", "vencimento": "VENCIMENTO", "valor_estimado": "VALOR_ESTIMADO", "data_pagamento": "DATA_PAGAMENTO", "valor_pago": "VALOR_PAGO", "guia_arquivo": "GUIA_ARQUIVO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("timesheets", "PES_HORAS", {"id": "ID_HORA", "data": "DATA", "id_colaborador": "ID_COLABORADOR", "id_projeto": "ID_PROJETO", "id_os": "ID_OS", "tipo": "TIPO", "horas": "HORAS", "descricao": "DESCRICAO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("absences", "PES_AUSENCIAS", {"id": "ID_AUSENCIA", "id_colaborador": "ID_COLABORADOR", "tipo": "TIPO", "data_inicio": "DATA_INICIO", "data_fim": "DATA_FIM", "motivo": "MOTIVO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("reimbursements", "PES_REEMBOLSOS", {"id": "ID_REEMBOLSO", "data": "DATA", "id_colaborador": "ID_COLABORADOR", "tipo": "TIPO", "descricao": "DESCRICAO", "valor": "VALOR", "status": "STATUS", "data_pagamento": "DATA_PAGAMENTO", "comprovante": "COMPROVANTE", "observacoes": "OBSERVACOES"}))
+    entities.update(t("cash_movements", "FIN_MOV_CAIXA", {"id": "ID_MOVIMENTO", "data": "DATA", "id_conta": "ID_CONTA", "tipo": "TIPO", "descricao": "DESCRICAO", "id_categoria": "ID_CATEGORIA", "id_centro_custo": "ID_CENTRO_CUSTO", "valor": "VALOR", "documento": "DOCUMENTO", "conciliado": "CONCILIADO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("transfers", "FIN_TRANSFERENCIAS", {"id": "ID_TRANSFERENCIA", "data": "DATA", "id_conta_origem": "ID_CONTA_ORIGEM", "id_conta_destino": "ID_CONTA_DESTINO", "valor": "VALOR", "descricao": "DESCRICAO", "conciliado": "CONCILIADO"}))
+    entities.update(t("budgets", "FIN_ORCAMENTO", {"id": "ID_ORCAMENTO", "ano": "ANO", "mes": "MES", "tipo": "TIPO", "id_categoria": "ID_CATEGORIA", "descricao": "DESCRICAO", "valor_orcado": "VALOR_ORCADO", "observacoes": "OBSERVACOES"}))
+    entities.update(t("service_time_entries", "SRV_APONTAMENTOS", {"id": "ID_APONTAMENTO", "data": "DATA", "id_os": "ID_OS", "tipo": "TIPO", "descricao": "DESCRICAO", "quantidade": "QUANTIDADE", "custo_unitario": "CUSTO_UNITARIO", "responsavel": "RESPONSAVEL", "observacoes": "OBSERVACOES"}))
     # document booleans need Sim/Não conversion
     bool_fields = {
         "documents": ["arquivado"], "templates": ["builtin", "ativo"], "kits": ["builtin"],
         "kit_components": ["obrigatorio"], "forms": ["ativo"], "checklists": ["ativo"],
         "checklist_items": ["obrigatorio"], "procedures": ["ativo"], "briefings": ["ativo"],
         "messages": ["ativo"], "journeys": ["ativo"], "action_plans": ["ativo"], "manuals": ["ativo"],
+        "settlements": ["conciliado"], "cash_movements": ["conciliado"], "transfers": ["conciliado"],
     }
     for ent, fields in bool_fields.items():
         entities[ent]["bool_fields"] = fields

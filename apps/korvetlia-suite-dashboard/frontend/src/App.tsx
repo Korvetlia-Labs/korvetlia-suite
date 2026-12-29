@@ -22,6 +22,7 @@ import { WorkbookImportPage } from './pages/WorkbookImportPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { HelpPage } from './pages/HelpPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { ActivationPanel } from './components/ActivationPanel';
 import { Card, EmptyState, Spinner } from './components/ui';
 import type { LicenseStatus } from './types';
@@ -127,6 +128,7 @@ export default function App() {
             <Route path="auditoria" element={<AuditPage />} />
             <Route path="documentos" element={<DocumentsPage />} />
             <Route path="ajuda" element={<HelpPage />} />
+            <Route path="relatorios" element={<ReportsPage />} />
             <Route path="configuracoes" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

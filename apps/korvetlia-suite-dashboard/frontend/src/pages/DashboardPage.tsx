@@ -224,6 +224,49 @@ export function DashboardPage() {
         </Card>
       </div>
 
+      {(d.producao || d.administrativo) && (
+        <div className="two-col">
+          {d.producao && (
+            <Card title="Dashboard de produção" subtitle="Ordens de produção, rendimento e custo real" actions={<Link className="btn btn-sm" to="/dados/production_orders">Abrir ordens <ArrowUpRight size={13} /></Link>}>
+              <div className="goal mini-stats">
+                <div><span>Ordens</span><strong>{num(d.producao.ordens, 0)}</strong></div>
+                <div><span>Em aberto</span><strong>{num(d.producao.abertas, 0)}</strong></div>
+                <div><span>Atrasadas</span><strong>{num(d.producao.atrasadas, 0)}</strong></div>
+                <div><span>Rendimento</span><strong>{pct(d.producao.rendimento)}</strong></div>
+                <div><span>Produzido</span><strong>{num(d.producao.produzida, 2)}</strong></div>
+                <div><span>Custo total</span><strong>{brl(d.producao.custo_total)}</strong></div>
+                <div><span>Fichas técnicas (BOM)</span><strong>{num(d.producao.boms, 0)}</strong></div>
+                <div><span>Perdas</span><strong>{num(d.producao.perdas, 2)}</strong></div>
+              </div>
+              <div className="quick-links">
+                <Link className="btn btn-sm" to="/dados/bom_items">Fichas técnicas</Link>
+                <Link className="btn btn-sm" to="/dados/production_consumptions">Consumos</Link>
+                <Link className="btn btn-sm" to="/dados/warehouses">Depósitos</Link>
+              </div>
+            </Card>
+          )}
+          {d.administrativo && (
+            <Card title="Dashboard administrativo" subtitle="Pessoas, fiscal gerencial e orçamento" actions={<Link className="btn btn-sm" to="/dados/fiscal_obligations">Abrir obrigações <ArrowUpRight size={13} /></Link>}>
+              <div className="goal mini-stats">
+                <div><span>Funcionários ativos</span><strong>{num(d.administrativo.funcionarios_ativos, 0)}</strong></div>
+                <div><span>Folha mensal</span><strong>{brl(d.administrativo.folha_mensal)}</strong></div>
+                <div><span>Dias de ausência</span><strong>{num(d.administrativo.dias_ausencia, 0)}</strong></div>
+                <div><span>Reembolsos pendentes</span><strong>{brl(d.administrativo.reembolsos_pendentes)}</strong></div>
+                <div><span>Obrigações fiscais</span><strong>{num(d.administrativo.obrigacoes_fiscais, 0)}</strong></div>
+                <div><span>Obrigações atrasadas</span><strong>{num(d.administrativo.obrigacoes_atrasadas, 0)}</strong></div>
+                <div><span>Tributos em documentos</span><strong>{brl(d.administrativo.tributos_documentos)}</strong></div>
+                <div><span>Orçamento realizado</span><strong>{pct(d.administrativo.orcamento_atingimento)}</strong></div>
+              </div>
+              <div className="quick-links">
+                <Link className="btn btn-sm" to="/dados/employees">Equipe</Link>
+                <Link className="btn btn-sm" to="/dados/fiscal_documents">Documentos fiscais</Link>
+                <Link className="btn btn-sm" to="/dados/budgets">Orçamento</Link>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
       <div className="two-col">
         <Card title="Últimos pedidos" subtitle="Com totais derivados dos itens" actions={<Link className="btn btn-sm" to="/dados/orders">Abrir pedidos <ArrowUpRight size={13} /></Link>}>
           {d.ultimos_pedidos.length === 0 ? (

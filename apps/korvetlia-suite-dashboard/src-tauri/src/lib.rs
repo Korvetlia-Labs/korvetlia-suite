@@ -16,6 +16,7 @@ pub mod interchange;
 pub mod library;
 pub mod license;
 pub mod meta;
+pub mod reports;
 pub mod serial;
 pub mod server;
 pub mod static_assets;

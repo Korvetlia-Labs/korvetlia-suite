@@ -34,7 +34,7 @@ pub const MAPPING_JSON: &str = include_str!(concat!(
     "/../../../shared/dashboard/workbook_mapping.json"
 ));
 pub const EXPORT_PRODUCT_ID: &str = PRODUCT_ID;
-pub const TEMPLATE_SHEETS: usize = 137;
+pub const TEMPLATE_SHEETS: usize = 139;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DataMode {
@@ -183,6 +183,12 @@ fn load_entity_records(
     let def = meta
         .def(entity)
         .ok_or_else(|| AppError::not_found(format!("Entidade '{entity}' não encontrada.")))?;
+    if entity == "stock_balances" {
+        return Ok(crate::domain::all_stock_balances(conn)?
+            .into_iter()
+            .filter_map(|v| v.as_object().cloned())
+            .collect());
+    }
     if def.is_virtual || def.readonly {
         return Ok(Vec::new());
     }
@@ -190,6 +196,7 @@ fn load_entity_records(
         .table()
         .ok_or_else(|| AppError::internal(format!("Entidade '{entity}' sem tabela")))?;
     let raw = entities::query_maps(conn, &format!("SELECT * FROM \"{table}\" ORDER BY id"), &[])?;
+    let ref_date = crate::entities::ref_date_from_param(None)?;
     let mut out = Vec::new();
     for mut rec in raw {
         let mut api = Map::new();
@@ -209,6 +216,7 @@ fn load_entity_records(
             }
             api.insert(f.key.clone(), v);
         }
+        crate::domain::enrich_record(conn, entity, def, &mut api, ref_date)?;
         out.push(api);
     }
     Ok(out)

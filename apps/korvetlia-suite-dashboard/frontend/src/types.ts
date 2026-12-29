@@ -183,6 +183,16 @@ export interface DashboardData {
   };
   contas: { id: string; nome: string; tipo: string; saldo_inicial: number; saldo_atual: number }[];
   ultimos_pedidos: { id: string; data: string; cliente?: string | null; status: string; receita_liquida: number; lucro_bruto: number; margem_bruta: number }[];
+  producao?: {
+    ordens: number; abertas: number; atrasadas: number; planejada: number; produzida: number; perdas: number;
+    rendimento: number; custo_total: number; boms: number; status: { status: string; qtd: number }[];
+  };
+  administrativo?: {
+    funcionarios_ativos: number; folha_mensal: number; dias_ausencia: number; reembolsos_pendentes: number;
+    obrigacoes_fiscais: number; obrigacoes_atrasadas: number; obrigacoes_pagas: number; obrigacoes_valor_estimado: number;
+    documentos_fiscais: number; documentos_fiscais_valor: number; tributos_documentos: number;
+    orcamento_previsto: number; orcamento_realizado: number; orcamento_atingimento: number;
+  };
 }
 
 export interface LicenseStatus {
