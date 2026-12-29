@@ -44,7 +44,7 @@ são incluídas no produto, no Agent ou nos adaptadores.
 5. O Dashboard valida offline: formato `KVS1.<payload_base64url>.<assinatura_base64url>`, payload canônico (`uol-canon-v1`), assinatura **Ed25519**, `key_id` conhecido/não revogado (keyring público), `product_id`, dispositivo, modalidade `PERPETUAL`, `status=ACTIVE`, `expires_at` nulo e componentes. A ativação é gravada em `<data-dir>/license/activation.json` (`0600` no Unix).
 6. A tela **Minha Licença** exibe Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação e versões. Não há renovação.
 
-A **planilha completa ODS/XLSX** é incluída gratuitamente na licença, é exportada pelo Dashboard (137 abas) e funciona offline e de forma independente, **sem segunda ativação nem serial próprio**. O painel `LICENCA` é informativo.
+A **planilha completa ODS/XLSX** é incluída gratuitamente na licença, é exportada pelo Dashboard (139 abas) e funciona offline e de forma independente, **sem segunda ativação nem serial próprio**. O painel `LICENCA` é informativo.
 
 **Legado/interno:** o `uol-agent` (com `.uolreq`/`.uollic`/`.uolstate`) e o keyring `--keyring` seguem documentados no protocolo UOL e no repositório privado do License Manager; instalações legadas com agente `ACTIVE` ainda são aceitas pelo Dashboard como compatibilidade.
 

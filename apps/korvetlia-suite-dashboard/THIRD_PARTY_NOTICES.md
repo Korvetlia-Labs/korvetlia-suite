@@ -180,6 +180,6 @@ Os logotipos em `frontend/src/assets/` foram copiados de `01_PRODUCAO/KORVETLIA_
 ## 4. Observações
 
 - Nenhuma biblioteca de terceiros foi modificada.
-- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação do serial KVS1 usa apenas chaves públicas Ed25519 (`uol-keyring-dev.json`, chave de desenvolvimento) e o fallback legado opcional executa o binário cliente `uol-agent` quando presente.
+- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação do serial KVS1 usa apenas chaves públicas Ed25519 (`uol-keyring.json`, chave pública de produção `key_3b2af21d4909fc85`) e o fallback legado opcional executa o binário cliente `uol-agent` quando presente.
 - O texto completo das licenças de cada crate/pacote pode ser obtido nos respectivos tarballs registrados nos lockfiles (`cargo vendor` sob demanda / `pnpm licenses list`).
 

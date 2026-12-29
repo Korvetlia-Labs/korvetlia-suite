@@ -57,7 +57,7 @@ Um scaffold Tauri não compilado poderia sugerir um shell desktop que não exist
 | `license.rs` | Ativação por serial local (`activation.json` 0600), status/minha licença, fallback legado via `uol-agent` (env `KORVETLIA_UOL_AGENT`/PATH). |
 | `fingerprint.rs` | Computer ID estável `uol-hw-v1` (SHA-256, sem IP/MAC). |
 | `serial.rs` | Verificação de serial textual KVS1 (payload canônico + Ed25519 + produto/dispositivo/modalidade) e keyring público. |
-| `workbook.rs` | Exportação da planilha completa XLSX/ODS (137 abas) e importação controlada (preview/apply com backup e transação). |
+| `workbook.rs` | Exportação da planilha completa XLSX/ODS (139 abas) e importação controlada (preview/apply com backup e transação). |
 | `updater.rs` | Modelo do manifesto assinado, canonicalização, SHA-256, Ed25519, modos e status. |
 | `demo.rs` | Dados fictícios via CLI `demo-data` (nunca automático). |
 | `error.rs` | `AppError` com status HTTP, mensagem pt-BR e detalhes por campo. |

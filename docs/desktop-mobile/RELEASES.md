@@ -20,7 +20,7 @@ O repositório **não** publica releases automaticamente. `.github/workflows/das
 ## 2. Versionamento
 
 - Versão do app: `Cargo.toml` / `frontend/package.json` = `0.3.0`, refletida em `/api/health`, `/api/meta` e `/api/updates/status`. Número escolhido para não reutilizar as tags históricas `v0.1.0`, `v0.2.0` e `v1.0.0`; **nenhuma tag/release nova foi criada**.
-- Planilha comercial: `v1.0.0` congelada em `05_VERSOES_COMERCIAIS/v1.0.0/` (intocada). O template de exportação do Dashboard é derivado separadamente em `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (137 abas).
+- Planilha comercial: `v1.0.0` congelada em `05_VERSOES_COMERCIAIS/v1.0.0/` (intocada). O template de exportação do Dashboard é derivado separadamente em `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (139 abas).
 - `product_id` UOL/atualizador: sempre `korvetlia-suite`.
 - Changelog: `docs/desktop-mobile/CHANGELOG.md` e `CHANGELOG.md` da raiz.
 - **Próxima versão comercial** (diretório em `05_VERSOES_COMERCIAIS/`, manifesto/hashes/notas/tag/GitHub Release) só deve ser criada quando houver artefatos reais compilados, empacotados, assinados e homologados. Nada disso foi fabricado nesta execução.
@@ -28,7 +28,7 @@ O repositório **não** publica releases automaticamente. `.github/workflows/das
 ## 3. Checklist de release (quando o ambiente permitir)
 
 1. Gerar par de chaves UOL de **produção** no License Manager privado, distribuir apenas a chave pública e validar o keyring de produção no Dashboard; manter a chave dev rotulada apenas para testes.
-2. `python3 apps/korvetlia-suite-dashboard/scripts/build_export_template.py` (se schema/biblioteca/template mudarem) — conferir 137 abas, 25 gráficos e mapeamento.
+2. `python3 apps/korvetlia-suite-dashboard/scripts/build_export_template.py` (se schema/biblioteca/template mudarem) — conferir 139 abas, 25 gráficos e mapeamento.
 3. `cd frontend && pnpm install --frozen-lockfile && pnpm build`; `cd ../src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --release`.
 4. `bash scripts/smoke.sh docs/desktop-mobile/screenshots` (API + UI; anexar `ui-smoke-report.json`).
 5. Compilar/empacotar por SO/arquitetura em runners nativos: Windows x64/ARM64 (NSIS/MSI + Authenticode), Linux x86_64/ARM64 (AppImage/DEB/RPM), macOS Intel/Apple Silicon (`.app`/`.dmg` + codesign/notarização), Android ARM64/ARMv7/x86_64 (APK/AAB assinado), iOS/iPadOS ARM64 (archive/TestFlight) — cada um com evidência de instalação, execução, banco local, backup/restauração, exportação/importação, licenciamento e atualização.

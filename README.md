@@ -80,7 +80,7 @@ cd ../src-tauri && cargo build --locked --release
 ./target/release/korvetlia-suite-dashboard --no-open --port 7878   # abra http://127.0.0.1:7878
 ```
 
-Limites desta build: runtime local (sem shell Tauri compilado/instaladores nativos/mobile), paridade parcial com a planilha, chave UOL de produção pendente (keyring dev), atualizador sem rede, nenhuma release oficial publicada. A ativação é feita por serial textual no Dashboard e a planilha completa ODS/XLSX (137 abas) é exportada/importada com controle, sem segunda ativação. Detalhes e evidências em `docs/desktop-mobile/`.
+Limites desta build: runtime local e shell Tauri 2 com builds de validação não assinados em 5 alvos (Linux x86_64/ARM64, Windows x86_64/ARM64, macOS Apple Silicon); builds mobile Android/iOS, assinaturas comerciais, atualizador com rede e releases oficiais ainda pendentes; paridade funcional parcial com a planilha. A ativação é feita por serial textual no Dashboard e a planilha completa ODS/XLSX (137 abas) é exportada/importada com controle, sem segunda ativação. Detalhes e evidências em `docs/desktop-mobile/`.
 
 ---
 

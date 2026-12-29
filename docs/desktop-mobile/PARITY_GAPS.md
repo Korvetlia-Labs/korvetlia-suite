@@ -1,6 +1,6 @@
 # Lacunas de paridade — o que ainda falta (Dashboard 0.3.0)
 
-Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e à planilha completa exportada (137 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo. Nada aqui deve ser interpretado como implementado.
+Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e à planilha completa exportada (139 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo. Nada aqui deve ser interpretado como implementado.
 
 ## 0. Atualização da continuação 0.3.0 (paridade ampliada)
 
@@ -16,7 +16,7 @@ Esta é a lista explícita e honesta do que **não** está pronto em relação (
 ## 1. O que foi fechado na versão 0.3.0
 
 - **Ativação por serial textual** no Dashboard: gate de primeira execução, Computer ID copiável (`uol-hw-v1`), verificação Ed25519 offline, registro local `0600`, tela Minha Licença com modalidade vitalícia/sem expiração/pagamento único/atualizações vitalícias/componentes, recuperação de dispositivo via suporte.
-- **Exportação da planilha completa** (`EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE`) em XLSX e ODS nativos, com dados ou vazia, 137 abas, fórmulas/gráficos/estilos preservados, sem segunda ativação.
+- **Exportação da planilha completa** (`EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE`) em XLSX e ODS nativos, com dados ou vazia, 139 abas, fórmulas/gráficos/estilos preservados, sem segunda ativação.
 - **Importação controlada** de XLSX/ODS com pré-visualização, validação, duplicidades/conflitos, confirmação, backup automático e aplicação transacional.
 - **Páginas centrais**: Exportar planilha, Importar planilha, Minha Licença (substitui painel informativo), Documentos, Ajuda, Configurações, Backup, Atualizações, Auditoria.
 - **License Manager administrativo**: serial KVS1 + CLI/API, auditoria própria de emissão de serial, permissão `0600` do backup externo, limpeza de temporários WAL/SHM na restauração.

@@ -1,4 +1,4 @@
-# Matriz de paridade — Korvetlia Suite Dashboard 0.3.0 × Planilha v1.0.0 / planilha completa (137 abas)
+# Matriz de paridade — Korvetlia Suite Dashboard 0.3.0 × Planilha v1.0.0 / planilha completa (139 abas)
 
 **Legenda de status**
 - **Implementado** — funcionalidade existe, persiste em SQLite e tem teste automatizado ou evidência de execução (coluna *Evidência*).
@@ -160,7 +160,7 @@ Todas as 45 são avaliadas pelo motor Rust (`calc.rs`) com as fórmulas originai
 | Aba | Equivalente no app | Status | Evidência |
 |---|---|---|---|
 | 00_INICIO / 00_AJUDA | Dashboard com orientação inicial; docs | Parcial | onboarding exibido quando o banco está vazio |
-| IMP_EXPORT | Exportação/importação CSV/JSON por entidade + **exportação da planilha completa XLSX/ODS (137 abas) e importação controlada** | Implementado (com lacunas) | testes `interchange.rs` e `workbook.rs`; 38/41 entidades mapeadas; **sem PDF nem 14 modelos CSV** |
+| IMP_EXPORT | Exportação/importação CSV/JSON por entidade + **exportação da planilha completa XLSX/ODS (139 abas) e importação controlada** | Implementado (com lacunas) | testes `interchange.rs` e `workbook.rs`; 38/41 entidades mapeadas; **sem PDF nem 14 modelos CSV** |
 | LICENCA | `/licenca` (Minha Licença/Ativação) + `/api/license/{status,device,keyring,activate-serial}` | Implementado | serial textual KVS1 + Ed25519 + gate de primeira execução; fallback legado `uol-agent`; testes `serial_activation.rs`, `license.rs`; fluxo CDP |
 | MOB_PAINEL / MOB_FINANCEIRO / MOB_COMERCIAL | UI responsiva (drawer, bottom-nav, tabelas com rolagem, gráficos empilhados) | Parcial | screenshots mobile 390×844; sem app nativo |
 | REL_* (4 relatórios) | — | Pendente | — |
