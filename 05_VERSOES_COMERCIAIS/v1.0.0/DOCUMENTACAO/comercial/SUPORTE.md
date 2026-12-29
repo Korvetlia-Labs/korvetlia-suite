@@ -1,0 +1,60 @@
+# SUPORTE — KORVETLIA SUITE
+
+**KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
+
+## 1. Canal oficial
+
+- **E-mail:** jonathandebritolabs@gmail.com
+- **Assuntos:** suporte técnico, licenciamento/ativação, comercial, segurança.
+- Não há portal de tickets, telefone ou atendimento em nuvem obrigatório. O contato é feito por e-mail e respondido em prazo compatível com a demanda.
+
+## 2. Escopo do suporte (versão 1.0.0)
+
+Incluído (conforme contrato/política vigente):
+- Orientação sobre instalação, abertura e operação dos módulos documentados.
+- Esclarecimento de fórmulas, indicadores, importação/exportação e backup.
+- Apoio à ativação offline UOL e substituição de dispositivo mediante análise.
+- Análise de defeitos reproduzíveis no produto oficial, com correção em nova versão quando aplicável.
+
+Não incluído (salvo contratação específica):
+- Suporte a aplicativos/ambientes não homologados (Excel Desktop, OnlyOffice, WPS, mobile — ver compatibilidade).
+- Contabilidade, apuração fiscal, folha de pagamento, consultoria jurídica ou trabalhista.
+- Recuperação de dados perdidos sem backup, edição de arquivos corrompidos por terceiros, customizações.
+- Suporte a redes/servidores, instalação de sistema operacional/Office ou problemas de hardware.
+
+## 3. Como abrir um chamado
+
+Envie e-mail com:
+1. **Produto e versão:** KORVETLIA SUITE 1.0.0 (e se é License Manager/Website, informe).
+2. **Ambiente:** aplicativo e versão (Excel 365, LibreOffice 26.2 etc.), sistema operacional, formato (`.xlsx`/`.ods`).
+3. **Descrição objetiva:** aba/célula/comando, passos para reproduzir, resultado esperado e obtido, mensagem de erro.
+4. **Evidência:** captura de tela ou cópia com **dados fictícios** (remova dados pessoais, financeiros e segredos). Nunca envie senhas, chaves privadas, `.uolbackup`, bancos administrativos ou dados de terceiros sem necessidade.
+
+## 4. Prazos e prioridades (referência)
+
+| Prioridade | Exemplos | Resposta inicial (dias úteis, referência) |
+|---|---|---|
+| Crítica | Produto não abre / perda de dados em massa / falha de ativação bloqueante | até 2 |
+| Alta | Módulo central com erro reproduzível; cálculo incorreto confirmado | até 3 |
+| Média | Dúvida operacional, importação/exportação, relatório | até 5 |
+| Baixa | Melhoria, sugestão, documentação | até 10 |
+
+Prazos efetivos podem variar conforme contrato; não há SLA garantido sem previsão contratual específica.
+
+## 5. Ativação e licenciamento
+
+- Antes de abrir chamado, execute `uol-agent status --product korvetlia-suite --json` e anexe o resultado (sem dados sensíveis).
+- Para troca de dispositivo, informe o ID da licença e o motivo; a substituição depende de aprovação e pode envolver reemissão.
+- Casos de suspensão/revogação seguem o contrato e a política comercial.
+
+## 6. Segurança
+
+Relate vulnerabilidades ou suspeita de uso indevido com o assunto **SEGURANÇA** para o e-mail oficial. Não publique detalhes exploráveis publicamente antes de tratamento. Não envie chaves privadas ou credenciais em nenhuma hipótese.
+
+## 7. Atualizações e versões
+
+Correções e melhorias são entregues em novas versões comerciais congeladas (ex.: `v1.0.1`), sem alteração retroativa das versões anteriores. Consulte `HISTORICO-DE-VERSOES.md` e `CHANGELOG.md`.
+
+## 8. Encerramento
+
+Um chamado pode ser encerrado após solução, orientação documentada ou ausência de resposta por 15 dias corridos. Reabertura: responda mantendo o assunto e o histórico.

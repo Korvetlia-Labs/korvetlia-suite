@@ -1,0 +1,1 @@
+UOL Agent — binário Linux x86_64 (cliente). Não contém chave privada. Uso: ./uol-agent-linux-x86_64 --help. Para ativar, informe o keyring público (--keyring) fornecido pelo suporte; o pacote não embute chave pública de produção. Em Windows/macOS, obtenha o binário correspondente junto ao suporte. Licença proprietária; avisos de terceiros neste diretório.

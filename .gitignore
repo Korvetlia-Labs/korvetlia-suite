@@ -1,20 +1,32 @@
-.venv/
+# Python / build temporário
 __pycache__/
 *.py[cod]
 .pytest_cache/
-dist/
-build/
-*.egg-info/
-# Chaves privadas e licenças emitidas NUNCA devem entrar no repositório
-*.pem
-*.key
-licensing/keys/
-licensing/issued/
-*.lic
-# Bancos locais do usuário
-*.db
-*.sqlite3
-data/
-# Artefatos temporários
-/tmp*/
+*.log
 *.tmp
+~$*
+.~lock*
+
+# Backups locais do usuário (não versionar dados de backup)
+06_BACKUPS/*
+!06_BACKUPS/README.md
+
+# Segredos / artefatos administrativos que nunca pertencem a este repositório
+.env
+*.env
+*.uolbackup
+*.db
+*.sqlite
+*.sqlite3
+*.key
+*.pem
+*.p12
+*.pfx
+keys/*.private*
+*private*key*
+id_rsa*
+id_ed25519*
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,939 @@
+{
+  "generated_at": "2026-12-29T17:07:19+00:00",
+  "calculators": [
+    {
+      "sheet": "C01_MARKUP",
+      "code": "C01",
+      "title": "Markup",
+      "inputs": {
+        "custo": "B6",
+        "markup": "B7"
+      },
+      "outputs": {
+        "preco": "B11",
+        "lucro": "B12",
+        "margem": "B13"
+      },
+      "memory": {
+        "m_custo": "B17",
+        "m_acrescimo": "B18"
+      }
+    },
+    {
+      "sheet": "C02_MARGEM_CONTRIB",
+      "code": "C02",
+      "title": "Margem de contribuição",
+      "inputs": {
+        "preco": "B6",
+        "custo_var": "B7",
+        "desp_var": "B8",
+        "qtd": "B9",
+        "custos_fixos": "B10"
+      },
+      "outputs": {
+        "mc_unit": "B14",
+        "mc_total": "B15",
+        "mc_pct": "B16",
+        "pe_un": "B17",
+        "pe_valor": "B18"
+      },
+      "memory": {
+        "m_cv_total": "B22",
+        "m_resultado": "B23"
+      }
+    },
+    {
+      "sheet": "C03_MARGEM_BRUTA",
+      "code": "C03",
+      "title": "Margem bruta",
+      "inputs": {
+        "receita": "B6",
+        "cmv": "B7"
+      },
+      "outputs": {
+        "lucro": "B11",
+        "margem": "B12",
+        "markup": "B13"
+      },
+      "memory": {
+        "m_receita_custo": "B17"
+      }
+    },
+    {
+      "sheet": "C04_MARGEM_LIQUIDA",
+      "code": "C04",
+      "title": "Margem líquida estimada",
+      "inputs": {
+        "receita": "B6",
+        "custos": "B7",
+        "despesas": "B8",
+        "tributos": "B9"
+      },
+      "outputs": {
+        "lucro_bruto": "B13",
+        "lucro_liquido": "B14",
+        "margem_bruta": "B15",
+        "margem_liquida": "B16",
+        "despesas_pct": "B17"
+      },
+      "memory": {
+        "m_total_saidas": "B21"
+      }
+    },
+    {
+      "sheet": "C05_FORMACAO_PRECO",
+      "code": "C05",
+      "title": "Formação de preço por dentro",
+      "inputs": {
+        "custo": "B6",
+        "despesas_pct": "B7",
+        "tributos_pct": "B8",
+        "comissao_pct": "B9",
+        "margem_pct": "B10"
+      },
+      "outputs": {
+        "deducoes": "B14",
+        "preco": "B15",
+        "valor_deducoes": "B16",
+        "lucro": "B17",
+        "markup": "B18"
+      },
+      "memory": {
+        "m_soma_pct": "B22",
+        "m_fator": "B23"
+      }
+    },
+    {
+      "sheet": "C06_PRECO_MINIMO",
+      "code": "C06",
+      "title": "Preço mínimo",
+      "inputs": {
+        "custo": "B6",
+        "desp_var": "B7",
+        "tributos_pct": "B8",
+        "comissao_pct": "B9",
+        "margem_min": "B10",
+        "preco_tabela": "B11"
+      },
+      "outputs": {
+        "soma_pct": "B15",
+        "preco_min": "B16",
+        "margem_valor": "B17",
+        "desconto_max": "B18"
+      },
+      "memory": {
+        "m_base": "B22",
+        "m_disponivel": "B23"
+      }
+    },
+    {
+      "sheet": "C07_PRECO_SUGERIDO",
+      "code": "C07",
+      "title": "Preço de venda sugerido (com frete)",
+      "inputs": {
+        "custo": "B6",
+        "frete": "B7",
+        "despesas_pct": "B8",
+        "tributos_pct": "B9",
+        "comissao_pct": "B10",
+        "lucro_pct": "B11"
+      },
+      "outputs": {
+        "total_pct": "B15",
+        "preco": "B16",
+        "lucro_valor": "B17",
+        "markup": "B18"
+      },
+      "memory": {
+        "m_custo_total": "B22",
+        "m_disponivel": "B23"
+      }
+    },
+    {
+      "sheet": "C08_DESCONTOS",
+      "code": "C08",
+      "title": "Descontos e impacto no lucro",
+      "inputs": {
+        "valor": "B6",
+        "desconto_pct": "B7",
+        "custo": "B8"
+      },
+      "outputs": {
+        "desconto_valor": "B12",
+        "valor_final": "B13",
+        "lucro_antes": "B14",
+        "lucro_depois": "B15",
+        "queda_lucro": "B16",
+        "margem_depois": "B17"
+      },
+      "memory": {
+        "m_perda_receita": "B21"
+      }
+    },
+    {
+      "sheet": "C09_ACRESCIMOS",
+      "code": "C09",
+      "title": "Acréscimos e juros",
+      "inputs": {
+        "valor": "B6",
+        "acrescimo_pct": "B7",
+        "acrescimo_fixo": "B8"
+      },
+      "outputs": {
+        "acrescimo_perc_valor": "B12",
+        "acrescimo_total": "B13",
+        "valor_final": "B14",
+        "pct_efetivo": "B15"
+      },
+      "memory": {
+        "m_base": "B19"
+      }
+    },
+    {
+      "sheet": "C10_COMISSOES",
+      "code": "C10",
+      "title": "Comissões",
+      "inputs": {
+        "valor": "B6",
+        "comissao_pct": "B7",
+        "vendas": "B8"
+      },
+      "outputs": {
+        "comissao_un": "B12",
+        "comissao_total": "B13",
+        "liquido": "B14"
+      },
+      "memory": {
+        "m_base_total": "B18",
+        "m_pct_liquido": "B19"
+      }
+    },
+    {
+      "sheet": "C11_TAXAS_PAGTO",
+      "code": "C11",
+      "title": "Taxas de meios de pagamento",
+      "inputs": {
+        "valor": "B6",
+        "taxa_pct": "B7",
+        "taxa_fixa": "B8",
+        "prazo_dias": "B9",
+        "antecip_pct_mes": "B10"
+      },
+      "outputs": {
+        "taxa_total": "B14",
+        "liquido": "B15",
+        "taxa_efetiva": "B16",
+        "custo_antecip": "B17",
+        "liquido_antecip": "B18",
+        "taxa_total_antecip": "B19"
+      },
+      "memory": {
+        "m_recebido": "B23",
+        "m_prazo_meses": "B24"
+      }
+    },
+    {
+      "sheet": "C12_COMPARA_PRECOS",
+      "code": "C12",
+      "title": "Comparação de preços de fornecedores",
+      "inputs": {
+        "preco_a": "B6",
+        "frete_a": "B7",
+        "prazo_a": "B8",
+        "preco_b": "B9",
+        "frete_b": "B10",
+        "prazo_b": "B11",
+        "taxa_vp": "B12"
+      },
+      "outputs": {
+        "total_a": "B16",
+        "total_b": "B17",
+        "vp_a": "B18",
+        "vp_b": "B19",
+        "melhor": "B20",
+        "economia_vp": "B21"
+      },
+      "memory": {
+        "m_dif_nominal": "B25",
+        "m_dif_prazo": "B26"
+      }
+    },
+    {
+      "sheet": "C13_RENT_PRODUTO",
+      "code": "C13",
+      "title": "Rentabilidade por produto",
+      "inputs": {
+        "preco": "B6",
+        "custo": "B7",
+        "qtd": "B8",
+        "despesas": "B9"
+      },
+      "outputs": {
+        "receita": "B13",
+        "custo_total": "B14",
+        "lucro": "B15",
+        "margem": "B16",
+        "lucro_unit": "B17",
+        "roi": "B18"
+      },
+      "memory": {
+        "m_custo_unit_desp": "B22"
+      }
+    },
+    {
+      "sheet": "C14_RENT_SERVICO",
+      "code": "C14",
+      "title": "Rentabilidade por serviço",
+      "inputs": {
+        "preco": "B6",
+        "horas": "B7",
+        "custo_hora": "B8",
+        "materiais": "B9",
+        "deslocamento": "B10"
+      },
+      "outputs": {
+        "custo_total": "B14",
+        "lucro": "B15",
+        "margem": "B16",
+        "lucro_hora": "B17",
+        "preco_hora": "B18",
+        "custo_hora_total": "B19"
+      },
+      "memory": {
+        "m_custo_horas": "B23"
+      }
+    },
+    {
+      "sheet": "F01_JUROS_SIMPLES",
+      "code": "F01",
+      "title": "Juros simples",
+      "inputs": {
+        "capital": "B6",
+        "taxa": "B7",
+        "prazo": "B8"
+      },
+      "outputs": {
+        "juros": "B12",
+        "montante": "B13",
+        "fator": "B14",
+        "juros_mes": "B15"
+      },
+      "memory": {
+        "m_taxa_periodo": "B19"
+      }
+    },
+    {
+      "sheet": "F02_JUROS_COMPOSTOS",
+      "code": "F02",
+      "title": "Juros compostos",
+      "inputs": {
+        "capital": "B6",
+        "taxa": "B7",
+        "prazo": "B8",
+        "aporte": "B9"
+      },
+      "outputs": {
+        "saldo_aporte": "B13",
+        "montante": "B14",
+        "juros": "B15",
+        "total_investido": "B16"
+      },
+      "memory": {
+        "m_fator": "B20",
+        "m_juros_capital": "B21"
+      }
+    },
+    {
+      "sheet": "F03_DESCONTO_SIMPLES",
+      "code": "F03",
+      "title": "Desconto simples",
+      "inputs": {
+        "valor": "B6",
+        "taxa": "B7",
+        "prazo": "B8"
+      },
+      "outputs": {
+        "desconto": "B12",
+        "presente": "B13",
+        "taxa_efetiva": "B14",
+        "taxa_mensal_efetiva": "B15"
+      },
+      "memory": {
+        "m_fator_desconto": "B19"
+      }
+    },
+    {
+      "sheet": "F04_PARCELAMENTOS",
+      "code": "F04",
+      "title": "Parcelamentos",
+      "inputs": {
+        "valor": "B6",
+        "entrada": "B7",
+        "parcelas": "B8",
+        "taxa": "B9"
+      },
+      "outputs": {
+        "financiado": "B13",
+        "parcela": "B14",
+        "total_pago": "B15",
+        "juros_total": "B16",
+        "custo_total_pct": "B17"
+      },
+      "memory": {
+        "m_saldo": "B21",
+        "m_juros_primeira": "B22"
+      }
+    },
+    {
+      "sheet": "F05_FINANCIAMENTOS",
+      "code": "F05",
+      "title": "Financiamentos",
+      "inputs": {
+        "valor": "B6",
+        "taxa": "B7",
+        "prazo": "B8"
+      },
+      "outputs": {
+        "parcela": "B12",
+        "total_pago": "B13",
+        "juros_total": "B14",
+        "juros_1a": "B15",
+        "amort_1a": "B16"
+      },
+      "memory": {
+        "m_custo_total": "B20"
+      }
+    },
+    {
+      "sheet": "F06_VALOR_PRESENTE",
+      "code": "F06",
+      "title": "Valor presente",
+      "inputs": {
+        "vf": "B6",
+        "taxa": "B7",
+        "prazo": "B8"
+      },
+      "outputs": {
+        "vp": "B12",
+        "desconto": "B13",
+        "desconto_pct": "B14"
+      },
+      "memory": {
+        "m_fator": "B18"
+      }
+    },
+    {
+      "sheet": "F07_VALOR_FUTURO",
+      "code": "F07",
+      "title": "Valor futuro",
+      "inputs": {
+        "vp": "B6",
+        "taxa": "B7",
+        "prazo": "B8"
+      },
+      "outputs": {
+        "vf": "B12",
+        "juros": "B13",
+        "rentab_pct": "B14",
+        "rentab_mes": "B15"
+      },
+      "memory": {
+        "m_fator": "B19"
+      }
+    },
+    {
+      "sheet": "F08_RENTABILIDADE",
+      "code": "F08",
+      "title": "Rentabilidade",
+      "inputs": {
+        "investimento": "B6",
+        "receitas": "B7",
+        "custos": "B8",
+        "prazo": "B9"
+      },
+      "outputs": {
+        "lucro": "B13",
+        "rent_total": "B14",
+        "rent_mensal": "B15",
+        "margem": "B16"
+      },
+      "memory": {
+        "m_retorno_invest": "B20"
+      }
+    },
+    {
+      "sheet": "F09_ROI",
+      "code": "F09",
+      "title": "ROI — Retorno sobre investimento",
+      "inputs": {
+        "investimento": "B6",
+        "retorno": "B7"
+      },
+      "outputs": {
+        "lucro": "B11",
+        "roi": "B12",
+        "multiplo": "B13"
+      },
+      "memory": {
+        "m_ganho_pct": "B17"
+      }
+    },
+    {
+      "sheet": "F10_PAYBACK",
+      "code": "F10",
+      "title": "Payback",
+      "inputs": {
+        "investimento": "B6",
+        "fluxo": "B7"
+      },
+      "outputs": {
+        "payback_meses": "B11",
+        "payback_anos": "B12",
+        "retorno_12m": "B13"
+      },
+      "memory": {
+        "m_fluxo_anual": "B17"
+      }
+    },
+    {
+      "sheet": "F11_FLUXO_PROJETADO",
+      "code": "F11",
+      "title": "Fluxo de caixa projetado",
+      "inputs": {
+        "saldo_inicial": "B6",
+        "entradas": "B7",
+        "saidas": "B8",
+        "meses": "B9",
+        "taxa": "B10"
+      },
+      "outputs": {
+        "resultado_mes": "B14",
+        "saldo_final": "B15",
+        "total_entradas": "B16",
+        "total_saidas": "B17",
+        "juros_estimados": "B18"
+      },
+      "memory": {
+        "m_resultado_total": "B22",
+        "m_fator": "B23"
+      }
+    },
+    {
+      "sheet": "F12_CAPITAL_GIRO",
+      "code": "F12",
+      "title": "Capital de giro",
+      "inputs": {
+        "ativo_circ": "B6",
+        "passivo_circ": "B7"
+      },
+      "outputs": {
+        "cgl": "B11",
+        "liquidez": "B12",
+        "folga_pct": "B13"
+      },
+      "memory": {
+        "m_abs": "B17"
+      }
+    },
+    {
+      "sheet": "F13_NECESSIDADE_CAPITAL",
+      "code": "F13",
+      "title": "Necessidade de capital de giro",
+      "inputs": {
+        "receber": "B6",
+        "estoque": "B7",
+        "caixa_min": "B8",
+        "fornecedores": "B9",
+        "obrigacoes": "B10",
+        "outras": "B11",
+        "disponivel": "B12"
+      },
+      "outputs": {
+        "aplicacoes": "B16",
+        "fontes": "B17",
+        "necessidade": "B18",
+        "folga": "B19",
+        "cobertura": "B20"
+      },
+      "memory": {
+        "m_ncg_pct": "B24"
+      }
+    },
+    {
+      "sheet": "F14_PONTO_EQUILIBRIO",
+      "code": "F14",
+      "title": "Ponto de equilíbrio",
+      "inputs": {
+        "custos_fixos": "B6",
+        "preco": "B7",
+        "custo_var": "B8",
+        "vendas_atuais": "B9"
+      },
+      "outputs": {
+        "mc_unit": "B13",
+        "pe_un": "B14",
+        "pe_valor": "B15",
+        "margem_seguranca": "B16",
+        "resultado_atual": "B17"
+      },
+      "memory": {
+        "m_receita_atuais": "B21",
+        "m_mc_total": "B22"
+      }
+    },
+    {
+      "sheet": "F15_ORCAMENTO",
+      "code": "F15",
+      "title": "Acompanhamento orçamentário",
+      "inputs": {
+        "orcamento": "B6",
+        "realizado": "B7",
+        "meses": "B8"
+      },
+      "outputs": {
+        "orc_prop": "B12",
+        "variacao": "B13",
+        "execucao": "B14",
+        "restante": "B15",
+        "projecao": "B16",
+        "status": "B17"
+      },
+      "memory": {
+        "m_restante_meses": "B21",
+        "m_necessario_mes": "B22"
+      }
+    },
+    {
+      "sheet": "F16_CENARIOS",
+      "code": "F16",
+      "title": "Comparação de cenários",
+      "inputs": {
+        "receita": "B6",
+        "custo": "B7",
+        "sens_receita": "B8",
+        "sens_custo": "B9"
+      },
+      "outputs": {
+        "rec_pess": "B13",
+        "custo_pess": "B14",
+        "lucro_pess": "B15",
+        "lucro_base": "B16",
+        "rec_otim": "B17",
+        "custo_otim": "B18",
+        "lucro_otim": "B19",
+        "amplitude": "B20"
+      },
+      "memory": {
+        "m_margem_pess": "B24",
+        "m_margem_otim": "B25"
+      }
+    },
+    {
+      "sheet": "E01_CUSTO_MEDIO",
+      "code": "E01",
+      "title": "Custo médio ponderado",
+      "inputs": {
+        "qtd_ini": "B6",
+        "valor_ini": "B7",
+        "qtd_compra": "B8",
+        "valor_compra": "B9"
+      },
+      "outputs": {
+        "qtd_total": "B13",
+        "valor_total": "B14",
+        "custo_medio": "B15",
+        "valor_compra_unit": "B16"
+      },
+      "memory": {
+        "m_variacao": "B20"
+      }
+    },
+    {
+      "sheet": "E02_GIRO_ESTOQUE",
+      "code": "E02",
+      "title": "Giro de estoque",
+      "inputs": {
+        "cmv": "B6",
+        "estoque_medio": "B7",
+        "dias": "B8"
+      },
+      "outputs": {
+        "giro": "B12",
+        "dias_estoque": "B13",
+        "giro_mes": "B14"
+      },
+      "memory": {
+        "m_vendas_dia": "B18"
+      }
+    },
+    {
+      "sheet": "E03_ESTOQUE_MINIMO",
+      "code": "E03",
+      "title": "Estoque mínimo",
+      "inputs": {
+        "venda_dia": "B6",
+        "prazo": "B7",
+        "seguranca": "B8"
+      },
+      "outputs": {
+        "consumo_prazo": "B12",
+        "estoque_min": "B13",
+        "dias_cobertura_min": "B14"
+      },
+      "memory": {
+        "m_consumo": "B18"
+      }
+    },
+    {
+      "sheet": "E04_ESTOQUE_MAXIMO",
+      "code": "E04",
+      "title": "Estoque máximo",
+      "inputs": {
+        "venda_dia": "B6",
+        "intervalo": "B7",
+        "prazo": "B8",
+        "seguranca": "B9"
+      },
+      "outputs": {
+        "estoque_max": "B13",
+        "ponto_pedido": "B14",
+        "lote_compra": "B15",
+        "cobertura_max": "B16"
+      },
+      "memory": {
+        "m_ciclo": "B20"
+      }
+    },
+    {
+      "sheet": "E05_PONTO_REPOSICAO",
+      "code": "E05",
+      "title": "Ponto de reposição",
+      "inputs": {
+        "venda_dia": "B6",
+        "prazo": "B7",
+        "seguranca": "B8",
+        "estoque_atual": "B9"
+      },
+      "outputs": {
+        "ponto": "B13",
+        "dias_ate_ponto": "B14",
+        "dias_cobertura": "B15",
+        "alerta": "B16"
+      },
+      "memory": {
+        "m_demanda_prazo": "B20"
+      }
+    },
+    {
+      "sheet": "E06_ESTOQUE_SEGURANCA",
+      "code": "E06",
+      "title": "Estoque de segurança",
+      "inputs": {
+        "demanda_dia": "B6",
+        "desvio": "B7",
+        "prazo": "B8",
+        "z": "B9"
+      },
+      "outputs": {
+        "demanda_prazo": "B13",
+        "seguranca_un": "B14",
+        "ponto": "B15",
+        "cobertura_seg": "B16"
+      },
+      "memory": {
+        "m_raiz": "B20",
+        "m_vol_prazo": "B21"
+      }
+    },
+    {
+      "sheet": "E07_CLASSIFICACAO_ABC",
+      "code": "E07",
+      "title": "Classificação ABC (item)",
+      "inputs": {
+        "valor_total": "B6",
+        "valor_item": "B7",
+        "acumulado_ant": "B8",
+        "lim_a": "B9",
+        "lim_b": "B10"
+      },
+      "outputs": {
+        "participacao": "B14",
+        "acumulado": "B15",
+        "classe": "B16"
+      },
+      "memory": {
+        "m_lim_a": "B20",
+        "m_lim_b": "B21",
+        "m_falta": "B22"
+      }
+    },
+    {
+      "sheet": "E08_COBERTURA_ESTOQUE",
+      "code": "E08",
+      "title": "Cobertura de estoque",
+      "inputs": {
+        "estoque": "B6",
+        "venda_dia": "B7"
+      },
+      "outputs": {
+        "dias": "B11",
+        "meses": "B12",
+        "status": "B13"
+      },
+      "memory": {
+        "m_consumo_mes": "B17"
+      }
+    },
+    {
+      "sheet": "E09_VALOR_IMOBILIZADO",
+      "code": "E09",
+      "title": "Valor imobilizado em estoque",
+      "inputs": {
+        "qtd": "B6",
+        "custo_unit": "B7",
+        "preco_venda": "B8"
+      },
+      "outputs": {
+        "valor_custo": "B12",
+        "valor_venda": "B13",
+        "margem_potencial": "B14",
+        "margem_pct": "B15",
+        "participacao": "B16"
+      },
+      "memory": {
+        "m_lucro_unit": "B20"
+      }
+    },
+    {
+      "sheet": "E10_RENT_ESTOQUE",
+      "code": "E10",
+      "title": "Rentabilidade do estoque",
+      "inputs": {
+        "lucro_bruto": "B6",
+        "custo_vendas": "B7",
+        "estoque_medio": "B8"
+      },
+      "outputs": {
+        "giro": "B12",
+        "margem": "B13",
+        "rent_estoque": "B14",
+        "retorno_anual": "B15"
+      },
+      "memory": {
+        "m_combinado": "B19"
+      }
+    },
+    {
+      "sheet": "T01_SIMULACAO_TRIBUTOS",
+      "code": "T01",
+      "title": "Simulação de tributos configuráveis",
+      "inputs": {
+        "faturamento": "B6",
+        "aliquota_principal": "B7",
+        "outras_aliquotas": "B8",
+        "margem_operacional": "B9"
+      },
+      "outputs": {
+        "trib_principal": "B13",
+        "outros_trib": "B14",
+        "total_trib": "B15",
+        "carga_pct": "B16",
+        "lucro_antes": "B17",
+        "lucro_depois": "B18"
+      },
+      "memory": {
+        "m_carga": "B22"
+      }
+    },
+    {
+      "sheet": "T02_CENARIOS_TRIBUTARIOS",
+      "code": "T02",
+      "title": "Comparação de cenários tributários",
+      "inputs": {
+        "faturamento": "B6",
+        "aliquota_simples": "B7",
+        "aliquota_presumido": "B8",
+        "aliquota_real": "B9"
+      },
+      "outputs": {
+        "trib_simples": "B13",
+        "trib_presumido": "B14",
+        "trib_real": "B15",
+        "menor": "B16",
+        "melhor": "B17",
+        "economia": "B18"
+      },
+      "memory": {
+        "m_dif_simples_pres": "B22",
+        "m_dif_pres_real": "B23"
+      }
+    },
+    {
+      "sheet": "T03_SIMULACAO_CUSTOS",
+      "code": "T03",
+      "title": "Simulação de custos",
+      "inputs": {
+        "custo_fixo": "B6",
+        "custo_var_unit": "B7",
+        "quantidade": "B8"
+      },
+      "outputs": {
+        "custo_var_total": "B12",
+        "custo_total": "B13",
+        "custo_unit_total": "B14",
+        "custo_fixo_unit": "B15",
+        "participacao_fixo": "B16",
+        "custo_marginal": "B17"
+      },
+      "memory": {
+        "m_custo_fixo_unit": "B21",
+        "m_escala": "B22"
+      }
+    },
+    {
+      "sheet": "T04_SIMULACAO_DESPESAS",
+      "code": "T04",
+      "title": "Simulação de despesas",
+      "inputs": {
+        "despesas_fixas": "B6",
+        "despesas_var_pct": "B7",
+        "faturamento": "B8",
+        "lucro_bruto": "B9"
+      },
+      "outputs": {
+        "desp_var_valor": "B13",
+        "despesas_total": "B14",
+        "desp_pct": "B15",
+        "resultado": "B16",
+        "margem_resultado": "B17"
+      },
+      "memory": {
+        "m_ponto_desp": "B21"
+      }
+    },
+    {
+      "sheet": "T05_ORCAMENTO_EMPRESARIAL",
+      "code": "T05",
+      "title": "Formação de orçamento empresarial",
+      "inputs": {
+        "receita": "B6",
+        "custos_var_pct": "B7",
+        "despesas_fixas_mes": "B8",
+        "tributos_pct": "B9",
+        "investimentos": "B10"
+      },
+      "outputs": {
+        "custos_var": "B14",
+        "despesas_fixas_ano": "B15",
+        "tributos": "B16",
+        "resultado": "B17",
+        "margem": "B18",
+        "fluxo_pos_invest": "B19"
+      },
+      "memory": {
+        "m_custo_total": "B23",
+        "m_ponto_eq": "B24"
+      }
+    }
+  ]
+}

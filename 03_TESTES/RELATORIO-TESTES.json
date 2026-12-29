@@ -1,0 +1,509 @@
+{
+  "passed": 100,
+  "failed": 0,
+  "total": 100,
+  "elapsed_s": 206.6,
+  "generated_at": "2026-12-29",
+  "results": [
+    {
+      "name": "Artefatos oficiais existem (XLSX e ODS)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP XLSX íntegro",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ZIP ODS íntegro",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Quantidade de planilhas",
+      "passed": true,
+      "detail": "121 != 121"
+    },
+    {
+      "name": "Todas as 45 calculadoras presentes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Todas as abas esperadas presentes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Planilha ativa é 00_INICIO",
+      "passed": true,
+      "detail": "00_INICIO"
+    },
+    {
+      "name": "Fórmulas reais no XLSX (>250 mil)",
+      "passed": true,
+      "detail": "299999"
+    },
+    {
+      "name": "Validações de dados (>300)",
+      "passed": true,
+      "detail": "426"
+    },
+    {
+      "name": "Regras de formatação condicional (>250)",
+      "passed": true,
+      "detail": "415"
+    },
+    {
+      "name": "Gráficos no XLSX (25)",
+      "passed": true,
+      "detail": "25"
+    },
+    {
+      "name": "Hyperlinks internos (>250)",
+      "passed": true,
+      "detail": "296"
+    },
+    {
+      "name": "Planilhas protegidas (todas)",
+      "passed": true,
+      "detail": "121/121"
+    },
+    {
+      "name": "Navegação: 00_INICIO alcançável a partir de todas as abas (direta ou via hub)",
+      "passed": true,
+      "detail": "75/120"
+    },
+    {
+      "name": "Nomes definidos globais (DATA_REFERENCIA etc.)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Painel LICENCA com intervalos nomeados",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Logotipo incorporado na capa (1 imagem)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Capa contém nome, contato e aviso proprietário",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Painel LICENCA contém instruções e limites",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "XLSX sem macros VBA",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "XLSX sem links externos de pasta de trabalho",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Sem URLs remotas embutidas em células/fórmulas",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Sem tokens/placeholders não resolvidos",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Capa com fundo escuro institucional",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO com cartões e gráficos",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: content.xml e manifest presentes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: 121 planilhas nativas",
+      "passed": true,
+      "detail": "121"
+    },
+    {
+      "name": "ODS: fórmulas nativas preservadas (>250 mil)",
+      "passed": true,
+      "detail": "299999"
+    },
+    {
+      "name": "ODS: 25 gráficos nativos",
+      "passed": true,
+      "detail": "25"
+    },
+    {
+      "name": "ODS: validações preservadas (>300)",
+      "passed": true,
+      "detail": "389"
+    },
+    {
+      "name": "ODS: formatação condicional preservada (>250)",
+      "passed": true,
+      "detail": "317"
+    },
+    {
+      "name": "ODS: sem macros/scripts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: hyperlinks internos preservados (>250)",
+      "passed": true,
+      "detail": "296"
+    },
+    {
+      "name": "ODS: logotipo/imagens incorporadas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: propriedades com título Korvetlia",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: formato OpenDocument nativo (não é XLSX renomeado)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ODS: contém fontes/configuração korvetlia",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Artefatos de demonstração recalculados existem",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Demonstração recalculada sem erros de fórmula",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "name": "Valores calculados dos módulos (84 verificações)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: receita bruta total = 750",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: receita líquida total = 650",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: lucro bruto total = 230",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: despesas totais = 1500",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: tributos estimados totais = 39",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DRE: resultado operacional total = -1309",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Fluxo: total entradas realizadas = 136,67",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Fluxo: total saídas realizadas = 3500",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Fluxo: saldo inicial anual = 15000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Fluxo: saldo acumulado realizado final = 11636,67",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Fluxo: saldo acumulado projetado final = 8615",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_VENDAS: top produto = PRD-001",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_VENDAS: top serviço = SRV-001",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_CLIENTES: top cliente = CLI-001 (570)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_ESTOQUE: top valor = PRD-001 (5000)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_FINANCEIRO: recebimentos = 86,67",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_FINANCEIRO: aging total receber = 978,33",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "REL_FINANCEIRO: aging total pagar = 4000",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO: faturamento bruto = 750",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO: receita líquida = 650",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO: lucro bruto = 230",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO: saldo disponível = 11636,67",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_EXECUTIVO: resultado operacional = -1270",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_FINANCEIRO: inadimplência % = 91,82%",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_COMPRAS: prazo médio de entrega = 5",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_CRM: conversão de leads = 33,33%",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_ESTOQUE: valor total = 5760",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "DASH_MARKETING: ROI = 14%",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculadoras — valores de referência (69 verificações, 45 calculadoras)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Calculadoras — todas as 45 possuem memória, interpretação e avisos no schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Casos-limite das calculadoras sem erros de fórmula",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "name": "C01 markup negativo: preço abaixo do custo e margem negativa",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "C05 deduções ≥ 100%: preço inviável em branco",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "C06 percentuais ≥ 100%: preço mínimo em branco",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "F02 taxa zero com aportes: 2200",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "F04 taxa zero: parcela = financiado / n",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "F05 taxa zero: prestação = valor / prazo",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "F10 fluxo zero: payback em branco",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "E01 quantidade total zero: custo médio em branco",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "E06 z zero: estoque de segurança zero",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Template oficial vazio (ODS→XLSX) sem erros de fórmula",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "name": "Equivalência ODS ↔ XLSX (valores calculados)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Demonstração ODS→XLSX sem erros de fórmula",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "name": "CLI exporta PDF via LibreOffice",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Validador CPF: válido e inválido",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Validador CNPJ: válido e inválido",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Validador CEP/telefone/e-mail",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Importação: validação de CSV válido (sem gravar)",
+      "passed": true,
+      "detail": "Validação OK: 2 registro(s) de 'clientes' prontos para importar em CRM_CLIENTES.\nModo validação: nenhum dado foi gravado. Use --aplicar para importar.\n"
+    },
+    {
+      "name": "Importação --validar não altera o arquivo",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Importação: aplicação com backup automático",
+      "passed": true,
+      "detail": "Validação OK: 2 registro(s) de 'clientes' prontos para importar em CRM_CLIENTES.\nBackup criado: /tmp/kv_cli_u8x1ydz0/bk/korvetlia-backup-20261229-172628.zip\nSHA-256: 3317d2980235ff95131812043caac0692c5473ada64a40349bf23a66b85a4cfe\nImportação concluída: 2 registro(s) gravado(s) em CRM_CLIENTES. Backup preservado; dados anteriores mantidos.\n"
+    },
+    {
+      "name": "Importação: registros gravados e documento normalizado",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Importação: data convertida para data do Excel",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Importação: rejeita duplicidades (chave/documento/e-mail)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Importação: rejeita documento, e-mail, data e lista inválidos",
+      "passed": true,
+      "detail": "IMPORTAÇÃO ABORTADA — 4 erro(s) encontrado(s):\n  linha 2: DOCUMENTO — CPF/CNPJ inválido (dígitos verificadores)\n  linha 2: EMAIL — e-mail inválido\n  linha 2: DATA_CADASTRO — data inválida (use DD/MM/AAAA): '31/02/2026'\n  linha 2: SITUACAO — valor 'Inexistente' fora da lista permitida\n"
+    },
+    {
+      "name": "Importação: valida chave estrangeira (cliente inexistente)",
+      "passed": true,
+      "detail": "IMPORTAÇÃO ABORTADA — 1 erro(s) encontrado(s):\n  linha 2: ID_CLIENTE — referência inexistente em CRM_CLIENTES.ID_CLIENTE: CLI-INEXISTENTE\n"
+    },
+    {
+      "name": "Exportação CSV: apenas registros preenchidos",
+      "passed": true,
+      "detail": "linhas=3"
+    },
+    {
+      "name": "Exportação JSON de todas as abas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Backup e restauração com SHA-256",
+      "passed": true,
+      "detail": "Restauração concluída: /tmp/kv_cli_u8x1ydz0/restaurado.xlsx\nSHA-256 verificado: 6e32f416432b79b1ad3c18e89d4b79746a9c49c8bbbfb08017e268949733dd82\n"
+    },
+    {
+      "name": "Restauração não sobrescreve destino sem --forcar",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Restauração rejeita backup adulterado (hash)",
+      "passed": true,
+      "detail": "ERRO: hash SHA-256 não confere. Backup corrompido ou alterado.\n"
+    }
+  ]
+}

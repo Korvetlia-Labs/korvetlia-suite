@@ -1,0 +1,2 @@
+CLI de intercâmbio (offline): python3 FERRAMENTAS/interfaces/intercambio.py --help
+Requer Python 3.10+; openpyxl vendorizado em generators/_vendor; modelos CSV em interfaces/modelos.

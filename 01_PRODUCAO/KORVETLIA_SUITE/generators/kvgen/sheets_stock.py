@@ -1,0 +1,190 @@
+"""MÓDULO 06 — ESTOQUE E LOGÍSTICA."""
+from __future__ import annotations
+
+from .model import SheetDef, Column, col, CF, cf_fk, RED_FILL, RED_FONT, YEL_FILL, YEL_FONT, GRN_FILL, GRN_FONT, BLU_FILL, BLU_FONT
+from .sheets_config import vlist, vnum, vpct, vdate
+
+
+def sheet_est_depositos() -> SheetDef:
+    cols = [
+        col("ID_DEPOSITO", "ID Depósito", kind="input", width=13, fmt="text", required=True, desc="Identificador único do depósito/armazém (ex.: DEP-01).", example="DEP-01", data_type="text"),
+        col("NOME", "Nome", kind="input", width=26, required=True, desc="Nome do depósito, loja ou armazém.", data_type="text"),
+        col("TIPO", "Tipo", kind="input", width=14, fmt="text", validation=vlist("TIPO_DEPOSITO"), required=True, desc="Tipo do local de estocagem.", data_type="text"),
+        col("ENDERECO", "Endereço", kind="input", width=34, desc="Endereço do depósito.", data_type="text"),
+        col("RESPONSAVEL", "Responsável", kind="input", width=20, desc="Responsável pelo depósito.", data_type="text"),
+        col("SITUACAO", "Situação", kind="input", width=12, fmt="text", validation=vlist("SITUACAO_CADASTRO"), required=True, desc="Situação do cadastro.", data_type="text"),
+        col("OBSERVACOES", "Observações", kind="input", width=34, desc="Informações complementares.", data_type="text"),
+    ]
+    return SheetDef("EST_DEPOSITOS", "DEPÓSITOS E ARMAZÉNS", "estoque",
+                    "Cadastro de depósitos, lojas, armazéns e locais de estocagem. O saldo consolidado por produto fica em EST_SALDOS; os movimentos registram o depósito de origem/destino.", cols, capacity=50, tab_color="2A2F39")
+
+
+def sheet_est_movimentos() -> SheetDef:
+    cols = [
+        col("ID_MOVIMENTO", "ID Movimento", kind="input", width=13, fmt="text", required=True, desc="Identificador único do movimento manual (ex.: MOV-0001).", data_type="text"),
+        col("DATA", "Data", kind="input", width=12, fmt="date", validation=vdate(), required=True, desc="Data do movimento.", data_type="date"),
+        col("TIPO", "Tipo de movimento", kind="input", width=16, fmt="text", validation=vlist("TIPO_MOV_ESTOQUE"), required=True, desc="Saldo inicial, Entrada, Saída, Ajuste positivo/negativo, Transferência, Devolução ou Perda.", data_type="text"),
+        col("CODIGO_PRODUTO", "Código do produto", kind="input", width=14, fmt="text", required=True, desc="Produto movimentado (código em VEN_PRODUTOS).", cf=[cf_fk("CODIGO_PRODUTO", "VEN_PRODUTOS", "CODIGO")], data_type="text", relation="VEN_PRODUTOS.CODIGO"),
+        col("ID_DEPOSITO", "Depósito de origem", kind="input", width=13, fmt="text", desc="Depósito de origem/estocagem.", cf=[cf_fk("ID_DEPOSITO", "EST_DEPOSITOS", "ID_DEPOSITO")], data_type="text", relation="EST_DEPOSITOS.ID_DEPOSITO"),
+        col("ID_DEPOSITO_DESTINO", "Depósito de destino", kind="input", width=13, fmt="text", desc="Destino (apenas para Transferência).", cf=[cf_fk("ID_DEPOSITO_DESTINO", "EST_DEPOSITOS", "ID_DEPOSITO")], data_type="text", relation="EST_DEPOSITOS.ID_DEPOSITO"),
+        col("QUANTIDADE", "Quantidade", kind="input", width=10, fmt="qty", validation=vnum(0), required=True, desc="Quantidade movimentada (sempre positiva).", data_type="number"),
+        col("CUSTO_UNITARIO", "Custo unitário (R$)", kind="input", width=13, fmt="money", validation=vnum(0), desc="Custo unitário para valorizar o movimento.", data_type="money"),
+        col("VALOR_TOTAL", "Valor total (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF({c:ID_MOVIMENTO}{r}="","",IFERROR({c:QUANTIDADE}{r}*IF(ISNUMBER({c:CUSTO_UNITARIO}{r}),{c:CUSTO_UNITARIO}{r},0),0))',
+            desc="Quantidade × custo unitário.", data_type="money"),
+        col("DOCUMENTO", "Documento", kind="input", width=14, fmt="text", desc="NF, recibo ou referência do movimento.", data_type="text"),
+        col("DESCRICAO", "Descrição / motivo", kind="input", width=30, desc="Motivo do movimento manual.", data_type="text"),
+        col("RESPONSAVEL", "Responsável", kind="input", width=18, desc="Responsável pelo lançamento.", data_type="text"),
+        col("EFEITO_ESTOQUE", "Efeito no estoque", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:ID_MOVIMENTO}{r}="","",IF(OR({c:TIPO}{r}="Saldo inicial",{c:TIPO}{r}="Entrada",{c:TIPO}{r}="Ajuste positivo",{c:TIPO}{r}="Devolução"),IFERROR({c:QUANTIDADE}{r},0),IF(OR({c:TIPO}{r}="Saída",{c:TIPO}{r}="Ajuste negativo",{c:TIPO}{r}="Perda"),-IFERROR({c:QUANTIDADE}{r},0),0)))',
+            desc="Quantidade com sinal: entradas positivas, saídas negativas; Transferência não altera o saldo consolidado.", data_type="number"),
+        col("OBSERVACOES", "Observações", kind="input", width=30, desc="Informações complementares.", data_type="text"),
+    ]
+    return SheetDef(
+        "EST_MOVIMENTOS", "MOVIMENTOS MANUAIS DE ESTOQUE", "estoque",
+        "Movimentos manuais: saldo inicial, entradas avulsas, saídas, ajustes, devoluções, perdas e transferências. Compras recebidas e vendas faturadas entram automaticamente em EST_SALDOS, sem precisar de lançamento manual.",
+        cols, capacity=1000, tab_color="2A2F39",
+        notes="Para transferências, informe origem e destino; o saldo consolidado por produto não muda. Para importar saldo inicial, use o tipo 'Saldo inicial'.",
+    )
+
+
+def sheet_est_inventario() -> SheetDef:
+    cols = [
+        col("ID_INVENTARIO", "ID Inventário", kind="input", width=13, fmt="text", required=True, desc="Identificador único da contagem (ex.: INV-0001).", data_type="text"),
+        col("DATA", "Data da contagem", kind="input", width=12, fmt="date", validation=vdate(), required=True, desc="Data da contagem física.", data_type="date"),
+        col("ID_DEPOSITO", "ID Depósito", kind="input", width=12, fmt="text", desc="Depósito inventariado.", cf=[cf_fk("ID_DEPOSITO", "EST_DEPOSITOS", "ID_DEPOSITO")], data_type="text", relation="EST_DEPOSITOS.ID_DEPOSITO"),
+        col("CODIGO_PRODUTO", "Código do produto", kind="input", width=14, fmt="text", required=True, desc="Produto contado.", cf=[cf_fk("CODIGO_PRODUTO", "VEN_PRODUTOS", "CODIGO")], data_type="text", relation="VEN_PRODUTOS.CODIGO"),
+        col("QTD_SISTEMA", "Qtd. no sistema", kind="formula", width=11, fmt="qty",
+            formula='=IF({c:ID_INVENTARIO}{r}="","",IFERROR(INDEX({rng:EST_SALDOS.SALDO_ATUAL},MATCH({c:CODIGO_PRODUTO}{r},{rng:EST_SALDOS.CODIGO},0)),""))',
+            desc="Saldo atual do produto em EST_SALDOS no momento do cálculo.", data_type="number"),
+        col("QTD_CONTADA", "Qtd. contada", kind="input", width=11, fmt="qty", validation=vnum(0), required=True, desc="Quantidade física encontrada na contagem.", data_type="number"),
+        col("DIFERENCA", "Diferença", kind="formula", width=10, fmt="qty",
+            formula='=IF(OR({c:ID_INVENTARIO}{r}="",NOT(ISNUMBER({c:QTD_SISTEMA}{r}))),"",IFERROR({c:QTD_CONTADA}{r}-{c:QTD_SISTEMA}{r},0))',
+            desc="Quantidade contada − quantidade no sistema (positiva = sobra; negativa = falta).", data_type="number",
+            cf=[CF(formula='AND(ISNUMBER({c:DIFERENCA}5),{c:DIFERENCA}5<>0,{c:STATUS}5<>"Cancelado",{c:STATUS}5<>"Ajustado")', fill=YEL_FILL, font_color=YEL_FONT)]),
+        col("CUSTO_UNITARIO", "Custo unitário (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF({c:ID_INVENTARIO}{r}="","",IFERROR(INDEX({rng:EST_SALDOS.CUSTO_MEDIO_EFETIVO},MATCH({c:CODIGO_PRODUTO}{r},{rng:EST_SALDOS.CODIGO},0)),0))',
+            desc="Custo médio efetivo do produto (lookup em EST_SALDOS).", data_type="money"),
+        col("VALOR_AJUSTE", "Valor do ajuste (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF(OR({c:ID_INVENTARIO}{r}="",NOT(ISNUMBER({c:DIFERENCA}{r}))),"",{c:DIFERENCA}{r}*{c:CUSTO_UNITARIO}{r})',
+            desc="Diferença × custo unitário.", data_type="money"),
+        col("STATUS", "Situação", kind="input", width=12, fmt="text", validation=vlist("STATUS_INVENTARIO"), required=True, desc="Situação da contagem.", data_type="text",
+            cf=[CF(formula='{c:STATUS}5="Ajustado"', fill=GRN_FILL, font_color=GRN_FONT),
+                CF(formula='{c:STATUS}5="Cancelado"', fill=RED_FILL, font_color=RED_FONT)]),
+        col("RESPONSAVEL", "Responsável", kind="input", width=18, desc="Responsável pela contagem.", data_type="text"),
+        col("OBSERVACOES", "Observações", kind="input", width=32, desc="Justificativa da diferença e providências.", data_type="text"),
+    ]
+    return SheetDef(
+        "EST_INVENTARIO", "INVENTÁRIO FÍSICO", "estoque",
+        "Contagem física e apuração de diferenças. Após contar, registre o ajuste em EST_MOVIMENTOS (Ajuste positivo ou Ajuste negativo) com a diferença apurada e marque o inventário como 'Ajustado'.",
+        cols, capacity=500, tab_color="2A2F39",
+        notes="O inventário NÃO altera o saldo automaticamente: o ajuste é lançado em EST_MOVIMENTOS para manter trilha auditável. Evite contar duas vezes o mesmo produto no mesmo dia.",
+    )
+
+
+def sheet_est_saldos() -> SheetDef:
+    cap = 600
+    cols = [
+        col("CODIGO", "Código do produto", kind="formula", width=14, fmt="text",
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",{cell:VEN_PRODUTOS.CODIGO})', desc="Espelho do código em VEN_PRODUTOS (mesma linha).", data_type="text"),
+        col("DESCRICAO", "Descrição", kind="formula", width=32,
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",{cell:VEN_PRODUTOS.DESCRICAO})', desc="Espelho da descrição.", data_type="text"),
+        col("UNIDADE", "Unidade", kind="formula", width=9,
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",{cell:VEN_PRODUTOS.UNIDADE})', desc="Espelho da unidade.", data_type="text"),
+        col("CATEGORIA", "Categoria", kind="formula", width=18,
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",{cell:VEN_PRODUTOS.CATEGORIA})', desc="Espelho da categoria do produto.", data_type="text"),
+        col("ESTOQUE_MINIMO", "Estoque mínimo", kind="formula", width=11, fmt="qty",
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",IF(ISNUMBER({cell:VEN_PRODUTOS.ESTOQUE_MINIMO}),{cell:VEN_PRODUTOS.ESTOQUE_MINIMO},CFG_ESTOQUE_MIN))',
+            desc="Mínimo do produto ou CFG_ESTOQUE_MIN.", data_type="number"),
+        col("ESTOQUE_MAXIMO", "Estoque máximo", kind="formula", width=11, fmt="qty",
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",IF(ISNUMBER({cell:VEN_PRODUTOS.ESTOQUE_MAXIMO}),{cell:VEN_PRODUTOS.ESTOQUE_MAXIMO},CFG_ESTOQUE_MAX))',
+            desc="Máximo do produto ou CFG_ESTOQUE_MAX.", data_type="number"),
+        col("ESTOQUE_SEGURANCA", "Estoque de segurança", kind="formula", width=12, fmt="qty",
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",IF(ISNUMBER({cell:VEN_PRODUTOS.ESTOQUE_SEGURANCA}),{cell:VEN_PRODUTOS.ESTOQUE_SEGURANCA},0))',
+            desc="Estoque de segurança do produto.", data_type="number"),
+        col("CUSTO_UNITARIO", "Custo unitário (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF({cell:VEN_PRODUTOS.CODIGO}="","",IF(ISNUMBER({cell:VEN_PRODUTOS.PRECO_CUSTO}),{cell:VEN_PRODUTOS.PRECO_CUSTO},0))', desc="Custo cadastrado no produto.", data_type="money"),
+        col("COMPRAS_QTD", "Compras recebidas (qtd)", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:COM_COMPRAS.QUANTIDADE},{rng:COM_COMPRAS.CODIGO_PRODUTO},{c:CODIGO}{r},{rng:COM_COMPRAS.STATUS},"Recebida"))',
+            desc="Soma das quantidades de compras com situação Recebida.", data_type="number"),
+        col("COMPRAS_VALOR", "Compras recebidas (R$)", kind="formula", width=14, fmt="money",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:COM_COMPRAS.CUSTO_TOTAL},{rng:COM_COMPRAS.CODIGO_PRODUTO},{c:CODIGO}{r},{rng:COM_COMPRAS.STATUS},"Recebida"))',
+            desc="Custo total das compras recebidas (inclui frete e outras despesas).", data_type="money"),
+        col("CUSTO_MEDIO_COMPRAS", "Custo médio das compras (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF(OR({c:CODIGO}{r}="",{c:COMPRAS_QTD}{r}<=0),"",{c:COMPRAS_VALOR}{r}/{c:COMPRAS_QTD}{r})',
+            desc="Compras recebidas (R$) ÷ compras recebidas (qtd).", data_type="money"),
+        col("CUSTO_MEDIO_EFETIVO", "Custo médio efetivo (R$)", kind="formula", width=14, fmt="money",
+            formula='=IF({c:CODIGO}{r}="","",IF(ISNUMBER({c:CUSTO_MEDIO_COMPRAS}{r}),{c:CUSTO_MEDIO_COMPRAS}{r},{c:CUSTO_UNITARIO}{r}))',
+            desc="Custo médio das compras ou, na ausência, custo cadastrado.", data_type="money"),
+        col("MOVIMENTOS", "Movimentos manuais (qtd)", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:EST_MOVIMENTOS.EFEITO_ESTOQUE},{rng:EST_MOVIMENTOS.CODIGO_PRODUTO},{c:CODIGO}{r}))',
+            desc="Efeito líquido dos movimentos manuais (saldo inicial, entradas, saídas, ajustes etc.).", data_type="number"),
+        col("PRODUCAO_ENTRADA", "Produção concluída (qtd)", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:PRO_ORDENS.QUANTIDADE_PRODUZIDA},{rng:PRO_ORDENS.CODIGO_PRODUTO},{c:CODIGO}{r},{rng:PRO_ORDENS.STATUS},"Concluída"))',
+            desc="Quantidade produzida em ordens de produção concluídas.", data_type="number"),
+        col("SAIDAS_VENDAS", "Vendas faturadas (qtd)", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:VEN_ITENS.QUANTIDADE},{rng:VEN_ITENS.CODIGO_ITEM},{c:CODIGO}{r},{rng:VEN_ITENS.TIPO_ITEM},"Produto",{rng:VEN_ITENS.FATURADO},"Sim"))',
+            desc="Quantidade vendida em pedidos faturados/entregues (somente itens do tipo Produto).", data_type="number"),
+        col("CONSUMO_PRODUCAO", "Consumo em produção (qtd)", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:PRO_CONSUMOS.QUANTIDADE},{rng:PRO_CONSUMOS.CODIGO_COMPONENTE},{c:CODIGO}{r}))',
+            desc="Quantidade consumida como componente em ordens de produção.", data_type="number"),
+        col("SALDO_ATUAL", "Saldo atual", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",{c:COMPRAS_QTD}{r}+{c:MOVIMENTOS}{r}+{c:PRODUCAO_ENTRADA}{r}-{c:SAIDAS_VENDAS}{r}-{c:CONSUMO_PRODUCAO}{r})',
+            desc="Compras recebidas + movimentos + produção − vendas faturadas − consumo em produção.", data_type="number"),
+        col("VALOR_ESTOQUE", "Valor imobilizado (R$)", kind="formula", width=14, fmt="money",
+            formula='=IF({c:CODIGO}{r}="","",{c:SALDO_ATUAL}{r}*{c:CUSTO_MEDIO_EFETIVO}{r})',
+            desc="Saldo atual × custo médio efetivo. Pode ficar negativo se houver saída sem entrada.", data_type="money",
+            cf=[CF(formula='AND(ISNUMBER({c:VALOR_ESTOQUE}5),{c:VALOR_ESTOQUE}5<0)', fill=RED_FILL, font_color=RED_FONT)]),
+        col("STATUS_ESTOQUE", "Status do estoque", kind="formula", width=12, fmt="text",
+            formula='=IF({c:CODIGO}{r}="","",IF({c:SALDO_ATUAL}{r}<=0,"Ruptura",IF({c:SALDO_ATUAL}{r}<={c:ESTOQUE_MINIMO}{r},"Crítico",IF({c:SALDO_ATUAL}{r}<={c:ESTOQUE_SEGURANCA}{r},"Atenção","Normal"))))',
+            desc="Ruptura (≤0), Crítico (≤ mínimo), Atenção (≤ segurança) ou Normal.", data_type="text",
+            cf=[CF(formula='OR({c:STATUS_ESTOQUE}5="Ruptura",{c:STATUS_ESTOQUE}5="Crítico")', fill=RED_FILL, font_color=RED_FONT),
+                CF(formula='{c:STATUS_ESTOQUE}5="Atenção"', fill=YEL_FILL, font_color=YEL_FONT),
+                CF(formula='{c:STATUS_ESTOQUE}5="Normal"', fill=GRN_FILL, font_color=GRN_FONT)]),
+        col("VENDAS_90D", "Vendas 90 dias (qtd)", kind="formula", width=11, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:VEN_ITENS.QUANTIDADE},{rng:VEN_ITENS.CODIGO_ITEM},{c:CODIGO}{r},{rng:VEN_ITENS.TIPO_ITEM},"Produto",{rng:VEN_ITENS.FATURADO},"Sim",{rng:VEN_ITENS.DATA_PEDIDO},">="&(DATA_REFERENCIA-90)))',
+            desc="Quantidade vendida (produto) nos 90 dias anteriores à data de referência.", data_type="number"),
+        col("MEDIA_VENDAS_DIA", "Média de vendas/dia", kind="formula", width=10, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",{c:VENDAS_90D}{r}/90)', desc="Vendas dos últimos 90 dias ÷ 90.", data_type="number"),
+        col("PONTO_REPOSICAO", "Ponto de reposição", kind="formula", width=12, fmt="qty",
+            formula='=IF({c:CODIGO}{r}="","",IF({c:MEDIA_VENDAS_DIA}{r}>0,ROUNDUP({c:MEDIA_VENDAS_DIA}{r}*CFG_PRAZO_SEG+{c:ESTOQUE_SEGURANCA}{r},0),{c:ESTOQUE_MINIMO}{r}))',
+            desc="Média de vendas/dia × prazo de segurança + estoque de segurança; se sem vendas, usa o estoque mínimo.", data_type="number"),
+        col("ALERTA_REPOSICAO", "Alerta de reposição", kind="formula", width=11, fmt="text",
+            formula='=IF(AND({c:CODIGO}{r}<>"",{c:SALDO_ATUAL}{r}<={c:PONTO_REPOSICAO}{r}),"Repor","")',
+            desc="'Repor' quando o saldo atual está igual ou abaixo do ponto de reposição.", data_type="text",
+            cf=[CF(formula='{c:ALERTA_REPOSICAO}5="Repor"', fill=YEL_FILL, font_color=YEL_FONT, bold=True)]),
+        col("DIAS_COBERTURA", "Cobertura (dias)", kind="formula", width=11, fmt="int",
+            formula='=IF(OR({c:CODIGO}{r}="",{c:MEDIA_VENDAS_DIA}{r}<=0),"",{c:SALDO_ATUAL}{r}/{c:MEDIA_VENDAS_DIA}{r})',
+            desc="Saldo atual ÷ média de vendas/dia.", data_type="number"),
+        col("CUSTO_VENDAS_90D", "Custo vendas 90d (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF({c:CODIGO}{r}="","",SUMIFS({rng:VEN_ITENS.CUSTO_TOTAL},{rng:VEN_ITENS.CODIGO_ITEM},{c:CODIGO}{r},{rng:VEN_ITENS.TIPO_ITEM},"Produto",{rng:VEN_ITENS.FATURADO},"Sim",{rng:VEN_ITENS.DATA_PEDIDO},">="&(DATA_REFERENCIA-90)))',
+            desc="Custo dos produtos vendidos nos últimos 90 dias.", data_type="money"),
+        col("GIRO_90D", "Giro (90 dias)", kind="formula", width=10, fmt="qty",
+            formula='=IF(OR({c:CODIGO}{r}="",NOT(ISNUMBER({c:VALOR_ESTOQUE}{r})),{c:VALOR_ESTOQUE}{r}<=0),"",{c:CUSTO_VENDAS_90D}{r}/{c:VALOR_ESTOQUE}{r})',
+            desc="Custo das vendas de 90 dias ÷ valor do estoque (giro do período de 90 dias).", data_type="number"),
+        col("RANK_VALOR", "Ranking por valor", kind="formula", width=10, fmt="int",
+            formula='=IF(OR({c:CODIGO}{r}="",NOT(ISNUMBER({c:VALOR_ESTOQUE}{r})),{c:VALOR_ESTOQUE}{r}<=0),"",COUNTIFS({rng:VALOR_ESTOQUE},">"&{c:VALOR_ESTOQUE}{r})+COUNTIFS({rng:VALOR_ESTOQUE},{c:VALOR_ESTOQUE}{r},{rng:CODIGO},"<="&{c:CODIGO}{r}))',
+            desc="Posição do produto por valor imobilizado (1 = maior), com desempate pelo código.", data_type="number"),
+        col("VALOR_ACUMULADO", "Valor acumulado (R$)", kind="formula", width=13, fmt="money",
+            formula='=IF(OR({c:CODIGO}{r}="",NOT(ISNUMBER({c:RANK_VALOR}{r}))),"",SUMIFS({rng:VALOR_ESTOQUE},{rng:RANK_VALOR},"<="&{c:RANK_VALOR}{r}))',
+            desc="Soma do valor dos produtos com ranking menor ou igual ao do produto.", data_type="money"),
+        col("PERCENTUAL_ACUMULADO", "% acumulado", kind="formula", width=10, fmt="pct",
+            formula='=IF(OR({c:CODIGO}{r}="",NOT(ISNUMBER({c:VALOR_ACUMULADO}{r})),SUM({rng:VALOR_ESTOQUE})<=0),"",{c:VALOR_ACUMULADO}{r}/SUM({rng:VALOR_ESTOQUE}))',
+            desc="Valor acumulado ÷ valor total do estoque.", data_type="percent"),
+        col("CLASSE_ABC", "Classe ABC", kind="formula", width=9, fmt="text",
+            formula='=IF(OR({c:CODIGO}{r}="",NOT(ISNUMBER({c:PERCENTUAL_ACUMULADO}{r})),SUM({rng:VALOR_ESTOQUE})<=0),"",IF(({c:VALOR_ACUMULADO}{r}-{c:VALOR_ESTOQUE}{r})/SUM({rng:VALOR_ESTOQUE})<CFG_ABC_A,"A",IF(({c:VALOR_ACUMULADO}{r}-{c:VALOR_ESTOQUE}{r})/SUM({rng:VALOR_ESTOQUE})<CFG_ABC_B,"B","C")))',
+            desc="Classe definida pelo valor acumulado anterior: A enquanto o acumulado anterior for menor que CFG_ABC_A; B enquanto menor que CFG_ABC_B; C nos demais. O item que cruza o limite pertence à classe que está sendo encerrada.", data_type="text",
+            cf=[CF(formula='{c:CLASSE_ABC}5="A"', fill=GRN_FILL, font_color=GRN_FONT),
+                CF(formula='{c:CLASSE_ABC}5="B"', fill=YEL_FILL, font_color=YEL_FONT),
+                CF(formula='{c:CLASSE_ABC}5="C"', fill=RED_FILL, font_color=RED_FONT)]),
+    ]
+    return SheetDef(
+        "EST_SALDOS", "SALDOS E CLASSIFICAÇÃO ABC DO ESTOQUE", "estoque",
+        "Visão calculada do estoque por produto (espelha VEN_PRODUTOS na mesma linha). Combina compras recebidas, vendas faturadas, produção, consumo, movimentos manuais, custo médio, ponto de reposição, cobertura, giro e classificação ABC.",
+        cols, capacity=cap, freeze="C5", auto_filter=True, tab_color="2A2F39",
+        notes="Planilha 100% calculada. O saldo consolidado considera o total da empresa (não segrega saldo por depósito). Para saldo inicial, lance um movimento do tipo 'Saldo inicial'.",
+    )
+
+
+def stock_sheets() -> list[SheetDef]:
+    return [sheet_est_depositos(), sheet_est_movimentos(), sheet_est_inventario(), sheet_est_saldos()]

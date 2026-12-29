@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.korvetlia.local/uol/report-1.json",
+  "title": "UOL Report (.uolreport) — uol-report v1",
+  "description": "Relatório exportado pelo License Manager (licenses, activations, requests, events) ou pelo Agent (agent-status). content_sha256 é o SHA-256 do JSON canônico (uol-canon-v1) do array rows; row_count deve ser igual a rows.length.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "generated_at", "report_type", "generated_by", "rows", "row_count", "content_sha256"],
+  "properties": {
+    "format": { "const": "uol-report" },
+    "version": { "const": 1 },
+    "generated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "report_type": { "enum": ["licenses", "activations", "requests", "events", "agent-status"] },
+    "generated_by": { "type": "string", "minLength": 1 },
+    "rows": { "type": "array", "items": { "type": "object" } },
+    "row_count": { "type": "integer", "minimum": 0 },
+    "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

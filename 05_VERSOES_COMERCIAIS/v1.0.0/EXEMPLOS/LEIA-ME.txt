@@ -1,0 +1,1 @@
+ATENÇÃO: os arquivos desta pasta contêm DADOS SINTÉTICOS/FICTÍCIOS criados exclusivamente para demonstração, treinamento e testes. Não representam dados reais de clientes ou empresas e não devem ser usados como base de negócio. O produto oficial é KORVETLIA-SUITE.xlsx / KORVETLIA-SUITE.ods.

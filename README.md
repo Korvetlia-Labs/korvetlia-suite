@@ -1,77 +1,121 @@
-# Korvetlia Suite
+# KORVETLIA SUITE
 
-<p align="center">
-  <img src="assets/brand/original/CP_logo-com-tipografia.png" alt="Korvetlia Suite — logotipo oficial" width="360">
-</p>
+**Gestão Empresarial Integrada** — CRM · ERP · BI · Financeiro · Comercial · Estoque · Compras · Serviços · Produção · Marketing · Pessoas · Documentos · Fiscal Gerencial · 45 Calculadoras.
 
-**Ecossistema empresarial proprietário**: planilha universal (ODS/XLSX) + aplicativo
-Python/Kivy multiplataforma com CRM, ERP, calculadoras, dashboards, templates e kits
-operacionais. Offline-first, local, sem telemetria, sem servidor obrigatório.
+**KORVETLIA SUITE** é um software empresarial proprietário baseado em planilhas eletrônicas, **offline first / local first**, com formatos oficiais **Microsoft Excel (`.xlsx`)** e **LibreOffice Calc (`.ods`)**, além de CSV UTF-8, PDF e JSON para intercâmbio.
 
-> Produto e materiais originais são **proprietários** (ver `LICENSE`, `LICENSE-COMMERCIAL.md` e `EULA.md`).
-> O código é público para visualização; isso **não** concede licença de uso.
-> Repositório: `Korvetlia-Labs/korvetlia-suite`.
+- **Titularidade comercial:** Korvetlia
+- **Contato oficial:** jonathandebritolabs@gmail.com
+- **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
+- **Versão desta edição:** 1.0.0 (pt-BR, moeda R$, datas DD/MM/AAAA)
 
-## Componentes
+> Este é um produto comercial real, não uma demonstração. Não há telemetria, rastreamento, publicidade, conta em nuvem obrigatória, envio automático de dados nem dependência de servidores/APIs externas para as funcionalidades essenciais.
 
-| Camada | Entrega | Estado |
-|---|---|---|
-| Planilha universal | `workbook/ods/korvetlia-suite.ods` + `workbook/xlsx/korvetlia-suite.xlsx` | Funcional, sem macros (28 abas visíveis + 78 tabelas técnicas) |
-| Contrato de dados | `schema/` (JSON + SQL, gerado de `app/domain/schema_def.py`) | 78 entidades, 1.114 campos, 124 relações |
-| Aplicativo | `app/` (Kivy + SQLite) | Linux x86_64/ARM64, Windows x64/ARM64, macOS Intel/Apple Silicon/Universal2, Android e iOS compilados no CI |
-| Templates/Kits | `app/catalogs/` (30 templates, 12 kits originais) | Proprietários, semeados no banco |
-| Licenciamento | `app/infrastructure/licensing.py` + `license_gate.py` (Ed25519, `.lic`) | Licença vitalícia obrigatória; offline; bloqueio sem licença; chave privada fora do repo |
-| API | Interna (`KorvetliaService`) + REST local opcional (127.0.0.1) | Desktop apenas |
+---
 
-## Início rápido
+## 1. O que está incluído
+
+| Componente | Descrição |
+|---|---|
+| **Planilha oficial XLSX** | `02_BUILD/excel/KORVETLIA-SUITE.xlsx` — 121 abas, ~300 mil fórmulas nativas, sem macros obrigatórias |
+| **Planilha oficial ODS** | `02_BUILD/libreoffice/KORVETLIA-SUITE.ods` — gerada a partir do mesmo modelo lógico via LibreOffice, com fórmulas, validações, formatação condicional e 25 gráficos nativos |
+| **Demonstração sintética** | `02_BUILD/excel/KORVETLIA-SUITE-DEMONSTRACAO.xlsx` e `.ods` — dados **fictícios** para treinamento/avaliação; não é o produto oficial |
+| **Gerador e modelo lógico** | `01_PRODUCAO/KORVETLIA_SUITE/` — código Python do gerador, `schema.json`, calculadoras, dashboards e configuração |
+| **CLI de intercâmbio** | `01_PRODUCAO/KORVETLIA_SUITE/interfaces/intercambio.py` — importação CSV validada, exportação, backup e restauração com SHA-256 |
+| **Integrações UOL cliente** | `01_PRODUCAO/UOL_LICENSING/` — adaptadores Excel VBA e LibreOffice Basic, esquemas JSON, documentação e testes de fluxo |
+| **Documentação completa** | `04_DOCUMENTACAO/` — manual, dicionário de dados, fórmulas/calculadoras, arquitetura, segurança, licenciamento, compatibilidade, testes e políticas |
+| **Versão comercial congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` — pacote imutável com hashes SHA-256 |
+| **License Manager (repo separado)** | `$HOME/Documentos/Projetos/Korvetlia Suite/korvetlia-suite-license-manager/` — aplicativo administrativo proprietário, UOL Core/Agent/Hardware/Protocol/Storage, SQLite, UI local |
+| **Website (repo separado)** | `$HOME/Documentos/Projetos/Korvetlia Suite/korvetlia-suite-website/` — site institucional estático em pt-BR |
+
+---
+
+## 2. O que o produto faz
+
+- **CRM:** leads, clientes PF/PJ com validação de CPF/CNPJ, pipeline personalizável com probabilidades, atividades/follow-ups, conversão, inatividade, ticket médio, frequência e recência de compra.
+- **Vendas/Comercial:** produtos/SKUs, serviços, orçamentos, pedidos com itens, descontos, margens, comissões, metas, histórico e rankings.
+- **Compras:** fornecedores, cotações, ordens de compra, recebimento, custo médio, prazo de entrega, atrasos.
+- **Estoque:** saldos consolidados por produto (compras recebidas + movimentos + produção − vendas faturadas − consumo), custo médio, valor imobilizado, giro, cobertura, ponto de reposição, alertas, inventário e classificação ABC.
+- **Financeiro:** contas a receber/pagar (parcelas automáticas de vendas/compras + títulos avulsos), recebimentos/pagamentos parciais, caixa e bancos, transferências, saldos por conta, fluxo de caixa mensal/diário/semanal (realizado e projetado), DRE gerencial, orçamento previsto x realizado, aging e inadimplência.
+- **Serviços/Operações:** ordens de serviço, apontamentos de horas/materiais, custos, prazos, margem, projetos e tarefas.
+- **Produção:** fichas técnicas (BOM), ordens de produção, consumo real, custo planejado x real, rendimento, perdas e variação de material.
+- **Marketing:** campanhas, canais, investimento, leads atribuídos, conversões, receita atribuída, CPL, CAC, ROI e ROAS — 100% local.
+- **Pessoas:** colaboradores/prestadores, custo mensal, horas, custo/hora, tarefas, ausências, reembolsos e indicadores gerenciais (não substitui folha oficial).
+- **Documentos e Fiscal gerencial:** validade de documentos, links locais, obrigações, vencimentos, pagamentos, documentos fiscais de referência e tributos destacados (não emite NF-e/NFS-e/NFC-e nem transmite declarações).
+- **Dashboards e BI:** 11 dashboards com filtros por período/empresa/filial/centro de custo/responsável/situação/categoria/fornecedor/canal, cartões de KPI, alertas e gráficos.
+- **Calculadoras:** 45 calculadoras independentes em 4 categorias, cada uma com entradas, resultados, memória de cálculo, interpretação, exemplo, avisos e fórmulas documentadas.
+- **Intercâmbio e backup:** 14 modelos CSV UTF-8, importação com validação prévia e detecção de duplicidades, exportação CSV/JSON/XLSX/ODS/PDF, backup ZIP com manifesto e restauração verificada por SHA-256.
+- **Licenciamento UOL offline:** painel `LICENCA` integrado ao UOL Agent no desktop; ativação offline por `.uolreq` → `.uollic`; limites honestos em ambientes sem macros/agente.
+
+Capacidades: 68 tabelas de dados/configuração (ex.: CRM_LEADS 1.000; CRM_CLIENTES 1.000; VEN_PEDIDOS 500; VEN_ITENS 1.500; COM_COMPRAS 500; EST_MOVIMENTOS 1.000; FIN_RECEBER e FIN_PAGAR 6.000 parcelas cada; FIN_RECEBIMENTOS/PAGAMENTOS 1.500), 11 dashboards, 4 relatórios, 3 demonstrativos financeiros customizados, 45 calculadoras, 7 abas institucionais/de interface = **121 abas**.
+
+---
+
+## 3. Início rápido
+
+1. Abra `02_BUILD/excel/KORVETLIA-SUITE.xlsx` no Excel ou `02_BUILD/libreoffice/KORVETLIA-SUITE.ods` no LibreOffice Calc.
+2. Leia `00_AJUDA` e `00_CONFIG`; ajuste parâmetros (data de referência, juros, multa, comissão, taxas, limites ABC, alíquotas estimadas).
+3. Cadastre empresas/filiais/centros de custo/categorias/contas e produtos/serviços.
+4. Registre CRM, pedidos (cabeçalho + itens), compras, estoque, financeiro, serviços, produção etc.
+5. Use `DASH_EXECUTIVO` e os demais dashboards, `REL_*`, `CALCULADORAS`.
+6. Importe/exporte com `intercambio.py` e gere backups (`06_BACKUPS/`).
+
+Comandos úteis (na pasta do repositório):
 
 ```bash
-# Ambiente (Python >= 3.11)
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt   # ou: uv pip install -r requirements.txt
-
-# Validar sem abrir janela
-python -m app.main --check
-
-# Aplicativo (Kivy)
-python -m app.main
-
-# Testes
-python -m pytest tests -q
-
-# Regenerar schema e planilha
-python scripts/generate_schema.py
-python scripts/build_workbook.py   # requer LibreOffice para o ODS
+python3 01_PRODUCAO/KORVETLIA_SUITE/generators/build_all.py   # reconstrói XLSX, ODS, demo (requer openpyxl vendorizado + LibreOffice)
+python3 03_TESTES/run_tests.py                                # executa a suíte de testes (ver 04_DOCUMENTACAO/arquitetura/TESTES.md)
+python3 01_PRODUCAO/KORVETLIA_SUITE/interfaces/intercambio.py listar-modelos
 ```
 
-## Documentação
+---
 
-Índice completo (os documentos mais úteis primeiro):
+## 4. Estrutura do repositório
 
-- **Usuário**:
-  - [Guia completo](docs/user/GUIA_COMPLETO.md) — instalação, ativação, uso de todos os módulos, backup, importação e problemas.
-  - [Instalação](docs/user/instalacao.md) · [Planilha](docs/user/planilha.md) · [Indicadores](docs/user/indicadores.md) · [Calculadoras](docs/user/calculadoras.md) · [Templates e kits](docs/user/templates-kits.md) · [Backup](docs/user/backup-importacao.md) · [Licenciamento](docs/user/licenciamento.md)
-- **Arquitetura**: [arquitetura completa](docs/architecture/ARCHITECTURE.md) · [visão geral](docs/architecture/overview.md)
-- **Referência**: [módulos e entidades](docs/reference/MODULOS_E_ENTIDADES.md) · [31 calculadoras](docs/reference/CALCULADORAS.md)
-- **Licenciamento**: [modelo vitalício](docs/licensing/LIFETIME_LICENSE_MODEL.md) · [chaves](docs/licensing/KEY_MANAGEMENT.md) · [emissor](docs/licensing/ISSUER_OPERATIONS.md) · [transferência/recuperação](docs/licensing/TRANSFER_AND_RECOVERY.md) · [limitações](docs/licensing/SECURITY_LIMITATIONS.md)
-- **Desenvolvimento e produção**: [builds](docs/developer/builds.md) · [portão de produção](docs/developer/PRODUCTION_GATE.md) · [checklist v1.0.0](docs/developer/V1_CHECKLIST.md) · [assinatura](docs/developer/SIGNING_AND_NOTARIZATION.md)
-- **Jurídico e comercial**: [auditoria jurídica](docs/legal/LEGAL_AUDIT.md) · [estrutura comercial](docs/commercial/COMMERCIAL_STRUCTURE.md) · [proposta de preços](docs/commercial/PRICING_PROPOSAL.md) · [política de atualizações](docs/commercial/UPDATES_POLICY.md)
-- **API**: [REST local](docs/api/rest-local.md) · [OpenAPI](docs/api/openapi.json) · [Connector Hub](docs/api/connector-hub.md)
-- **Benchmarking**: `docs/benchmark/`
-- **Auditoria e estado**: `docs/PROJECT_AUDIT.md`, `docs/EXECUTION_STATUS.md`, `docs/TEST_EVIDENCE.md`
-- **Licenças**: `EULA.md`, `LICENSE-COMMERCIAL.md`, `PRIVACY_POLICY.md`, `THIRD_PARTY_NOTICES.md`
-- **Licenciamento comercial**: `docs/licensing/` (formato `.lic`, ativação offline, emissor administrativo, gestão/rotação de chaves; chave de desenvolvedor preservada)
+```text
+korvetlia-suite/
+├── 00_REFERENCIAS/            # identidade visual original, contrato UOL consolidado, pendência da especificação externa
+├── 01_PRODUCAO/
+│   ├── KORVETLIA_SUITE/       # modelo lógico, geradores, formulários, dashboards, calculadoras, assets, interface CLI
+│   └── UOL_LICENSING/         # integrações cliente (Excel/LibreOffice), schemas, docs, testes de fluxo (sem License Manager)
+├── 02_BUILD/                  # excel/, libreoffice/, mobile/, packages/
+├── 03_TESTES/                 # suíte de testes, dataset sintético e resultados
+├── 04_DOCUMENTACAO/           # engenharia, arquitetura, usuario, comercial, licenciamento, seguranca, compatibilidade
+├── 05_VERSOES_COMERCIAIS/     # releases congeladas e imutáveis (v1.0.0)
+├── 06_BACKUPS/                # backups gerados pelo usuário (não versionados)
+├── README.md · CHANGELOG.md · ROADMAP.md · PROJECT_STATUS.md
+├── LICENSE-PROPRIETARIA.md · EULA.md
+```
 
-## Princípios
+Documentação detalhada:
+- [Manual completo](04_DOCUMENTACAO/usuario/MANUAL-COMPLETO.md) · [Guia rápido](04_DOCUMENTACAO/usuario/GUIA-RAPIDO.md) · [Instalação](04_DOCUMENTACAO/usuario/INSTALACAO.md)
+- [Módulos e funcionalidades](04_DOCUMENTACAO/usuario/MODULOS-E-FUNCIONALIDADES.md) · [Dicionário de dados](04_DOCUMENTACAO/usuario/DICIONARIO-DE-DADOS.md) · [Fórmulas e calculadoras](04_DOCUMENTACAO/usuario/FORMULAS-E-CALCULADORAS.md)
+- [Importação e exportação](04_DOCUMENTACAO/usuario/IMPORTACAO-E-EXPORTACAO.md) · [Backup e restauração](04_DOCUMENTACAO/usuario/BACKUP-E-RESTAURACAO.md) · [Solução de problemas](04_DOCUMENTACAO/usuario/SOLUCAO-DE-PROBLEMAS.md)
+- [Arquitetura](04_DOCUMENTACAO/arquitetura/ARQUITETURA.md) · [Testes](04_DOCUMENTACAO/arquitetura/TESTES.md) · [Compatibilidade](04_DOCUMENTACAO/compatibilidade/COMPATIBILIDADE.md) · [Matriz de compatibilidade](04_DOCUMENTACAO/compatibilidade/MATRIZ-COMPATIBILIDADE.md)
+- [Segurança e privacidade](04_DOCUMENTACAO/seguranca/SEGURANCA-E-PRIVACIDADE.md) · [Licenciamento](04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md)
+- [Política comercial](04_DOCUMENTACAO/comercial/POLITICA-COMERCIAL.md) · [Termos de uso](04_DOCUMENTACAO/comercial/TERMOS-DE-USO.md) · [Suporte](04_DOCUMENTACAO/comercial/SUPORTE.md)
+- [Histórico de versões](04_DOCUMENTACAO/arquitetura/HISTORICO-DE-VERSOES.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · [Project Status](PROJECT_STATUS.md)
 
-Offline-first · SQLite local por dispositivo · Decimal para dinheiro (centavos no banco) ·
-sem telemetria/analytics/rastreamento · sem login externo obrigatório · sem funcionalidades
-simuladas · histórico preservado (arquivamento lógico, snapshots, auditoria).
+---
 
-## Site institucional
+## 5. Compatibilidade e limites (resumo honesto)
 
-Publicado no repositório público irmão `Korvetlia-Labs/korvetlia-suite-website`
-(presença institucional em tons de cinza oficiais; sem downloads públicos, sem
-telemetria). O Gate de conclusão do software (seção 26 da especificação) continua
-sendo o marco para releases e distribuição; o site não publica código do Suite.
+- **Testado com recálculo real:** LibreOffice Calc 26.2 no Linux (XLSX e ODS), abertura, cálculo, salvamento, reabertura, conversão e validação de fórmulas/gráficos/validações/formatação condicional/hyperlinks.
+- **Não executado neste ambiente:** Microsoft Excel Desktop para Windows/macOS, OnlyOffice, WPS Office e aplicativos móveis. A matriz de compatibilidade registra o que foi testado e o que é apenas projetado/limitado. Não há afirmação de compatibilidade universal sem teste.
+- **Sem macros obrigatórias:** operações de gestão funcionam sem macros. O adaptador de licenciamento (VBA/LibreOffice Basic) é opcional e requer o UOL Agent; foi revisado por inspeção, **não executado** neste ambiente.
+- **Proteção de planilha não é criptografia:** o arquivo não é criptografado por padrão. Guarde backups e controle o acesso.
+- **Fiscal e trabalhista:** controle gerencial; não emite documentos fiscais, não transmite declarações e não substitui folha de pagamento, contabilidade ou assessoria jurídica/tributária.
+- **Offline:** suspensão/revogação de licença não se propaga automaticamente a um cliente sem conexão; passa a valer quando uma nova licença/lista assinada é importada.
+- **Especificação UOL externa ausente:** o arquivo `00_REFERENCIAS/LICENCIAMENTO/UOL-ESPECIFICACAO-REFERENCIA.txt` não foi fornecido no ambiente; a implementação segue o contrato técnico consolidado a partir dos requisitos explícitos do prompt, registrado em `00_REFERENCIAS/LICENCIAMENTO/UOL-CONTRATO-TECNICO.md` e em `PENDENCIAS-REFERENCIA.md`. Nenhuma alegação de conformidade com documento externo ausente é feita.
 
+---
+
+## 6. Propriedade intelectual e terceiros
+
+- **KORVETLIA SUITE** é software proprietário. Todos os direitos reservados. Consulte `LICENSE-PROPRIETARIA.md` e `EULA.md` (minutas sujeitas a revisão jurídica profissional).
+- Dependências de terceiros no produto: **openpyxl 3.1.5 (MIT)** e **et_xmlfile 2.0.0 (MIT)**, vendorizados em `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/` com licenças preservadas; usados apenas no gerador/CLI, não são exigidos para abrir as planilhas. LibreOffice é usado opcionalmente para conversão/ODS/PDF e não é redistribuído. Consulte `04_DOCUMENTACAO/engenharia/LICENCAS-DE-TERCEIROS.md`.
+- O License Manager (Rust) possui notices próprios em seu repositório; nenhuma chave privada, banco administrativo ou código administrativo interno é distribuído no pacote do cliente.
+
+**KORVETLIA SUITE — Gestão Empresarial Integrada.**  
+Contato oficial: **jonathandebritolabs@gmail.com**  
+**PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.**

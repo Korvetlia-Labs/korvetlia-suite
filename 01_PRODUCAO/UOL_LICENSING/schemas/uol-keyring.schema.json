@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.korvetlia.local/uol/keyring-1.json",
+  "title": "UOL Keyring (uol-keyring) v1",
+  "description": "Chaveiro confiável consumido pelo uol-agent (--keyring ou embutido no build via UOL_TRUSTED_KEYS). Contém SOMENTE chaves públicas Ed25519. ACTIVE e RETIRED validam licenças; REVOKED rejeita. key_id = 'key_' + 16 primeiros hex de SHA-256(public_key_bytes_32).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "keys"],
+  "properties": {
+    "format": { "const": "uol-keyring" },
+    "version": { "const": 1 },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key_id", "alg", "public_key", "status"],
+        "properties": {
+          "key_id": { "type": "string", "pattern": "^key_[0-9a-f]{16}$" },
+          "alg": { "const": "Ed25519" },
+          "public_key": { "type": "string", "minLength": 44, "maxLength": 44, "description": "32 bytes em base64 padrão com padding." },
+          "status": { "enum": ["ACTIVE", "RETIRED", "REVOKED"] }
+        }
+      },
+      "uniqueItems": true
+    }
+  }
+}

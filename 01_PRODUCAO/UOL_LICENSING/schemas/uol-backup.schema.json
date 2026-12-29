@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.korvetlia.local/uol/backup-1.json",
+  "title": "UOL Backup (.uolbackup) — uol-backup v1",
+  "description": "Backup administrativo criptografado. O conteúdo em claro é o arquivo SQLite completo após PRAGMA wal_checkpoint(TRUNCATE), cifrado com ChaCha20-Poly1305 usando chave derivada por Argon2id da senha do backup. manifest e manifest_sha256 ficam em claro; db_sha256 identifica o SQLite em claro.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "created_at", "kdf", "cipher", "ciphertext", "manifest", "manifest_sha256"],
+  "properties": {
+    "format": { "const": "uol-backup" },
+    "version": { "const": 1 },
+    "created_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "kdf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "salt", "m_cost_kib", "t_cost", "p_cost"],
+      "properties": {
+        "alg": { "const": "argon2id" },
+        "salt": { "type": "string", "description": "16 bytes em base64 padrão com padding." },
+        "m_cost_kib": { "type": "integer", "minimum": 8192, "maximum": 262144 },
+        "t_cost": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "p_cost": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    },
+    "cipher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "nonce"],
+      "properties": {
+        "alg": { "const": "chacha20poly1305" },
+        "nonce": { "type": "string", "description": "12 bytes em base64 padrão com padding." }
+      }
+    },
+    "ciphertext": { "type": "string", "minLength": 24, "description": "SQLite cifrado (tag Poly1305 de 16 bytes + conteúdo) em base64." },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "db_sha256", "licenses", "customers", "keys"],
+      "properties": {
+        "schema_version": { "type": "integer", "minimum": 1 },
+        "db_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "licenses": { "type": "integer", "minimum": 0 },
+        "customers": { "type": "integer", "minimum": 0 },
+        "keys": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 do JSON canônico (uol-canon-v1) de manifest."
+    }
+  }
+}
