@@ -19,7 +19,7 @@
 | License Manager (repo separado) | **Implementado, compilado e testado** | 124 testes Rust, clippy/fmt OK, build release, smoke HTTP/UI (30 verificações), 13 screenshots reais |
 | Website (repo separado) | **Implementado e validado; capturas reais inseridas** | 19 páginas; `scripts/check_site.py` 17.210 verificações, 0 falhas; screenshots do workbook e License Manager |
 | Versão comercial v1.0.0 | **Congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` com `MANIFESTO.json` e `SHA256SUMS.txt` |
-| Repositórios remotos | **Backup local feito; push pendente de execução controlada** | ver seção 5 |
+| Repositórios remotos | **Atualizados (push fast-forward) e privados** | ver seção 5; workflow de validação do website não iniciou por limite de billing da conta GitHub (não é falha de código) |
 
 ## 2. Testes — resultado da última execução completa
 
@@ -48,11 +48,15 @@
 
 | Projeto | Diretório | Remote origin | Branch | Backup | Push |
 |---|---|---|---|---|---|
-| Korvetlia Suite | `korvetlia-suite/` | `Korvetlia-Labs/korvetlia-suite` | `main` | espelho privado local `.korvetlia-backups/repos/korvetlia-suite.git` (93 commits; tags v0.1.0, v0.1.0-stable, v0.2.0, v1.0.0) | realizado após validação final (ver relatório da sessão) |
-| License Manager | `korvetlia-suite-license-manager/` | `Korvetlia-Labs/korvetlia-suite-license-manager` | `main` | repositório novo (remoto estava vazio) | realizado após validação final |
-| Website | `korvetlia-suite-website/` | `Korvetlia-Labs/korvetlia-suite-website` | `main` | espelho privado local `.korvetlia-backups/repos/korvetlia-suite-website.git` (14 commits) | realizado após validação final (workflow de deploy removido) |
+| Korvetlia Suite | `korvetlia-suite/` | `Korvetlia-Labs/korvetlia-suite` | `main` | espelho privado local `.korvetlia-backups/repos/korvetlia-suite.git` (93 commits; tags v0.1.0, v0.1.0-stable, v0.2.0, v1.0.0) | **concluído** — fast-forward `56f7913..3bfc886`; remoto privado verificado |
+| License Manager | `korvetlia-suite-license-manager/` | `Korvetlia-Labs/korvetlia-suite-license-manager` | `main` | repositório novo (remoto estava vazio) | **concluído** — novo branch `main` em `d7ac732`; remoto privado verificado |
+| Website | `korvetlia-suite-website/` | `Korvetlia-Labs/korvetlia-suite-website` | `main` | espelho privado local `.korvetlia-backups/repos/korvetlia-suite-website.git` (14 commits) | **concluído** — fast-forward `03efff0..ad65ebf`; workflow de deploy removido; remoto privado verificado |
 
 Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
+
+**Registro de auditoria de visibilidade:** na verificação pré-push, os remotos `korvetlia-suite` e `korvetlia-suite-website` foram encontrados públicos (embora estivessem privados no início da sessão; o remoto não havia recebido push desta sessão). Antes de qualquer push, a visibilidade foi restaurada para **privada** (estado original) e confirmada via API; nenhum conteúdo novo foi enviado enquanto estavam públicos. O remoto do License Manager permaneceu privado do início ao fim.
+
+**Workflow do website:** o push acionou apenas `.github/workflows/validate.yml` (sem deploy/Pages). A execução no GitHub Actions não iniciou por limite de billing/spending da conta GitHub ("job was not started because recent account payments have failed or your spending limit needs to be increased"); a validação equivalente (`python3 scripts/check_site.py`) passou localmente com 0 falhas. Nenhum deploy foi executado.
 
 ## 6. Problemas conhecidos / pendências
 
