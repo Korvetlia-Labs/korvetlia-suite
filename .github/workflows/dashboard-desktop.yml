@@ -34,52 +34,9 @@ jobs:
             target: x86_64-unknown-linux-gnu
             bundle_args: "--bundles deb,rpm,appimage"
             artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/deb/*.deb
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/rpm/*.rpm
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-          - slug: linux-arm64
-            label: Linux ARM64
-            os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundle_args: "--bundles deb,rpm,appimage"
-            artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/deb/*.deb
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/rpm/*.rpm
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-          - slug: windows-x86_64
-            label: Windows x86_64
-            os: windows-2022
-            target: x86_64-pc-windows-msvc
-            bundle_args: "--bundles nsis,msi"
-            artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/nsis/*.exe
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/msi/*.msi
-          - slug: windows-arm64
-            label: Windows ARM64
-            os: windows-11-arm
-            target: aarch64-pc-windows-msvc
-            bundle_args: "--bundles nsis"
-            artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/nsis/*.exe
-          - slug: macos-x86_64
-            label: macOS Intel (x86_64)
-            os: macos-15-intel
-            target: x86_64-apple-darwin
-            bundle_args: "--bundles app,dmg"
-            artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/dmg/*.dmg
-          - slug: macos-arm64
-            label: macOS Apple Silicon (arm64)
-            os: macos-15
-            target: aarch64-apple-darwin
-            bundle_args: "--bundles app,dmg"
-            artifact_glob: |
-              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/release/bundle/dmg/*.dmg
-    steps:
-      - name: Checkout (somente leitura)
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/**/release/bundle/deb/*.deb
+              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/**/release/bundle/rpm/*.rpm
+              apps/korvetlia-suite-dashboard/desktop/src-tauri/target/**/release/bundle/appimage/*.AppImage
 
       - name: Instalar dependências de sistema Linux (Tauri 2)
         if: runner.os == 'Linux'
@@ -135,7 +92,7 @@ jobs:
       - name: Listar artefatos gerados
         shell: bash
         run: |
-          find apps/korvetlia-suite-dashboard/desktop/src-tauri/target -maxdepth 6 -type f \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.exe" -o -name "*.msi" -o -name "*.dmg" \) -printf "%p %s bytes\n" 2>/dev/null || true
+          find apps/korvetlia-suite-dashboard/desktop/src-tauri/target -path "*/release/bundle/*" -type f \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.exe" -o -name "*.msi" -o -name "*.dmg" \) -exec ls -l {} \; 2>/dev/null || true
 
       - name: Upload artefatos de validação (unsigned)
         uses: actions/upload-artifact@v4
