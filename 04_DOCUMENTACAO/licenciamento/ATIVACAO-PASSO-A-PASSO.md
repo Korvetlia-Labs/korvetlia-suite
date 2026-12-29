@@ -70,7 +70,7 @@ LIC_VERIFICADO_EM=2026-06-15T12:00:00Z
 | `NOT_ACTIVATED` | None `.uolstate` | Gere `.uolreq`, receba `.uollic` e ative |
 | `WRONG_DEVICE` | Licença de outro computador | Solicite substituição ao suporte |
 | `UNKNOWN_KEY` | Keyring desatualizado/ausente | Use o keyring público correto ou recompile o Agent com a chave confiável |
-| `EXPIRED` | Licença temporária vencida | Solicite nova licença |
+| `EXPIRED` | Licença temporária/legada vencida (não usada em novas licenças comerciais vitalícias) | Solicite suporte/orientação |
 | `SUSPENDED`/`REVOKED` | Ação administrativa | Contate o suporte; a revogação pode não se propagar offline automaticamente |
 | Agente não encontrado | Caminho errado | Instale em `%LOCALAPPDATA%\Korvetlia\UOL\uol-agent.exe` (Windows) ou `~/.local/bin/uol-agent` (Linux), ou ajuste o módulo |
 

@@ -1,6 +1,6 @@
 # PROJECT STATUS — KORVETLIA SUITE
 
-**Data:** 2026-12-29 (atualizado após o Prompt Zero)  
+**Data:** 2026-12-29 (atualizado após o Prompt Zero, pagamento único/licença vitalícia e atualizações vitalícias gratuitas)  
 **Versão do produto:** 1.0.0 (Dashboard em desenvolvimento no Prompt 2)  
 **Titularidade:** Korvetlia · **Contato:** jonathandebritolabs@gmail.com · **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
@@ -15,20 +15,23 @@
 | 11 dashboards + 4 relatórios + DRE/Fluxo/Orçamento | **Implementados** | 25 gráficos; séries mensais; testes de KPI |
 | CLI de intercâmbio/backup | **Implementada e testada** | 14 modelos CSV; importação validada; backup/restauração SHA-256 |
 | Documentação (20+ documentos) | **Produzida** | `README.md`, `04_DOCUMENTACAO/` (manual, dicionário, fórmulas, arquitetura, compatibilidade, segurança, licenciamento, comercial, etc.) |
-| **Prompt Zero (governança, jurídico, LGPD, comercial, PI, segurança)** | **Executado — documentos em minuta/rascunho; nenhum aprovado** | `04_DOCUMENTACAO/governanca/RELATORIO-FINAL-PROMPT-ZERO.md`, `INDICE-DE-DOCUMENTOS.md`, `juridico/` (8), `privacidade/` (10), `comercial/` (12), `seguranca/` (5), `propriedade_intelectual/` (2), `fontes_normativas/` (2), `governanca/` (5), `engenharia/SBOM-E-DEPENDENCIAS.md`; `EULA.md` e `LICENSE-PROPRIETARIA.md` revisados |
+| **Prompt Zero (governança, jurídico, LGPD, comercial, PI, segurança)** | **Executado — documentos em minuta/rascunho; nenhum aprovado** | `04_DOCUMENTACAO/governanca/RELATORIO-FINAL-PROMPT-ZERO.md`, `INDICE-DE-DOCUMENTOS.md`, `juridico/` (9), `privacidade/` (10), `comercial/` (12), `seguranca/` (5), `propriedade_intelectual/` (2), `fontes_normativas/` (2), `governanca/` (5), `engenharia/SBOM-E-DEPENDENCIAS.md`; `EULA.md` e `LICENSE-PROPRIETARIA.md` revisados |
+| **Condição comercial oficial: pagamento único + licença vitalícia + atualizações vitalícias gratuitas** | **Aplicada em documentação, modelos, site e termo particular (privado)** | `EULA.md` (v0.4), `LICENSE-PROPRIETARIA.md` (v0.4), `juridico/LICENCA-VITALICIA-E-SERVICOS.md` (v1.1), `juridico/ATUALIZACOES-E-SUPORTE.md` (v1.2), política comercial/condições gerais/suporte (v1.2), modelos comerciais (v1.2); site com atualizações vitalícias e gratuitas, 17.508 verificações, 0 falhas; `TERMO-LICENCA-VITALICIA-KORVETLIA-SUITE.docx/.pdf` gerado fora dos repositórios (pasta privada local), classificado como minuta para revisão jurídica |
 | UOL lado cliente (adaptadores/schemas/docs) | **Implementado; adaptadores não executados em runtime** | `01_PRODUCAO/UOL_LICENSING/`; revisão sintática; testes do Agent no repo do License Manager |
 | License Manager (repo separado) | **Implementado, compilado e testado** | 124 testes Rust, clippy/fmt OK, build release, smoke HTTP/UI (30 verificações), 13 screenshots reais |
-| Website (repo separado) | **Implementado e validado; capturas reais inseridas; atualizado no Prompt Zero** | 19 páginas; `scripts/check_site.py` **17.378 verificações, 0 falhas** (inclui seção 12 de frase comercial/LGPD/registro); screenshots do workbook e License Manager |
+| Website (repo separado) | **Implementado e validado; capturas reais inseridas; atualizado no Prompt Zero** | 19 páginas; `scripts/check_site.py` **17.508 verificações, 0 falhas** (inclui seção 12 de frase comercial, pagamento único/licença vitalícia, serviços, LGPD/registro); screenshots do workbook e License Manager |
 | Versão comercial v1.0.0 | **Congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` com `MANIFESTO.json` e `SHA256SUMS.txt` |
 | Repositórios remotos | **Visibilidade oficial aplicada: produto e website públicos; License Manager privado** | ver seção 5; auditoria de segredos antes da mudança; workflow de validação do website não iniciou por limite de billing da conta GitHub (não é falha de código) |
 | Dashboard desktop/mobile (Prompt 2) | **Em desenvolvimento** | acompanhar `docs/desktop-mobile/` e `FEATURE_PARITY_MATRIX.md`; não declarar paridade total sem evidência/teste |
 
 ## 2. Testes — resultado da última execução completa
 
-- **Produto planilha:** `python3 03_TESTES/run_tests.py` → **100 verificações, 100 aprovadas, 0 falhas** (206,6 s), incluindo recálculo real no LibreOffice 26.2 (demonstração sem erros de fórmula), equivalência ODS↔XLSX, casos-limite de calculadoras, template oficial vazio sem erros, CLI/backup e verificações de segurança estrutural. Relatório: `03_TESTES/RELATORIO-TESTES.json`.
+- **Produto planilha:** `python3 03_TESTES/run_tests.py` → **100 verificações, 100 aprovadas, 0 falhas** (última reexecução: 230,4 s em 29/12/2026; evidência em `03_TESTES/RELATORIO-TESTES.json`), incluindo recálculo real no LibreOffice 26.2 (demonstração sem erros de fórmula), equivalência ODS↔XLSX, casos-limite de calculadoras, template oficial vazio sem erros, CLI/backup e verificações de segurança estrutural. Relatório: `03_TESTES/RELATORIO-TESTES.json`.
 - **License Manager:** `cargo test --workspace` → **124 testes aprovados, 0 falhas**; `cargo clippy --workspace --all-targets -- -D warnings` OK; `cargo fmt --check` OK; `scripts/smoke-e2e.sh` → SMOKE OK (30 verificações); UI validada em Chrome headless com 0 erros de console.
-- **Website:** `python3 scripts/check_site.py` → **OK, 19 páginas, 17.378 verificações, 0 falhas** (após a atualização do Prompt Zero e ajuste do validador).
+- **Website:** `python3 scripts/check_site.py` → **OK, 19 páginas, 17.508 verificações, 0 falhas** (após a atualização de pagamento único, licença vitalícia e atualizações vitalícias gratuitas e ajuste do validador).
 - **Prompt Zero:** auditoria de segredos no histórico dos 3 repositórios sem chaves reais; `v1.0.0` reverificada (`sha256sum -c SHA256SUMS.txt` OK; hashes de `SHA256SUMS.txt`/`MANIFESTO.json` inalterados); visibilidade confirmada via `gh api`.
+- **Condição comercial oficial:** pagamento único + licença vitalícia sem prazo de expiração + **atualizações vitalícias e gratuitas do mesmo produto** (todas as atualizações e novas releases oficiais efetivamente desenvolvidas e disponibilizadas, sem pagamento adicional; sem obrigação de desenvolvimento/periodicidade; sem retirada unilateral); sem mensalidade/anuidade/renovação obrigatória/cobrança recorrente; nenhum plano/assinatura criado; preço definido individualmente com valor total exato na proposta e no contrato. Suporte personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos.
+- **Termo particular de licença vitalícia:** `TERMO-LICENCA-VITALICIA-KORVETLIA-SUITE.docx` e `.pdf` gerados na pasta privada local `.korvetlia-private/comercial/contratos/` (fora dos três repositórios Git, não versionar/publicar), classificados como **MINUTA PARA REVISÃO JURÍDICA**; PDF com 7 páginas e 43 verificações textuais aprovadas. Contém campos editáveis para LICENCIANTE/LICENCIADO (PF/PJ), pagamento único, licença vitalícia, preço negociado e atualizações vitalícias e gratuitas.
 - **Não executados (motivo):** Excel Desktop/Windows, OnlyOffice, WPS, apps móveis (indisponíveis no ambiente Linux); macros VBA/Basic em runtime; instaladores Windows/Tauri (sem Node/WebKitGTK/certificados); revisão jurídica profissional; teste de carga com 100% de ocupação simultânea de todas as tabelas.
 
 ## 3. Identidade visual
@@ -46,6 +49,7 @@
 - Nenhuma chave privada de produção/desenvolvimento foi commitada no produto; testes usam chaves efêmeras.
 - Pacote cliente v1.0.0 inclui `uol-agent` Linux x86_64 compilado (sem chave pública de produção embutida), adaptadores, schemas e documentação; ativação em produção exige keyring público gerado no License Manager (procedimento documentado).
 - Adaptadores Excel/LibreOffice: revisados por inspeção; **não executados em runtime** neste ambiente.
+- Política comercial vigente: licença **vitalícia, sem prazo de expiração, mediante pagamento único**; `expires_at` permanece apenas por compatibilidade/legado/testes. A versão congelada `v1.0.0` mantém a redação histórica sobre modalidade temporária em seus artefatos.
 
 ## 5. Repositórios e remotes
 
@@ -67,8 +71,8 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 2. **Adaptadores de licença não executados em runtime** (Excel/LibreOffice Basic) — revisão sintática apenas.
 3. **Especificação UOL externa ausente** — implementado contrato consolidado; confrontar quando fornecida.
 4. **Chave pública de produção UOL** não gerada — pacote cliente usa keyring (`--keyring`); procedimento documentado.
-5. **Documentos jurídicos são minutas/rascunhos** — revisão profissional recomendada; **dados cadastrais, foro, encarregado (DPO), prazos de retenção, validade técnica, SLA e política de atualizações incluídas permanecem pendentes** (`04_DOCUMENTACAO/governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md`). Nenhum documento está `APROVADO`.
-6. **Website:** domínio oficial não definido (sem `sitemap.xml`/`canonical`/`og:url`); páginas legais são minutas atualizadas no Prompt Zero (frase comercial obrigatória, LGPD/DPO pendente, sem afirmação de registro de marca); revisão jurídica pendente; publicação/deploy somente com autorização expressa.
+5. **Documentos jurídicos são minutas/rascunhos** — revisão profissional recomendada; **dados cadastrais, foro, encarregado (DPO), prazos de retenção, validade técnica, SLA, valor total/pagamento de cada proposta e serviços opcionais (suporte personalizado/manutenção/consultoria/treinamento/desenvolvimento sob encomenda) permanecem pendentes** (`04_DOCUMENTACAO/governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md`). A condição de pagamento único, licença vitalícia e atualizações vitalícias gratuitas do mesmo produto está definida. Nenhum documento está `APROVADO`.
+6. **Website:** domínio oficial não definido (sem `sitemap.xml`/`canonical`/`og:url`); páginas legais são minutas atualizadas (frase comercial de negociação, pagamento único/licença vitalícia/atualizações vitalícias gratuitas, LGPD/DPO pendente, sem afirmação de registro de marca); revisão jurídica pendente; publicação/deploy somente com autorização expressa.
 7. **Tauri/não compilado** no License Manager (sem Node/WebKitGTK) — app local Rust + UI web entregue; instaladores Windows/macOS não gerados.
 8. **Sem teste de carga com 100% das capacidades simultâneas**; recomenda-se ampliar capacidade apenas com apoio técnico.
 9. **Sem macros obrigatórias** implica passos manuais (ex.: lançar ajuste de inventário em `EST_MOVIMENTOS`).
@@ -78,7 +82,7 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 
 1. Homologação prática em Excel Desktop Windows e LibreOffice Calc Windows; corrigir eventuais diferenças de renderização/recálculo.
 2. Testar as macros adaptadoras em desktop real com UOL Agent/keyring e gerar chave pública de produção.
-3. Preencher dados cadastrais e submeter TODO o pacote jurídico/comercial/LGPD (`04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md`) à revisão de advogado; concluir pesquisa formal de marca no INPI.
+3. Preencher dados cadastrais e submeter TODO o pacote jurídico/comercial/LGPD (`04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md`) à revisão de advogado; concluir pesquisa formal de marca no INPI. Definir, por proposta, o valor total, condições de pagamento único e itens de atualização/suporte/manutenção incluídos, sem criar planos/assinaturas.
 3-A. Concluir o Prompt 2 (Dashboard desktop/mobile com paridade funcional, builds/releases reais e documentação `docs/desktop-mobile/`).
 4. Definir domínio oficial e publicar o site somente com autorização expressa.
 5. Evoluir Roadmap v1.1.0/v1.2.0 (estoque por depósito, parcelas irregulares, relatórios adicionais, instaladores nativos).

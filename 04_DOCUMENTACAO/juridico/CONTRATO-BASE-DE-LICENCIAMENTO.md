@@ -37,13 +37,13 @@
 
 3.2. Integram este Contrato, na ordem de prevalência em caso de conflito: (a) este Contrato e seus anexos; (b) a Proposta Comercial aceita; (c) o EULA; (d) a documentação técnica; (e) materiais informativos do site.
 
-3.3. Condições específicas (preço, prazo, Dispositivos, suporte, atualizações, SLA) somente produzem efeitos quando formalizadas por escrito e aceitas pelas partes.
+3.3. Condições específicas (preço, Dispositivos, eventuais serviços opcionais e SLA) somente produzem efeitos quando formalizadas por escrito e aceitas pelas partes, observado que o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** (Cláusula 7) integra a licença independentemente de oferta específica e não pode ser reduzido, restringido ou retirado unilateralmente.
 
 ## 4. Licença e restrições
 
 4.1. A LICENCIANTE concede ao LICENCIADO licença **não exclusiva, não transferível, não sublicenciável**, para uso interno e conforme a modalidade da Proposta Comercial.
 
-4.2. **Modelo padrão:** uma licença = um produto = um Dispositivo = uma ativação, perpétua por padrão salvo modalidade temporária expressa. As Interfaces do mesmo produto no Dispositivo licenciado não exigem nova licença.
+4.2. **Modelo oficial:** uma licença = um produto (`product_id: korvetlia-suite`) = um Dispositivo = uma ativação. A licença concedida é **vitalícia, sem prazo de expiração**, mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, respeitados os limites de utilização (Dispositivos/usuários/interfaces) expressamente acordados na Proposta Comercial. A licença é compartilhada entre as Interfaces e componentes incluídos na contratação no Dispositivo licenciado (mesma identidade de fabricante UOL e mesmo histórico de ativação), sem nova compra por Interface.
 
 4.3. O uso em Dispositivos adicionais, por mais usuários ou por outras empresas do grupo depende de previsão na Proposta Comercial.
 
@@ -61,19 +61,23 @@
 
 ## 6. Preço e pagamento
 
-6.1. O preço e as condições de pagamento são os definidos exclusivamente na Proposta Comercial individualizada. Não há preço público de tabela nem plano padrão nesta data. **“Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.”**
+6.1. **Política de preços:** não há preço público fixo nem tabela obrigatória de preços. O preço é definido individualmente em negociação direta e a Proposta Comercial deve informar o **valor total exato** e as condições de pagamento antes da aceitação e da formalização do Contrato. **“Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.”**
 
-6.2. Impostos, retenções e despesas seguem a legislação e a Proposta Comercial. A emissão de nota fiscal depende dos dados cadastrais do LICENCIANTE.
+6.2. **Pagamento único:** o LICENCIADO realiza um único pagamento pelo licenciamento contratado, nas condições de pagamento da Proposta Comercial. Não há mensalidade, anuidade, renovação periódica obrigatória nem cobrança recorrente para continuar utilizando a licença. A licença é vitalícia, sem prazo de expiração, conforme a Cláusula 4.2.
 
-6.3. Atraso no pagamento sujeita o LICENCIADO a multa e juros previstos na Proposta Comercial e/ou na lei, podendo ensejar suspensão da licença e do suporte após notificação, na forma do Contrato.
+6.3. O Contrato registra o valor negociado e as condições de pagamento. Impostos, retenções e despesas seguem a legislação e a Proposta Comercial. A emissão de nota fiscal depende dos dados cadastrais do LICENCIANTE.
+
+6.4. Atraso no pagamento sujeita o LICENCIADO a multa e juros previstos na Proposta Comercial e/ou na lei, podendo ensejar suspensão da licença e do suporte após notificação, na forma do Contrato.
 
 ## 7. Suporte e atualizações
 
-7.1. O suporte técnico, os prazos de resposta e as atualizações incluídas são os definidos na Proposta Comercial e nas políticas `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md` e `SUPORTE.md`, observado o art. 8º da Lei nº 9.609/1998.
+7.1. **Atualizações vitalícias e gratuitas (direito incluído).** Durante toda a vigência da licença, o LICENCIADO terá **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite** que forem **efetivamente desenvolvidas e oficialmente disponibilizadas** pelo LICENCIANTE, **sem qualquer pagamento adicional** (ver `LICENCA-VITALICIA-E-SERVICOS.md` e `ATUALIZACOES-E-SUPORTE.md`).
 
-7.2. As atualizações são entregues em novas versões, não havendo alteração retroativa de versões comerciais congeladas. A instalação de atualizações depende de ação do LICENCIADO, com backup prévio; não há instalação silenciosa.
+7.2. **Abrangência das atualizações.** Inclui correções e atualizações de segurança; melhorias e novas funcionalidades; novas releases e versões principais; evoluções das planilhas ODS e XLSX; evoluções do Dashboard desktop e dos aplicativos mobile; atualizações dos demais componentes oficiais integrantes do Korvetlia Suite. A mudança de numeração, arquitetura, interface ou tecnologia **não é considerada automaticamente um produto novo**; produtos independentes que não sejam evoluções do Korvetlia Suite não estão automaticamente incluídos.
 
-7.3. O suporte não inclui consultoria contábil, tributária, trabalhista ou jurídica.
+7.3. **Sem obrigação de periodicidade ou quantidade mínima.** O LICENCIANTE **não assume obrigação de desenvolver novas funcionalidades, produzir atualizações em intervalos determinados ou lançar novas versões continuamente**. Na ausência de novas atualizações, o LICENCIADO poderá continuar utilizando a última versão disponibilizada e licenciada, sem expiração da licença pelo simples decurso do tempo. As atualizações são entregues pelos canais oficiais, com assinatura/integridade, sem instalação silenciosa; o LICENCIADO decide instalar após backup prévio. Não há modalidade de atualização paga ou cobrança recorrente para o mesmo produto.
+
+7.4. **Suporte e serviços separados.** O direito vitalício de utilização e de recebimento das atualizações efetivamente disponibilizadas **não implica contratação automática de suporte técnico personalizado, consultoria, treinamento ou desenvolvimento sob encomenda**. Esses serviços, bem como manutenção contratada, dependem de previsão expressa na Proposta Comercial e não podem ser reduzidos, restringidos ou retirados unilateralmente. Observado o art. 8º da Lei nº 9.609/1998, o LICENCIANTE prestará os serviços técnicos complementares relativos ao adequado funcionamento do programa durante o prazo de validade técnica da versão (`[PREENCHER — DEFINIR POR VERSÃO/DOCUMENTAÇÃO]`). O suporte não inclui consultoria contábil, tributária, trabalhista ou jurídica.
 
 ## 8. Propriedade intelectual
 
@@ -107,7 +111,7 @@
 
 ## 12. Vigência, suspensão e rescisão
 
-12.1. O Contrato vigora pelo prazo e modalidade da Proposta Comercial; na licença perpétua, enquanto válida a licença e cumpridas as obrigações.
+12.1. O Contrato vigora enquanto válida a licença vitalícia e cumpridas as obrigações, observados os prazos específicos de serviços eventualmente contratados (suporte, manutenção) descritos na Proposta Comercial.
 
 12.2. O descumprimento contratual, o uso indevido, a fraude ou o inadimplemento autorizam suspensão ou rescisão após notificação para saneamento, quando cabível, sem prejuízo de perdas e danos.
 

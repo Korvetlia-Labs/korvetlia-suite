@@ -11,7 +11,7 @@
 
 1.3. Dispositivos adicionais, multiusuário ou uso em outra pessoa jurídica exigem licença/condição própria na Proposta Comercial.
 
-1.4. Licença **perpétua por padrão**, admitida modalidade temporária com data de expiração definida na emissão.
+1.4. Licença **vitalícia, sem prazo de expiração**, concedida mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. Não há modalidade temporária comercializada. O campo técnico `expires_at` permanece suportado pelo protocolo UOL por compatibilidade/legado e testes, mas não é utilizado para limitar prazo em novas licenças comerciais.
 
 ## 2. Identificação do Dispositivo e privacidade
 
@@ -37,12 +37,12 @@
 
 ## 5. Estados da licença
 
-`PENDING`, `ACTIVE`, `SUSPENDED`, `REVOKED`, `REPLACED`, `EXPIRED`, `CANCELLED`. Apenas `ACTIVE` (dentro da validade) autoriza uso.
+`PENDING`, `ACTIVE`, `SUSPENDED`, `REVOKED`, `REPLACED`, `CANCELLED` (e `EXPIRED` apenas para compatibilidade/legado). Apenas `ACTIVE` autoriza uso. Nas licenças comerciais vitalícias não há data de expiração.
 
 ## 6. Limitações offline (informadas ao LICENCIADO)
 
 - Suspensão/revogação não se propaga automaticamente a instalação sem conexão; vale quando nova licença/lista assinada é importada ou o arquivo é reemitido.
-- Não há check-in/renovação online; licenças temporárias expiram pela data local.
+- Não há check-in/renovação online: as licenças comerciais são vitalícias e não expiram. O estado técnico `EXPIRED` e o campo `expires_at` permanecem apenas para compatibilidade/legado e testes de protocolo.
 - O mecanismo é dissuasório e não é DRM robusto; a proteção de planilha não é criptografia.
 - Em ambientes sem UOL Agent (visualizadores, mobile em modo compatibilidade), o painel LICENÇA é informativo e não há verificação criptográfica.
 - A importação de chave pública de produção no Agent segue procedimento da Korvetlia; chaves privadas nunca saem do License Manager.

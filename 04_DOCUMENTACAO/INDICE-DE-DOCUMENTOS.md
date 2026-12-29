@@ -1,9 +1,11 @@
 # ÍNDICE CENTRAL DE DOCUMENTOS — KORVETLIA SUITE
 
-**Estado do índice:** RASCUNHO CONTROLADO · **Versão:** 1.2 (Prompt Zero) · **Data:** 29/12/2026  
+**Estado do índice:** RASCUNHO CONTROLADO · **Versão:** 1.4 (Prompt Zero + pagamento único, licença vitalícia e atualizações vitalícias gratuitas) · **Data:** 29/12/2026  
 **Produto:** KORVETLIA SUITE · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
-> Este índice cobre a documentação em `04_DOCUMENTACAO/` e os documentos legais da raiz (`EULA.md`, `LICENSE-PROPRIETARIA.md`). Documentos do Dashboard (Prompt 2) ficam em `docs/desktop-mobile/` e serão indexados quando disponíveis.
+> Este índice cobre a documentação em `04_DOCUMENTACAO/` e os documentos legais da raiz (`EULA.md`, `LICENSE-PROPRIETARIA.md`). Documentos do Dashboard (Prompt 2) ficam em `docs/desktop-mobile/` e serão indexados quando concluídos/validados.
+
+> **Condição comercial oficial:** pagamento único + licença de uso vitalícia, sem prazo de expiração, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, **com atualizações vitalícias e gratuitas do mesmo produto** (atualizações e novas releases oficiais efetivamente desenvolvidas e disponibilizadas, sem pagamento adicional). **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
 
 ## 1. Estados documentais adotados
 
@@ -44,6 +46,7 @@
 | `juridico/COPIAS-E-INSTALACAO.md` | CÓPIAS, INSTALAÇÃO E BACKUP — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
 | `juridico/ENCERRAMENTO-E-RECUPERACAO.md` | ENCERRAMENTO DA LICENÇA E RECUPERAÇÃO DE DADOS — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
 | `juridico/ENGENHARIA-REVERSA.md` | ENGENHARIA REVERSA, DESCOMPILAÇÃO E INTEROPERABILIDADE — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
+| `juridico/LICENCA-VITALICIA-E-SERVICOS.md` | LICENÇA VITALÍCIA, PAGAMENTO ÚNICO E SERVIÇOS SEPARADOS — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
 | `juridico/REDISTRIBUICAO.md` | POLÍTICA DE REDISTRIBUIÇÃO — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
 | `juridico/USO-PERMITIDO.md` | USO PERMITIDO — KORVETLIA SUITE | MINUTA PARA REVISÃO JURÍDICA |
 | `privacidade/ANEXO-DE-TRATAMENTO-DE-DADOS-DPA.md` | ANEXO DE TRATAMENTO DE DADOS PESSOAIS (DPA) — MODELO | MODELO / MINUTA PARA REVISÃO JURÍDICA |
@@ -72,7 +75,8 @@
 | `governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md` | Lista central de dados e definições pendentes | RASCUNHO CONTROLADO |
 | `governanca/RELATORIO-DE-REVISAO-JURIDICA.md` | Riscos, contradições e pontos para advogado | RASCUNHO CONTROLADO |
 | `governanca/MATRIZ-DE-CONSISTENCIA.md` | Consistência entre produto, documentos, site e evidências | RASCUNHO CONTROLADO |
-| `governanca/RELATORIO-FINAL-PROMPT-ZERO.md` | 30 entregáveis, evidências, pendências e conclusão | RASCUNHO CONTROLADO |
+| `governanca/RELATORIO-FINAL-PROMPT-ZERO.md` | 30 entregáveis, evidências, pendências, atualização comercial e conclusão | RASCUNHO CONTROLADO |
+| **Termo Particular de Licença de Uso Vitalícia** | `TERMO-LICENCA-VITALICIA-KORVETLIA-SUITE.docx` e `.pdf` — pasta privada local `.korvetlia-private/comercial/contratos/` (fora dos repositórios Git; não publicar) | MINUTA PARA REVISÃO JURÍDICA (privado) |
 
 ## 3. Documentos técnicos, de produto e operacionais
 
@@ -114,7 +118,7 @@
 
 ## 5. Leitura recomendada por perfil
 
-- **Interessado comercial:** `comercial/POLITICA-COMERCIAL.md`, `comercial/CONDICOES-GERAIS.md`, `comercial/PROCEDIMENTO-DE-NEGOCIACAO.md`, `comercial/MODELO-PROPOSTA-COMERCIAL.md`, `../README.md`.
+- **Interessado comercial:** `comercial/POLITICA-COMERCIAL.md`, `comercial/CONDICOES-GERAIS.md`, `comercial/PROCEDIMENTO-DE-NEGOCIACAO.md`, `comercial/MODELO-PROPOSTA-COMERCIAL.md`, `juridico/LICENCA-VITALICIA-E-SERVICOS.md`, `../README.md`.
 - **Cliente/usuário:** `usuario/INSTALACAO.md`, `usuario/GUIA-RAPIDO.md`, `usuario/MANUAL-COMPLETO.md`, `usuario/BACKUP-E-RESTAURACAO.md`, `../EULA.md`, `privacidade/POLITICA-DE-PRIVACIDADE.md`.
 - **Jurídico/compliance:** `governanca/RELATORIO-DE-REVISAO-JURIDICA.md`, `governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md`, `governanca/MATRIZ-DE-CONSISTENCIA.md`, `juridico/`, `privacidade/`, `propriedade_intelectual/`, `fontes_normativas/`.
 - **Técnico/segurança:** `arquitetura/ARQUITETURA.md`, `compatibilidade/COMPATIBILIDADE.md`, `seguranca/`, `engenharia/SBOM-E-DEPENDENCIAS.md`, `licenciamento/`.
@@ -127,4 +131,4 @@
 3. Estados só mudam para `APROVADO` com evidência anexada (responsável, data, escopo).
 4. Nunca remover placeholders `[PREENCHER — DADO NÃO INFORMADO]` sem confirmação documental do dado.
 
-*Documentos listados nas seções 2 e 3: 66 arquivos markdown em `04_DOCUMENTACAO/`, além deste índice, da matriz de consistência e do relatório final.*
+*Documentos listados nas seções 2 e 3: 67 arquivos markdown em `04_DOCUMENTACAO/`, além deste índice, da matriz de consistência e do relatório final.*

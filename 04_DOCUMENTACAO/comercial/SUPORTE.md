@@ -4,6 +4,8 @@
 **Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026  
 **KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
+> O suporte técnico é documentado separadamente da licença: a licença é **vitalícia, sem prazo de expiração, mediante pagamento único** (sem mensalidade/anuidade/renovação obrigatória) e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos; o que estiver contratado consta da Proposta Comercial e de `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
+
 ## 1. Canal oficial
 
 - **E-mail:** jonathandebritolabs@gmail.com
@@ -23,6 +25,7 @@ Não incluído (salvo contratação específica):
 - Contabilidade, apuração fiscal, folha de pagamento, consultoria jurídica ou trabalhista.
 - Recuperação de dados perdidos sem backup, edição de arquivos corrompidos por terceiros, customizações.
 - Suporte a redes/servidores, instalação de sistema operacional/Office ou problemas de hardware.
+- Orientações que dependam de dados reais de clientes sem anonimização/minimização.
 
 ## 3. Como abrir um chamado
 
@@ -45,6 +48,7 @@ Prazos efetivos podem variar conforme contrato; não há SLA garantido sem previ
 
 ## 5. Ativação e licenciamento
 
+- Licenças comerciais são vitalícias, sem prazo de expiração, adquiridas por pagamento único; não há renovação obrigatória.
 - Antes de abrir chamado, execute `uol-agent status --product korvetlia-suite --json` e anexe o resultado (sem dados sensíveis).
 - Para troca de dispositivo, informe o ID da licença e o motivo; a substituição depende de aprovação e pode envolver reemissão.
 - Casos de suspensão/revogação seguem o contrato e a política comercial.
@@ -55,7 +59,7 @@ Relate vulnerabilidades ou suspeita de uso indevido com o assunto **SEGURANÇA**
 
 ## 7. Atualizações e versões
 
-Correções e melhorias são entregues em novas versões comerciais congeladas (ex.: `v1.0.1`), sem alteração retroativa das versões anteriores. Consulte `HISTORICO-DE-VERSOES.md` e `CHANGELOG.md`.
+Correções e melhorias são entregues em novas versões comerciais congeladas (ex.: `v1.0.1`), sem alteração retroativa das versões anteriores. O direito às atualizações é vitalício e gratuito para todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas (correções/segurança, melhorias, novas funcionalidades, novas releases/versões principais, ODS/XLSX, Dashboard desktop/mobile e demais componentes oficiais), sem pagamento adicional, sem obrigação de periodicidade/quantidade mínima e sem obrigação de desenvolver. Mudança de numeração/arquitetura/interface/tecnologia não é automaticamente produto novo; produtos independentes não estão incluídos. O suporte personalizado, a manutenção, a consultoria, o treinamento e o desenvolvimento sob encomenda não são automáticos. Ver `../juridico/LICENCA-VITALICIA-E-SERVICOS.md` e `../juridico/ATUALIZACOES-E-SUPORTE.md`. Consulte `HISTORICO-DE-VERSOES.md`, `CHANGELOG.md` e `../juridico/ATUALIZACOES-E-SUPORTE.md`.
 
 ## 8. Encerramento
 

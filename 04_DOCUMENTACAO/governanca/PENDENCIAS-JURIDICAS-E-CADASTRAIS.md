@@ -27,13 +27,16 @@
 
 | Item | Estado | Observação |
 |---|---|---|
-| Preço público fixo | **Não existe** (definido por negociação) | Não criar tabela de preços/planos fictícios |
-| Planos (Bronze/Prata/Ouro etc.) | Não definidos | Não criar |
-| Assinatura mensal/anual versus pagamento único | `[PREENCHER — NÃO DEFINIDO]` | Definir por proposta caso a caso |
+| Preço público fixo | **Não existe** (definido por negociação individual; valor total exato na proposta antes da aceitação) | Não criar tabela de preços/planos/pacotes fictícios |
+| Planos (Bronze/Prata/Ouro etc.) | **Não permitidos** (política oficial veda planos/pacotes) | Não criar |
+| Pagamento único e não recorrência | **Política oficial: pagamento único, sem mensalidade, anuidade, renovação periódica obrigatória ou cobrança recorrente** | Aplicar em toda proposta/contrato; não criar assinatura/renovação automática |
+| Valor total exato e condições de pagamento de cada proposta | `[PREENCHER — DEFINIR POR NEGOCIAÇÃO]` | Informar antes da aceitação e registrar no contrato; pagamento único |
 | Quantidade de usuários/dispositivos por licença | `[PREENCHER — POLÍTICA COMERCIAL ESPECÍFICA]` | O modelo técnico UOL registra dispositivos; limites comerciais devem constar da proposta/EULA |
-| Prazo de licença (perpétua ou temporária) | `[PREENCHER — DEFINIR EM CONTRATO]` | Padrão técnico atual: perpétua salvo configuração temporária no License Manager |
-| Política de atualizações incluídas | `[PREENCHER — NÃO DEFINIDO]` | Proposta deve dizer se atualizações estão incluídas |
-| Condições de suporte/manutenção | `[PREENCHER — NÃO DEFINIDO]` | Pode remeter à política de suporte e ao contrato |
+| Prazo de licença | **Licença vitalícia, sem prazo de expiração** (política oficial) | Não há modalidade temporária comercializada; o campo técnico `expires_at` permanece apenas por compatibilidade/legado/testes |
+| Atualizações vitalícias e gratuitas do mesmo produto | **Direito incluído em toda licença** (política oficial): todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional; sem obrigação de desenvolvimento/periodicidade/quantidade mínima; numeração/arquitetura/interface/tecnologia não cria automaticamente produto novo; produtos independentes não incluídos | Declarar em toda proposta/termo; não retirar unilateralmente; ver `juridico/LICENCA-VITALICIA-E-SERVICOS.md` |
+| Serviços opcionais: suporte técnico personalizado, manutenção, consultoria, treinamento, desenvolvimento sob encomenda | `[PREENCHER — MARCAR/DESCREVER NA PROPOSTA, SE OFERECIDOS]` | Não são automáticos nem decorrem do direito às atualizações; escopo/período/condições acordados antes da contratação; sem assinatura/anuidade obrigatória; observar art. 8º da Lei 9.609/1998 quanto aos serviços técnicos complementares |
+| Validade técnica da versão e eventuais prazos de suporte/SLA | `[PREENCHER — DEFINIR POR VERSÃO/CONTRATO]` | Observar art. 8º da Lei 9.609/1998; SLA só se escrito |
+| Período e escopo de manutenção/suporte opcional, se houver | `[PREENCHER — DEFINIR EM PROPOSTA]` | Sem mensalidade/anuidade/renovação obrigatória; descrito antes da contratação |
 | Período de teste/avaliação | Não autorizado / não definido | Não oferecer sem definição |
 | Descontos/condições especiais | Não definidos | Não criar |
 | Garantias comerciais adicionais | `[PREENCHER — NÃO DEFINIDO]` | Não prometer além da lei/contrato |

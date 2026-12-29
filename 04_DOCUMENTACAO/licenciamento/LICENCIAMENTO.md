@@ -26,11 +26,12 @@ são incluídas no produto, no Agent ou nos adaptadores.
 ## 2. Política de licença
 
 - **Uma licença = um produto = um dispositivo = uma ativação.**
-- **Perpétua por padrão**; modalidade temporária opcional definida pelo administrador (`expires_at`).
+- **Licença vitalícia oficial:** sem prazo de expiração, concedida mediante pagamento único pelo licenciamento contratado; sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. Não há modalidade temporária comercializada. O protocolo mantém `expires_at` e o estado `EXPIRED` para compatibilidade/legado e testes, sem uso para limitar novas licenças comerciais.
 - **Sem transferência automática de dispositivo**: substituição exige análise e aprovação do suporte, com registro de histórico.
 - **Estados:** `PENDING`, `ACTIVE`, `SUSPENDED`, `REVOKED`, `REPLACED`, `EXPIRED`, `CANCELLED`.
 - **Titularidade:** Korvetlia. **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 - **Contato oficial:** jonathandebritolabs@gmail.com.
+- **Condição comercial (nova):** pagamento único + licença vitalícia; preço total definido por negociação e informado na proposta. Ver `../juridico/LICENCA-VITALICIA-E-SERVICOS.md` e `../comercial/POLITICA-COMERCIAL.md`. Observação: a versão congelada `v1.0.0` mantém em seus artefatos a redação histórica sobre modalidade temporária; a política vigente para novas contratações é a licença vitalícia.
 
 ## 3. Fluxo de ativação offline
 
@@ -85,7 +86,7 @@ Esquemas JSON formais em `01_PRODUCAO/UOL_LICENSING/schemas/` e no repositório 
 
 1. **Suspensão/revogação offline:** não se propaga automaticamente a um computador sem conexão; passa a valer quando uma nova licença/lista assinada é importada ou o arquivo de licença é reemitido.
 2. **Sem DRM robusto:** o licenciamento é um mecanismo técnico/dissuasório; não impede cópia do arquivo de planilha nem edição por quem tem acesso ao arquivo (a proteção de planilha não é criptografia).
-3. **Sem renovação/check-in online:** licenças temporárias expiram localmente pela data; não há validação remota.
+3. **Sem renovação/check-in online:** as licenças comerciais são vitalícias e não expiram; o campo `expires_at`/estado `EXPIRED` existem apenas para compatibilidade/legado e testes de protocolo. Não há validação remota nem renovação obrigatória.
 4. **Sem transferência automática:** troca de computador depende de caso de suporte e emissão de nova licença (a antiga é marcada `REPLACED`/`REVOKED`).
 5. **Chave pública de produção:** o pacote de cliente desta versão não contém chave pública de produção embutida; o Agent usa `--keyring` ou build com `UOL_TRUSTED_KEYS`. Procedimento documentado no License Manager.
 6. **Testes:** a validação criptográfica do Core/Agent foi testada (124 testes Rust no repositório do License Manager); a execução das macros em Excel/LibreOffice não foi testada neste ambiente.

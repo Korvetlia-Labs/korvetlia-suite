@@ -13,7 +13,7 @@
 ## Rotação
 
 - Gere nova chave no License Manager, marque a anterior como `RETIRED` (continua validando licenças antigas) ou `REVOKED` (rejeita), distribua o novo keyring público e reemita licenças quando necessário.
-- Nunca remova uma chave pública `RETIRED` enquanto existirem licenças perpétuas válidas assinadas por ela.
+- Nunca remova uma chave pública `RETIRED` enquanto existirem licenças vitalícias/legadas sem expiração válidas assinadas por ela.
 - Registre eventos e mantenha backup administrativo criptografado (`.uolbackup`).
 
 ## Verificação de integridade do repositório

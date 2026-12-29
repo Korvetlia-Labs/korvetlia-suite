@@ -9,7 +9,7 @@
 
 - Offline First: nenhuma operação essencial depende de rede, servidor, API ou nuvem.
 - Uma licença = um produto = um dispositivo = uma ativação.
-- Licença perpétua por padrão; modalidade temporária opcional (`expires_at`).
+- Licença comercial oficial: **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O campo técnico `expires_at` e o estado `EXPIRED` permanecem no protocolo por compatibilidade/legado e testes, não sendo utilizados para limitar novas licenças comerciais.
 - Sem transferência automática de dispositivo. Substituição exige aprovação administrativa.
 - Chave privada Ed25519 nunca é embarcada no workbook, no Agent, no instalador do cliente
   ou em repositório Git. Apenas chaves públicas confiáveis são distribuídas ao Agent.
@@ -139,7 +139,7 @@ Transições administrativas permitidas (todas registradas em `license_events`):
 - ACTIVE → SUSPENDED | REVOKED | REPLACED (substituição) | CANCELLED | EXPIRED (tempo)
 - SUSPENDED → ACTIVE (reativação) | REVOKED | REPLACED | CANCELLED
 - REVOKED / REPLACED / EXPIRED / CANCELLED são terminais para o mesmo `license_id`
-  (exceto EXPIRED se licença temporária for estendida? Não permitir; emitir nova licença).
+  (exceto EXPIRED em licença legada/temporária de teste; não permitir extensão — emitir nova licença quando cabível).
 
 ## 5. Fingerprint `uol-hw-v1`
 
@@ -195,7 +195,7 @@ Chaveiro confiável (`--keyring` ou embutido no build): JSON
 ```json
 {"format":"uol-keyring","version":1,"keys":[{"key_id":"key_...","alg":"Ed25519","public_key":"<base64 32 bytes>","status":"ACTIVE|RETIRED|REVOKED"}]}
 ```
-- `RETIRED` continua validando licenças antigas (perpétuas); `REVOKED` rejeita.
+- `RETIRED` continua validando licenças antigas (vitalícias/legadas sem expiração); `REVOKED` rejeita.
 - O Agent de produção usará keyring embutido no build a partir de arquivo gitignored
   (`UOL_TRUSTED_KEYS`); o repositório não contém chave pública de produção obrigatória.
   Em desenvolvimento/testes, `--keyring` aponta para o keyring de desenvolvimento.

@@ -1,77 +1,97 @@
 # MODELO DE PROPOSTA COMERCIAL — KORVETLIA SUITE
 
-**Estado do documento:** MODELO / MINUTA PARA REVISÃO JURÍDICA · **Versão:** 0.1 (Prompt Zero) · **Data do modelo:** 29/12/2026  
+**Estado do documento:** MODELO / MINUTA PARA REVISÃO JURÍDICA · **Versão:** 1.2 · **Data do modelo:** 29/12/2026  
 **Produto:** KORVETLIA SUITE · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
-> **Instruções de uso (remover antes do envio):** preencher todos os campos entre colchetes; não inventar preço, prazo, desconto ou condição. Cada proposta é individual. A frase obrigatória deve constar do corpo: **“Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.”**
+> **Instruções (remover antes do envio):** preencher todos os campos entre colchetes. **Não inventar preço, desconto, prazo, plano ou condição.** A proposta é individual e deve informar o **valor total exato** e as condições de pagamento antes da aceitação. A frase obrigatória deve constar do corpo: **“Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.”**
 
 ---
 
 **PROPOSTA COMERCIAL Nº** `[PREENCHER — NÚMERO]`  
 **Data de emissão:** `[PREENCHER — DD/MM/AAAA]` · **Validade da proposta:** `[PREENCHER — PRAZO]`
 
-**De (LICENCIANTE):** [PREENCHER — NOME/RAZÃO SOCIAL], [PREENCHER — CNPJ/CPF], [PREENCHER — ENDEREÇO], contato jonathandebritolabs@gmail.com  
-**Para (PROPONENTE/LICENCIADO):** [PREENCHER — NOME/RAZÃO SOCIAL], [PREENCHER — CNPJ/CPF], [PREENCHER — ENDEREÇO], contato [PREENCHER — E-MAIL/TELEFONE]
+**De (LICENCIANTE):** [PREENCHER — NOME/RAZÃO SOCIAL, CNPJ/CPF, ENDEREÇO] · contato jonathandebritolabs@gmail.com  
+**Para (PROPONENTE/LICENCIADO):** [PREENCHER — NOME/RAZÃO SOCIAL, CNPJ/CPF, ENDEREÇO, E-MAIL]
 
-## 1. Objeto
+## 1. Objeto e modelo comercial
 
-Licença de uso do software **KORVETLIA SUITE** (`product_id: korvetlia-suite`), incluindo as Interfaces contratadas: ( ) Workbook XLSX/ODS ( ) CLI de intercâmbio ( ) Aplicativo Dashboard desktop ( ) Aplicativo Dashboard mobile — conforme escopo abaixo.
+Licença de uso do software **KORVETLIA SUITE** (`product_id: korvetlia-suite`), em modelo **vitalício, sem prazo de expiração**, concedida mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação periódica obrigatória ou cobrança recorrente, **incluindo direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional** (item 3).
 
-## 2. Escopo e entregáveis
+Interfaces/componentes incluídos na contratação (marcar): ( ) Workbook XLSX/ODS  ( ) CLI de intercâmbio  ( ) Dashboard desktop  ( ) Dashboard mobile  ( ) Outros: `[DESCREVER]`
 
-| Item | Descrição | Quantidade |
+## 2. Escopo, limites e entregáveis
+
+| Item | Descrição | Quantidade / limite |
 |---|---|---|
-| Licença Korvetlia Suite | Licença de uso do produto (compartilhada entre Interfaces no Dispositivo licenciado) | `[PREENCHER]` Dispositivo(s) |
+| Licença Korvetlia Suite | Licença vitalícia de uso do produto (compartilhada entre interfaces incluídas no Dispositivo licenciado) | `[PREENCHER]` Dispositivo(s) e `[PREENCHER]` usuário(s) |
 | Pacote oficial | Versão `[PREENCHER — vX.Y.Z]` (XLSX, ODS, documentação, CLI, integração UOL aplicável) | 1 pacote digital |
 | Ativação UOL | Licença `.uollic` vinculada ao Dispositivo | `[PREENCHER]` |
-| Suporte | `[PREENCHER — ESCOPO E PRAZO]` | `[PREENCHER]` |
-| Atualizações | `[PREENCHER — INCLUÍDAS? POR QUANTO TEMPO?]` | `[PREENCHER]` |
-| Serviços adicionais (opcionais) | `[PREENCHER — treinamento, customização, migração, etc.]` | `[PREENCHER]` |
+| Limites de utilização | Uso interno, Dispositivos/usuários/interfaces conforme acima | Conforme proposta/contrato |
 
 **Não incluído (salvo item expresso):** License Manager, bancos administrativos, chaves privadas, softwares de terceiros (Excel, LibreOffice, sistema operacional), consultoria contábil/fiscal/trabalhista/jurídica, desenvolvimento sob medida, suporte a ambientes não homologados.
 
-## 3. Preço e condições de pagamento
+## 3. Atualizações vitalícias e gratuitas x serviços separados
 
-| Item | Valor (R$) | Condição |
+### 3.1. Direito incluído — atualizações vitalícias e gratuitas
+
+Durante toda a vigência da licença, o LICENCIADO terá **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite** que forem **efetivamente desenvolvidas e oficialmente disponibilizadas** pela Korvetlia, **sem qualquer pagamento adicional**, incluindo:
+
+- correções e atualizações de segurança;
+- melhorias e novas funcionalidades;
+- novas releases e versões principais;
+- evoluções das planilhas ODS e XLSX;
+- evoluções do Dashboard desktop e dos aplicativos mobile;
+- atualizações dos demais componentes oficiais integrantes do Korvetlia Suite.
+
+A mudança de numeração, arquitetura, interface ou tecnologia **não é considerada automaticamente um produto novo**. Produtos independentes que não sejam evoluções do Korvetlia Suite **não estão automaticamente incluídos**. A disponibilização de atualizações **não está sujeita a periodicidade ou quantidade mínima**, e a Korvetlia **não assume obrigação de desenvolver novas funcionalidades, produzir atualizações em intervalos determinados ou lançar novas versões continuamente**. Na ausência de novas atualizações, o LICENCIADO poderá continuar utilizando a última versão disponibilizada e licenciada, sem expiração da licença pelo simples decurso do tempo. Este direito **não pode ser reduzido, restringido ou retirado unilateralmente** e não está condicionado a pagamento futuro.
+
+### 3.2. Serviços não incluídos automaticamente (opcionais, se oferecidos)
+
+O direito às atualizações **não implica contratação automática de suporte técnico personalizado, consultoria, treinamento ou desenvolvimento sob encomenda**. Serviços de manutenção contratada também não são automáticos. Se oferecidos, devem ser descritos nesta proposta com escopo, período e condições acordados antes da contratação, sem criar assinatura, anuidade ou renovação obrigatória da licença:
+
+| Serviço opcional (se houver) | Incluído? | Escopo / período / condições |
 |---|---|---|
-| Licença / pacote | `[PREENCHER — VALOR NEGOCIADO]` | `[PREENCHER — À VISTA / PARCELADO]` |
-| Suporte / atualizações / serviços | `[PREENCHER — VALOR NEGOCIADO]` | `[PREENCHER]` |
-| **Total** | `[PREENCHER — VALOR TOTAL]` | `[PREENCHER — CONDIÇÕES]` |
+| Suporte técnico personalizado | ( ) Sim ( ) Não | `[PREENCHER — ESCOPO/PERÍODO/CANAL]` |
+| Manutenção contratada | ( ) Sim ( ) Não | `[PREENCHER]` |
+| Consultoria | ( ) Sim ( ) Não | `[PREENCHER]` |
+| Treinamento | ( ) Sim ( ) Não | `[PREENCHER]` |
+| Desenvolvimento sob encomenda | ( ) Sim ( ) Não | `[PREENCHER]` |
 
-Impostos: `[PREENCHER — INCLUSOS/ACRESCIDOS CONFORME LEGISLAÇÃO]`. Multa/juros por atraso: `[PREENCHER — OU “CONFORME LEGISLAÇÃO APLICÁVEL”]`. Dados para faturamento: `[PREENCHER]`.
+Observa-se o art. 8º da Lei nº 9.609/1998 quanto aos serviços técnicos complementares relativos ao adequado funcionamento do programa na validade técnica da versão. A validade técnica da versão licenciada é: `[PREENCHER — PRAZO INDICADO NA DOCUMENTAÇÃO/RELEASE]`.
 
-> **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.** Esta proposta é individual e vinculante somente após aceite expresso.
+## 4. Preço e condições de pagamento
 
-## 4. Prazo, entrega e ativação
+| Item | Valor total (R$) | Condição |
+|---|---|---|
+| Licença Korvetlia Suite — pagamento único | `[PREENCHER — VALOR TOTAL EXATO NEGOCIADO]` | `[PREENCHER — CONDIÇÃO DE PAGAMENTO ÚNICO ACORDADA]` |
+| Serviços opcionais incluídos (se houver) | `[PREENCHER — VALOR, SE HOUVER]` | `[PREENCHER]` |
+| **Total** | **`[PREENCHER — VALOR TOTAL EXATO]`** | Pagamento único, sem renovação obrigatória |
+
+Impostos: `[PREENCHER — INCLUSOS/ACRESCIDOS CONFORME LEGISLAÇÃO]`. Dados para faturamento: `[PREENCHER]`. Multa/juros por atraso: `[PREENCHER — CONFORME LEGISLAÇÃO/CONTRATO]`.
+
+> **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O valor total acima é informado antes da aceitação e será registrado no contrato. A ausência de tabela pública não significa ausência de preço na contratação.
+
+## 5. Prazo, entrega e ativação
 
 - Prazo de entrega após aceite/pagamento: `[PREENCHER — PRAZO]`.
 - Canal de entrega: `[PREENCHER — REPOSITÓRIO/RELEASE/ENVIO]`.
-- Ativação: offline via UOL Agent, conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo para emissão da licença após recebimento do `.uolreq`: `[PREENCHER]`.
-- Substituição de Dispositivo: mediante análise/aprovação; condição: `[PREENCHER — REGRA/EVENTUAL CUSTO]`.
+- Ativação: offline via UOL Agent, conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo para emissão da licença após o `.uolreq`: `[PREENCHER]`.
+- Substituição de Dispositivo: mediante análise/aprovação; condição: `[PREENCHER — REGRA/EVENTUAL CONDIÇÃO]`.
 
-## 5. Licença e restrições
+## 6. Licença e restrições
 
-A licença é não exclusiva, não transferível, não sublicenciável, pelo prazo `[PREENCHER — PERPÉTUA/TEMPORÁRIA ATÉ DD/MM/AAAA]`, limitada a `[PREENCHER]` Dispositivo(s)/usuário(s), regida pelo EULA (`EULA.md`), pelo Contrato-base e pela Política de Uso Permitido. É vedada redistribuição/revenda.
+A licença é **vitalícia, sem prazo de expiração**, não exclusiva, não transferível, não sublicenciável, limitada a `[PREENCHER]` Dispositivo(s)/usuário(s), regida pelo EULA (`EULA.md`), pelo Contrato-base, pela Política de Uso Permitido e por `LICENCA-VITALICIA-E-SERVICOS.md`. Inclui o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** descrito no item 3.1. É vedada redistribuição/revenda. A licença abrange as interfaces incluídas no Dispositivo licenciado sem nova compra por interface.
 
-## 6. Suporte e atualizações
+## 7. Garantias, limitações e privacidade
 
-Canal: jonathandebritolabs@gmail.com. Escopo e prazos: `[PREENCHER — REFERENCIAR POLÍTICA/ANEXO]`. Prazos de referência não constituem SLA salvo previsão expressa. Validade técnica da versão: `[PREENCHER]`.
+O Software é fornecido conforme documentação e compatibilidade declaradas; limitações conhecidas devem ser informadas ao PROPONENTE. Aplicam-se as limitações do EULA/Contrato, ressalvados direitos legais inderrogáveis (inclusive CDC, se aplicável). O produto não substitui contabilidade/assessoria profissional. Dados do PROPONENTE/titular e fingerprint do Dispositivo são tratados para execução do contrato e licenciamento, conforme a Política de Privacidade; dados de negócio permanecem locais sob controle do LICENCIADO.
 
-## 7. Garantias e limitações
+## 8. Aceite
 
-O Software é fornecido conforme documentação e compatibilidade declaradas; limitações conhecidas devem ser informadas ao PROPONENTE. Aplicam-se as limitações do EULA/Contrato, ressalvados direitos legais inderrogáveis (inclusive CDC, se aplicável). O produto não substitui contabilidade/assessoria profissional.
+O aceite pode ocorrer por assinatura manuscrita/eletrônica, aceite eletrônico qualificado ou resposta de e-mail do representante do PROPONENTE confirmando expressamente o aceite e referenciando esta proposta, com o valor total e as condições acima.
 
-## 8. Privacidade e proteção de dados
-
-Dados do PROPONENTE/titular e fingerprint do Dispositivo são tratados para execução do contrato e licenciamento, conforme Política de Privacidade. Dados de negócio permanecem locais sob controle do LICENCIADO.
-
-## 9. Aceite
-
-O aceite desta proposta pode ocorrer por assinatura manuscrita/eletrônica, aceite eletrônico qualificado ou resposta de e-mail do representante do PROPONENTE confirmando expressamente o aceite e referenciando esta proposta.
-
-Local/data: `[PREENCHER]`
-
+Local/data: `[PREENCHER]`  
 **LICENCIANTE:** `[PREENCHER — NOME/REPRESENTANTE/ASSINATURA]`  
 **PROPONENTE (aceite):** `[PREENCHER — NOME/REPRESENTANTE/ASSINATURA]`
 
-*Modelo — minuta para revisão jurídica. Não contém preços ou prazos preenchidos.*
+*Modelo — minuta para revisão jurídica. Não contém preços, prazos ou planos preenchidos.*

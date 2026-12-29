@@ -22,7 +22,7 @@ Os requisitos explícitos do prompt sobre o UOL (seção 13 do prompt mestre e a
 - Criptografia: Ed25519, SHA-256, canonicalização `uol-canon-v1`, `key_id`, rotação (ACTIVE/RETIRED/REVOKED), fingerprints `uol-hw-v1` sem IP/MAC.
 - Formatos: `.uolreq`, `.uollic`, `.uolstate`, `.uolbackup` (Argon2id + ChaCha20-Poly1305), `.uolreport`, keyring público.
 - Estados: PENDING, ACTIVE, SUSPENDED, REVOKED, REPLACED, EXPIRED, CANCELLED.
-- Política: um produto/um dispositivo/uma ativação; perpétua por padrão; temporária opcional; sem transferência automática; substituição via suporte.
+- Política: um produto/um dispositivo/uma ativação; licença comercial vitalícia (sem expiração) mediante pagamento único; sem transferência automática; substituição via suporte. O campo técnico `expires_at` permanece por compatibilidade/legado/testes.
 - Banco SQLite administrativo (customers, products, licenses, activation_requests, activations, support_cases, license_events, signing_keys, administrators, audit_log) com restrições, índices e histórico append-only.
 - Agent CLI, License Manager (UI local), adaptadores Excel/LibreOffice, fluxo offline de ativação.
 - Testes: 124 testes Rust no repositório do License Manager, incluindo assinatura válida/adulterada, produto incorreto, fingerprint diferente, solicitação duplicada, segunda ativação, suspensão, revogação, recuperação, substituição, backup/restauração e rotação de chaves.

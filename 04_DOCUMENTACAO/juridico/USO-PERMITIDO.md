@@ -5,7 +5,7 @@
 
 ## 1. Regra geral
 
-O uso do KORVETLIA SUITE é permitido exclusivamente a quem possua licença válida emitida pela Korvetlia, nos limites da Proposta Comercial, do EULA e do Contrato de Licenciamento. A licença é do produto e abrange suas Interfaces (planilhas, CLI e Dashboard) no Dispositivo licenciado, sem nova compra por Interface.
+O uso do KORVETLIA SUITE é permitido exclusivamente a quem possua licença válida emitida pela Korvetlia, nos limites da Proposta Comercial, do EULA e do Contrato de Licenciamento. A licença é vitalícia, sem prazo de expiração, concedida mediante pagamento único pelo licenciamento contratado; é do produto e abrange as Interfaces e componentes incluídos na contratação (planilhas, CLI e Dashboard) no Dispositivo licenciado, sem nova compra por Interface, respeitados os limites de utilização acordados.
 
 ## 2. Usos permitidos
 

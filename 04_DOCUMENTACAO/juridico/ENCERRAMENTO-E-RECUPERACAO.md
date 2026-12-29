@@ -19,11 +19,13 @@
 
 2.3. A Korvetlia não retém nem acessa os dados de negócio inseridos pelo LICENCIADO no Software local, que permanecem sob seu controle.
 
+2.3-A. O direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite (ver `LICENCA-VITALICIA-E-SERVICOS.md`) integra a licença e **cessa com o encerramento** desta; permanece, contudo, o direito de utilizar a última versão licenciada enquanto a licença estiver vigente e o disposto na Cláusula 3 deste documento.
+
 2.4. Dados de licenciamento (titular, contato, histórico de licenças/ativações, fingerprint) são retidos conforme `../privacidade/POLITICA-DE-RETENCAO.md` e obrigações legais.
 
-## 3. Licença perpétua
+## 3. Licença vitalícia
 
-3.1. Na licença perpétua, a licença não se extingue por lapso de tempo, mas pode ser suspensa/revogada nas hipóteses acima. O suporte e as atualizações seguem a política vigente e a Proposta Comercial.
+3.1. Na licença vitalícia (sem prazo de expiração, adquirida por pagamento único), a licença não se extingue por lapso de tempo, mas pode ser suspensa/revogada nas hipóteses acima. O suporte, a manutenção e as atualizações seguem a política vigente e o que estiver expresso na Proposta Comercial, observado que direitos incluídos na oferta aceita não podem ser reduzidos, restringidos ou retirados unilateralmente.
 
 3.2. A continuidade de uso da versão adquirida não afasta as obrigações de confidencialidade, propriedade intelectual e não redistribuição.
 

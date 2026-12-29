@@ -1,7 +1,7 @@
 # LICENÇA PROPRIETÁRIA — KORVETLIA SUITE
 
 **Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS  
-**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026
+**Versão:** 0.4 (Prompt Zero + pagamento único, licença vitalícia e atualizações vitalícias gratuitas) · **Data:** 29/12/2026
 
 **PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.**
 
@@ -22,7 +22,7 @@ Salvo indicação expressa em contrário em arquivo de terceiro identificado, **
 
 ## 3. Uso autorizado e licença compartilhada
 
-O uso do Korvetlia Suite é permitido exclusivamente nos termos do Contrato de Licença de Usuário Final (`EULA.md`), do Contrato-base (`04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md`) e da proposta/contrato comercial aplicável, mediante licença válida emitida pelo mecanismo UOL. A licença é **do produto** (`product_id: korvetlia-suite`) e abrange suas interfaces (planilhas XLSX/ODS, CLI e Dashboard) no Dispositivo licenciado, com mesma identidade de fabricante UOL, mesmo histórico e sem nova compra por interface. Sem licença válida, é permitido apenas o uso de demonstração com dados fictícios, sem exploração comercial.
+O uso do Korvetlia Suite é permitido exclusivamente nos termos do Contrato de Licença de Usuário Final (`EULA.md`), do Contrato-base (`04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md`), da `LICENCA-VITALICIA-E-SERVICOS.md` e da proposta/contrato comercial aplicável, mediante licença válida emitida pelo mecanismo UOL. A licença é **vitalícia, sem prazo de expiração**, concedida mediante **pagamento único** pelo licenciamento contratado (sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente) e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. A licença é **do produto** (`product_id: korvetlia-suite`) e abrange as interfaces e componentes incluídos na contratação (planilhas XLSX/ODS, CLI e Dashboard) no Dispositivo licenciado, com mesma identidade de fabricante UOL, mesmo histórico e sem nova compra por interface, respeitados os limites de utilização acordados. Sem licença válida, é permitido apenas o uso de demonstração com dados fictícios, sem exploração comercial. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
 
 ## 4. Restrições
 
@@ -43,7 +43,7 @@ O software é local-first e não coleta telemetria. Dados inseridos pelo usuári
 
 ## 7. Limitação de garantias
 
-O software é fornecido "no estado em que se encontra", na máxima extensão permitida pela lei, sem garantias implícitas de comerciabilidade ou adequação a finalidade específica, ressalvados os direitos inderrogáveis do consumidor. O produto é ferramenta gerencial e não substitui contabilidade, assessoria jurídica, tributária ou trabalhista. Ver `EULA.md` e `04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md`.
+O software é fornecido "no estado em que se encontra", na máxima extensão permitida pela lei, sem garantias implícitas de comerciabilidade ou adequação a finalidade específica, ressalvados os direitos inderrogáveis do consumidor. O direito às atualizações é vitalício e gratuito para o mesmo produto, quando as atualizações forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem obrigação de periodicidade ou quantidade mínima. A licença vitalícia não implica suporte técnico personalizado, manutenção, consultoria, treinamento ou desenvolvimento sob encomenda automáticos; serviços expressamente contratados não podem ser reduzidos, restringidos ou retirados unilateralmente. O produto é ferramenta gerencial e não substitui contabilidade, assessoria jurídica, tributária ou trabalhista. Ver `EULA.md`, `LICENCA-VITALICIA-E-SERVICOS.md` e `04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md`.
 
 ## 8. Contato
 

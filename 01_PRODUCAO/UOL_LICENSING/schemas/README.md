@@ -21,7 +21,7 @@ adicionais são aplicadas pelo código (`uol-protocol`, `uol-core`,
 - assinatura Ed25519 sobre `canonical(payload)` e igualdade dos `key_id`;
 - `key_id` derivado da chave pública;
 - `row_count == rows.length`;
-- `expires_at` estritamente posterior a `issued_at` em licenças temporárias;
+- `expires_at` estritamente posterior a `issued_at` quando não nulo (compatibilidade/legado/testes; novas licenças comerciais são vitalícias com `expires_at: null`);
 - `key_id` do keyring correspondente à chave pública e `key_id` único;
 - `content_sha256` e `manifest_sha256` verificados antes de qualquer uso.
 

@@ -1,7 +1,7 @@
 # CONTRATO DE LICENÇA DE USUÁRIO FINAL (EULA) — KORVETLIA SUITE
 
 **Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS  
-**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026
+**Versão:** 0.4 (Prompt Zero + pagamento único, licença vitalícia e atualizações vitalícias gratuitas) · **Data:** 29/12/2026
 
 > **Aviso:** este texto é uma minuta proprietária para documentar as condições pretendidas; não constitui aconselhamento jurídico nem substitui contrato formal revisado por advogado. Em caso de conflito com o Contrato de Licenciamento/Proposta Comercial aceitos, prevalece o instrumento específico, ressalvadas normas imperativas.
 
@@ -24,7 +24,7 @@
 
 2.2. **Licença compartilhada entre interfaces:** a licença é **do produto** Korvetlia Suite, com um único `product_id` (`korvetlia-suite`), mesma identidade de fabricante/emissor UOL, mesmo mecanismo UOL (Core/Agent/Protocol/Security/Hardware) e mesmo histórico de ativação. Usar as interfaces do produto (planilhas, CLI, Dashboard) no Dispositivo licenciado **não** exige nova compra nem licença separada por interface.
 
-2.3. **Modelo inicial:** uma licença = um produto = um Dispositivo = uma ativação, salvo condição diversa expressa na Proposta Comercial. Licença **perpétua por padrão**, salvo modalidade temporária com data de expiração definida na emissão.
+2.3. **Modelo oficial:** uma licença = um produto (`product_id: korvetlia-suite`) = um Dispositivo = uma ativação, salvo condição diversa expressa na Proposta Comercial. A licença concedida é **vitalícia, sem prazo de expiração**, mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação periódica obrigatória ou cobrança recorrente. Não há modalidade temporária comercializada. A licença respeita os limites de utilização expressamente acordados (Dispositivos, usuários, interfaces/componentes e uso interno).
 
 2.4. A licença é vinculada ao Dispositivo (fingerprint UOL). **Não há transferência automática**; substituição de Dispositivo depende de análise e aprovação do suporte, com registro histórico e possível reemissão, nas condições da política de ativação e da proposta.
 
@@ -42,15 +42,15 @@
 
 ## 4. Serviços, atualizações e suporte
 
-4.1. Suporte e atualizações seguem a Proposta Comercial, a política de suporte e o `04_DOCUMENTACAO/comercial/POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`. A Korvetlia assegura suporte técnico complementar ao funcionamento adequado da versão durante o prazo de validade técnica da respectiva versão, observado o art. 8º da Lei nº 9.609/1998. A licença perpétua não implica atualizações ou suporte gratuitos e ilimitados.
+4.1. **Licença vitalícia x serviços:** a licença vitalícia assegura o direito de utilização da versão licenciada e das interfaces incluídas na contratação, sem prazo de expiração. Ela **não cria obrigação automática de fornecer suporte técnico personalizado, manutenção, consultoria, treinamento ou desenvolvimento sob encomenda para sempre**. Esses serviços são documentados separadamente em `04_DOCUMENTACAO/juridico/LICENCA-VITALICIA-E-SERVICOS.md` e `ATUALIZACOES-E-SUPORTE.md` e dependem de contratação/condições expressas, observado o art. 8º da Lei nº 9.609/1998 quanto aos serviços técnicos complementares na validade técnica da versão.
 
-4.2. Atualizações são entregues em novas versões (versões congeladas não são alteradas retroativamente), com assinatura Ed25519/hash SHA-256 e instalação não silenciosa; o LICENCIADO decide instalar após backup prévio. Rollback/downgrade somente conforme manifesto e compatibilidade; dados novos não são apagados silenciosamente.
+4.2. **Atualizações vitalícias e gratuitas:** durante toda a vigência da licença, o LICENCIADO tem **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite** que forem **efetivamente desenvolvidas e oficialmente disponibilizadas** pela Korvetlia, **sem qualquer pagamento adicional**, incluindo correções e atualizações de segurança, melhorias e novas funcionalidades, novas releases e versões principais, evoluções das planilhas ODS e XLSX, evoluções do Dashboard desktop e dos aplicativos mobile e atualizações dos demais componentes oficiais integrantes do produto. A mudança de numeração, arquitetura, interface ou tecnologia **não é considerada automaticamente um produto novo**; produtos independentes que não sejam evoluções do Korvetlia Suite não estão automaticamente incluídos. A disponibilização de atualizações não está sujeita a periodicidade ou quantidade mínima, e a Korvetlia **não assume obrigação de desenvolver novas funcionalidades, produzir atualizações em intervalos determinados ou lançar novas versões continuamente**. Na ausência de novas atualizações, o LICENCIADO poderá continuar utilizando a última versão disponibilizada e licenciada, sem expiração da licença pelo simples decurso do tempo. Atualizações são entregues em novas versões (versões congeladas não são alteradas retroativamente), com assinatura Ed25519/hash SHA-256 e instalação não silenciosa; o LICENCIADO decide instalar após backup prévio. Rollback/downgrade somente conforme manifesto e compatibilidade; dados novos não são apagados silenciosamente. Não há modalidade de atualização paga nem cobrança recorrente para o mesmo produto.
 
 4.3. Estimativas fiscais/tributárias, trabalhistas e calculadoras são ferramentas gerenciais configuráveis; **não constituem consultoria contábil, tributária, jurídica ou trabalhista**. O LICENCIADO deve validar obrigações com profissional habilitado.
 
 4.4. O Software NÃO emite documentos fiscais, NÃO transmite declarações e NÃO substitui folha de pagamento ou escrituração oficial.
 
-4.5. Preço, forma de pagamento e condições comerciais são definidos exclusivamente na Proposta Comercial individualizada. **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
+4.5. **Preço e pagamento:** não há preço público fixo nem tabela obrigatória; o preço total exato e as condições de pagamento são definidos individualmente na Proposta Comercial e registrados no contrato, antes da aceitação. O pagamento é **único**, sem renovação obrigatória, e não há mensalidade, anuidade ou cobrança recorrente. A ausência de tabela pública não significa ausência de preço na contratação. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
 
 ## 5. Dados e privacidade
 

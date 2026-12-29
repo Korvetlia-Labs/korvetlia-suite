@@ -1,70 +1,79 @@
 # CONDIÇÕES GERAIS DE COMERCIALIZAÇÃO E LICENCIAMENTO — KORVETLIA SUITE
 
-**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS · **Versão:** 0.1 (Prompt Zero) · **Data:** 29/12/2026  
-**Produto:** KORVETLIA SUITE · **Titularidade comercial:** Korvetlia · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.  
+**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS · **Versão:** 1.2 · **Data:** 29/12/2026  
+**Produto:** KORVETLIA SUITE (`product_id: korvetlia-suite`) · **Titularidade comercial:** Korvetlia · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.  
 **Contato oficial:** jonathandebritolabs@gmail.com
 
-> **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
+> **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
 
 ## 1. Objeto
 
-Estas condições gerais descrevem o modelo de comercialização do Korvetlia Suite. Não constituem oferta vinculante, tabela de preços ou contrato; prevalecem a Proposta Comercial aceita, o Contrato de Licenciamento e o EULA.
+Estas condições gerais descrevem o modelo comercial do Korvetlia Suite. Não constituem oferta vinculante, tabela de preços ou contrato; prevalecem a proposta comercial aceita, o Termo/Contrato de Licenciamento e o EULA.
 
 ## 2. Produto licenciado
 
-2.1. O Korvetlia Suite é software proprietário de gestão empresarial integrada composto por workbook XLSX/ODS (CRM, ERP, financeiro, estoque, dashboards, calculadoras e relatórios), CLI de intercâmbio, documentação e aplicativo Korvetlia Suite Dashboard (desktop/mobile, quando disponibilizado).
+2.1. O Korvetlia Suite é software proprietário de gestão empresarial integrada: workbook XLSX/ODS, CLI de intercâmbio, documentação e aplicativo Korvetlia Suite Dashboard (desktop/mobile, quando disponibilizado e contratado).
 
-2.2. A licença é **do produto** (`product_id: korvetlia-suite`), compartilhada entre suas Interfaces no Dispositivo licenciado, sem nova compra por Interface.
+2.2. A licença é **do produto** (`product_id: korvetlia-suite`), compartilhada entre as interfaces e componentes incluídos na contratação no Dispositivo licenciado, **sem nova compra por interface**.
 
 2.3. O License Manager administrativo, bancos administrativos e chaves privadas não são comercializados nem entregues ao cliente.
 
-## 3. Modalidades e preço
+## 3. Condição comercial: pagamento único, licença vitalícia e atualizações gratuitas
 
-3.1. Modalidade padrão: licença **por Dispositivo**, perpétua por padrão, com opção temporária definida em proposta; uma licença = um produto = um Dispositivo = uma ativação, salvo condição diversa negociada.
+3.1. **Pagamento único:** o cliente realiza um único pagamento pelo licenciamento contratado, no valor total exato e nas condições de pagamento registrados na proposta e no termo/contrato.
 
-3.2. Quantidade de Dispositivos/usuários, suporte, atualizações incluídas, treinamento e serviços adicionais são definidos caso a caso na Proposta Comercial.
+3.2. **Licença vitalícia:** a licença concedida é vitalícia, por prazo indeterminado, **sem prazo de expiração**. Não há mensalidade, anuidade, renovação periódica obrigatória nem cobrança recorrente para continuar utilizando a licença adquirida.
 
-3.3. **Não há preço público, plano, tabela ou condição fixa publicada.** Valores, forma de pagamento, reajuste, impostos e multa são definidos exclusivamente na proposta/contrato.
+3.3. **Modelo padrão:** uma licença = um produto = um Dispositivo = uma ativação, salvo limites diversos expressamente acordados na proposta. Dispositivos/usuários adicionais dependem de previsão na proposta.
 
-## 4. Processo de contratação
+3.4. **Limites de utilização:** a licença respeita os limites expressamente acordados (Dispositivos, usuários, interfaces/componentes, uso interno). Não há modalidade temporária comercializada.
 
-1. Solicitação do interessado por e-mail (`jonathandebritolabs@gmail.com`).
-2. Levantamento de necessidades (escopo, Dispositivos, ambiente, suporte desejado).
-3. Envio de Proposta Comercial e Orçamento individualizados, com validade indicada.
-4. Aceite expresso (assinatura/aceite eletrônico ou e-mail de aceite referenciando a proposta).
-5. Pagamento conforme proposta e entrega do pacote/licença.
-6. Emissão de documento fiscal depende dos dados cadastrais do LICENCIANTE e do titular.
+3.5. **Atualizações vitalícias e gratuitas:** durante toda a vigência da licença, o LICENCIADO tem direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional. Inclui correções e atualizações de segurança, melhorias e novas funcionalidades, novas releases e versões principais, evoluções das planilhas ODS/XLSX, evoluções do Dashboard desktop/mobile e dos demais componentes oficiais. A mudança de numeração, arquitetura, interface ou tecnologia não é considerada automaticamente um produto novo; produtos independentes que não sejam evoluções do Korvetlia Suite não estão automaticamente incluídos. Não há obrigação de periodicidade ou quantidade mínima nem obrigação de desenvolver novas funcionalidades; na ausência de atualizações, o cliente pode continuar usando a última versão licenciada, sem expiração da licença. Detalhes em `../juridico/LICENCA-VITALICIA-E-SERVICOS.md`.
+
+3.6. **Vedações:** não criar planos de assinatura, pacotes comerciais, mensalidades, anuidades, cobranças recorrentes ou modelos de renovação automática; não inventar valores ou condições sem autorização do proprietário; não criar modalidade de atualização paga para o mesmo produto.
+
+## 4. Política de preços e contratação
+
+4.1. **Não há preço público fixo nem tabela obrigatória de preços.** O preço é definido individualmente em negociação direta com cada interessado.
+
+4.2. Cada negociação gera **proposta comercial** com o **valor total exato** e as condições de pagamento, informados **antes da aceitação e da formalização do contrato**. A ausência de tabela pública não significa ausência de preço na contratação.
+
+4.3. O **termo/contrato registra o valor negociado** e as condições de pagamento. Impostos e dados de faturamento seguem a proposta e a legislação, dependendo dos dados cadastrais reais do LICENCIANTE e do LICENCIADO.
+
+4.4. Processo: solicitação por e-mail → levantamento de contexto → proposta/orçamento → aceite expresso → pedido/termo → pagamento único → entrega e ativação. Ver `PROCEDIMENTO-DE-NEGOCIACAO.md`.
 
 ## 5. Entrega e ativação
 
-5.1. A entrega ocorre por meio digital (download/repositório/release ou envio direto), com documentação e instruções.
+5.1. Entrega por meio digital (download/release/envio direto), com documentação e instruções.
 
-5.2. A ativação é offline via UOL Agent (`.uolreq` → análise → `.uollic` → ativação local). Substituição de Dispositivo depende de análise/aprovação e registro; condições de cobrança, se houver, constam da proposta.
+5.2. Ativação offline via UOL Agent (`.uolreq` → análise → `.uollic` → ativação local). Substituição de Dispositivo depende de análise/aprovação e registro; condições constam da proposta.
 
-5.3. O prazo de entrega/ativação é o indicado na proposta; não há promessa de prazo não pactuado.
+5.3. Prazos de entrega/ativação são os indicados na proposta; não há promessa de prazo não pactuado.
 
-## 6. Suporte, atualizações e garantia
+## 6. Suporte, manutenção e serviços separados (não automáticos)
 
-6.1. Suporte e atualizações seguem `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`, `SUPORTE.md` e a proposta. Observa-se o art. 8º da Lei nº 9.609/1998 quanto ao suporte durante a validade técnica da versão.
+6.1. A licença vitalícia **não** cria obrigação automática de suporte técnico personalizado, manutenção, consultoria, treinamento ou desenvolvimento sob encomenda para sempre. Esses serviços são documentados separadamente em `../juridico/ATUALIZACOES-E-SUPORTE.md` e `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`; o direito às atualizações não implica contratação automática de tais serviços.
 
-6.2. Garantias legais aplicáveis são preservadas; garantias comerciais adicionais só existem se escritas na proposta. O produto é ferramenta gerencial e não substitui contabilidade, assessoria fiscal, trabalhista ou jurídica.
+6.2. O suporte técnico personalizado observa as condições expressas da proposta e da política de suporte; os serviços técnicos complementares relativos ao adequado funcionamento do programa observam o art. 8º da Lei nº 9.609/1998 durante o prazo de validade técnica da versão (`[PREENCHER — DEFINIR POR VERSÃO/DOCUMENTAÇÃO]`). Prazos de referência em `SUPORTE.md` não são SLA salvo previsão escrita.
 
-## 7. Cancelamento, reembolso e rescisão
+6.3. Serviços opcionais, se oferecidos, devem ser descritos e acordados antes da contratação, sem alterar o pagamento único, a licença vitalícia nem o direito gratuito às atualizações. Direitos expressamente contratados não podem ser reduzidos, restringidos ou retirados unilateralmente.
 
-7.1. Não há política de reembolso definida nesta data; eventuais condições (inclusive direitos do consumidor, se aplicável) devem constar da proposta/contrato e da lei.
+## 7. Garantia, cancelamento e rescisão
 
-7.2. Inadimplência, uso indevido ou violação contratual autorizam suspensão/revogação, na forma do contrato e após notificação quando cabível.
+7.1. Garantias legais aplicáveis são preservadas; garantias comerciais adicionais só existem se escritas na proposta. O produto é ferramenta gerencial e não substitui contabilidade, assessoria fiscal, trabalhista ou jurídica.
 
-## 8. Propriedade intelectual, dados e confidencialidade
+7.2. Não há política de reembolso definida nesta data; eventuais condições (inclusive direitos do consumidor, se aplicável) devem constar da proposta/termo e da lei.
 
-8.1. O Software e a marca são proprietários; a aquisição concede licença de uso, não titularidade.
+7.3. Inadimplência, uso indevido ou violação contratual autorizam suspensão/revogação, na forma do contrato e após notificação quando cabível. A rescisão encerra a licença e o direito às atualizações; não transforma a licença em modalidade temporária.
 
-8.2. O produto é local-first: os dados de negócio ficam sob controle do LICENCIADO, que é seu controlador. Dados de contato/licenciamento são tratados conforme a Política de Privacidade e documentos de `../privacidade/`.
+## 8. Propriedade intelectual e dados
 
-8.3. É vedada a redistribuição, revenda ou sublicenciamento sem autorização escrita (`../juridico/REDISTRIBUICAO.md`).
+8.1. Software e marca são proprietários; a aquisição concede licença de uso, não titularidade. É vedada redistribuição, revenda ou sublicenciamento sem autorização escrita (`../juridico/REDISTRIBUICAO.md`).
+
+8.2. O produto é local-first: os dados de negócio ficam sob controle do LICENCIADO, que é seu controlador. Dados de contato/licenciamento seguem a Política de Privacidade e `../privacidade/`.
 
 ## 9. Contato
 
 **jonathandebritolabs@gmail.com** — propostas, licenciamento, suporte e privacidade.
 
-*Minuta sujeita a revisão jurídica profissional. Nenhum dado cadastral, preço ou condição comercial foi inventado.*
+*Minuta sujeita a revisão jurídica profissional. Nenhum dado cadastral, preço ou condição comercial foi inventado; nenhum plano/assinatura foi criado.*

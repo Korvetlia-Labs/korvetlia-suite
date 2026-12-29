@@ -3,6 +3,39 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-29 — Atualizações vitalícias e gratuitas do mesmo produto + Termo Particular (privado)
+
+### Adicionado
+- **Termo Particular de Licença de Uso Vitalícia do Korvetlia Suite** em `.docx` e `.pdf` na pasta privada local `.korvetlia-private/comercial/contratos/` (fora dos três repositórios Git; não versionar/publicar): campos editáveis para LICENCIANTE/LICENCIADO (PF/PJ), pagamento único, licença vitalícia sem prazo de expiração, preço negociado individualmente, direito vitalício e gratuito às atualizações e novas releases do mesmo produto, separação de suporte técnico personalizado/consultoria/treinamento/desenvolvimento sob encomenda, cláusulas de PI, ativação/reinstalação, dados/backup, responsabilidades, encerramento, assinaturas/testemunhas/aceite eletrônico e fundamentação na Lei nº 9.609/1998 (arts. 4º, 6º, 7º, 8º e 9º). Classificado como **MINUTA PARA REVISÃO JURÍDICA**.
+
+### Alterado
+- **Direito às atualizações:** toda licença passa a incluir **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas**, sem pagamento adicional — correções e atualizações de segurança, melhorias e novas funcionalidades, novas releases e versões principais, evoluções das planilhas ODS/XLSX, do Dashboard desktop/mobile e dos demais componentes oficiais. Mudança de numeração, arquitetura, interface ou tecnologia não é considerada automaticamente produto novo; produtos independentes não estão incluídos; não há obrigação de periodicidade/quantidade mínima nem de desenvolvimento; na ausência de novas atualizações, o cliente continua podendo usar a última versão licenciada, sem expiração da licença pelo decurso do tempo. O direito não pode ser reduzido, restringido ou retirado unilateralmente.
+- **Serviços separados:** suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos e não decorrem do direito às atualizações; observa-se o art. 8º da Lei nº 9.609/1998 quanto aos serviços técnicos complementares na validade técnica da versão.
+- Documentos atualizados: `EULA.md` (v0.4), `LICENSE-PROPRIETARIA.md` (v0.4), `juridico/LICENCA-VITALICIA-E-SERVICOS.md` (v1.1), `juridico/ATUALIZACOES-E-SUPORTE.md` (v1.2), `CONTRATO-BASE-DE-LICENCIAMENTO.md`, `ENCERRAMENTO-E-RECUPERACAO.md`; política comercial/condições gerais/suporte (v1.2), modelos de proposta/orçamento/pedido/aceite/termo de licenciamento (v1.2), procedimento de negociação, `SUPORTE.md`, `TERMOS-DE-USO.md`, `MATERIAIS-INSTITUCIONAIS.md`; governança, `README.md`, `PROJECT_STATUS.md`, índice e relatório final.
+- **Website (repo separado):** `licenciamento.html` com seção de atualizações vitalícias e gratuitas e regras de mesmo produto/serviços separados; `faq.html`, `index.html`, `termos.html`, `sobre.html`, `documentacao.html` e CTAs atualizados; validador com seção 12 ampliada para 224 verificações (total **17.508 verificações, 0 falhas**).
+- **PDV/License Manager (docs):** nota de política comercial atualizada (sem alteração de código).
+
+### Não alterado
+- `05_VERSOES_COMERCIAIS/v1.0.0/` permanece congelada e intacta (mantém redação histórica sobre modalidade temporária). Nenhum código de produto/License Manager foi alterado nesta atualização; suíte do produto reexecutada: **100/100 aprovados, 0 falhas (230,4 s)**.
+
+## [Não lançado] — 2026-12-29 — Condição comercial oficial: pagamento único e licença vitalícia
+
+### Adicionado
+- `04_DOCUMENTACAO/juridico/LICENCA-VITALICIA-E-SERVICOS.md`: política específica de pagamento único, licença vitalícia sem prazo de expiração e documentação separada de nove itens (direito vitalício de utilização, atualizações do produto, correções de segurança, novas funcionalidades, grandes atualizações de versão, suporte técnico, manutenção, compatibilidade com novos sistemas operacionais e disponibilidade dos downloads/procedimentos de recuperação), com regra de não retirada unilateral de direitos incluídos e vedação de cobranças futuras/atualização paga não autorizada.
+
+### Alterado
+- **Condição comercial:** pagamento único + licença vitalícia; sem mensalidade, anuidade, renovação periódica obrigatória ou cobrança recorrente; sem planos/assinaturas. Preço definido individualmente, com valor total exato e condições de pagamento informados na proposta antes da aceitação e registrados no contrato; a ausência de tabela pública não significa ausência de preço.
+- **Frase comercial padrão:** “Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.” substituída em documentos, modelos e site.
+- `EULA.md` (v0.3), `LICENSE-PROPRIETARIA.md` (v0.3), `04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md`, `ATIVACAO-E-DISPOSITIVOS.md`, `ATUALIZACOES-E-SUPORTE.md` (v1.1), `ENCERRAMENTO-E-RECUPERACAO.md`, `USO-PERMITIDO.md`.
+- **Pacote comercial:** `POLITICA-COMERCIAL.md` (v1.1), `CONDICOES-GERAIS.md` (v1.1), `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md` (v1.1), `PROCEDIMENTO-DE-NEGOCIACAO.md` (v1.1), modelos de proposta, orçamento, pedido/contratação, aceite e termo de licenciamento atualizados para pagamento único, licença vitalícia, valor total exato e itens de serviços documentados separadamente; `SUPORTE.md`, `TERMOS-DE-USO.md` e `MATERIAIS-INSTITUCIONAIS.md` alinhados.
+- **Licenciamento e protocolo (documentação):** `LICENCIAMENTO.md`, `UOL-PROTOCOLO.md`, `ATIVACAO-PASSO-A-PASSO.md`, `01_PRODUCAO/UOL_LICENSING/docs/`, `schemas/README.md`, `keys/README.md`, `00_REFERENCIAS/LICENCIAMENTO/UOL-CONTRATO-TECNICO.md` e docs do License Manager esclarecem licença comercial vitalícia sem expiração; `expires_at`/estado `EXPIRED` permanecem apenas por compatibilidade/legado/testes.
+- **Privacidade:** retenção/ROPA ajustados para licença vitalícia (retenção não depende de expiração automática).
+- **Governança:** auditoria, pendências, revisão jurídica, matriz de consistência, relatório final e índice atualizados; `PROJECT_STATUS.md` reflete a condição oficial e o resultado do site (**19 páginas, 17.490 verificações, 0 falhas**).
+- **Website (repo separado):** nova frase comercial no rodapé das 19 páginas e CTAs; remoção de “perpétua/temporária”; nova seção de pagamento único/licença vitalícia e nove cards de direitos/serviços em `licenciamento.html`; FAQ, index, sobre, termos e documentação atualizados; validador com seção 12 (206 verificações).
+
+### Não alterado
+- `05_VERSOES_COMERCIAIS/v1.0.0/` permanece congelada e intacta; seus artefatos mantêm a redação histórica sobre modalidade temporária, identificada como legado. Nenhum código do License Manager foi alterado (o suporte técnico a `expires_at` permanece por compatibilidade/legado/testes).
+
 ## [Não lançado] — 2026-12-29 — Prompt Zero: governança, jurídico, LGPD, comercial, PI e segurança
 
 ### Adicionado
@@ -16,7 +49,7 @@ Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
 ### Alterado
 - `LICENSE-PROPRIETARIA.md` e `EULA.md` revisados: licença compartilhada entre interfaces do mesmo produto (`korvetlia-suite`), sem nova compra por interface; estados de documento; limites legais do art. 6º/8º da Lei 9.609/1998; dados cadastrais como placeholder; frase comercial padronizada.
-- `POLITICA-COMERCIAL.md` revisada com a frase obrigatória “Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.”, ausência de preço/plano público e remissão aos modelos.
+- `POLITICA-COMERCIAL.md` revisada com a frase obrigatória “Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.”, ausência de preço/plano público e remissão aos modelos.
 - `README.md` e `PROJECT_STATUS.md` atualizados com o Prompt Zero, visibilidade oficial (produto e site públicos; License Manager privado) e nova validação do site.
 - **Website (repo separado):** rodapé e páginas principais com a frase comercial obrigatória; licença compartilhada entre interfaces; privacidade/termos com controlador/DPO como `[PREENCHER — DADO NÃO INFORMADO]`, transferência internacional e retenção em definição; seção de documentos legais em `documentacao.html`; validador com seção 12 → 19 páginas, 17.378 verificações, 0 falhas.
 

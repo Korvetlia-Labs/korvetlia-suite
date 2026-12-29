@@ -1,79 +1,103 @@
 # POLÍTICA COMERCIAL — KORVETLIA SUITE
 
-**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS  
-**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026  
+**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS · **Versão:** 1.2 · **Data:** 29/12/2026  
 **KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
-> Documento comercial informativo. Preços, prazos e condições específicas somente valem quando formalizados em proposta/contrato aceito. Não há preços públicos, planos ou tabela definidos nesta versão.
+> **Condição comercial oficial:** **pagamento único + licença de uso vitalícia + atualizações vitalícias e gratuitas do mesmo produto.** O cliente realiza um único pagamento pelo licenciamento contratado e recebe uma licença vitalícia, sem prazo de expiração; tem direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e disponibilizadas, sem pagamento adicional.
 >
-> **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
+> **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.**
 
-## 1. Modelo de comercialização
+## 1. Princípio comercial obrigatório
 
-- Software **proprietário** (não é software livre/open source). A aquisição concede licença de uso conforme o EULA e o Contrato-base, não transferência de titularidade do código, marca ou documentação.
-- Modelo inicial de licença: **uma licença = um produto = um Dispositivo = uma ativação**; perpétua por padrão, com modalidade temporária opcional definida na emissão.
-- **Licença compartilhada entre interfaces:** a licença é do produto `korvetlia-suite` e abrange as interfaces (planilhas XLSX/ODS, CLI, Dashboard desktop/mobile) no Dispositivo licenciado, com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico; não há nova compra nem nova licença por interface.
-- Quantidade de Dispositivos/usuários, licenças adicionais, multiusuário, dispositivos extras, suporte, atualizações e condições especiais são definidos caso a caso em proposta.
-- Distribuição em formatos `.xlsx` e `.ods` acompanhados de documentação, CLI de intercâmbio e integrações de licenciamento aplicáveis; o Dashboard é distribuído conforme builds/releases oficiais disponíveis à época da contratação.
-- O **Korvetlia Suite License Manager**, bancos administrativos e chaves privadas **não** são vendidos/distribuídos ao cliente final.
+**O cliente paga uma única vez e recebe uma licença vitalícia de utilização, com atualizações vitalícias e gratuitas do mesmo produto, sem assinatura ou renovação obrigatória.**
 
-## 2. Escopo entregue ao cliente
+1. O cliente realiza **um único pagamento** pelo licenciamento contratado.
+2. A licença concedida é **vitalícia, sem prazo de expiração**.
+3. **Não existe mensalidade obrigatória.**
+4. **Não existe anuidade obrigatória.**
+5. **Não existe renovação periódica obrigatória.**
+6. **Não existe cobrança recorrente** para continuar utilizando a licença adquirida.
+7. O **preço é definido individualmente** mediante negociação comercial direta.
+8. As **condições específicas** constam da proposta e do termo/contrato de licença.
+9. A licença respeita os **limites de utilização expressamente acordados** (Dispositivos, usuários, interfaces/componentes e finalidade interna).
+10. **Não são criados** planos de assinatura, cobranças periódicas, anuidades ou modelos de renovação automática.
 
-- Arquivos oficiais Excel e LibreOffice da versão comercial contratada (ex.: `v1.0.0`).
-- Documentação (README, manual, guia rápido, dicionário, fórmulas, compatibilidade, licenciamento, segurança, termos, EULA).
-- Pacote de integração de licenciamento aplicável ao ambiente suportado (adaptadores, UOL Agent quando previsto em contrato) e informações de ativação.
-- Suporte conforme política de suporte vigente e proposta.
-- Itens opcionais contratados (ex.: treinamento, customização, migração assistida).
+## 2. Política oficial de preços
 
-## 3. O que não está incluído (salvo contratação específica)
+1. O Korvetlia Suite **não possui preço público fixo nem tabela obrigatória de preços**.
+2. O preço é definido **individualmente**, por negociação comercial direta com cada estabelecimento interessado.
+3. **Não estabelecer** preço padrão obrigatório; **não criar** tabela pública de preços; **não inventar** planos ou pacotes comerciais; **não estabelecer** mensalidades ou anuidades; **não criar** cobranças recorrentes; **não definir** valores sem autorização do proprietário.
+4. Cada negociação gera uma **proposta comercial** com o **valor total exato** e as condições de pagamento.
+5. O **contrato/termo registra o valor negociado** e as condições de pagamento.
+6. O pagamento é **único**, sem renovação obrigatória. A licença é **vitalícia**, conforme os limites contratados.
+7. **A ausência de tabela pública não significa ausência de preço na contratação.** O valor é informado **antes da aceitação da proposta e da formalização do contrato**.
 
-- Desenvolvimento de módulos/planilhas personalizados, integrações com sistemas de terceiros, migração/limpeza de dados, treinamento presencial, suporte a ambientes não homologados.
-- Licença de Microsoft Excel, LibreOffice, sistema operacional, SDKs ou qualquer software de terceiros (o cliente deve obter/possuir licenças próprias; LibreOffice é gratuito e não é redistribuído pelo produto).
-- Serviços contábeis, jurídicos ou tributários; o produto é ferramenta de gestão e suas estimativas fiscais/trabalhistas exigem validação profissional.
+## 3. Licença, modalidade, compartilhamento e escopo
+
+- Software **proprietário** (não é open source). A aquisição concede licença de uso, não titularidade do código, marca ou documentação.
+- **Uma licença = um produto (`korvetlia-suite`) = um Dispositivo = uma ativação**, salvo limites diversos expressamente acordados na proposta.
+- **Licença compartilhada:** a licença vitalícia abrange as interfaces e componentes incluídos na contratação (planilhas XLSX/ODS, CLI e Dashboard desktop/mobile, conforme contratado), com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico de ativação, **sem nova compra por interface** no Dispositivo licenciado, respeitadas as regras de Dispositivos e utilização acordadas.
+- Quantidade de Dispositivos/usuários, licenças adicionais, interfaces incluídas e eventuais serviços são definidos **caso a caso** na proposta.
+- O **License Manager**, bancos administrativos e chaves privadas **não** são vendidos nem distribuídos ao cliente final.
+
+## 4. Atualizações vitalícias e gratuitas (direito incluído)
+
+1. Durante toda a vigência da licença, o LICENCIADO tem **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite** que forem **efetivamente desenvolvidas e oficialmente disponibilizadas** pela Korvetlia, **sem qualquer pagamento adicional**.
+2. Inclui: correções e atualizações de segurança; melhorias e novas funcionalidades; novas releases e versões principais; evoluções das planilhas ODS e XLSX; evoluções do Dashboard desktop e aplicativos mobile; atualizações dos demais componentes oficiais integrantes do produto.
+3. **Mesmo produto:** a mudança de numeração, arquitetura, interface ou tecnologia **não é considerada automaticamente um produto novo**. **Produtos independentes** que não sejam evoluções do Korvetlia Suite **não estão automaticamente incluídos**.
+4. **Sem obrigação de periodicidade ou quantidade mínima:** a Korvetlia não assume obrigação de desenvolver novas funcionalidades, produzir atualizações em intervalos determinados ou lançar novas versões continuamente. Na ausência de novas atualizações, o LICENCIADO poderá continuar usando a última versão disponibilizada e licenciada, sem expiração da licença pelo decurso do tempo.
+5. **Direito incluído e não retirável:** o direito às atualizações não depende de oferta específica e não pode ser reduzido, restringido ou retirado unilateralmente. Não há modalidade de atualização paga ou “upgrade pago” para o mesmo produto.
+
+Detalhamento em `../juridico/LICENCA-VITALICIA-E-SERVICOS.md` e `../juridico/ATUALIZACOES-E-SUPORTE.md`.
+
+## 5. Suporte, manutenção e serviços separados (não automáticos)
+
+A licença vitalícia **não** cria obrigação automática de suporte técnico personalizado, manutenção, consultoria, treinamento ou desenvolvimento sob encomenda para sempre. O direito às atualizações **não implica contratação automática** desses serviços.
+
+| Item | Regra resumida |
+|---|---|
+| Suporte técnico personalizado | Não incluído automaticamente; somente nas condições expressas da proposta/política (`SUPORTE.md`, `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`); observa o art. 8º da Lei nº 9.609/1998 quanto aos serviços técnicos complementares na validade técnica da versão |
+| Manutenção | Não incluída automaticamente; somente conforme proposta, se oferecida; sem mensalidade obrigatória |
+| Consultoria, treinamento e desenvolvimento sob encomenda | Não incluídos automaticamente; somente por contratação separada, com condições descritas antes da contratação |
+| Compatibilidade com novos sistemas operacionais | Abrangida pelas atualizações quando integrada a release oficial; sem garantia de compatibilidade eterna com sistemas/aplicativos de terceiros |
+| Disponibilidade dos downloads e recuperação | Canais oficiais e procedimentos documentados de backup/restauração; recomenda-se manter cópia/versão adquirida |
+
+Qualquer condição adicional deve ser claramente descrita e acordada antes da contratação. **Não inventar cobranças futuras** nem criar modalidades de serviço/atualização paga sem autorização do proprietário. Serviços opcionais não alteram o pagamento único, a licença vitalícia nem o direito gratuito às atualizações.
+
+## 6. Escopo entregue ao cliente
+
+- Arquivos oficiais da versão comercial contratada (ex.: `v1.0.0`) e documentação aplicável.
+- Integração de licenciamento aplicável ao ambiente suportado (adaptadores/UOL Agent quando previsto em contrato) e informações de ativação.
+- Atualizações oficiais futuras do mesmo produto, nos termos da seção 4.
+- Serviços expressamente incluídos na proposta.
+
+## 7. O que não está incluído (salvo contratação específica)
+
+- Desenvolvimento de módulos/planilhas personalizados, integrações com terceiros, migração/limpeza de dados, treinamento presencial, suporte a ambientes não homologados.
+- Licença de Microsoft Excel, LibreOffice, sistema operacional ou qualquer software de terceiros.
+- Serviços contábeis, jurídicos ou tributários; o produto é ferramenta de gestão e suas estimativas exigem validação profissional.
 - Acesso ao License Manager, bancos administrativos ou chaves privadas.
 
-## 4. Licenciamento e ativação
+## 8. Ativação, dispositivos, versões e contratação
 
-- A ativação é offline via UOL Agent; o cliente envia a solicitação `.uolreq` e recebe a licença `.uollic` após análise/aprovação.
-- Substituição de Dispositivo não é automática: depende de análise e aprovação do suporte, com registro; condições de custo, se houver, constam da proposta.
-- Suspensão/revogação podem ocorrer por inadimplência, violação do EULA/Contrato ou uso indevido, conforme contrato.
-- Limitações de ambientes não suportados (mobile sem pacote oficial, OnlyOffice, WPS, planilhas sem macros/agente) estão descritas em `../licenciamento/LICENCIAMENTO.md` e `../licenciamento/LIMITES-DO-LICENCIAMENTO.md`.
-- Em mobile, a identificação do Dispositivo é app-scoped, sem IMEI/identificador privado, preservada a política de um Dispositivo por licença/ativação.
+- Ativação offline via UOL Agent (`.uolreq` → análise → `.uollic` → ativação local). Em mobile, identificador *app-scoped*, sem IMEI ou identificador privado.
+- Substituição de Dispositivo não é automática: depende de análise e aprovação do suporte, com registro; condições constam da proposta.
+- Processo: solicitação por e-mail → levantamento de contexto → proposta com valor total exato e condições → aceite → termo/contrato → pagamento único → entrega/ativação.
+- Versões comerciais congeladas não são alteradas retroativamente; correções e novas releases geram novas versões.
+- Atualizações usam canais oficiais (GitHub Releases para desktop/Android; canal Apple a definir para iOS/iPadOS), com manifesto assinado e verificação de integridade; sem instalação silenciosa.
 
-## 5. Preços e pagamento
+## 9. Garantia, responsabilidade, propriedade intelectual e dados
 
-- **Não há preço público, plano, tabela ou condição comercial fixa.** Preços e condições são definidos em proposta comercial individualizada.
-- **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
-- Condições de pagamento, reajuste, impostos, multa/juros e nota fiscal seguem a proposta/contrato e a legislação aplicável.
-- Não há cobrança recorrente obrigatória de assinatura para a licença perpétua, salvo serviços opcionais contratados (ex.: suporte estendido, atualizações, customizações).
+- Produto fornecido conforme termo/EULA/Contrato e documentação, ressalvados os direitos inderrogáveis do consumidor; sem garantia de adequação a finalidade não declarada nem de resultado econômico.
+- Ferramenta gerencial; decisões de negócio, obrigações fiscais/trabalhistas e dados inseridos são de responsabilidade do usuário.
+- Código, marca, identidade visual, documentação, templates e kits são de titularidade declarada da Korvetlia; proibida revenda, sublicenciamento, redistribuição ou remoção de avisos.
+- Terceiros: openpyxl/et_xmlfile (MIT) no gerador; demais licenças em `../engenharia/SBOM-E-DEPENDENCIAS.md`.
+- Cliente é controlador dos dados que insere no produto local; dados de contato/licenciamento seguem a Política de Privacidade (`../privacidade/POLITICA-DE-PRIVACIDADE.md`).
 
-## 6. Atualizações e versões
+## 10. Documentos aplicáveis e contato
 
-- Cada versão comercial é congelada em `05_VERSOES_COMERCIAIS/vX.Y.Z/` e não é alterada retroativamente.
-- Correções/novas funcionalidades geram novas versões; a política de acesso a atualizações (incluídas ou não) deve constar na proposta.
-- O cliente é responsável por manter backups antes de atualizar; versões anteriores permanecem disponíveis conforme contrato.
-- Atualizações usam canais oficiais (GitHub Releases para desktop/Android; canal Apple a definir para iOS/iPadOS), com manifesto assinado e verificação de integridade; não há instalação silenciosa.
+Jurídico: `../juridico/` (contrato-base, `LICENCA-VITALICIA-E-SERVICOS.md`, `ATUALIZACOES-E-SUPORTE.md`, `ATIVACAO-E-DISPOSITIVOS.md`, `COPIAS-E-INSTALACAO.md`, `ENCERRAMENTO-E-RECUPERACAO.md`, uso permitido, redistribuição, engenharia reversa). Comercial: `CONDICOES-GERAIS.md`, `MODELO-PROPOSTA-COMERCIAL.md`, `MODELO-ORCAMENTO.md`, `MODELO-PEDIDO-CONTRATACAO.md`, `TERMO-DE-ACEITE.md`, `TERMO-DE-LICENCIAMENTO.md`, `PROCEDIMENTO-DE-NEGOCIACAO.md`, `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`, `MATERIAIS-INSTITUCIONAIS.md`, `SUPORTE.md`, `TERMOS-DE-USO.md`. Índice: `../INDICE-DE-DOCUMENTOS.md`.
 
-## 7. Garantia e limitação de responsabilidade (resumo — ver EULA)
+**jonathandebritolabs@gmail.com** — propostas, licenciamento, suporte e privacidade.
 
-- O produto é fornecido conforme o EULA/Contrato; não há garantia de adequação a finalidade específica além do descrito na documentação, ressalvados os direitos inderrogáveis do consumidor.
-- O produto é ferramenta gerencial; decisões de negócio, obrigações fiscais/trabalhistas e dados inseridos são de responsabilidade do usuário.
-- Limitações de compatibilidade e testes estão declaradas de forma transparente em `../compatibilidade/COMPATIBILIDADE.md`.
-
-## 8. Propriedade intelectual e dados
-
-- Código, marca, identidade visual, documentação, templates, kits e arquitetura do Korvetlia Suite são de titularidade declarada da Korvetlia.
-- É proibida a revenda, sublicenciamento, redistribuição ou remoção de avisos proprietários sem autorização escrita.
-- Terceiros: openpyxl/et_xmlfile (MIT) no gerador; demais licenças listadas em `../engenharia/SBOM-E-DEPENDENCIAS.md`.
-- O cliente é controlador dos dados que insere no produto local; dados de contato/licenciamento seguem a Política de Privacidade (`../privacidade/POLITICA-DE-PRIVACIDADE.md`).
-
-## 9. Documentos comerciais e jurídicos aplicáveis
-
-- `CONDICOES-GERAIS.md`, `MODELO-PROPOSTA-COMERCIAL.md`, `MODELO-ORCAMENTO.md`, `MODELO-PEDIDO-CONTRATACAO.md`, `TERMO-DE-ACEITE.md`, `TERMO-DE-LICENCIAMENTO.md`, `PROCEDIMENTO-DE-NEGOCIACAO.md`, `POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`, `SUPORTE.md`, `TERMOS-DE-USO.md`.
-- Jurídico: `../juridico/`; Propriedade intelectual: `../propriedade_intelectual/`; Privacidade: `../privacidade/`; Índice central: `../INDICE-DE-DOCUMENTOS.md`.
-
-## 10. Contato comercial
-
-**jonathandebritolabs@gmail.com** — assuntos comerciais, propostas, licenciamento e suporte.
-
-*Documento informativo, sujeito a revisão jurídica profissional e à formalização em contrato/proposta. Nenhum dado cadastral, preço ou condição comercial foi inventado.*
+*Documento sujeito a revisão jurídica profissional. Nenhum dado cadastral, preço ou condição comercial foi inventado; nenhum plano, assinatura, anuidade ou cobrança recorrente foi criado.*
