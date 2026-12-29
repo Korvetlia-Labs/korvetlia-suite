@@ -1,5 +1,7 @@
 # SUPORTE — KORVETLIA SUITE
 
+**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA  
+**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026  
 **KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
 ## 1. Canal oficial

@@ -3,6 +3,26 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-29 — Prompt Zero: governança, jurídico, LGPD, comercial, PI e segurança
+
+### Adicionado
+- **Governança:** `AUDITORIA-GERAL.md`, `PENDENCIAS-JURIDICAS-E-CADASTRAIS.md`, `RELATORIO-DE-REVISAO-JURIDICA.md`, `MATRIZ-DE-CONSISTENCIA.md`, `RELATORIO-FINAL-PROMPT-ZERO.md`, `INDICE-DE-DOCUMENTOS.md`.
+- **Fontes normativas:** `FONTES-CONSULTADAS.md` e `INVENTARIO-NORMATIVO.md` (Leis 9.609/1998, 9.610/1998, 13.709/2018 atualizada pela 15.352/2026, 8.078/1990, Decreto 7.962/2013, Código Civil, Marco Civil, ANPD/INPI; aplicabilidade B2B/B2C).
+- **Jurídico:** contrato-base de licenciamento, uso permitido, redistribuição, engenharia reversa nos limites legais, cópias e instalação, ativação e dispositivos, atualizações e suporte, encerramento e recuperação (8 documentos).
+- **Comercial:** condições gerais, política de suporte e atualizações, procedimento de negociação, modelos de proposta, orçamento, pedido/contratação, termo de aceite, termo de licenciamento e materiais institucionais.
+- **Privacidade/LGPD (10 documentos):** política de privacidade, avisos do site e do licenciamento, inventário de dados pessoais, ROPA, política de cookies, retenção, procedimento de incidentes, atendimento a direitos dos titulares e modelo de DPA.
+- **Segurança:** política de segurança da informação, política de chaves/credenciais, procedimento de resposta a incidentes e inventário de segredos/repositórios.
+- **Propriedade intelectual e terceiros:** política de PI, relatório preliminar de pesquisa de marca (sem afirmação de registro; sem uso de ®) e SBOM consolidado (`SBOM-E-DEPENDENCIAS.md`).
+
+### Alterado
+- `LICENSE-PROPRIETARIA.md` e `EULA.md` revisados: licença compartilhada entre interfaces do mesmo produto (`korvetlia-suite`), sem nova compra por interface; estados de documento; limites legais do art. 6º/8º da Lei 9.609/1998; dados cadastrais como placeholder; frase comercial padronizada.
+- `POLITICA-COMERCIAL.md` revisada com a frase obrigatória “Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.”, ausência de preço/plano público e remissão aos modelos.
+- `README.md` e `PROJECT_STATUS.md` atualizados com o Prompt Zero, visibilidade oficial (produto e site públicos; License Manager privado) e nova validação do site.
+- **Website (repo separado):** rodapé e páginas principais com a frase comercial obrigatória; licença compartilhada entre interfaces; privacidade/termos com controlador/DPO como `[PREENCHER — DADO NÃO INFORMADO]`, transferência internacional e retenção em definição; seção de documentos legais em `documentacao.html`; validador com seção 12 → 19 páginas, 17.378 verificações, 0 falhas.
+
+### Não alterado
+- `05_VERSOES_COMERCIAIS/v1.0.0/` permanece congelada e inalterada (`sha256sum -c SHA256SUMS.txt` OK).
+
 ## [1.0.0] — 2026-12-29
 
 ### Adicionado

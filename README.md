@@ -80,7 +80,8 @@ korvetlia-suite/
 │   └── UOL_LICENSING/         # integrações cliente (Excel/LibreOffice), schemas, docs, testes de fluxo (sem License Manager)
 ├── 02_BUILD/                  # excel/, libreoffice/, mobile/, packages/
 ├── 03_TESTES/                 # suíte de testes, dataset sintético e resultados
-├── 04_DOCUMENTACAO/           # engenharia, arquitetura, usuario, comercial, licenciamento, seguranca, compatibilidade
+├── 04_DOCUMENTACAO/           # engenharia, arquitetura, usuario, comercial, licenciamento, seguranca, compatibilidade,
+│                              # governanca, juridico, privacidade, propriedade_intelectual, fontes_normativas + indice central
 ├── 05_VERSOES_COMERCIAIS/     # releases congeladas e imutáveis (v1.0.0)
 ├── 06_BACKUPS/                # backups gerados pelo usuário (não versionados)
 ├── README.md · CHANGELOG.md · ROADMAP.md · PROJECT_STATUS.md
@@ -95,6 +96,10 @@ Documentação detalhada:
 - [Segurança e privacidade](04_DOCUMENTACAO/seguranca/SEGURANCA-E-PRIVACIDADE.md) · [Licenciamento](04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md)
 - [Política comercial](04_DOCUMENTACAO/comercial/POLITICA-COMERCIAL.md) · [Termos de uso](04_DOCUMENTACAO/comercial/TERMOS-DE-USO.md) · [Suporte](04_DOCUMENTACAO/comercial/SUPORTE.md)
 - [Histórico de versões](04_DOCUMENTACAO/arquitetura/HISTORICO-DE-VERSOES.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · [Project Status](PROJECT_STATUS.md)
+- **Governança (Prompt Zero):** [Índice central de documentos](04_DOCUMENTACAO/INDICE-DE-DOCUMENTOS.md) · [Auditoria geral](04_DOCUMENTACAO/governanca/AUDITORIA-GERAL.md) · [Pendências jurídicas e cadastrais](04_DOCUMENTACAO/governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md) · [Relatório de revisão jurídica](04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md) · [Matriz de consistência](04_DOCUMENTACAO/governanca/MATRIZ-DE-CONSISTENCIA.md) · [Relatório final do Prompt Zero](04_DOCUMENTACAO/governanca/RELATORIO-FINAL-PROMPT-ZERO.md)
+- **Jurídico e comercial:** [Contrato-base](04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md) · [Uso permitido](04_DOCUMENTACAO/juridico/USO-PERMITIDO.md) · [Redistribuição](04_DOCUMENTACAO/juridico/REDISTRIBUICAO.md) · [Engenharia reversa](04_DOCUMENTACAO/juridico/ENGENHARIA-REVERSA.md) · [Cópias e instalação](04_DOCUMENTACAO/juridico/COPIAS-E-INSTALACAO.md) · [Ativação e dispositivos](04_DOCUMENTACAO/juridico/ATIVACAO-E-DISPOSITIVOS.md) · [Atualizações e suporte](04_DOCUMENTACAO/juridico/ATUALIZACOES-E-SUPORTE.md) · [Encerramento e recuperação](04_DOCUMENTACAO/juridico/ENCERRAMENTO-E-RECUPERACAO.md) · [Condições gerais](04_DOCUMENTACAO/comercial/CONDICOES-GERAIS.md) · [Procedimento de negociação](04_DOCUMENTACAO/comercial/PROCEDIMENTO-DE-NEGOCIACAO.md) · [Modelos comerciais](04_DOCUMENTACAO/comercial/)
+- **Privacidade/LGPD:** [Política de Privacidade](04_DOCUMENTACAO/privacidade/POLITICA-DE-PRIVACIDADE.md) · [Aviso do site](04_DOCUMENTACAO/privacidade/AVISO-DE-PRIVACIDADE-SITE.md) · [Aviso de licenciamento](04_DOCUMENTACAO/privacidade/AVISO-DE-PRIVACIDADE-LICENCIAMENTO.md) · [Inventário de dados](04_DOCUMENTACAO/privacidade/INVENTARIO-DE-DADOS-PESSOAIS.md) · [ROPA](04_DOCUMENTACAO/privacidade/ROPA-REGISTRO-DE-OPERACOES.md) · [Cookies](04_DOCUMENTACAO/privacidade/POLITICA-DE-COOKIES.md) · [Retenção](04_DOCUMENTACAO/privacidade/POLITICA-DE-RETENCAO.md) · [Incidentes](04_DOCUMENTACAO/privacidade/PROCEDIMENTO-DE-INCIDENTES.md) · [Direitos do titular](04_DOCUMENTACAO/privacidade/ATENDIMENTO-A-DIREITOS-DOS-TITULARES.md) · [DPA](04_DOCUMENTACAO/privacidade/ANEXO-DE-TRATAMENTO-DE-DADOS-DPA.md)
+- **Propriedade intelectual, segurança e terceiros:** [Política de PI](04_DOCUMENTACAO/propriedade_intelectual/POLITICA-DE-PROPRIEDADE-INTELECTUAL.md) · [Pesquisa de marca (preliminar)](04_DOCUMENTACAO/propriedade_intelectual/RELATORIO-PESQUISA-DE-MARCA.md) · [Política de segurança](04_DOCUMENTACAO/seguranca/POLITICA-DE-SEGURANCA-DA-INFORMACAO.md) · [Chaves e credenciais](04_DOCUMENTACAO/seguranca/POLITICA-DE-CHAVES-E-CERTIFICADOS.md) · [Resposta a incidentes](04_DOCUMENTACAO/seguranca/PROCEDIMENTO-DE-RESPOSTA-A-INCIDENTES.md) · [Segredos e repositórios](04_DOCUMENTACAO/seguranca/INVENTARIO-DE-SEGREDOS-E-REPOSITORIOS.md) · [SBOM e dependências](04_DOCUMENTACAO/engenharia/SBOM-E-DEPENDENCIAS.md) · [Fontes normativas](04_DOCUMENTACAO/fontes_normativas/FONTES-CONSULTADAS.md)
 
 ---
 
@@ -112,7 +117,8 @@ Documentação detalhada:
 
 ## 6. Propriedade intelectual e terceiros
 
-- **KORVETLIA SUITE** é software proprietário. Todos os direitos reservados. Consulte `LICENSE-PROPRIETARIA.md` e `EULA.md` (minutas sujeitas a revisão jurídica profissional).
+- **KORVETLIA SUITE** é software proprietário. Todos os direitos reservados. Consulte `LICENSE-PROPRIETARIA.md`, `EULA.md`, o contrato-base e a política de PI (minutas sujeitas a revisão jurídica profissional; ver `04_DOCUMENTACAO/INDICE-DE-DOCUMENTOS.md`). A licença é do produto (`product_id: korvetlia-suite`) e compartilhada entre interfaces no Dispositivo licenciado.
+- **Preço e condições comerciais:** não há preço público nem plano fixo. **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
 - Dependências de terceiros no produto: **openpyxl 3.1.5 (MIT)** e **et_xmlfile 2.0.0 (MIT)**, vendorizados em `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/` com licenças preservadas; usados apenas no gerador/CLI, não são exigidos para abrir as planilhas. LibreOffice é usado opcionalmente para conversão/ODS/PDF e não é redistribuído. Consulte `04_DOCUMENTACAO/engenharia/LICENCAS-DE-TERCEIROS.md`.
 - O License Manager (Rust) possui notices próprios em seu repositório; nenhuma chave privada, banco administrativo ou código administrativo interno é distribuído no pacote do cliente.
 

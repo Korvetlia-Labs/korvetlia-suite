@@ -1,5 +1,7 @@
 # TERMOS DE USO DO SITE E DO MATERIAL INFORMATIVO — KORVETLIA SUITE
 
+**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA  
+**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026  
 > **Minuta informativa sujeita a revisão jurídica profissional.** Não constitui
 > aconselhamento jurídico. O uso do software é regido pelo EULA do produto.
 

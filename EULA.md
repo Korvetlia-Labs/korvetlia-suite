@@ -1,63 +1,103 @@
 # CONTRATO DE LICENÇA DE USUÁRIO FINAL (EULA) — KORVETLIA SUITE
 
-> **MINUTA — sujeita a revisão jurídica profissional.** Este texto é uma minuta
-> proprietária elaborada para documentar as condições pretendidas; não constitui
-> aconselhamento jurídico nem substitui contrato formal revisado por advogado.
+**Estado do documento:** MINUTA PARA REVISÃO JURÍDICA · PENDENTE DE DADOS CADASTRAIS  
+**Versão:** 0.2 (Prompt Zero) · **Data:** 29/12/2026
+
+> **Aviso:** este texto é uma minuta proprietária para documentar as condições pretendidas; não constitui aconselhamento jurídico nem substitui contrato formal revisado por advogado. Em caso de conflito com o Contrato de Licenciamento/Proposta Comercial aceitos, prevalece o instrumento específico, ressalvadas normas imperativas.
 
 **KORVETLIA SUITE** · Gestão Empresarial Integrada  
-**Titularidade comercial:** Korvetlia  
+**Titularidade comercial:** Korvetlia · **Titular formal:** `[PREENCHER — NOME/RAZÃO SOCIAL E CNPJ/CPF]`  
 **Contato oficial:** jonathandebritolabs@gmail.com  
 **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
 ## 1. Objeto e aceitação
-1.1. Este EULA regula a licença de uso do software KORVETLIA SUITE, incluindo arquivos de planilha (`.xlsx`, `.ods`), documentação, CLI de intercâmbio, integrações de licenciamento cliente e atualizações fornecidas pela Korvetlia.
-1.2. Ao instalar, abrir, copiar ou usar o software, o usuário ("Licenciado") declara ter lido e aceito estas condições. Se não concordar, não use o software.
-1.3. Se o software for adquirido por pessoa jurídica, o Licenciado é a pessoa jurídica e o usuário individual declara poderes para aceitar em seu nome.
+
+1.1. Este EULA regula a licença de uso do software **KORVETLIA SUITE** (`product_id: korvetlia-suite`), incluindo: (a) arquivos de planilha `.xlsx` e `.ods` (abas, fórmulas, dashboards, calculadoras e relatórios); (b) CLI de intercâmbio e integrações de licenciamento cliente; (c) aplicativo **Korvetlia Suite Dashboard** (desktop e mobile, quando disponibilizado); (d) biblioteca de templates e kits operacionais; (e) documentação e atualizações fornecidas pela Korvetlia.
+
+1.2. Ao instalar, abrir, copiar ou usar o Software, o usuário ("LICENCIADO") declara ter lido e aceito estas condições. Se não concordar, não use o Software e elimine as cópias não autorizadas.
+
+1.3. Se o Software for adquirido por pessoa jurídica, o LICENCIADO é a pessoa jurídica e o usuário individual declara possuir poderes para aceitar em seu nome. Em relações de consumo, os direitos inderrogáveis do CDC (Lei nº 8.078/1990) e as normas aplicáveis prevalecem sobre cláusulas em contrário.
 
 ## 2. Concessão de licença
-2.1. A Korvetlia concede ao Licenciado licença **não exclusiva, não transferível, não sublicenciável, revogável nos termos deste contrato**, para uso interno do software conforme a modalidade adquirida.
-2.2. Modelo inicial: **uma licença = um produto = um dispositivo = uma ativação**. Licença **perpétua por padrão**, salvo modalidade temporária expressamente contratada.
-2.3. A licença é vinculada ao dispositivo (fingerprint UOL). **Não há transferência automática**; substituição de dispositivo depende de análise e aprovação do suporte, com registro histórico e possível reemissão.
-2.4. A ativação ocorre offline via UOL Agent e arquivo de licença assinado. O Licenciado é responsável por guardar seus arquivos e chave pública de verificação fornecidos.
 
-## 3. Restrições
-3.1. O Licenciado não pode: (a) copiar, distribuir, vender, alugar, sublicenciar ou disponibilizar o software a terceiros, salvo backup interno; (b) remover avisos proprietários ou identidade visual; (c) contornar limitações técnicas de licenciamento; (d) realizar engenharia reversa, descompilar ou criar obras derivadas, na máxima extensão permitida em lei; (e) usar o software para atividade ilícita; (f) usar componentes administrativos (License Manager, bancos, chaves privadas) que não lhe tenham sido licenciados.
-3.2. É permitido criar cópias de backup do arquivo de dados e adaptar fórmulas/campos para uso interno, desde que não se redistribua o produto como concorrente nem se removam avisos de propriedade.
+2.1. A Korvetlia concede ao LICENCIADO licença **não exclusiva, não transferível, não sublicenciável**, para uso interno do Software conforme a modalidade e os limites da Proposta Comercial/Contrato.
+
+2.2. **Licença compartilhada entre interfaces:** a licença é **do produto** Korvetlia Suite, com um único `product_id` (`korvetlia-suite`), mesma identidade de fabricante/emissor UOL, mesmo mecanismo UOL (Core/Agent/Protocol/Security/Hardware) e mesmo histórico de ativação. Usar as interfaces do produto (planilhas, CLI, Dashboard) no Dispositivo licenciado **não** exige nova compra nem licença separada por interface.
+
+2.3. **Modelo inicial:** uma licença = um produto = um Dispositivo = uma ativação, salvo condição diversa expressa na Proposta Comercial. Licença **perpétua por padrão**, salvo modalidade temporária com data de expiração definida na emissão.
+
+2.4. A licença é vinculada ao Dispositivo (fingerprint UOL). **Não há transferência automática**; substituição de Dispositivo depende de análise e aprovação do suporte, com registro histórico e possível reemissão, nas condições da política de ativação e da proposta.
+
+2.5. A ativação ocorre offline via UOL Agent e arquivo de licença assinado. O LICENCIADO é responsável por guardar seus arquivos de licença e a chave pública de verificação fornecidos, bem como por manter cópia da versão adquirida.
+
+2.6. Em dispositivos móveis, o identificador do Dispositivo é *app-scoped*, sem IMEI, IMSI, número de série ou identificador privado.
+
+## 3. Restrições e direitos do usuário
+
+3.1. Na máxima extensão permitida em lei, o LICENCIADO não pode: (a) copiar, distribuir, vender, alugar, sublicenciar, disponibilizar como serviço ou ceder o Software a terceiros, salvo backup interno; (b) remover avisos proprietários, de terceiros ou a identidade visual; (c) contornar limitações técnicas de licenciamento; (d) realizar engenharia reversa, descompilar ou criar obras derivadas ou produto concorrente; (e) usar o Software para atividade ilícita; (f) usar componentes administrativos (License Manager, bancos, chaves privadas) que não lhe tenham sido licenciados.
+
+3.2. **Direitos preservados:** são permitidos a cópia de salvaguarda (backup) para reposição de cópia original inutilizada ou defeituosa e os demais atos do art. 6º da Lei nº 9.609/1998 (citação parcial didática, semelhança fortuita, integração para uso exclusivo de quem a promoveu). A vedação de engenharia reversa não afasta esses limites legais.
+
+3.3. É permitido adaptar dados, fórmulas, campos, templates, kits e parâmetros para uso interno do LICENCIADO, desde que não se redistribua o produto como concorrente nem se removam avisos de propriedade. Envio de dados ao suporte deve preferir dados fictícios/minimizados.
 
 ## 4. Serviços, atualizações e suporte
-4.1. Suporte e atualizações seguem a proposta/contrato e a política de suporte vigente. Versões comerciais congeladas não são alteradas retroativamente.
-4.2. A Korvetlia pode disponibilizar atualizações; o Licenciado é responsável por backup antes de atualizar.
-4.3. Estimativas fiscais/tributárias e calculadoras são ferramentas gerenciais configuráveis; **não constituem consultoria contábil, tributária, jurídica ou trabalhista**. O Licenciado deve validar obrigações com profissional habilitado.
-4.4. O software NÃO emite documentos fiscais, NÃO transmite declarações e NÃO substitui folha de pagamento ou escrituração oficial.
+
+4.1. Suporte e atualizações seguem a Proposta Comercial, a política de suporte e o `04_DOCUMENTACAO/comercial/POLITICA-DE-SUPORTE-E-ATUALIZACOES.md`. A Korvetlia assegura suporte técnico complementar ao funcionamento adequado da versão durante o prazo de validade técnica da respectiva versão, observado o art. 8º da Lei nº 9.609/1998. A licença perpétua não implica atualizações ou suporte gratuitos e ilimitados.
+
+4.2. Atualizações são entregues em novas versões (versões congeladas não são alteradas retroativamente), com assinatura Ed25519/hash SHA-256 e instalação não silenciosa; o LICENCIADO decide instalar após backup prévio. Rollback/downgrade somente conforme manifesto e compatibilidade; dados novos não são apagados silenciosamente.
+
+4.3. Estimativas fiscais/tributárias, trabalhistas e calculadoras são ferramentas gerenciais configuráveis; **não constituem consultoria contábil, tributária, jurídica ou trabalhista**. O LICENCIADO deve validar obrigações com profissional habilitado.
+
+4.4. O Software NÃO emite documentos fiscais, NÃO transmite declarações e NÃO substitui folha de pagamento ou escrituração oficial.
+
+4.5. Preço, forma de pagamento e condições comerciais são definidos exclusivamente na Proposta Comercial individualizada. **Licenciamento e condições comerciais definidos mediante negociação. Solicite uma proposta comercial.**
 
 ## 5. Dados e privacidade
-5.1. O software é local-first/offline: dados inseridos ficam armazenados no arquivo e nos locais por ele indicados; não há telemetria nem envio automático de dados pela Korvetlia.
-5.2. O Licenciado é o controlador dos dados que insere e responde por sua licitude, segurança, backups e acesso. Em caso de suporte, envie apenas dados fictícios/minimizados quando possível.
-5.3. O UOL Agent calcula hash de dispositivo sem IP/MAC; o arquivo `.uolreq` é enviado apenas por ação do Licenciado.
+
+5.1. O Software é local-first/offline: os dados inseridos ficam armazenados no arquivo/dispositivo do LICENCIADO; a Korvetlia não os acessa por padrão e não há telemetria.
+
+5.2. O LICENCIADO é o controlador dos dados que insere (inclusive dados pessoais de clientes, colaboradores e terceiros) e responde por sua licitude, segurança, backups e atendimento a titulares. Em suporte, envie apenas dados fictícios/minimizados quando possível; se houver acesso a dados do LICENCIADO, aplica-se o DPA aplicável.
+
+5.3. O UOL Agent calcula fingerprint hash SHA-256 sem IP/MAC; o arquivo `.uolreq` é gerado/enviado apenas por ação do LICENCIADO. Dados de contato e licenciamento são tratados conforme a Política de Privacidade (`04_DOCUMENTACAO/privacidade/POLITICA-DE-PRIVACIDADE.md`).
+
+5.4. O LICENCIADO deve proteger o dispositivo, arquivos, banco e backups (controle de acesso, senhas fortes, criptografia de disco/pasta quando possível).
 
 ## 6. Propriedade intelectual
-6.1. O software e todos os direitos intelectuais permanecem da Korvetlia e/ou de seus licenciantes. Nenhum direito de propriedade é transferido.
-6.2. Marcas, logotipos e identidade visual Korvetlia são protegidos; o Licenciado não pode usá-los de forma que sugira endosso ou parceria sem autorização escrita.
-6.3. Componentes de terceiros (ex.: openpyxl/et_xmlfile — MIT no gerador) permanecem sob suas próprias licenças, listadas em `04_DOCUMENTACAO/engenharia/LICENCAS-DE-TERCEIROS.md`.
+
+6.1. O Software e todos os direitos intelectuais permanecem da Korvetlia e/ou de seus licenciantes. Nenhum direito de propriedade é transferido.
+
+6.2. Marcas, logotipos e identidade visual Korvetlia são ativos protegidos; o LICENCIADO não pode usá-los de forma que sugira endosso, parceria ou origem sem autorização escrita. Não há afirmação de registro de marca ou de software nesta minuta.
+
+6.3. Componentes de terceiros permanecem sob suas próprias licenças, listadas em `04_DOCUMENTACAO/engenharia/SBOM-E-DEPENDENCIAS.md` e, no License Manager, em seu `THIRD_PARTY_NOTICES.md`.
 
 ## 7. Garantias e limitações
-7.1. Na máxima extensão permitida pela lei, o software é fornecido "no estado em que se encontra", sem garantia de adequação a finalidade específica, ausência de erros ou compatibilidade com todos os aplicativos/ambientes. Compatibilidade testada e limitações estão declaradas na documentação.
-7.2. A Korvetlia não responde por lucros cessantes, perda de dados sem backup, danos indiretos, incidentes, decisões de negócio ou obrigações fiscais/trabalhistas do Licenciado, salvo dolo ou culpa grave comprovada e nos limites da lei.
-7.3. A proteção de planilha e o licenciamento offline são mecanismos técnicos de limitação/dissuasão, não criptografia absoluta nem DRM robusto; o Licenciado reconhece os limites descritos em `SEGURANCA-E-PRIVACIDADE.md` e `LIMITES-DO-LICENCIAMENTO.md`.
+
+7.1. Na máxima extensão permitida pela lei, o Software é fornecido "no estado em que se encontra", sem garantia de adequação a finalidade específica, ausência de erros ou compatibilidade com todos os aplicativos/ambientes. Compatibilidade testada e limitações estão declaradas na documentação; ambientes não testados não são garantidos.
+
+7.2. Na máxima extensão permitida pela lei, a Korvetlia não responde por lucros cessantes, perda de dados sem backup, danos indiretos, decisões de negócio ou obrigações fiscais/trabalhistas do LICENCIADO, salvo dolo ou culpa grave e ressalvados os direitos inderrogáveis do consumidor.
+
+7.3. A proteção de planilha e o licenciamento offline são mecanismos técnicos de limitação/dissuasão, não criptografia absoluta nem DRM robusto; o LICENCIADO reconhece os limites descritos em `SEGURANCA-E-PRIVACIDADE.md` e `LIMITES-DO-LICENCIAMENTO.md`.
 
 ## 8. Suspensão, revogação e rescisão
-8.1. A Korvetlia pode suspender/revogar a licença em caso de inadimplência, violação deste EULA, uso indevido ou fraude, conforme contrato, sem prejuízo de perdas e danos.
+
+8.1. A Korvetlia pode suspender/revogar a licença em caso de inadimplência, violação deste EULA/Contrato, uso indevido ou fraude, conforme contrato e após notificação quando cabível, sem prejuízo de perdas e danos.
+
 8.2. Por limitação offline, suspensão/revogação não se propaga automaticamente a instalações sem conexão; passa a valer quando nova licença/lista assinada é importada ou o arquivo é reemitido.
-8.3. Após rescisão, o Licenciado deve cessar o uso e remover cópias não autorizadas, podendo manter backups apenas para fins de auditoria/obrigação legal.
+
+8.3. Após rescisão, o LICENCIADO deve cessar o uso e remover cópias não autorizadas, podendo manter backup para fins de auditoria/obrigação legal e exportar seus dados nos formatos suportados (ver `04_DOCUMENTACAO/juridico/ENCERRAMENTO-E-RECUPERACAO.md`).
 
 ## 9. Vigência e alterações
+
 9.1. Este EULA vigora enquanto durar a licença. Alterações serão aplicadas a novas versões/contratos; versões já licenciadas permanecem regidas pelos termos vigentes na aquisição, salvo obrigação legal.
+
 9.2. A invalidade de uma cláusula não afeta as demais.
 
 ## 10. Lei aplicável e foro
-10.1. Aplica-se a legislação brasileira. Fica eleito o foro do domicílio do Licenciado consumidor quando aplicável, ou o foro previsto no contrato comercial, na forma da lei.
+
+10.1. Aplica-se a legislação brasileira. Fica eleito o foro do domicílio do LICENCIADO consumidor quando aplicável, ou o foro previsto no contrato comercial (`[PREENCHER — FORO CONTRATUAL]`), na forma da lei.
 
 ## 11. Contato
+
 **jonathandebritolabs@gmail.com**
 
 *Minuta proprietária — submeta à revisão jurídica profissional antes de uso em escala.*

@@ -1,7 +1,7 @@
 # PROJECT STATUS — KORVETLIA SUITE
 
-**Data:** 2026-12-29  
-**Versão do produto:** 1.0.0  
+**Data:** 2026-12-29 (atualizado após o Prompt Zero)  
+**Versão do produto:** 1.0.0 (Dashboard em desenvolvimento no Prompt 2)  
 **Titularidade:** Korvetlia · **Contato:** jonathandebritolabs@gmail.com · **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
 ## 1. Situação executiva
@@ -15,17 +15,20 @@
 | 11 dashboards + 4 relatórios + DRE/Fluxo/Orçamento | **Implementados** | 25 gráficos; séries mensais; testes de KPI |
 | CLI de intercâmbio/backup | **Implementada e testada** | 14 modelos CSV; importação validada; backup/restauração SHA-256 |
 | Documentação (20+ documentos) | **Produzida** | `README.md`, `04_DOCUMENTACAO/` (manual, dicionário, fórmulas, arquitetura, compatibilidade, segurança, licenciamento, comercial, etc.) |
+| **Prompt Zero (governança, jurídico, LGPD, comercial, PI, segurança)** | **Executado — documentos em minuta/rascunho; nenhum aprovado** | `04_DOCUMENTACAO/governanca/RELATORIO-FINAL-PROMPT-ZERO.md`, `INDICE-DE-DOCUMENTOS.md`, `juridico/` (8), `privacidade/` (10), `comercial/` (12), `seguranca/` (5), `propriedade_intelectual/` (2), `fontes_normativas/` (2), `governanca/` (5), `engenharia/SBOM-E-DEPENDENCIAS.md`; `EULA.md` e `LICENSE-PROPRIETARIA.md` revisados |
 | UOL lado cliente (adaptadores/schemas/docs) | **Implementado; adaptadores não executados em runtime** | `01_PRODUCAO/UOL_LICENSING/`; revisão sintática; testes do Agent no repo do License Manager |
 | License Manager (repo separado) | **Implementado, compilado e testado** | 124 testes Rust, clippy/fmt OK, build release, smoke HTTP/UI (30 verificações), 13 screenshots reais |
-| Website (repo separado) | **Implementado e validado; capturas reais inseridas** | 19 páginas; `scripts/check_site.py` 17.210 verificações, 0 falhas; screenshots do workbook e License Manager |
+| Website (repo separado) | **Implementado e validado; capturas reais inseridas; atualizado no Prompt Zero** | 19 páginas; `scripts/check_site.py` **17.378 verificações, 0 falhas** (inclui seção 12 de frase comercial/LGPD/registro); screenshots do workbook e License Manager |
 | Versão comercial v1.0.0 | **Congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` com `MANIFESTO.json` e `SHA256SUMS.txt` |
-| Repositórios remotos | **Atualizados (push fast-forward) e privados** | ver seção 5; workflow de validação do website não iniciou por limite de billing da conta GitHub (não é falha de código) |
+| Repositórios remotos | **Visibilidade oficial aplicada: produto e website públicos; License Manager privado** | ver seção 5; auditoria de segredos antes da mudança; workflow de validação do website não iniciou por limite de billing da conta GitHub (não é falha de código) |
+| Dashboard desktop/mobile (Prompt 2) | **Em desenvolvimento** | acompanhar `docs/desktop-mobile/` e `FEATURE_PARITY_MATRIX.md`; não declarar paridade total sem evidência/teste |
 
 ## 2. Testes — resultado da última execução completa
 
 - **Produto planilha:** `python3 03_TESTES/run_tests.py` → **100 verificações, 100 aprovadas, 0 falhas** (206,6 s), incluindo recálculo real no LibreOffice 26.2 (demonstração sem erros de fórmula), equivalência ODS↔XLSX, casos-limite de calculadoras, template oficial vazio sem erros, CLI/backup e verificações de segurança estrutural. Relatório: `03_TESTES/RELATORIO-TESTES.json`.
 - **License Manager:** `cargo test --workspace` → **124 testes aprovados, 0 falhas**; `cargo clippy --workspace --all-targets -- -D warnings` OK; `cargo fmt --check` OK; `scripts/smoke-e2e.sh` → SMOKE OK (30 verificações); UI validada em Chrome headless com 0 erros de console.
-- **Website:** `python3 scripts/check_site.py` → **OK, 19 páginas, 17.210 verificações, 0 falhas** (após inserção das capturas reais e ajuste do validador).
+- **Website:** `python3 scripts/check_site.py` → **OK, 19 páginas, 17.378 verificações, 0 falhas** (após a atualização do Prompt Zero e ajuste do validador).
+- **Prompt Zero:** auditoria de segredos no histórico dos 3 repositórios sem chaves reais; `v1.0.0` reverificada (`sha256sum -c SHA256SUMS.txt` OK; hashes de `SHA256SUMS.txt`/`MANIFESTO.json` inalterados); visibilidade confirmada via `gh api`.
 - **Não executados (motivo):** Excel Desktop/Windows, OnlyOffice, WPS, apps móveis (indisponíveis no ambiente Linux); macros VBA/Basic em runtime; instaladores Windows/Tauri (sem Node/WebKitGTK/certificados); revisão jurídica profissional; teste de carga com 100% de ocupação simultânea de todas as tabelas.
 
 ## 3. Identidade visual
@@ -54,7 +57,7 @@
 
 Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 
-**Registro de auditoria de visibilidade:** na verificação pré-push, os remotos `korvetlia-suite` e `korvetlia-suite-website` foram encontrados públicos (embora estivessem privados no início da sessão; o remoto não havia recebido push desta sessão). Antes de qualquer push, a visibilidade foi restaurada para **privada** (estado original) e confirmada via API; nenhum conteúdo novo foi enviado enquanto estavam públicos. O remoto do License Manager permaneceu privado do início ao fim.
+**Registro de auditoria de visibilidade (correção vinculante do Prompt Zero):** por determinação expressa do titular registrada nesta etapa, a visibilidade oficial passou a ser: **`korvetlia-suite` PÚBLICO**, **`korvetlia-suite-website` PÚBLICO** e **`korvetlia-suite-license-manager` PRIVADO**. Antes da alteração, foi executada varredura de segredos e dados sensíveis no histórico completo dos três repositórios (nenhuma chave/keystore/segredo real encontrado; ver `04_DOCUMENTACAO/seguranca/INVENTARIO-DE-SEGREDOS-E-REPOSITORIOS.md`). A visibilidade foi ajustada via GitHub CLI e confirmada por API (`public`/`public`/`private`). Estar público não altera a licença proprietária. Titularidade, permissões e colaboradores não foram alterados.
 
 **Workflow do website:** o push acionou apenas `.github/workflows/validate.yml` (sem deploy/Pages). A execução no GitHub Actions não iniciou por limite de billing/spending da conta GitHub ("job was not started because recent account payments have failed or your spending limit needs to be increased"); a validação equivalente (`python3 scripts/check_site.py`) passou localmente com 0 falhas. Nenhum deploy foi executado.
 
@@ -64,8 +67,8 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 2. **Adaptadores de licença não executados em runtime** (Excel/LibreOffice Basic) — revisão sintática apenas.
 3. **Especificação UOL externa ausente** — implementado contrato consolidado; confrontar quando fornecida.
 4. **Chave pública de produção UOL** não gerada — pacote cliente usa keyring (`--keyring`); procedimento documentado.
-5. **Documentos jurídicos são minutas** — revisão profissional recomendada.
-6. **Website:** domínio oficial não definido (sem `sitemap.xml`/`canonical`/`og:url`); revisão jurídica das páginas legais pendente.
+5. **Documentos jurídicos são minutas/rascunhos** — revisão profissional recomendada; **dados cadastrais, foro, encarregado (DPO), prazos de retenção, validade técnica, SLA e política de atualizações incluídas permanecem pendentes** (`04_DOCUMENTACAO/governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md`). Nenhum documento está `APROVADO`.
+6. **Website:** domínio oficial não definido (sem `sitemap.xml`/`canonical`/`og:url`); páginas legais são minutas atualizadas no Prompt Zero (frase comercial obrigatória, LGPD/DPO pendente, sem afirmação de registro de marca); revisão jurídica pendente; publicação/deploy somente com autorização expressa.
 7. **Tauri/não compilado** no License Manager (sem Node/WebKitGTK) — app local Rust + UI web entregue; instaladores Windows/macOS não gerados.
 8. **Sem teste de carga com 100% das capacidades simultâneas**; recomenda-se ampliar capacidade apenas com apoio técnico.
 9. **Sem macros obrigatórias** implica passos manuais (ex.: lançar ajuste de inventário em `EST_MOVIMENTOS`).
@@ -75,6 +78,7 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 
 1. Homologação prática em Excel Desktop Windows e LibreOffice Calc Windows; corrigir eventuais diferenças de renderização/recálculo.
 2. Testar as macros adaptadoras em desktop real com UOL Agent/keyring e gerar chave pública de produção.
-3. Revisão jurídica do EULA, termos, privacidade, política comercial e licença proprietária.
+3. Preencher dados cadastrais e submeter TODO o pacote jurídico/comercial/LGPD (`04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md`) à revisão de advogado; concluir pesquisa formal de marca no INPI.
+3-A. Concluir o Prompt 2 (Dashboard desktop/mobile com paridade funcional, builds/releases reais e documentação `docs/desktop-mobile/`).
 4. Definir domínio oficial e publicar o site somente com autorização expressa.
 5. Evoluir Roadmap v1.1.0/v1.2.0 (estoque por depósito, parcelas irregulares, relatórios adicionais, instaladores nativos).
