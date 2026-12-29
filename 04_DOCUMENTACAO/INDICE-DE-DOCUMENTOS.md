@@ -1,6 +1,6 @@
 # ÍNDICE CENTRAL DE DOCUMENTOS — KORVETLIA SUITE
 
-**Estado do índice:** RASCUNHO CONTROLADO · **Versão:** 1.5 (Prompt Zero + condição comercial vigente + Dashboard 0.1.0) · **Data:** 29/12/2026  
+**Estado do índice:** RASCUNHO CONTROLADO · **Versão:** 1.5 (Prompt Zero + condição comercial vigente + Dashboard 0.3.0) · **Data:** 29/12/2026
 **Produto:** KORVETLIA SUITE · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
 > Este índice cobre a documentação em `04_DOCUMENTACAO/` e os documentos legais da raiz (`EULA.md`, `LICENSE-PROPRIETARIA.md`). Documentos do Dashboard (Prompt 2) ficam em `docs/desktop-mobile/` e serão indexados quando concluídos/validados.
@@ -132,35 +132,37 @@
 4. Nunca remover placeholders `[PREENCHER — DADO NÃO INFORMADO]` sem confirmação documental do dado.
 
 
-## 7. Documentos do Dashboard 0.1.0 (Prompt 2 — fundação)
+## 7. Documentos do Dashboard 0.3.0 (Prompt 2 — fundação)
 
 Aplicativo: `../apps/korvetlia-suite-dashboard/` (runtime local Rust + SQLite + React/Vite embutida; **paridade parcial**; sem Tauri compilado/instaladores/mobile nesta build). Documentação em `../docs/desktop-mobile/`:
 
 | Documento | Título | Classificação |
 |---|---|---|
-| `../docs/desktop-mobile/ARCHITECTURE_DESKTOP_MOBILE.md` | Arquitetura desktop/mobile — Korvetlia Suite Dashboard 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/BACKUP_RECOVERY.md` | Backup e recuperação — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/BUILD.md` | Build e execução — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/CHANGELOG.md` | Changelog — Korvetlia Suite Dashboard | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/COMPATIBILITY.md` | Compatibilidade — o que foi verificado e o que é apenas esperado | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/DATABASE_MIGRATIONS.md` | Migrações de banco — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/DATA_MODEL.md` | Modelo de dados — Korvetlia Suite Dashboard 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/FEATURE_PARITY_MATRIX.md` | Matriz de paridade — Korvetlia Suite Dashboard 0.1.0 × Planilha v1.0.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/LICENSING.md` | Licenciamento UOL no dashboard (cliente) — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/MOBILE.md` | Uso em telas pequenas e situação mobile (0.1.0) | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/PARITY_GAPS.md` | Lacunas de paridade — o que ainda falta (versão 0.1.0) | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/PRIVACY.md` | Privacidade e proteção de dados — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/RELEASES.md` | Processo de releases — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/ROLLBACK.md` | Rollback — procedimentos e limites (0.1.0) | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/SECURITY.md` | Segurança — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/SPREADSHEET_INTEROP.md` | Intercâmbio com planilhas e arquivos — estado real (0.1.0) | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/TESTING.md` | Testes e evidências de verificação — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/THIRD_PARTY_NOTICES.md` | Bibliotecas de terceiros — resumo (0.1.0) | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/TROUBLESHOOTING.md` | Solução de problemas — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/UPDATER.md` | Fundação do atualizador — 0.1.0 | Documento do Dashboard 0.1.0 (técnico/operacional) |
-| `../docs/desktop-mobile/screenshots/` | 16 capturas reais (11 desktop + 5 mobile) + `ui-smoke-report.json` | Evidência de UI |
+| `../docs/desktop-mobile/ARCHITECTURE_DESKTOP_MOBILE.md` | Arquitetura desktop/mobile — Korvetlia Suite Dashboard 0.3.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/BACKUP_RECOVERY.md` | Backup e recuperação — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/BUILD.md` | Build e execução — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/CHANGELOG.md` | Changelog — Korvetlia Suite Dashboard | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/COMPATIBILITY.md` | Compatibilidade — o que foi verificado e o que é apenas esperado | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/DATABASE_MIGRATIONS.md` | Migrações de banco — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/DATA_MODEL.md` | Modelo de dados — Korvetlia Suite Dashboard 0.3.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/FEATURE_PARITY_MATRIX.md` | Matriz de paridade — Korvetlia Suite Dashboard 0.3.0 × Planilha v1.0.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/LICENSING.md` | Licenciamento UOL no dashboard (cliente) — ativação por serial (0.3.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/MOBILE.md` | Uso em telas pequenas e situação mobile (0.1.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/PARITY_GAPS.md` | Lacunas de paridade — o que ainda falta (versão 0.1.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/PRIVACY.md` | Privacidade e proteção de dados — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/RELEASES.md` | Processo de releases — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/ROLLBACK.md` | Rollback — procedimentos e limites (0.1.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/SECURITY.md` | Segurança — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/SPREADSHEET_INTEROP.md` | Intercâmbio com planilhas e arquivos — estado real (0.3.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/TESTING.md` | Testes e evidências de verificação — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/THIRD_PARTY_NOTICES.md` | Bibliotecas de terceiros — resumo (0.1.0) | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/TROUBLESHOOTING.md` | Solução de problemas — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/UPDATER.md` | Fundação do atualizador — 0.1.0 | Documento do Dashboard 0.3.0 (técnico/operacional) |
+| `../docs/desktop-mobile/screenshots/` | 24 capturas reais (14 desktop + 10 mobile) + `ui-smoke-report.json` | Evidência de UI |
 | `../apps/korvetlia-suite-dashboard/README.md` | Manual de execução/API do app | Documento técnico |
 
 *Total: 20 documentos markdown do Dashboard + screenshots reais.*
+
+| `arquitetura/DASHBOARD-E-PLANILHA-COMPLETA.md` | Dashboard 0.3.0 e planilha completa — ativação por serial e interoperabilidade | Documento técnico do Prompt Mestre |
 
 *Documentos listados nas seções 2 e 3: 67 arquivos markdown em `04_DOCUMENTACAO/`, além deste índice, da matriz de consistência e do relatório final.*

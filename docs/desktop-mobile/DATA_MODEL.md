@@ -1,4 +1,4 @@
-# Modelo de dados — Korvetlia Suite Dashboard 0.1.0
+# Modelo de dados — Korvetlia Suite Dashboard 0.3.0
 
 Fonte de verdade: `shared/dashboard/entities.json` (gerado de `01_PRODUCAO/KORVETLIA_SUITE/data_model/schema.json` por `apps/korvetlia-suite-dashboard/scripts/extract_schema.py`). O banco é **SQLite** com `PRAGMA journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`.
 

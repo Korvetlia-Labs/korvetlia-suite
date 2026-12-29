@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  BookOpenText, Calculator, CheckCircle2, ChevronDown, ChevronRight, Database, HardDriveDownload,
-  Info, KeyRound, LayoutDashboard, LayoutTemplate, ListChecks, Menu, PackageOpen, PanelLeftClose, PanelLeftOpen,
-  RefreshCw, ScrollText, X, XCircle,
+  BookOpenText, Calculator, CheckCircle2, ChevronDown, ChevronRight, Database, FileDown, FileSpreadsheet, FileText, FileUp,
+  HardDriveDownload, HelpCircle, Info, KeyRound, LayoutDashboard, LayoutTemplate, ListChecks, Menu, PackageOpen,
+  PanelLeftClose, PanelLeftOpen, RefreshCw, ScrollText, Settings, X, XCircle,
 } from 'lucide-react';
 import logoSimbolo from '../assets/logo-simbolo.png';
 import { useMeta } from '../meta-context';
@@ -17,10 +17,18 @@ const PRINCIPAL = [
   { to: '/execucoes', label: 'Execuções', icon: ListChecks },
 ];
 
+const PLANILHA = [
+  { to: '/planilha/exportar', label: 'Exportar planilha', icon: FileDown },
+  { to: '/planilha/importar', label: 'Importar planilha', icon: FileUp },
+];
+
 const SISTEMA = [
-  { to: '/licenca', label: 'Licença (UOL)', icon: KeyRound },
+  { to: '/licenca', label: 'Minha Licença', icon: KeyRound },
   { to: '/backup', label: 'Backup e restauração', icon: HardDriveDownload },
   { to: '/atualizacoes', label: 'Atualizações', icon: RefreshCw },
+  { to: '/documentos', label: 'Documentos', icon: FileText },
+  { to: '/ajuda', label: 'Ajuda', icon: HelpCircle },
+  { to: '/configuracoes', label: 'Configurações', icon: Settings },
   { to: '/auditoria', label: 'Auditoria', icon: ScrollText },
   { to: '/dados/settings', label: 'Parâmetros (CFG_*)', icon: BookOpenText },
 ];
@@ -75,9 +83,14 @@ export function Layout() {
     if (p.startsWith('/kits')) return 'Kits operacionais';
     if (p.startsWith('/execucoes/')) return 'Execução de kit';
     if (p.startsWith('/execucoes')) return 'Execuções de kits';
-    if (p.startsWith('/licenca')) return 'Licenciamento UOL';
+    if (p.startsWith('/planilha/exportar')) return 'Exportar planilha completa';
+    if (p.startsWith('/planilha/importar')) return 'Importar planilha';
+    if (p.startsWith('/licenca')) return 'Minha Licença';
     if (p.startsWith('/backup')) return 'Backup e restauração';
     if (p.startsWith('/atualizacoes')) return 'Atualizações';
+    if (p.startsWith('/documentos')) return 'Documentos e manuais';
+    if (p.startsWith('/ajuda')) return 'Ajuda';
+    if (p.startsWith('/configuracoes')) return 'Configurações';
     if (p.startsWith('/auditoria')) return 'Trilha de auditoria';
     if (p.startsWith('/dados/')) return meta.entities[activeEntity]?.label ?? 'Cadastros';
     return 'Korvetlia Suite Dashboard';
@@ -148,6 +161,13 @@ export function Layout() {
                   </div>
                 );
               })}
+              <div className="nav-section"><FileSpreadsheet size={13} /> Planilha completa</div>
+              {PLANILHA.map((item) => (
+                <NavLink key={item.to} to={item.to} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  <item.icon size={17} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
               <div className="nav-section">Sistema</div>
               {SISTEMA.map((item) => (
                 <NavLink key={item.to} to={item.to} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>

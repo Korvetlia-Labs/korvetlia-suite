@@ -2,6 +2,29 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico do app (não confundir com a versão 1.0.0 da planilha).
 
+## [0.3.0] — em desenvolvimento (não publicado como release) — 2026-12-29
+
+> Versão do app atualizada para `0.3.0` (Cargo.toml/package.json). **Nenhuma tag, release ou instalador oficial foi publicado** — o número 0.3.0 evita reutilizar as tags históricas v0.1.0/v0.2.0/v1.0.0. A planilha comercial `v1.0.0` permanece congelada e intocada.
+
+### Adicionado
+- **Ativação por serial textual KVS1** direto no Dashboard (regra do Prompt Mestre): gate de primeira execução `Ativar Korvetlia Suite`, Computer ID copiável (`uol-hw-v1`, sem IP/MAC), campo de serial, botão `ATIVAR LICENÇA`, instruções e contato oficial. Sem importação de `.uollic`/`.uolreq` no fluxo do cliente.
+- **Verificação criptográfica local:** payload canônico `uol-canon-v1` + assinatura Ed25519 + `key_id` + produto `korvetlia-suite` + dispositivo + modalidade `PERPETUAL` + `status ACTIVE` + `expires_at` nulo + features. Keyring público dev embutido (`key_f63ccea8790f87c6`, explicitamente de desenvolvimento).
+- **Registro local de ativação** em `<data-dir>/license/activation.json` (diretório 0700 / arquivo 0600), revalidado offline a cada consulta; fallback legado via `uol-agent` mantido.
+- **Tela Minha Licença** (`/licenca`) com Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação, Versão instalada, Versão disponível (honesta), `key_id` e ID de ativação; sem avisos de renovação.
+- **EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE** em XLSX (OOXML nativo) ou ODS (conversão nativa LibreOffice), com dados ou vazia, 137 abas (121 oficiais + 16 de biblioteca/operações + BIBLIOTECA), preservando fórmulas, 25 gráficos, validações e estilos; template em `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` e mapeamento em `shared/dashboard/workbook_mapping.json` (38 entidades / 66 abas).
+- **Importação controlada** de XLSX/ODS: leitura `calamine` 0.41, pré-visualização sem gravação, bloqueio de IDs duplicados/valores inválidos, confirmação explícita, backup automático, aplicação transacional e relatório por entidade; gate de licença ativa.
+- **Páginas** `/planilha/exportar`, `/planilha/importar`, `/documentos`, `/ajuda`, `/configuracoes` e navegação reorganizada; novo CSS responsivo.
+- **Painel `LICENCA` da planilha** atualizado no template de exportação (e orientações em `00_INICIO`/`00_AJUDA`) para o fluxo de serial no Dashboard, licença vitalícia e ausência de segunda ativação.
+- **License Manager (privado):** emissão de serial KVS1 via CLI/API com **auditoria própria** (`license.serial_issued`, sem gravar o serial completo), permissão `0600` no backup externo (`--out`), limpeza de temporários `.restore-candidate-*.tmp-shm/.tmp-wal` na restauração e testes ampliados.
+
+### Verificação
+- Dashboard: `cargo fmt --check` OK; `cargo clippy --all-targets -- -D warnings` OK; **45 testes de integração aprovados** (inclui `serial_activation` 3 e `workbook` 5, com ODS nativo reaberto no LibreOffice) + unitários; `pnpm build` OK; `scripts/smoke.sh` **44/44 API** e **24/24 telas** (desktop+mobile, sem overflow); fluxo CDP real gate→serial→dashboard→Minha Licença→exportação XLSX validado.
+- License Manager: `cargo clippy --workspace --all-targets -- -D warnings` OK; `cargo test --workspace` OK (inclui `cli_e2e` e `http_api` com serial/auditoria/permissão/limpeza); build release OK; commit `87e3250` no remoto privado.
+
+### Pendente
+- Chave/keyring UOL de produção; builds Tauri/instaladores Windows/Linux/macOS e apps Android/iOS (ARM64/ARMv7/x86_64) com assinatura; atualizador com rede/download/instalação/rollback; publicação de releases e site com downloads reais.
+- Paridade total Dashboard × planilha (ver `PARITY_GAPS.md`); `settlements`/`settings` sem mapeamento de dados; PDF; homologação Excel/OnlyOffice/WPS/mobile.
+
 ## [0.1.0] — 2026-12-29
 
 > **Alinhamento de política comercial (29/12/2026):** documentação ajustada à condição oficial de **pagamento único + licença vitalícia (sem prazo de expiração)** e **atualizações vitalícias e gratuitas do mesmo produto** (correções/segurança, melhorias, novas funcionalidades, novas releases/versões principais, ODS/XLSX, Dashboard desktop/mobile e demais componentes oficiais, quando efetivamente desenvolvidos e oficialmente disponibilizados, sem pagamento adicional). O Dashboard é cliente do mesmo produto (`korvetlia-suite`) e compartilha a mesma licença/ativação; `expires_at`/`EXPIRED` permanecem por compatibilidade/legado/testes. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos.

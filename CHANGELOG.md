@@ -3,6 +3,22 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-29 — Dashboard 0.3.0 (em desenvolvimento, não publicado): ativação por serial e planilha completa ODS/XLSX
+
+> **Não é release oficial publicada.** Versão do app `0.3.0`; nenhuma tag/instalador/artefato foi publicado; `05_VERSOES_COMERCIAIS/v1.0.0/` permanece congelada e inalterada. Detalhes em `docs/desktop-mobile/CHANGELOG.md` e `docs/desktop-mobile/LICENSING.md`.
+
+### Adicionado
+- **Ativação por serial textual (KVS1)** no Dashboard: gate de primeira execução com Computer ID copiável (`uol-hw-v1`), campo de serial, `ATIVAR LICENÇA`, validação Ed25519 offline, registro local `0600` e tela **Minha Licença** (vitalícia, sem expiração, pagamento único, atualizações vitalícias gratuitas, componentes, computador autorizado, datas e versões). Cliente não importa `.uollic`/`.uolreq`.
+- **Exportação da planilha completa Korvetlia Suite** em XLSX e ODS nativos, com dados ou vazia: 137 abas, fórmulas/gráficos/validações/estilos preservados, sem segunda ativação, funciona offline e de forma independente; planilha incluída gratuitamente na licença.
+- **Importação controlada** de XLSX/ODS com pré-visualização, validação, detecção de duplicidade/conflito, confirmação, backup automático, transação e relatório por entidade.
+- **Páginas** Exportar/Importar planilha, Documentos, Ajuda e Configurações; painel `LICENCA` do template atualizado para o fluxo vigente.
+- **License Manager privado:** serial KVS1 + auditoria própria da emissão; backup externo 0600; limpeza de temporários WAL/SHM na restauração (commit `87e3250`).
+- Verificação: **45 testes de integração** Rust no Dashboard + unitários; clippy/fmt OK; `pnpm build` OK; **44/44 smoke API**; **24/24 telas** smoke visual; fluxo CDP real de ativação por serial + exportação XLSX.
+
+### Pendente
+- Chave/keyring UOL de produção; builds Tauri/instaladores multiplataforma (Windows x64/ARM64, Linux x86_64/ARM64, macOS Intel/Apple Silicon, Android ARM64/ARMv7/x86_64, iOS/iPadOS ARM64) com assinatura e homologação; atualizador com rede/download/rollback; releases GitHub e downloads reais no site.
+- Paridade total Dashboard × planilha (lacunas em `docs/desktop-mobile/PARITY_GAPS.md`), PDF, homologação Excel/OnlyOffice/WPS/mobile.
+
 ## [Não lançado] — 2026-12-29 — Dashboard 0.1.0: fundação local em Rust + SQLite + React (paridade parcial)
 
 ### Adicionado

@@ -1,5 +1,7 @@
 # INSTALAÇÃO — KORVETLIA SUITE v1.0.0
 
+> **Atualização do fluxo de licenciamento (Dashboard 0.3.0):** a ativação oficial do Korvetlia Suite é feita **exclusivamente no Dashboard**, digitando um **serial textual** recebido do suporte — sem importar `.uolreq`/`.uollic`. A planilha completa ODS/XLSX é incluída gratuitamente na mesma licença, funciona offline e **não exige segunda ativação**. As menções a `uol-agent`/`.uolreq`/`.uollic` nestes guias referem-se ao fluxo histórico/legado de administração; consulte `04_DOCUMENTACAO/licenciamento/ATIVACAO-PASSO-A-PASSO.md` e `docs/desktop-mobile/LICENSING.md`.
+
 **KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
 ## 1. Requisitos

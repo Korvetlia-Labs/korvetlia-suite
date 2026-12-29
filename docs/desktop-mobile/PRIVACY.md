@@ -1,11 +1,11 @@
-# Privacidade e proteção de dados — 0.1.0
+# Privacidade e proteção de dados — 0.3.0
 
 ## 1. Resumo
 
 O Korvetlia Suite Dashboard é **local-first e offline por construção**:
 - **Não há telemetria, analytics, rastreamento, publicidade ou conta em nuvem.**
 - **Nenhum dado sai da máquina** por ação do aplicativo: não existe cliente HTTP no binário; a UI não carrega scripts, fontes ou imagens remotas (CSP `default-src 'self'`).
-- A única execução de processo externo é opcional: o binário cliente `uol-agent` (local), para consultar o status de licença.
+- A única execução de processo externo é opcional (modo legado): o binário cliente `uol-agent` (local), para consultar o status de licença. A ativação principal por serial é feita internamente no Dashboard, sem processo externo, e a exportação ODS usa o LibreOffice local (`soffice`) apenas quando escolhida.
 - Os dados ficam em `<data-dir>/korvetlia.db` (SQLite) e em `<data-dir>/backups/*.zip` / `pre-restore-*.db`, sob controle do usuário da máquina.
 
 ## 2. Dados tratados
@@ -35,4 +35,4 @@ Conforme o uso, o banco pode conter dados pessoais e financeiros inseridos pelo 
 
 ## 6. Contato e escopo
 
-Este documento descreve o comportamento técnico do aplicativo 0.1.0. Ele não substitui a política de privacidade do produto nem orientação jurídica. Dúvidas sobre o produto: `jonathandebritolabs@gmail.com` (conforme tokens de marca do repositório).
+Este documento descreve o comportamento técnico do aplicativo 0.3.0. Ele não substitui a política de privacidade do produto nem orientação jurídica. Dúvidas sobre o produto: `jonathandebritolabs@gmail.com` (conforme tokens de marca do repositório).

@@ -1,6 +1,6 @@
 [package]
 name = "korvetlia-suite-dashboard"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 description = "Korvetlia Suite Dashboard — runtime desktop local (servidor HTTP em 127.0.0.1 + SQLite + UI React embutida)"
 license = "LicenseRef-Proprietary"
@@ -25,6 +25,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 ed25519-dalek = { version = "2", features = ["std"] }
 include_dir = "0.7"
+base64 = "0.22"
+calamine = { version = "0.41", features = ["dates"] }
 
 [dev-dependencies]
 tempfile = "3"

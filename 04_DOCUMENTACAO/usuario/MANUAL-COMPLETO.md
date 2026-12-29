@@ -1,5 +1,7 @@
 # MANUAL COMPLETO — KORVETLIA SUITE v1.0.0
-> KORVETLIA SUITE — Gestão Empresarial Integrada. Software proprietário. PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. Contato: jonathandebritolabs@gmail.com.
+
+> **Atualização do fluxo de licenciamento (Dashboard 0.3.0):** a ativação oficial do Korvetlia Suite é feita **exclusivamente no Dashboard**, digitando um **serial textual** recebido do suporte — sem importar `.uolreq`/`.uollic`. A planilha completa ODS/XLSX é incluída gratuitamente na mesma licença, funciona offline e **não exige segunda ativação**. As menções a `uol-agent`/`.uolreq`/`.uollic` nestes guias referem-se ao fluxo histórico/legado de administração; consulte `04_DOCUMENTACAO/licenciamento/ATIVACAO-PASSO-A-PASSO.md` e `docs/desktop-mobile/LICENSING.md`.
+
 
 ## 1. Apresentação
 O Korvetlia Suite é um software de gestão empresarial baseado em planilhas eletrônicas, offline e local-first. Reúne CRM, ERP, BI, dashboards, financeiro, comercial, estoque, compras, serviços, produção, marketing, pessoas, documentos, fiscal gerencial e 45 calculadoras em um único arquivo `.xlsx`/`.ods`. Os dados permanecem no arquivo local; não há telemetria, login em nuvem ou envio automático de informações.
@@ -697,7 +699,7 @@ Consulte `IMPORTACAO-E-EXPORTACAO.md` e `BACKUP-E-RESTAURACAO.md`. Resumo: a CLI
 Cada calculadora traz suas próprias premissas, exemplo e avisos. As fórmulas estão em `FORMULAS-E-CALCULADORAS.md`. As calculadoras são ferramentas gerenciais de apoio e não substituem avaliação contábil, jurídica ou tributária profissional. Alíquotas estimadas (CFG_ALIQ_*) e taxas são configuráveis e não constituem alíquota legal universal.
 
 ## 9. Licenciamento
-O painel `LICENCA` mostra estado, produto, ID, titular, validade, chave, dispositivo e diagnóstico. A ativação offline usa o UOL Agent (repositório separado): `uol-agent request` gera `.uolreq`; o License Manager emite `.uollic`; `uol-agent activate` ativa; `uol-agent status --format kv` alimenta o adaptador (macro VBA/LibreOffice Basic) que atualiza a planilha. Sem agente/adaptador (inclusive em aplicativos móveis), o painel é apenas informativo e não há verificação criptográfica. Suspensão/revogação não se propaga automaticamente a clientes offline. Chave privada nunca é distribuída. Consulte `04_DOCUMENTACAO/licenciamento/` e o README do License Manager.
+O painel `LICENCA` é **informativo**: a planilha completa ODS/XLSX é incluída gratuitamente na licença do Korvetlia Suite e **não exige segunda ativação nem serial próprio**. A ativação oficial ocorre **exclusivamente no Dashboard**, por **serial textual** (KVS1, Ed25519, verificação offline) emitido pelo License Manager privado após o cliente enviar o Computer ID (`uol-hw-v1`, sem IP/MAC). O Dashboard registra a ativação localmente e exibe **Minha Licença** (modalidade vitalícia, sem expiração, pagamento único, atualizações vitalícias gratuitas). O fluxo histórico `uol-agent`/`.uolreq`/`.uollic` e adaptadores VBA/Basic permanece apenas como legado administrativo/técnico, sem verificação criptográfica na planilha. Suspensão/revogação não se propaga automaticamente a clientes offline; troca de computador exige recuperação autorizada. Chave privada nunca é distribuída. Consulte `04_DOCUMENTACAO/licenciamento/ATIVACAO-PASSO-A-PASSO.md` e `docs/desktop-mobile/LICENSING.md`.
 
 ## 10. Segurança, privacidade e limitações
 - Sem telemetria, rastreamento, publicidade, contas em nuvem ou envio automático de dados.

@@ -1,62 +1,61 @@
-# Intercâmbio com planilhas e arquivos — estado real (0.1.0)
+# Intercâmbio com planilhas e arquivos — estado real (Dashboard 0.3.0)
 
 ## 1. O que existe
 
 | Recurso | Estado | Onde |
 |---|---|---|
-| Exportação **CSV** por entidade | Implementado | `GET /api/entities/:entity/export?format=csv` + botão "CSV" em Dados |
-| Exportação **JSON** por entidade | Implementado | `GET /api/entities/:entity/export?format=json` |
-| Exportação total **JSON** | Implementado | `GET /api/export/all` + botão "Exportar tudo (JSON)" em Backup |
-| Importação **CSV/JSON** por entidade com validação, simulação, confirmação e backup automático | Implementado | `POST /api/entities/:entity/import` + botão "Importar" em Dados |
-| XLSX / ODS / PDF | **Pendente** | — |
-| Importar diretamente `.xlsx`/`.ods` oficiais | **Pendente** | — |
-| Modelos CSV pré-formatados (14) | **Pendente** | a exportação JSON de cada entidade serve de modelo de colunas |
+| **Exportar planilha completa Korvetlia Suite** em XLSX (OOXML nativo) com dados ou vazia | **Implementado** | `POST /api/export/workbook` `{format:"xlsx", data_mode:"with_data"|"empty"}`; página `/planilha/exportar` |
+| **Exportar planilha completa** em ODS (OpenDocument nativo via LibreOffice) com dados ou vazia | **Implementado** (requer `soffice` local; retorna 503 se ausente) | `POST /api/export/workbook` `{format:"ods", ...}`; mesma página |
+| Template completo com **137 abas** (121 oficiais + 16 de biblioteca/operações + aba BIBLIOTECA) | Implementado | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (gerado por `apps/korvetlia-suite-dashboard/scripts/build_export_template.py`) |
+| Preservação de fórmulas, gráficos (25), validações, estilos e formatação condicional | Implementado (injeção de células apenas nas colunas de entrada mapeadas) | `src-tauri/src/workbook.rs`; `tests/workbook.rs` |
+| **Importação controlada** de XLSX/ODS da planilha completa | Implementado | `POST /api/workbook/import/preview` e `POST /api/workbook/import/apply`; página `/planilha/importar` |
+| Gate de licença para exportar/importar | Implementado | exige `valid == true` no status de licença (ativação por serial local ou status ACTIVE legado); retorna 403 `LICENSE_REQUIRED` |
+| Mapeamento canônico Dashboard → planilha | Implementado | `shared/dashboard/workbook_mapping.json` (38 entidades, 66 abas mapeadas, colunas em letras) |
+| Exportação CSV por entidade | Implementado | `GET /api/entities/:entity/export?format=csv` + botão CSV em Dados |
+| Exportação JSON por entidade / total | Implementado | `GET /api/entities/:entity/export?format=json`, `GET /api/export/all` |
+| Importação CSV/JSON por entidade | Implementado | `POST /api/entities/:entity/import` (simulação + confirmação + backup) |
+| Exportação PDF | **Pendente** | — |
 
-Os artefatos oficiais `.xlsx/.ods` em `02_BUILD/` e `05_VERSOES_COMERCIAIS/` **não foram alterados** por este app.
+## 2. Planilha completa exportada
 
-## 2. CSV — formato e compatibilidade pt-BR
+- **Estrutura:** 137 abas no arquivo final; inclui todos os módulos da planilha oficial (CRM, ERP, financeiro, comercial, estoque, dashboards, calculadoras, biblioteca) e os módulos de operações/biblioteca do Dashboard: `BIBLIOTECA`, `TPL_MODELOS`, `TPL_INSTANCIAS`, `KIT_BIBLIOTECA`, `KIT_COMPONENTES`, `KIT_EXECUCOES`, `OPS_FORMULARIOS`, `OPS_FORM_RESPOSTAS`, `OPS_CHECKLISTS`, `OPS_CHECKLIST_ITENS`, `OPS_POPS`, `OPS_BRIEFINGS`, `OPS_ROTEIROS`, `OPS_JORNADAS`, `OPS_PLANOS_ACAO`, `OPS_MANUAIS`.
+- **XLSX nativo:** o template OOXML é aberto como ZIP; somente células de dados nas linhas a partir da linha 5 das abas mapeadas são substituídas, preservando fórmulas, gráficos, estilos, validações e o restante do XML. Células de data recebem número de série Excel e mantêm o estilo `DD/MM/AAAA` do template.
+- **ODS nativo:** o XLSX preenchido é convertido por `soffice --headless --convert-to ods` (LibreOffice). Não é renomeação de extensão. O teste `ods_export_is_native_odf_when_libreoffice_available` verifica `mimetype` ODF, conteúdo em `content.xml` e reabertura/conversão de volta pelo LibreOffice.
+- **Modos:** `with_data` injeta os registros reais das 38 entidades mapeadas (respeitando capacidades das abas e filtros); `empty` mantém a mesma estrutura funcional sem registros de negócio.
+- **Independência:** a planilha exportada funciona offline, sem o Dashboard aberto, sem servidor, sem serial próprio, sem segunda ativação e sem expiração. Ela não é sincronizada automaticamente: alterações na planilha exigem importação controlada ou nova exportação.
+- **Licenciamento:** componente incluído gratuitamente na licença comercial do Korvetlia Suite (`product_id korvetlia-suite`), pagamento único, licença vitalícia, atualizações gratuitas do mesmo produto. O painel `LICENCA` da planilha é apenas informativo; a verificação criptográfica do serial ocorre no Dashboard. A planilha não contém chave privada.
 
-- Codificação **UTF-8 com BOM** (`\uFEFF`) para abrir corretamente no Excel pt-BR/LibreOffice.
-- Separador **`;`** na exportação. Na importação o delimitador é detectado automaticamente (`;` ou `,`) pela primeira linha.
-- Cabeçalho = **chaves dos campos** (ex.: `id;tipo_pessoa;nome;...`), na ordem do metadado. Colunas desconhecidas na importação geram erro 422 com a lista de colunas aceitas.
-- Datas em `AAAA-MM-DD`; datas/hora `AAAA-MM-DD HH:MM:SS`; booleanos `Sim`/`Não` na exportação (importação aceita `Sim/Não/true/false/1/0`).
-- Valores monetários: exportados com ponto decimal e 2 casas (`1234.56`); na importação aceitam `1234.56`, `1.234,56` ou `1234,56`.
-- Percentuais: fração decimal (`0.15` = 15%) — mesma semântica do schema/banco.
-- Campos JSON (ex.: `conteudo_json`, `schema_json`) são exportados como texto JSON compacto entre aspas.
-- Aspas, `;`, quebras de linha e acentos são escapados segundo RFC 4180 (aspas duplicadas). Campos derivados **não** são exportados (não são colunas); são recalculados após a importação.
-- Linhas totalmente vazias são ignoradas; linhas com mais colunas que o cabeçalho são rejeitadas.
+## 3. Importação controlada
 
-## 3. JSON — formato
+1. **Seleção e formato:** a página `/planilha/importar` aceita `.xlsx` ou `.ods` e envia `file_base64`.
+2. **Pré-visualização** (`POST /api/workbook/import/preview`): lê o arquivo com `calamine` 0.41, identifica as abas/colunas mapeadas, valida produto esqueleto/IDs/valores e executa a lógica de criação/atualização dentro de uma transação com **rollback** — nada é gravado. Retorna totais (criações, atualizações, sem alteração, erros), relatório por entidade, erros por linha/ID e avisos.
+3. **Bloqueios:** IDs duplicados na planilha, valores inválidos, referências obrigatórias ausentes e campos derivados/somente-leitura geram erro e impedem a aplicação (`ok=false`, HTTP 422 no apply).
+4. **Confirmação:** `POST /api/workbook/import/apply` exige `confirm: true` (sem confirmação → 422) e `preview.ok == true`.
+5. **Backup automático:** antes de qualquer gravação é criado um backup local (`pre-import-planilha`) e retornado `backup_id`.
+6. **Transação:** as criações/atualizações são aplicadas em uma única transação; qualquer falha faz rollback. Atualizações são somente nos campos alterados; nenhum registro é excluído silenciosamente.
+7. **Auditoria/relatório:** registra `importar_planilha_completa` no `audit_log` e devolve relatório por entidade.
+8. **Gate:** ambos os endpoints exigem licença ativa (`valid == true`); sem licença retornam 403 `LICENSE_REQUIRED`.
 
-- Exportação por entidade: lista de objetos com os campos persistidos em formato de API (dinheiro como número decimal, booleanos como `true/false`, JSONs como objetos/arrays).
-- Exportação total: `{ "format": "korvetlia-export", "version": 1, "product_id": "korvetlia-suite", "app_version", "exported_at", "entities": { "<entidade>": [ ... ] } }`.
-- Importação aceita lista `[...]` ou `{ "items": [...] }` (ou string com esse JSON). Campos derivados/somente-leitura na carga são rejeitados com erro por linha.
+### 3.1 Limitações da importação
 
-## 4. Fluxo de importação (seguro por padrão)
+- Somente abas/colunas mapeadas em `workbook_mapping.json` (38 entidades). Registros em abas não mapeadas são ignorados na importação (permanecem na planilha).
+- Não importa fórmulas, gráficos, validações ou macros: o Dashboard mantém seu próprio motor de regras; fórmulas da planilha são recalculadas pelo aplicativo de planilha.
+- A importação não exclui registros (sem delete em massa) e não mescla históricos; conflitos são apresentados antes da confirmação.
+- Valores monetários são convertidos para centavos; percentuais como fração decimal; datas Excel/ISO são normalizadas.
+- ODS é lido via LibreOffice/calamine; formatos muito divergentes do template podem ser rejeitados com mensagem clara.
 
-1. **Simulação** (`dry_run: true` ou ausência de `confirm: true`): o backend executa tudo em uma transação e faz **rollback**; retorna por linha os erros (campo, tipo, obrigatório, opção, FK inexistente, unicidade, ID duplicado no modo `insert`).
-2. **Confirmação explícita** (`confirm: true`, `dry_run: false`) com zero linhas inválidas:
-   - cria um **backup automático** do banco (`pre-import:<entidade>`) antes de gravar;
-   - aplica todas as linhas em uma única transação; qualquer falha faz rollback total (nada é gravado);
-   - registra no `audit_log` (`importar`).
-3. Modos: `insert` (ID existente = erro) e `upsert` (ID existente = atualização parcial; sem ID = novo registro com ID gerado).
-4. A UI (`Dados → Importar`) mostra o relatório da simulação (linhas, válidas, inválidas, criaria/atualizaria, erros) e só habilita "Importar e gravar" após marcar a confirmação.
+## 4. Mapeamento com a planilha
 
-## 5. Mapeamento com a planilha (para migração manual/script)
+`shared/dashboard/workbook_mapping.json` contém:
+- `sheets`: letras de coluna e capacidade de cada aba;
+- `entities`: 38 entidades do Dashboard com suas abas-alvo, colunas (em letras), `first_row: 5`, filtros e campos booleanos.
 
-| Planilha (aba) | App (entidade) | Observação |
-|---|---|---|
-| `00_CONFIG` | `settings` | `id` = nome do parâmetro (`CFG_*`), `valor` como texto |
-| `CRM_CLIENTES` | `clients` | `ID_CLIENTE` → `id`; demais colunas de entrada em minúsculas |
-| `VEN_PEDIDOS` + `VEN_ITENS` | `orders` + `order_items` | `id_cliente` referencia `clients.id`; itens por `id_pedido` |
-| `FIN_RECEBER_AVULSO` / `FIN_PAGAR_AVULSO` | `finance_titles` | `tipo` = `Receber`/`Pagar`; `origem` = `Avulso` |
-| `FIN_RECEBIMENTOS` / `FIN_PAGAMENTOS` | `settlements` | `id_titulo` referencia `finance_titles.id` |
-| `EST_MOVIMENTOS` | `stock_movements` | `id_produto` referencia `products.id` |
-| `DOC_DOCUMENTOS` | `documents` | — |
+Exemplos: `CRM_CLIENTES` ← `clients`; `VEN_PEDIDOS`+`VEN_ITENS` ← `orders`+`order_items` (com `__codigo_item` derivado de `id_produto`/`id_servico` e `__desconto_valor`); `FIN_RECEBER_AVULSO`/`FIN_PAGAR_AVULSO` ← `finance_titles`; `EST_MOVIMENTOS` ← `stock_movements`; `DOC_DOCUMENTOS` ← `documents`; `TPL_MODELOS`/`TPL_INSTANCIAS`/`KIT_*`/`OPS_*` ← biblioteca/operações.
 
-Ao migrar dados da planilha, exporte primeiro o JSON do app de uma entidade vazia para ver as chaves exatas aceitas (`GET /api/entities/<entidade>/export?format=json`). Os nomes diferem das células em maiúsculas da planilha (ex.: `NOME` → `nome`, `ID_CLIENTE` → `id_cliente`).
+## 5. Limitações e paridade
 
-## 6. Limitações declaradas
-- Sem exportação XLSX/ODS/PDF nesta versão (não é possível afirmar compatibilidade de layout com as 121 abas).
-- Sem importação de fórmulas/validações da planilha: o app tem seu próprio motor de regras (ver `DATA_MODEL.md`).
-- Valores monetários são gravados em centavos; a importação arredonda para o centavo mais próximo (meio para longe do zero).
+- Paridade **não é total**: 38 de 41 entidades exportam dados; 3 entidades do app não têm alvo de planilha (ver `PARITY_GAPS.md`). Dashboards do app não são escritos de volta na planilha (a planilha tem suas próprias fórmulas/dashboards).
+- Recursos exclusivos do Dashboard (ativação criptográfica por serial, atualização automática assinada, biblioteca interativa de execução) não são módulos da planilha; estão documentados como funções da aplicação.
+- A planilha oficial congelada `05_VERSOES_COMERCIAIS/v1.0.0/` não foi alterada; o template de exportação é derivado em `shared/dashboard/templates/` com 16 abas adicionais e painel `LICENCA` atualizado para o fluxo de serial.
+- `Excel Desktop`, `OnlyOffice`, `WPS` e aplicativos móveis **não foram homologados** nesta máquina; a homologação real foi feita com LibreOffice Calc 26.2 (Linux) e leitura/escrita via `calamine` (XLSX/ODS).
+- PDF e os 14 modelos CSV continuam pendentes.

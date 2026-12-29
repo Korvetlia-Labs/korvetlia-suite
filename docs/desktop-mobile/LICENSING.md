@@ -1,54 +1,76 @@
-# Licenciamento UOL no dashboard (cliente) — 0.1.0
+# Licenciamento UOL no Dashboard (cliente) — ativação por serial textual (0.3.0)
 
-> **Política comercial aplicável (29/12/2026):** a licença comercial do Korvetlia Suite é **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional** (não há obrigação de periodicidade/quantidade mínima nem de desenvolvimento; mudança de numeração, arquitetura, interface ou tecnologia não é considerada automaticamente produto novo; produtos independentes não estão incluídos). Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O Dashboard é cliente do mesmo produto (`product_id = korvetlia-suite`) e compartilha a mesma licença/ativação no dispositivo licenciado; `expires_at` permanece apenas por compatibilidade/legado/testes.
+> **Política comercial aplicável (29/12/2026):** a licença comercial do Korvetlia Suite é **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O Dashboard é cliente do mesmo produto (`product_id = "korvetlia-suite"`) e compartilha a mesma licença/ativação no dispositivo licenciado; a planilha completa ODS/XLSX é componente incluído gratuitamente na mesma licença e **não exige segunda ativação nem serial próprio**.
 
-## 1. Princípios
+## 1. Regra absoluta do cliente
 
-- O dashboard é **cliente** do UOL (Universal Offline Licensing) e usa exatamente o mesmo produto: `product_id = "korvetlia-suite"` (nome `KORVETLIA SUITE`). Nenhuma licença nova, produto novo ou chave é criada por este app. A licença comercial é **vitalícia, sem prazo de expiração, mediante pagamento único**, compartilhada entre as interfaces incluídas na contratação no dispositivo licenciado, com **atualizações vitalícias e gratuitas do mesmo produto** (ver Termo Particular de Licença de Uso Vitalícia e `04_DOCUMENTACAO/juridico/LICENCA-VITALICIA-E-SERVICOS.md`).
-- **Nenhuma chave privada, keyring de produção ou código do License Manager** (repositório privado) é embarcado ou copiado. O contrato público seguido é `01_PRODUCAO/UOL_LICENSING/docs/UOL-PROTOCOLO.md`.
-- O dashboard **não ativa** licença, não gera `.uolreq`, não importa `.uollic` e não faz verificação criptográfica própria. Quem faz isso é o binário cliente `uol-agent`.
-- 100% offline: a consulta executa apenas o processo local do agente e lê a saída JSON. Sem rede, sem telemetria.
+- O cliente ativa o Korvetlia Suite **exclusivamente digitando um serial textual** no Dashboard.
+- **Não há importação de arquivos de licença no fluxo do cliente**: o Dashboard não pede `.uollic`, `.uolreq`, chave pública, comando ou acesso ao License Manager.
+- O serial é emitido pelo **Korvetlia Suite License Manager** (repositório privado, administrativo) a partir do Computer ID informado pelo cliente.
+- Formatos internos `.uolreq`/`.uollic` e o `uol-agent` permanecem apenas como compatibilidade administrativa/legado; quando um agente legado reporta `ACTIVE`, o Dashboard aceita o status, mas o caminho principal é a ativação por serial local.
+- Nenhuma chave privada, keyring de produção ou código do License Manager é embarcado no Dashboard ou no repositório público.
 
-## 2. Como o status é obtido (`GET /api/license/status`)
+## 2. Fluxo por serial (KVS1)
 
-1. **Localização do agente:**
-   - variável de ambiente `KORVETLIA_UOL_AGENT` (caminho de um arquivo executável); se ausente ou inválida,
-   - procura `uol-agent` (ou `uol-agent.exe`) no `PATH`.
-   - No Linux o arquivo precisa ter permissão de execução.
-2. **Execução sem shell:** `Command::new(agente).args(["status", "--product", "korvetlia-suite", "--json"])` — nenhum comando é interpretado por shell.
-3. **Parsing:** extrai o objeto JSON da saída (tolera texto ao redor), lê `state`, `valid`, `license_id`, `holder_name`, `holder_email`, `expires_at`, `key_id`, `device_fingerprint`, `message`, `checked_at`. `valid` só é verdadeiro se `valid == true` **e** `state == "ACTIVE"`.
-4. **Resposta da API:** campos normalizados + `mode` (`"uol-agent"` ou `"compatibilidade"`), `agent_available`, `agent_path`, `agent_source` (`env`/`PATH`), `product_id`, `state`, `state_known`, `valid`, `exit_code`, `activated_by_app: false`, `limitations` (no modo compatibilidade).
+1. **Computer ID:** `GET /api/license/device` calcula o fingerprint estável `uol-hw-v1` (SHA-256 versionado; sem IP e sem MAC). A tela de ativação mostra o código copiável (`COPIAR CÓDIGO DO DISPOSITIVO`). O código não é uma licença.
+2. **Emissão administrativa:** o operador registra cliente, licença comercial, produto `korvetlia-suite`, Computer ID, modalidade vitalícia (`PERPETUAL`) e componentes no License Manager privado e gera o serial textual.
+3. **Entrega:** o serial é enviado ao cliente pelo canal oficial (`jonathandebritolabs@gmail.com`).
+4. **Ativação:** o cliente cola o serial e seleciona **ATIVAR LICENÇA**. `POST /api/license/activate-serial` valida formato, payload canônico (`uol-canon-v1`), assinatura Ed25519 contra o keyring público, `key_id` conhecido/não revogado, `product_id == korvetlia-suite`, dispositivo (`device_fingerprint == fingerprint local`), modalidade `PERPETUAL`, `status == ACTIVE`, `expires_at` nulo e componentes não vazios.
+5. **Registro local:** a ativação aprovada é gravada em `<data-dir>/license/activation.json` (diretório `0700`, arquivo `0600` no Unix) de forma atômica. `GET /api/license/status` revalida o serial a cada consulta, offline.
+6. **Liberação:** o Dashboard só abre as telas principais e só exporta/importa a planilha completa com licença válida (`valid == true`). Não há internet obrigatória após a ativação.
 
-### 2.1 Modo compatibilidade (agente ausente)
-Quando o binário não é encontrado, a resposta é explícita e **não** simula licença:
-`mode: "compatibilidade"`, `state: "AGENT_INDISPONIVEL"`, `valid: false`, mensagem "UOL Agent não encontrado: exibindo modo compatibilidade (informativo). Nenhuma licença foi verificada." e lista de limitações. A página `/licenca` mostra um painel explicando o que não é verificado.
+## 3. Formato do serial
 
-### 2.2 Erros do agente
-- Saída não-JSON, JSON sem `state`, falha de execução ou código de saída inesperado → `state: "ERROR"`, `valid: false`, `mode: "uol-agent"`, mensagem com o motivo e trecho da saída (até 300 caracteres).
-- Código de saída 2 (não ativado) com JSON válido → `state: "NOT_ACTIVATED"`, `exit_code: 2`.
-- Estados reconhecidos: `ACTIVE`, `NOT_ACTIVATED`, `INVALID`, `EXPIRED`, `SUSPENDED`, `REVOKED`, `REPLACED`, `CANCELLED`, `WRONG_DEVICE`, `UNKNOWN_KEY`, `ERROR`. Em licenças comerciais vitalícias não há data de expiração; `EXPIRED`/`expires_at` permanecem por compatibilidade/legado/testes.
+```
+KVS1.<base64url-sem-padding(payload_canônico)>.<base64url-sem-padding(assinatura_ed25519_64_bytes)>
+```
 
-## 3. Limitações honestas desta build
+- O payload é exatamente o objeto `payload` do `.uollic` (reaproveita o contrato UOL existente), serializado em JSON canônico `uol-canon-v1`; a assinatura Ed25519 cobre os bytes canônicos do payload.
+- Campos validados: `license_id`, `activation_id`, `key_id`, `product_id`, `license_type` (`PERPETUAL`), `status` (`ACTIVE`), `issued_at`, `holder`, `device_fingerprint`, `fingerprint_algorithm` (`uol-hw-v1`), `features`, `expires_at` (deve ser nulo).
+- A decodificação é determinística e tolera apenas espaços/quebras acidentais e aspas externas; não há "correção" de caracteres ambíguos.
+- `key_id` = `key_` + 16 primeiros hex de SHA-256 da chave pública Ed25519.
+- O serial completo **não** é gravado na auditoria do License Manager; é registrado apenas o SHA-256 do serial.
 
-- O status é **informativo**: o dashboard não bloqueia nem libera funcionalidades com base na licença (não há "modo trial" nem bloqueio). A decisão de bloquear pertence ao produto/agente, não a esta build.
-- O dashboard não revalida a assinatura da licença; confia no veredito do `uol-agent` instalado na máquina.
-- Não há timeout configurável para a execução do agente (um agente travado prenderia a thread da requisição até ser encerrado).
-- Sem agente, não há como ativar pelo dashboard: use `uol-agent request` / `uol-agent activate` conforme o contrato UOL e depois clique em "Atualizar status".
+### 3.1 Keyring
 
-## 4. Testes (`tests/license.rs`, 4 testes, sem chaves reais)
+- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring-dev.json` (chave de **desenvolvimento** `key_f63ccea8790f87c6`, explicitamente rotulada como dev) ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`.
+- **Produção pendente:** ainda não existe chave pública UOL de produção; a chave dev serve para homologação local/testes. Antes de release comercial, gerar o par de produção no License Manager privado e substituir o keyring embutido.
+- Chaves `REVOKED` são rejeitadas; chaves `RETIRED` continuam aceitas para verificar licenças antigas.
 
-| Cenário | Verificação |
-|---|---|
-| Sem agente (env apontando para caminho inexistente e PATH vazio) | `mode = compatibilidade`, `state = AGENT_INDISPONIVEL`, `valid = false`, limitações presentes |
-| Agente falso com `state=ACTIVE` e `valid=true` (script shell) | Campos parseados; argumentos exatos `status --product korvetlia-suite --json`; `activated_by_app=false` |
-| Agente falso com `NOT_ACTIVATED` e saída 2 | `state=NOT_ACTIVATED`, `valid=false`, `exit_code=2` |
-| Saída inválida / JSON sem `state` / `ACTIVE` com `valid=false` | `state=ERROR` ou `valid=false`; nunca marca válido indevidamente |
+## 4. Tela Minha Licença (`/licenca`)
 
-Os scripts falsos são criados em diretório temporário com permissão `0755`; nenhuma chave ou licença real é usada.
+Exibe: Produto, Status, Titular, Número de licença, Modalidade (Vitalícia), Expiração (Sem expiração), Pagamento (Único), Atualizações (vitalícias e gratuitas do mesmo produto), Componentes autorizados, Computador autorizado (Computer ID), Data de ativação, Versão instalada, Versão disponível (honestamente "não verificada — atualizador sem rede nesta build") e `key_id`/ID de ativação. Não há aviso de renovação.
 
-## 5. Variáveis de ambiente relacionadas
+Quando a licença não está válida, o Dashboard abre a tela **Ativar Korvetlia Suite** (gate de primeira execução) com identidade, Computer ID copiável, campo de serial, botão `ATIVAR LICENÇA`, instruções, contato oficial e aviso `PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.`.
 
-| Variável | Efeito |
-|---|---|
-| `KORVETLIA_UOL_AGENT` | Caminho do executável do agente; tem prioridade sobre o PATH |
-| `PATH` | Usado para localizar `uol-agent` quando a variável acima não é definida |
+## 5. Dispositivos, recuperação e limites offline
+
+- Cada dispositivo tem seu próprio Computer ID persistente (derivado de `/etc/machine-id`/`dbus` no Linux; MachineGuid no Windows; IOPlatformUUID no macOS). O código atual pode emitir aviso quando algum componente falta (ex.: `product_uuid` ausente); não há promessa de unicidade matemática absoluta.
+- **Troca de computador/reinstalação:** exige recuperação, substituição ou transferência autorizada no License Manager; não é automática e não gera nova compra.
+- **Limitação offline:** suspensão ou revogação administrativa posterior não chega automaticamente a um dispositivo sem conexão; passa a valer em nova ativação/atualização autorizada.
+- O Dashboard não faz bloqueio remoto nem telemetria; a verificação é local contra a chave pública.
+
+## 6. Endpoints
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | `/api/license/status` | Status completo (serial local revalidado; fallback legado via agente) |
+| GET | `/api/license/device` | Computer ID e metadados `uol-hw-v1` |
+| GET | `/api/license/keyring` | Chaves públicas carregadas (sem chaves privadas) |
+| POST | `/api/license/activate-serial` | `{ "serial": "KVS1..." }` → valida e grava ativação local |
+
+## 7. Testes
+
+- `tests/serial_activation.rs` (3 testes): keyring embutido apenas público; ativação ponta a ponta e campos de Minha Licença; rejeição de serial inválido, adulterado, dispositivo divergente, produto errado, modalidade não vitalícia, expirado, suspenso/revogado e chave desconhecida.
+- `tests/license.rs` (4 testes): compatibilidade com agente legado (modo compatibilidade honesto, ACTIVE, NOT_ACTIVATED, saída inválida).
+- `tests/http_api.rs`: rotas de licença.
+- Profile manual de UI (Chrome headless): gate de primeira execução → colar serial dev → Dashboard liberado → Minha Licença com campos exigidos → exportação XLSX com dados.
+- License Manager: `cargo test --workspace` inclui geração de serial e auditoria de emissão (CLI e API).
+
+## 8. Limitações desta build
+
+- Chave pública de produção ausente (somente keyring dev).
+- ODS depende de LibreOffice instalado localmente; XLSX funciona sem dependências externas.
+- Instaladores Tauri/mobile ainda não publicados; o runtime local é um binário Rust + UI embutida.
+- Em modo legado via agente, alguns campos (ex.: `activated_at`) podem não estar disponíveis; a UI indica "Ativada anteriormente neste dispositivo".
+- O `uol-agent` legado não tem timeout configurável na consulta do Dashboard.

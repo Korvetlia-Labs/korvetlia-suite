@@ -31,6 +31,23 @@ fi
 echo "==> Dados de demonstração em $DATA_DIR"
 "$BIN" demo-data --data-dir "$DATA_DIR" >/dev/null
 
+# Fixture de teste: agente UOL simulado com status ACTIVE (instalação legada já ativada).
+# Permite exercitar exportação/importação da planilha e as telas protegidas no smoke local,
+# sem usar chave privada nem serial de produção.
+FAKE_AGENT="$DATA_DIR/fake-uol-agent"
+cat > "$FAKE_AGENT" <<'AGENT'
+#!/bin/sh
+if [ "$1" = "status" ]; then
+  cat <<'JSON'
+{"state":"ACTIVE","valid":true,"product_id":"korvetlia-suite","license_id":"LIC-SMOKE-0001","holder_name":"Titular Smoke","holder_email":"smoke@exemplo.invalid","expires_at":null,"key_id":"key_0123456789abcdef","device_fingerprint":"smoke0000000000000000000000000000000000000000000000000000000000","message":"Licença ativa e válida neste dispositivo.","checked_at":"2026-01-01T12:00:00Z"}
+JSON
+  exit 0
+fi
+exit 2
+AGENT
+chmod +x "$FAKE_AGENT"
+export KORVETLIA_UOL_AGENT="$FAKE_AGENT"
+
 echo "==> Subindo servidor local em $BASE"
 "$BIN" --port "$PORT" --no-open --data-dir "$DATA_DIR" >"$DATA_DIR/server.log" 2>&1 &
 SERVER_PID=$!
@@ -127,7 +144,24 @@ st, _, rep = get(f"/api/kit-executions/{ex_id}/report")
 check("GET /api/kit-executions/:id/report (markdown)", st == 200 and b"Relat\xc3\xb3rio de execu" in rep)
 
 st, lic = req("GET", "/api/license/status")
-check("GET /api/license/status (produto korvetlia-suite, modo honesto)", st == 200 and lic["product_id"] == "korvetlia-suite" and lic["mode"] in ("compatibilidade", "uol-agent") and lic["activated_by_app"] is False, str(lic.get("mode")))
+check("GET /api/license/status (fixture agente ACTIVE; política vitalícia)", st == 200 and lic["product_id"] == "korvetlia-suite" and lic["mode"] == "uol-agent" and lic["valid"] is True and lic["activated_by_app"] is False and lic["serial_activation_supported"] is True and "vital" in (lic.get("updates_policy") or "").lower(), str(lic.get("mode")))
+st, dev = req("GET", "/api/license/device")
+check("GET /api/license/device (Computer ID uol-hw-v1)", st == 200 and dev.get("ok") is True and len(dev.get("device_code") or "") == 64 and dev.get("fingerprint_algorithm") == "uol-hw-v1", str(dev)[:160])
+st, kr = req("GET", "/api/license/keyring")
+check("GET /api/license/keyring (somente chaves públicas)", st == 200 and kr.get("ok") is True and kr.get("count", 0) >= 1 and "private" not in json.dumps(kr).lower(), str(kr)[:120])
+st, wi = req("GET", "/api/workbook/info")
+check("GET /api/workbook/info (planilha completa 137 abas, sem segunda ativação)", st == 200 and wi["template_sheets"] == 137 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 38 and wi["formats"] == ["xlsx", "ods"], str(wi)[:160])
+# Exportação XLSX vazia via POST e pré-visualização de roundtrip (sem aplicar)
+r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(r, timeout=120) as resp:
+    xlsx_bytes = resp.read()
+    xdisp = resp.headers.get("Content-Disposition", "")
+check("POST /api/export/workbook (XLSX completo vazio)", xlsx_bytes[:2] == b"PK" and len(xlsx_bytes) > 1_000_000 and "KORVETLIA-SUITE.xlsx" in xdisp, f"{len(xlsx_bytes)} bytes")
+import base64
+prev = req("POST", "/api/workbook/import/preview", {"file_base64": base64.b64encode(xlsx_bytes).decode()})
+check("POST /api/workbook/import/preview (roundtrip vazio sem erros)", prev[0] == 200 and prev[1]["ok"] is True and prev[1]["totals"]["errors"] == 0, str(prev[1].get("totals") if prev[0] == 200 else prev[1])[:160])
+attrs = req("POST", "/api/workbook/import/apply", {"file_base64": base64.b64encode(xlsx_bytes).decode(), "confirm": False})
+check("POST /api/workbook/import/apply sem confirmação é recusado", attrs[0] == 422, f"status={attrs[0]}")
 st, up = req("GET", "/api/updates/status")
 check("GET /api/updates/status (sem rede, verificação pendente)", st == 200 and up["network_enabled"] is False and "ainda não habilitada" in up["message"])
 st, ver_json = req("POST", "/api/updates/verify", {"manifest": {"format": "outro"}})

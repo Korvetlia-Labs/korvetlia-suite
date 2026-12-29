@@ -191,6 +191,51 @@ export interface LicenseStatus {
   license_id?: string | null; holder_name?: string | null; holder_email?: string | null; expires_at?: string | null;
   key_id?: string | null; device_fingerprint?: string | null; message: string; checked_at: string;
   exit_code?: number | null; activated_by_app: boolean; limitations?: string[]; product_match?: boolean; raw_output?: string | null;
+  license_type?: string | null; modality?: string | null; expiration_label?: string | null;
+  payment_policy?: string | null; updates_policy?: string | null; features?: string[] | null; components?: string[] | null;
+  issued_at?: string | null; issued_by?: string | null; activation_id?: string | null; activated_at?: string | null;
+  activation_source?: string | null; serial_sha256?: string | null; serial_activation_supported?: boolean;
+  has_local_activation?: boolean; device_code?: string | null; fingerprint_algorithm?: string | null;
+  platform?: string | null; error_code?: string | null;
+}
+
+export interface DeviceInfo {
+  ok: boolean; device_code?: string | null; device_fingerprint?: string | null;
+  fingerprint_algorithm?: string; platform?: string; warnings?: string[]; error?: string;
+}
+
+export interface KeyringInfo {
+  ok: boolean; source?: string; count: number; keys?: { key_id: string; status: string }[]; code?: string; error?: string;
+}
+
+export interface WorkbookInfo {
+  available: boolean; template_sheets: number; mapped_entities: number; entities_in_app: number; mapped_sheets: number;
+  library_sheets: string[]; formats: string[]; data_modes: string[]; ods_requires: string;
+  independent: boolean; requires_second_activation: boolean; note: string;
+}
+
+export interface ImportEntityReport {
+  entity: string; label?: string; creates: number; updates: number; unchanged: number; errors?: number;
+}
+
+export interface ImportPreview {
+  ok: boolean; generated_at?: string; product_id?: string;
+  totals: { creates: number; updates: number; unchanged: number; errors: number };
+  entities: ImportEntityReport[];
+  errors: { entity?: string; sheet?: string; row?: number; id?: string; message: string; details?: unknown }[];
+  warnings?: string[];
+  requires_confirmation?: boolean;
+  note?: string;
+}
+
+export interface ImportApplied {
+  ok: boolean; applied: boolean; generated_at?: string; product_id?: string;
+  backup?: { id?: string; file?: string; size_bytes?: number };
+  backup_id?: string | null;
+  totals: { creates: number; updates: number; unchanged: number; errors: number };
+  entities: ImportEntityReport[];
+  warnings?: string[];
+  note?: string;
 }
 
 export interface UpdatesStatus {

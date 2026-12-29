@@ -1,4 +1,4 @@
-# Fundação do atualizador — 0.1.0
+# Fundação do atualizador — 0.3.0
 
 > **Direito às atualizações:** a licença comercial vigente inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional** (sem obrigação de periodicidade/quantidade mínima nem de desenvolvimento; mudança de numeração/arquitetura/interface/tecnologia não cria automaticamente produto novo; produtos independentes não incluídos). O que esta build entrega é apenas a **fundação técnica** do atualizador; a verificação de rede/instalação/rollback automático permanece pendente e não cria modalidade de atualização paga.
 
@@ -69,7 +69,7 @@ Qualquer divergência retorna `valid: false` com a lista de erros (sem detalhes 
 | `KORVETLIA_UPDATER_MODE` | `assistida`, `manual`, `desativada` (aliases: `desligada`, `off`) | `desativada` |
 | `KORVETLIA_UPDATER_PUBLIC_KEY` | hex de 32 bytes | chave de desenvolvimento |
 
-`GET /api/updates/status` retorna: `current_version` (`0.1.0`), `product_id`, `mode`, `mode_source` (`env`/`padrao`), `supported_modes`, `network_enabled: false`, `update_check_enabled: false`, `message`, `check` (resultado de `check_for_updates`), `verification` (sha256/ed25519/public_key_id/public_key_source/note) e `pending` (itens ainda não implementados).
+`GET /api/updates/status` retorna: `current_version` (`0.3.0`), `product_id`, `mode`, `mode_source` (`env`/`padrao`), `supported_modes`, `network_enabled: false`, `update_check_enabled: false`, `message`, `check` (resultado de `check_for_updates`), `verification` (sha256/ed25519/public_key_id/public_key_source/note) e `pending` (itens ainda não implementados).
 
 ## 6. Testes (`tests/updater.rs`, 5 testes)
 

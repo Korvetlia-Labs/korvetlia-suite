@@ -174,8 +174,8 @@ fn parse_agent_output(
     }))
 }
 
-/// Consulta o status da licença. Não faz nenhuma chamada de rede.
-pub fn license_status() -> Value {
+/// Consulta o status legado via UOL Agent (usado como fallback e em testes antigos).
+pub fn agent_license_status() -> Value {
     let (path, source) = match resolve_agent() {
         Some(x) => x,
         None => {
@@ -223,4 +223,259 @@ pub fn license_status() -> Value {
 /// Caminho do executável (usado apenas para diagnóstico/testes).
 pub fn agent_path_for_tests() -> Option<PathBuf> {
     resolve_agent().map(|(p, _)| PathBuf::from(p))
+}
+
+/// Compatibilidade: status legado via UOL Agent (sem verificar ativação local por serial).
+pub fn license_status() -> Value {
+    agent_license_status()
+}
+
+// =====================================================================
+// Ativação por serial textual (KVS1) — fluxo principal do Dashboard
+// =====================================================================
+
+use crate::error::{AppError, AppResult};
+use crate::serial::{self, VerifiedSerial};
+use serde_json::Map;
+
+pub const ACTIVATION_FILE: &str = "activation.json";
+
+fn license_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join("license")
+}
+
+pub fn activation_path(data_dir: &Path) -> PathBuf {
+    license_dir(data_dir).join(ACTIVATION_FILE)
+}
+
+fn device_json(info: Option<&crate::fingerprint::FingerprintInfo>) -> Value {
+    match info {
+        Some(f) => json!({
+            "device_code": f.fingerprint,
+            "device_fingerprint": f.fingerprint,
+            "fingerprint_algorithm": f.algorithm,
+            "platform": f.platform,
+            "machine_id_present": f.machine_id_present,
+            "product_uuid_present": f.product_uuid_present,
+            "fingerprint_warnings": f.warnings,
+        }),
+        None => json!({
+            "device_code": Value::Null,
+            "device_fingerprint": Value::Null,
+            "fingerprint_algorithm": crate::fingerprint::ALGORITHM,
+            "platform": crate::fingerprint::detect_platform(),
+            "fingerprint_warnings": ["não foi possível calcular o fingerprint do dispositivo"],
+        }),
+    }
+}
+
+fn with_device(mut v: Value, fp: Option<&crate::fingerprint::FingerprintInfo>) -> Value {
+    if let (Some(obj), Some(dev)) = (v.as_object_mut(), device_json(fp).as_object()) {
+        for (k, val) in dev {
+            obj.insert(k.clone(), val.clone());
+        }
+    }
+    v
+}
+
+fn write_activation(data_dir: &Path, serial_text: &str, v: &VerifiedSerial) -> AppResult<()> {
+    let dir = license_dir(data_dir);
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| AppError::internal(format!("Não foi possível criar pasta de licença: {e}")))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
+    }
+    let path = activation_path(data_dir);
+    let tmp = dir.join(format!("activation.tmp-{}", std::process::id()));
+    let payload = json!({
+        "format": "korvetlia-serial-activation-v1",
+        "serial": serial_text,
+        "activated_at": now_rfc3339(),
+        "license_id": v.license_id,
+        "license_type": "PERPETUAL",
+        "product_id": PRODUCT_ID,
+        "device_fingerprint": v.device_fingerprint,
+        "key_id": v.key_id,
+        "serial_sha256": v.serial_sha256,
+    });
+    let bytes =
+        serde_json::to_vec_pretty(&payload).map_err(|e| AppError::internal(e.to_string()))?;
+    {
+        #[cfg(unix)]
+        use std::io::Write;
+        #[cfg(unix)]
+        use std::os::unix::fs::OpenOptionsExt;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        opts.mode(0o600);
+        let mut f = opts
+            .open(&tmp)
+            .map_err(|e| AppError::internal(format!("Não foi possível gravar ativação: {e}")))?;
+        f.write_all(&bytes)
+            .map_err(|e| AppError::internal(format!("Não foi possível gravar ativação: {e}")))?;
+    }
+    std::fs::rename(&tmp, &path)
+        .map_err(|e| AppError::internal(format!("Não foi possível finalizar ativação: {e}")))?;
+    Ok(())
+}
+
+/// Ativa/registra localmente um serial textual válido. Não usa rede.
+pub fn activate_serial_in(data_dir: &Path, serial_text: &str) -> AppResult<Value> {
+    let fp = crate::fingerprint::current_fingerprint().map_err(|e| {
+        AppError::internal(format!(
+            "Não foi possível calcular o código do dispositivo: {e}"
+        ))
+    })?;
+    let (keyring, source) = serial::load_keyring()
+        .map_err(|e| AppError::validation(e.message).with_details(json!({"code": e.code})))?;
+    let verified = serial::verify_serial(serial_text, &keyring, &fp.fingerprint).map_err(|e| {
+        AppError::validation(e.message)
+            .with_details(json!({"code": e.code, "keyring_source": source}))
+    })?;
+    write_activation(data_dir, &verified.raw_serial, &verified)?;
+    Ok(license_status_in(data_dir))
+}
+
+fn serial_active_response(v: &VerifiedSerial, activated_at: &str) -> Value {
+    json!({
+        "mode": "serial",
+        "compat_mode": false,
+        "agent_available": false,
+        "agent_path": Value::Null,
+        "agent_source": Value::Null,
+        "product_id": PRODUCT_ID,
+        "product_name": PRODUCT_NAME,
+        "state": "ACTIVE",
+        "state_known": true,
+        "valid": true,
+        "license_id": v.license_id,
+        "holder_name": v.holder_name,
+        "holder_email": v.holder_email,
+        "license_type": "PERPETUAL",
+        "modality": "Vitalícia",
+        "expires_at": Value::Null,
+        "expiration_label": "Sem expiração",
+        "payment_policy": "Pagamento único",
+        "updates_policy": "Atualizações vitalícias gratuitas do mesmo produto",
+        "features": v.features,
+        "components": serial::components_label(&v.features),
+        "key_id": v.key_id,
+        "device_fingerprint": v.device_fingerprint,
+        "issued_at": v.issued_at,
+        "issued_by": v.issued_by,
+        "activation_id": v.activation_id,
+        "activated_at": activated_at,
+        "message": "Licença vitalícia ativa e válida neste dispositivo.",
+        "checked_at": now_rfc3339(),
+        "exit_code": 0,
+        "activated_by_app": true,
+        "activation_source": "serial-local",
+        "serial_sha256": v.serial_sha256,
+    })
+}
+
+fn read_activation(data_dir: &Path, fp: &crate::fingerprint::FingerprintInfo) -> Option<Value> {
+    let path = activation_path(data_dir);
+    let text = std::fs::read_to_string(&path).ok()?;
+    let saved: Value = serde_json::from_str(&text).ok()?;
+    let serial_text = saved.get("serial").and_then(Value::as_str).unwrap_or("");
+    let activated_at = saved
+        .get("activated_at")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    match serial::load_keyring() {
+        Err(e) => Some(with_device(
+            json!({
+                "mode": "serial", "compat_mode": false, "agent_available": false,
+                "product_id": PRODUCT_ID, "product_name": PRODUCT_NAME,
+                "state": "ERROR", "valid": false, "license_id": saved.get("license_id").cloned().unwrap_or(Value::Null),
+                "holder_name": Value::Null, "holder_email": Value::Null, "expires_at": Value::Null,
+                "key_id": Value::Null, "device_fingerprint": fp.fingerprint,
+                "message": format!("Ativação local inválida: {}", e.message),
+                "error_code": e.code, "checked_at": now_rfc3339(), "activated_by_app": true, "activation_source": "serial-local",
+            }),
+            Some(fp),
+        )),
+        Ok((keyring, _)) => match serial::verify_serial(serial_text, &keyring, &fp.fingerprint) {
+            Ok(v) => Some(with_device(
+                serial_active_response(&v, activated_at),
+                Some(fp),
+            )),
+            Err(e) => {
+                let state = match e.code {
+                    "UNKNOWN_KEY" => "UNKNOWN_KEY",
+                    "WRONG_DEVICE" => "WRONG_DEVICE",
+                    "NOT_LIFETIME" | "BAD_SIGNATURE" | "FORMAT" | "WRONG_PRODUCT" => "INVALID",
+                    "NOT_ACTIVE" => "REVOKED",
+                    _ => "ERROR",
+                };
+                Some(with_device(
+                    json!({
+                        "mode": "serial", "compat_mode": false, "agent_available": false,
+                        "product_id": PRODUCT_ID, "product_name": PRODUCT_NAME,
+                        "state": state, "valid": false,
+                        "license_id": saved.get("license_id").cloned().unwrap_or(Value::Null),
+                        "holder_name": Value::Null, "holder_email": Value::Null, "expires_at": Value::Null,
+                        "key_id": saved.get("key_id").cloned().unwrap_or(Value::Null),
+                        "device_fingerprint": fp.fingerprint,
+                        "message": format!("Ativação local não é mais válida: {}", e.message),
+                        "error_code": e.code, "checked_at": now_rfc3339(), "activated_by_app": true, "activation_source": "serial-local",
+                    }),
+                    Some(fp),
+                ))
+            }
+        },
+    }
+}
+
+/// Status completo para o Dashboard: verifica a ativação por serial local; se não houver,
+/// cai para o modo legado do UOL Agent (compatibilidade com instalações anteriores).
+pub fn license_status_in(data_dir: &Path) -> Value {
+    let fp = crate::fingerprint::current_fingerprint().ok();
+    if let Some(fp) = fp.as_ref() {
+        if activation_path(data_dir).exists() {
+            if let Some(v) = read_activation(data_dir, fp) {
+                return v;
+            }
+        }
+    }
+    let base = agent_license_status();
+    let mut v = with_device(base, fp.as_ref());
+    if let Some(obj) = v.as_object_mut() {
+        let map: &mut Map<String, Value> = obj;
+        map.entry("license_type".to_string()).or_insert(Value::Null);
+        map.entry("modality".to_string()).or_insert(Value::Null);
+        map.entry("expiration_label".to_string())
+            .or_insert(Value::Null);
+        map.entry("payment_policy".to_string())
+            .or_insert(json!("Pagamento único"));
+        map.entry("updates_policy".to_string())
+            .or_insert(json!("Atualizações vitalícias gratuitas do mesmo produto"));
+        map.entry("serial_activation_supported".to_string())
+            .or_insert(json!(true));
+        map.entry("has_local_activation".to_string())
+            .or_insert(json!(false));
+    }
+    if let Some(obj) = v.as_object_mut() {
+        if obj.get("mode").and_then(Value::as_str) == Some("compatibilidade") {
+            obj.insert("has_local_activation".into(), json!(false));
+        }
+    }
+    v
+}
+
+/// Estatísticas do keyring para a tela de ativação (sem expor chaves privadas).
+pub fn keyring_info() -> Value {
+    match serial::load_keyring() {
+        Ok((keys, source)) => json!({
+            "ok": true,
+            "source": source,
+            "keys": keys.iter().map(|k| json!({"key_id": k.key_id, "status": k.status})).collect::<Vec<_>>(),
+            "count": keys.len(),
+        }),
+        Err(e) => json!({"ok": false, "code": e.code, "error": e.message, "count": 0}),
+    }
 }

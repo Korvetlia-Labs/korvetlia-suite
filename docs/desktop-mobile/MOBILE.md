@@ -1,4 +1,4 @@
-# Uso em telas pequenas e situação mobile (0.1.0)
+# Uso em telas pequenas e situação mobile (0.3.0)
 
 ## 1. O que funciona hoje (navegador)
 

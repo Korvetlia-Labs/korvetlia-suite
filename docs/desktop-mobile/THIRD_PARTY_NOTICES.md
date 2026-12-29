@@ -1,4 +1,4 @@
-# Bibliotecas de terceiros — resumo (0.1.0)
+# Bibliotecas de terceiros — resumo (0.3.0)
 
 A lista completa e versionada está em [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md). Este arquivo resume o essencial.
 

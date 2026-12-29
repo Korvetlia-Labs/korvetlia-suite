@@ -1,8 +1,8 @@
-# Arquitetura desktop/mobile — Korvetlia Suite Dashboard 0.1.0
+# Arquitetura desktop/mobile — Korvetlia Suite Dashboard 0.3.0
 
 ## 1. Decisão de runtime (honesta)
 
-Este ambiente **não** permite compilar Tauri (faltam WebKitGTK/GTK dev headers e `pkg-config`). Em vez de simular um build Tauri, a versão 0.1.0 entrega um **runtime desktop local** real e funcional:
+Este ambiente **não** permite compilar Tauri (faltam WebKitGTK/GTK dev headers e `pkg-config`). Em vez de simular um build Tauri, a versão 0.3.0 entrega um **runtime desktop local** real e funcional:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -54,7 +54,10 @@ Um scaffold Tauri não compilado poderia sugerir um shell desktop que não exist
 | `library.rs` | Templates (instalar/personalizar/rebase/duplicar/desinstalar), kits (builder/versão) e execuções (checklist, formulário, conclusão, relatório). |
 | `interchange.rs` | Exportação/importação CSV e JSON, parser CSV (aspas, `;`/`,`, BOM, quebras de linha), simulação, confirmação e backup pré-importação. |
 | `backup.rs` | Snapshot `VACUUM INTO`, ZIP com manifesto, SHA-256, listagem/verificação, restauração com `integrity_check` e cópia pré-restauração. |
-| `license.rs` | Resolução do `uol-agent` (env `KORVETLIA_UOL_AGENT` ou PATH) e parsing do `status --json`; modo compatibilidade. |
+| `license.rs` | Ativação por serial local (`activation.json` 0600), status/minha licença, fallback legado via `uol-agent` (env `KORVETLIA_UOL_AGENT`/PATH). |
+| `fingerprint.rs` | Computer ID estável `uol-hw-v1` (SHA-256, sem IP/MAC). |
+| `serial.rs` | Verificação de serial textual KVS1 (payload canônico + Ed25519 + produto/dispositivo/modalidade) e keyring público. |
+| `workbook.rs` | Exportação da planilha completa XLSX/ODS (137 abas) e importação controlada (preview/apply com backup e transação). |
 | `updater.rs` | Modelo do manifesto assinado, canonicalização, SHA-256, Ed25519, modos e status. |
 | `demo.rs` | Dados fictícios via CLI `demo-data` (nunca automático). |
 | `error.rs` | `AppError` com status HTTP, mensagem pt-BR e detalhes por campo. |

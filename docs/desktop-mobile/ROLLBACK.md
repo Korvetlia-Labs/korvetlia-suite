@@ -1,4 +1,4 @@
-# Rollback — procedimentos e limites (0.1.0)
+# Rollback — procedimentos e limites (0.3.0)
 
 ## 1. Rollback de dados (implementado e testado)
 
@@ -23,7 +23,7 @@ Toda operação de risco cria pontos de retorno:
 ## 2. Rollback de aplicação (binário)
 
 - **Não há rollback automático de binário** (o atualizador não baixa/instala versões nesta build).
-- Procedimento manual: mantenha o binário anterior (ex.: `korvetlia-suite-dashboard-0.1.0`) antes de trocar de versão; pare o app, substitua o executável e reinicie com o mesmo `--data-dir`.
+- Procedimento manual: mantenha o binário anterior (ex.: `korvetlia-suite-dashboard-0.3.0`) antes de trocar de versão; pare o app, substitua o executável e reinicie com o mesmo `--data-dir`.
 - Compatibilidade de banco: migrações são **aditivas** (criam tabelas/índices/seed; não removem colunas). Um binário antigo tende a continuar abrindo um banco migrado por versão mais nova, mas isso **não é garantido** para migrações futuras que alterem dados. Antes de voltar de versão, faça backup e, se necessário, restaure o backup feito antes da atualização.
 - O ZIP de backup guarda `schema_version` (maior migração aplicada) no manifesto; a restauração aplica migrações pendentes ao reabrir.
 

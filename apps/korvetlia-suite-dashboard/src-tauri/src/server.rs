@@ -6,7 +6,7 @@ use crate::entities::{self, ref_date_from_param, RESERVED_PARAMS};
 use crate::error::{AppError, AppResult};
 use crate::meta::Meta;
 use crate::static_assets;
-use crate::{backup, calc, domain, interchange, library, license, updater};
+use crate::{backup, calc, domain, interchange, library, license, updater, workbook};
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
 use std::io::Read;
@@ -228,6 +228,7 @@ pub fn route(
                 "product_id": PRODUCT_ID,
                 "product": PRODUCT_NAME,
                 "database": "sqlite",
+                "serial_activation_supported": true,
                 "schema_migrations": migrations,
                 "started_at": state.started_at,
                 "port": state.port,
@@ -613,10 +614,40 @@ pub fn route(
                 _ => Err(AppError::not_found("Ação de item não encontrada.")),
             }
         }
-        // ---------------------------------------------------------------- licença / updates
+        // ---------------------------------------------------------------- licença (serial textual) / updates
         ("GET", "license") if seg(1) == "status" => {
             drop(guard);
-            Ok(ApiResponse::ok(&license::license_status()))
+            Ok(ApiResponse::ok(&license::license_status_in(
+                &state.data_dir,
+            )))
+        }
+        ("GET", "license") if seg(1) == "device" => {
+            drop(guard);
+            let fp = crate::fingerprint::current_fingerprint();
+            Ok(ApiResponse::ok(&match fp {
+                Ok(f) => json!({
+                    "ok": true,
+                    "device_code": f.fingerprint,
+                    "device_fingerprint": f.fingerprint,
+                    "fingerprint_algorithm": f.algorithm,
+                    "platform": f.platform,
+                    "warnings": f.warnings,
+                }),
+                Err(e) => json!({"ok": false, "error": e, "device_code": Value::Null}),
+            }))
+        }
+        ("GET", "license") if seg(1) == "keyring" => {
+            drop(guard);
+            Ok(ApiResponse::ok(&license::keyring_info()))
+        }
+        ("POST", "license") if seg(1) == "activate-serial" => {
+            let p = parse_json_body(body)?;
+            let serial_text = p.get("serial").and_then(|v| v.as_str()).unwrap_or("");
+            drop(guard);
+            match license::activate_serial_in(&state.data_dir, serial_text) {
+                Ok(st) => Ok(ApiResponse::ok(&st)),
+                Err(e) => Err(e),
+            }
         }
         ("GET", "updates") if seg(1) == "status" => Ok(ApiResponse::ok(&updater::status_json())),
         ("POST", "updates") if seg(1) == "verify" => {
@@ -659,6 +690,93 @@ pub fn route(
             let res = backup::create_backup(conn, &state.data_dir, label)?;
             Ok(ApiResponse::json(201, &res))
         }
+        // ---------------------------------------------------------------- planilha completa (exportar/importar)
+        ("GET", "workbook") if seg(1) == "info" => {
+            Ok(ApiResponse::ok(&workbook::export_capabilities(meta)))
+        }
+        ("POST", "export") if seg(1) == "workbook" => {
+            let st = license::license_status_in(&state.data_dir);
+            if st.get("valid").and_then(|v| v.as_bool()) != Some(true) {
+                return Err(AppError::new(
+                    403,
+                    "Licença ativa obrigatória para exportar a planilha completa. Ative o Korvetlia Suite em 'Ativar licença'.",
+                )
+                .with_details(json!({"code": "LICENSE_REQUIRED", "license_state": st.get("state")})));
+            }
+            let p = parse_json_body(body)?;
+            let format = workbook::ExportFormat::parse(
+                p.get("format").and_then(|v| v.as_str()).unwrap_or("xlsx"),
+            )?;
+            let mode = workbook::DataMode::parse(
+                p.get("data_mode")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("with_data"),
+            )?;
+            let bytes = match format {
+                workbook::ExportFormat::Xlsx => workbook::export_xlsx(conn, meta, mode)?,
+                workbook::ExportFormat::Ods => workbook::export_ods(conn, meta, mode)?,
+            };
+            crate::db::audit(
+                conn,
+                ACTOR,
+                "exportar_planilha_completa",
+                Some("workbook"),
+                None,
+                Some(&format!(
+                    "format={} mode={:?} bytes={}",
+                    format.extension(),
+                    mode,
+                    bytes.len()
+                )),
+            );
+            let ctype = match format {
+                workbook::ExportFormat::Xlsx => {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                }
+                workbook::ExportFormat::Ods => "application/vnd.oasis.opendocument.spreadsheet",
+            };
+            Ok(ApiResponse::bytes(ctype, bytes)
+                .attachment(&format!("KORVETLIA-SUITE.{}", format.extension())))
+        }
+        ("POST", "workbook") if seg(1) == "import" && seg(2) == "preview" => {
+            let st = license::license_status_in(&state.data_dir);
+            if st.get("valid").and_then(|v| v.as_bool()) != Some(true) {
+                return Err(AppError::new(
+                    403,
+                    "Licença ativa obrigatória para importar alterações da planilha.",
+                )
+                .with_details(json!({"code": "LICENSE_REQUIRED"})));
+            }
+            let p = parse_json_body(body)?;
+            let file_b64 = p.get("file_base64").and_then(|v| v.as_str()).unwrap_or("");
+            let bytes = decode_b64(file_b64)?;
+            let report = workbook::preview_import(conn, meta, &bytes)?;
+            Ok(ApiResponse::ok(&report))
+        }
+        ("POST", "workbook") if seg(1) == "import" && seg(2) == "apply" => {
+            let st = license::license_status_in(&state.data_dir);
+            if st.get("valid").and_then(|v| v.as_bool()) != Some(true) {
+                return Err(AppError::new(
+                    403,
+                    "Licença ativa obrigatória para importar alterações da planilha.",
+                )
+                .with_details(json!({"code": "LICENSE_REQUIRED"})));
+            }
+            let p = parse_json_body(body)?;
+            let file_b64 = p.get("file_base64").and_then(|v| v.as_str()).unwrap_or("");
+            let confirm = p.get("confirm").and_then(|v| v.as_bool()).unwrap_or(false);
+            let bytes = decode_b64(file_b64)?;
+            let report = workbook::apply_import(conn, meta, &state.data_dir, &bytes, confirm)?;
+            crate::db::audit(
+                conn,
+                ACTOR,
+                "importar_planilha_completa",
+                Some("workbook"),
+                None,
+                Some("confirm=true"),
+            );
+            Ok(ApiResponse::ok(&report))
+        }
         ("GET", "export") if seg(1) == "all" => {
             let all = interchange::export_all(conn, meta)?;
             let filename = format!(
@@ -685,6 +803,15 @@ pub fn route(
             "Rota não encontrada: {method} {path}"
         ))),
     }
+}
+
+fn decode_b64(s: &str) -> AppResult<Vec<u8>> {
+    use base64::Engine;
+    let t = s.trim();
+    let b64 = t.split_once("base64,").map(|(_, r)| r).unwrap_or(t);
+    base64::engine::general_purpose::STANDARD
+        .decode(b64.trim())
+        .map_err(|e| AppError::bad_request(format!("Arquivo em base64 inválido: {e}")))
 }
 
 fn send_response(request: Request, resp: ApiResponse, head_only: bool) {
@@ -737,7 +864,8 @@ pub fn run_server(state: Arc<AppState>, addr: &str) -> AppResult<()> {
             let (path, query_str) = url.split_once('?').unwrap_or((url.as_str(), ""));
             let query = parse_query(query_str);
             let resp = if path == "/api" || path.starts_with("/api/") {
-                let limit = if path.ends_with("/import") {
+                let limit = if path.ends_with("/import") || path.starts_with("/api/workbook/import")
+                {
                     IMPORT_BODY_LIMIT
                 } else {
                     JSON_BODY_LIMIT

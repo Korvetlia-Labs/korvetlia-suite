@@ -78,7 +78,7 @@ jobs:
         working-directory: apps/korvetlia-suite-dashboard/src-tauri
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      - name: cargo test (37 testes)
+      - name: cargo test (45 testes de integração + unitários)
         working-directory: apps/korvetlia-suite-dashboard/src-tauri
         run: cargo test --locked
 

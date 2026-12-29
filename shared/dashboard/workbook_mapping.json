@@ -1,0 +1,2216 @@
+{
+  "schema_version": "1.0.0",
+  "source_workbook": "02_BUILD/excel/KORVETLIA-SUITE.xlsx",
+  "library_sheets": [
+    "TPL_MODELOS",
+    "TPL_INSTANCIAS",
+    "KIT_BIBLIOTECA",
+    "KIT_COMPONENTES",
+    "KIT_EXECUCOES",
+    "OPS_FORMULARIOS",
+    "OPS_FORM_RESPOSTAS",
+    "OPS_CHECKLISTS",
+    "OPS_CHECKLIST_ITENS",
+    "OPS_POPS",
+    "OPS_BRIEFINGS",
+    "OPS_ROTEIROS",
+    "OPS_JORNADAS",
+    "OPS_PLANOS_ACAO",
+    "OPS_MANUAIS",
+    "BIBLIOTECA"
+  ],
+  "sheets": {
+    "00_CONFIG": {
+      "columns": {
+        "CHAVE": "A",
+        "VALOR": "B",
+        "UNIDADE": "C",
+        "DESCRICAO": "D",
+        "OBS": "E"
+      },
+      "capacity": 32
+    },
+    "00_EMPRESAS": {
+      "columns": {
+        "ID_EMPRESA": "A",
+        "RAZAO_SOCIAL": "B",
+        "NOME_FANTASIA": "C",
+        "CNPJ": "D",
+        "CNPJ_VALIDO": "E",
+        "INSCRICAO_ESTADUAL": "F",
+        "INSCRICAO_MUNICIPAL": "G",
+        "CNAE": "H",
+        "LOGRADOURO": "I",
+        "NUMERO": "J",
+        "COMPLEMENTO": "K",
+        "BAIRRO": "L",
+        "CEP": "M",
+        "MUNICIPIO": "N",
+        "UF": "O",
+        "TELEFONE": "P",
+        "EMAIL": "Q",
+        "RESPONSAVEL": "R",
+        "REGIME_TRIBUTARIO": "S",
+        "DATA_INICIO": "T",
+        "ATIVIDADE_PRINCIPAL": "U",
+        "LOGOTIPO": "V",
+        "SITUACAO": "W",
+        "OBSERVACOES": "X"
+      },
+      "capacity": 50
+    },
+    "00_FILIAIS": {
+      "columns": {
+        "ID_FILIAL": "A",
+        "ID_EMPRESA": "B",
+        "NOME": "C",
+        "CNPJ": "D",
+        "MUNICIPIO": "E",
+        "UF": "F",
+        "RESPONSAVEL": "G",
+        "SITUACAO": "H",
+        "OBSERVACOES": "I"
+      },
+      "capacity": 50
+    },
+    "00_CENTROS_CUSTO": {
+      "columns": {
+        "ID_CENTRO_CUSTO": "A",
+        "NOME": "B",
+        "ID_EMPRESA": "C",
+        "RESPONSAVEL": "D",
+        "SITUACAO": "E",
+        "OBSERVACOES": "F"
+      },
+      "capacity": 100
+    },
+    "00_CATEGORIAS": {
+      "columns": {
+        "ID_CATEGORIA": "A",
+        "NOME": "B",
+        "GRUPO": "C",
+        "SITUACAO": "D",
+        "OBSERVACOES": "E"
+      },
+      "capacity": 100
+    },
+    "00_CONTAS": {
+      "columns": {
+        "ID_CONTA": "A",
+        "NOME": "B",
+        "TIPO": "C",
+        "BANCO": "D",
+        "AGENCIA": "E",
+        "NUMERO_CONTA": "F",
+        "SALDO_INICIAL": "G",
+        "DATA_SALDO_INICIAL": "H",
+        "SITUACAO": "I",
+        "OBSERVACOES": "J"
+      },
+      "capacity": 50
+    },
+    "00_FORMAS_PAGTO": {
+      "columns": {
+        "ID_FORMA": "A",
+        "NOME": "B",
+        "TIPO": "C",
+        "TAXA_PERCENTUAL": "D",
+        "TAXA_FIXA": "E",
+        "PRAZO_DIAS": "F",
+        "SITUACAO": "G",
+        "OBSERVACOES": "H"
+      },
+      "capacity": 30
+    },
+    "00_TABELAS": {
+      "columns": {
+        "SIM_NAO": "A",
+        "UF": "B",
+        "SITUACAO_CADASTRO": "C",
+        "PRIORIDADE": "D",
+        "ORIGEM_LEAD": "E",
+        "SEGMENTO": "F",
+        "ESTAGIO_PIPELINE": "G",
+        "STATUS_LEAD": "H",
+        "TIPO_PESSOA": "I",
+        "CLASSIFICACAO_CLIENTE": "J",
+        "TIPO_ITEM": "K",
+        "UNIDADE": "L",
+        "STATUS_ORCAMENTO": "M",
+        "STATUS_PEDIDO": "N",
+        "CONDICAO_PAGAMENTO": "O",
+        "FORMA_PAGAMENTO": "P",
+        "TIPO_CONTA": "Q",
+        "GRUPO_FINANCEIRO": "R",
+        "STATUS_COMPRA": "S",
+        "STATUS_COTACAO": "T",
+        "TIPO_MOV_ESTOQUE": "U",
+        "TIPO_DEPOSITO": "V",
+        "STATUS_INVENTARIO": "W",
+        "STATUS_OS": "X",
+        "TIPO_APONTAMENTO": "Y",
+        "STATUS_PROJETO": "Z",
+        "STATUS_TAREFA": "AA",
+        "TIPO_PRODUTO": "AB",
+        "STATUS_OP": "AC",
+        "CANAL_MKT": "AD",
+        "STATUS_CAMPANHA": "AE",
+        "TIPO_PESSOA_EQUIPE": "AF",
+        "TIPO_HORA": "AG",
+        "TIPO_AUSENCIA": "AH",
+        "TIPO_REEMBOLSO": "AI",
+        "STATUS_REEMBOLSO": "AJ",
+        "CATEGORIA_DOC": "AK",
+        "TIPO_DOC_FISCAL": "AL",
+        "TIPO_OBRIGACAO": "AM",
+        "REGIME_TRIBUTARIO": "AN",
+        "TIPO_ATIVIDADE": "AO",
+        "STATUS_ATIVIDADE": "AP",
+        "TIPO_LANCAMENTO": "AQ",
+        "PERIODICIDADE": "AR",
+        "STATUS_DOC_FISCAL": "AS",
+        "TIPO_ORCAMENTO": "AT"
+      },
+      "capacity": 27
+    },
+    "CRM_PIPELINE": {
+      "columns": {
+        "ESTAGIO": "A",
+        "PROBABILIDADE": "B",
+        "ORDEM": "C",
+        "QTD_LEADS": "D",
+        "VALOR_POTENCIAL": "E",
+        "VALOR_PONDERADO": "F",
+        "PERCENTUAL_FUNIL": "G"
+      },
+      "capacity": 12
+    },
+    "CRM_LEADS": {
+      "columns": {
+        "ID_LEAD": "A",
+        "DATA_ENTRADA": "B",
+        "NOME": "C",
+        "EMPRESA": "D",
+        "DOCUMENTO": "E",
+        "DOC_VALIDO": "F",
+        "TELEFONE": "G",
+        "EMAIL": "H",
+        "ORIGEM": "I",
+        "CAMPANHA": "J",
+        "SEGMENTO": "K",
+        "CIDADE": "L",
+        "UF": "M",
+        "RESPONSAVEL": "N",
+        "INTERESSE": "O",
+        "VALOR_POTENCIAL": "P",
+        "PRIORIDADE": "Q",
+        "ESTAGIO": "R",
+        "PROBABILIDADE": "S",
+        "VALOR_PONDERADO": "T",
+        "SITUACAO": "U",
+        "DATA_CONVERSAO": "V",
+        "ID_CLIENTE": "W",
+        "DIAS_EM_ABERTO": "X",
+        "OBSERVACOES": "Y"
+      },
+      "capacity": 1000
+    },
+    "CRM_CLIENTES": {
+      "columns": {
+        "ID_CLIENTE": "A",
+        "TIPO_PESSOA": "B",
+        "NOME": "C",
+        "NOME_FANTASIA": "D",
+        "DOCUMENTO": "E",
+        "DOC_VALIDO": "F",
+        "INSCRICAO_ESTADUAL": "G",
+        "EMAIL": "H",
+        "TELEFONE": "I",
+        "CONTATO": "J",
+        "LOGRADOURO": "K",
+        "NUMERO": "L",
+        "COMPLEMENTO": "M",
+        "BAIRRO": "N",
+        "CIDADE": "O",
+        "UF": "P",
+        "CEP": "Q",
+        "SEGMENTO": "R",
+        "CLASSIFICACAO": "S",
+        "ORIGEM": "T",
+        "RESPONSAVEL": "U",
+        "DATA_CADASTRO": "V",
+        "SITUACAO": "W",
+        "QTD_COMPRAS": "X",
+        "TOTAL_COMPRADO": "Y",
+        "TICKET_MEDIO": "Z",
+        "ULTIMA_COMPRA": "AA",
+        "DIAS_SEM_COMPRAR": "AB",
+        "FREQUENCIA_MEDIA": "AC",
+        "SITUACAO_RELACIONAMENTO": "AD",
+        "OBSERVACOES": "AE"
+      },
+      "capacity": 1000
+    },
+    "CRM_ATIVIDADES": {
+      "columns": {
+        "ID_ATIVIDADE": "A",
+        "DATA": "B",
+        "TIPO": "C",
+        "ASSUNTO": "D",
+        "ID_LEAD": "E",
+        "ID_CLIENTE": "F",
+        "RESPONSAVEL": "G",
+        "PRIORIDADE": "H",
+        "STATUS": "I",
+        "PRAZO": "J",
+        "DATA_CONCLUSAO": "K",
+        "DESCRICAO": "L",
+        "ATRASADA": "M",
+        "DIAS_ATRASO": "N",
+        "OBSERVACOES": "O"
+      },
+      "capacity": 1200
+    },
+    "VEN_PRODUTOS": {
+      "columns": {
+        "CODIGO": "A",
+        "DESCRICAO": "B",
+        "TIPO_PRODUTO": "C",
+        "CATEGORIA": "D",
+        "UNIDADE": "E",
+        "CODIGO_BARRAS": "F",
+        "PRECO_CUSTO": "G",
+        "PRECO_VENDA": "H",
+        "CUSTO_MEDIO": "I",
+        "MARGEM_BRUTA": "J",
+        "MARKUP": "K",
+        "ESTOQUE_ATUAL": "L",
+        "ESTOQUE_MINIMO": "M",
+        "ESTOQUE_MAXIMO": "N",
+        "ESTOQUE_SEGURANCA": "O",
+        "LOCALIZACAO": "P",
+        "ID_FORNECEDOR": "Q",
+        "SITUACAO": "R",
+        "OBSERVACOES": "S"
+      },
+      "capacity": 600
+    },
+    "VEN_SERVICOS": {
+      "columns": {
+        "CODIGO_SERVICO": "A",
+        "DESCRICAO": "B",
+        "CATEGORIA": "C",
+        "UNIDADE": "D",
+        "PRECO_BASE": "E",
+        "CUSTO_BASE": "F",
+        "MARGEM_BRUTA": "G",
+        "MARKUP": "H",
+        "DURACAO_ESTIMADA_H": "I",
+        "SITUACAO": "J",
+        "OBSERVACOES": "K"
+      },
+      "capacity": 300
+    },
+    "VEN_ORCAMENTOS": {
+      "columns": {
+        "ID_ORCAMENTO": "A",
+        "DATA": "B",
+        "ID_CLIENTE": "C",
+        "ID_LEAD": "D",
+        "DESCRICAO": "E",
+        "VALOR_PROPOSTO": "F",
+        "CUSTO_ESTIMADO": "G",
+        "VALIDADE": "H",
+        "STATUS": "I",
+        "VENDEDOR": "J",
+        "CAMPANHA": "K",
+        "ID_PEDIDO_GERADO": "L",
+        "MARGEM_ESTIMADA": "M",
+        "PROBABILIDADE": "N",
+        "VALOR_PONDERADO": "O",
+        "DIAS_VALIDADE": "P",
+        "SITUACAO_VALIDADE": "Q",
+        "OBSERVACOES": "R"
+      },
+      "capacity": 600
+    },
+    "VEN_PEDIDOS": {
+      "columns": {
+        "ID_PEDIDO": "A",
+        "DATA": "B",
+        "ID_CLIENTE": "C",
+        "ID_ORCAMENTO": "D",
+        "ID_EMPRESA": "E",
+        "ID_FILIAL": "F",
+        "ID_CENTRO_CUSTO": "G",
+        "VENDEDOR": "H",
+        "CAMPANHA": "I",
+        "CONDICAO_PAGAMENTO": "J",
+        "FORMA_PAGAMENTO": "K",
+        "PARCELAS": "L",
+        "PRIMEIRO_VENCIMENTO": "M",
+        "STATUS": "N",
+        "DESCONTO_EXTRA": "O",
+        "COMISSAO_PERC": "P",
+        "OBSERVACOES": "Q",
+        "FATURADO": "R",
+        "ANO": "S",
+        "MES": "T",
+        "QTD_ITENS": "U",
+        "VALOR_BRUTO": "V",
+        "DESCONTOS_ITENS": "W",
+        "RECEITA_LIQUIDA": "X",
+        "CUSTO_TOTAL": "Y",
+        "LUCRO_BRUTO": "Z",
+        "MARGEM_BRUTA": "AA",
+        "COMISSAO_VALOR": "AB",
+        "RESULTADO_APOS_COMISSAO": "AC",
+        "DIAS_PARA_VENCER": "AD"
+      },
+      "capacity": 500
+    },
+    "VEN_ITENS": {
+      "columns": {
+        "ID_ITEM": "A",
+        "ID_PEDIDO": "B",
+        "TIPO_ITEM": "C",
+        "CODIGO_ITEM": "D",
+        "DESCRICAO": "E",
+        "QUANTIDADE": "F",
+        "PRECO_UNITARIO": "G",
+        "DESCONTO": "H",
+        "BRUTO": "I",
+        "SUBTOTAL": "J",
+        "CUSTO_UNITARIO": "K",
+        "CUSTO_TOTAL": "L",
+        "LUCRO": "M",
+        "MARGEM": "N",
+        "CATEGORIA_ITEM": "O",
+        "DATA_PEDIDO": "P",
+        "STATUS_PEDIDO": "Q",
+        "FATURADO": "R"
+      },
+      "capacity": 1500
+    },
+    "VEN_METAS": {
+      "columns": {
+        "ID_META": "A",
+        "ANO": "B",
+        "MES": "C",
+        "VENDEDOR": "D",
+        "META_FATURAMENTO": "E",
+        "REALIZADO": "F",
+        "ATINGIMENTO": "G",
+        "FALTA": "H",
+        "OBSERVACOES": "I"
+      },
+      "capacity": 120
+    },
+    "COM_FORNECEDORES": {
+      "columns": {
+        "ID_FORNECEDOR": "A",
+        "RAZAO_SOCIAL": "B",
+        "NOME_FANTASIA": "C",
+        "CNPJ": "D",
+        "DOC_VALIDO": "E",
+        "INSCRICAO_ESTADUAL": "F",
+        "EMAIL": "G",
+        "TELEFONE": "H",
+        "CONTATO": "I",
+        "ENDERECO": "J",
+        "CIDADE": "K",
+        "UF": "L",
+        "CATEGORIA": "M",
+        "FORMA_PAGTO_PADRAO": "N",
+        "PRAZO_PAGTO_DIAS": "O",
+        "AVALIACAO": "P",
+        "SITUACAO": "Q",
+        "QTD_COMPRAS": "R",
+        "TOTAL_COMPRADO": "S",
+        "ULTIMA_COMPRA": "T",
+        "PRAZO_MEDIO_ENTREGA": "U",
+        "OBSERVACOES": "V"
+      },
+      "capacity": 300
+    },
+    "COM_COTACOES": {
+      "columns": {
+        "ID_COTACAO": "A",
+        "DATA": "B",
+        "ID_COMPRA": "C",
+        "ID_FORNECEDOR": "D",
+        "CODIGO_PRODUTO": "E",
+        "DESCRICAO": "F",
+        "QUANTIDADE": "G",
+        "PRECO_UNITARIO": "H",
+        "TOTAL": "I",
+        "PRAZO_ENTREGA_DIAS": "J",
+        "DATA_PREVISTA_ENTREGA": "K",
+        "CONDICAO_PAGAMENTO": "L",
+        "STATUS": "M",
+        "OBSERVACOES": "N"
+      },
+      "capacity": 1000
+    },
+    "COM_COMPRAS": {
+      "columns": {
+        "ID_COMPRA": "A",
+        "DATA_PEDIDO": "B",
+        "ID_FORNECEDOR": "C",
+        "CODIGO_PRODUTO": "D",
+        "DESCRICAO": "E",
+        "QUANTIDADE": "F",
+        "PRECO_UNITARIO": "G",
+        "FRETE": "H",
+        "OUTRAS_DESPESAS": "I",
+        "TOTAL": "J",
+        "CUSTO_TOTAL": "K",
+        "ID_CATEGORIA": "L",
+        "ID_CENTRO_CUSTO": "M",
+        "ID_EMPRESA": "N",
+        "ID_FILIAL": "O",
+        "CONDICAO_PAGAMENTO": "P",
+        "PARCELAS": "Q",
+        "PRIMEIRO_VENCIMENTO": "R",
+        "DATA_PREVISTA": "S",
+        "DATA_RECEBIMENTO": "T",
+        "STATUS": "U",
+        "DIAS_ENTREGA": "V",
+        "ENTREGA_ATRASADA": "W",
+        "OBSERVACOES": "X"
+      },
+      "capacity": 500
+    },
+    "EST_DEPOSITOS": {
+      "columns": {
+        "ID_DEPOSITO": "A",
+        "NOME": "B",
+        "TIPO": "C",
+        "ENDERECO": "D",
+        "RESPONSAVEL": "E",
+        "SITUACAO": "F",
+        "OBSERVACOES": "G"
+      },
+      "capacity": 50
+    },
+    "EST_MOVIMENTOS": {
+      "columns": {
+        "ID_MOVIMENTO": "A",
+        "DATA": "B",
+        "TIPO": "C",
+        "CODIGO_PRODUTO": "D",
+        "ID_DEPOSITO": "E",
+        "ID_DEPOSITO_DESTINO": "F",
+        "QUANTIDADE": "G",
+        "CUSTO_UNITARIO": "H",
+        "VALOR_TOTAL": "I",
+        "DOCUMENTO": "J",
+        "DESCRICAO": "K",
+        "RESPONSAVEL": "L",
+        "EFEITO_ESTOQUE": "M",
+        "OBSERVACOES": "N"
+      },
+      "capacity": 1000
+    },
+    "EST_INVENTARIO": {
+      "columns": {
+        "ID_INVENTARIO": "A",
+        "DATA": "B",
+        "ID_DEPOSITO": "C",
+        "CODIGO_PRODUTO": "D",
+        "QTD_SISTEMA": "E",
+        "QTD_CONTADA": "F",
+        "DIFERENCA": "G",
+        "CUSTO_UNITARIO": "H",
+        "VALOR_AJUSTE": "I",
+        "STATUS": "J",
+        "RESPONSAVEL": "K",
+        "OBSERVACOES": "L"
+      },
+      "capacity": 500
+    },
+    "EST_SALDOS": {
+      "columns": {
+        "CODIGO": "A",
+        "DESCRICAO": "B",
+        "UNIDADE": "C",
+        "CATEGORIA": "D",
+        "ESTOQUE_MINIMO": "E",
+        "ESTOQUE_MAXIMO": "F",
+        "ESTOQUE_SEGURANCA": "G",
+        "CUSTO_UNITARIO": "H",
+        "COMPRAS_QTD": "I",
+        "COMPRAS_VALOR": "J",
+        "CUSTO_MEDIO_COMPRAS": "K",
+        "CUSTO_MEDIO_EFETIVO": "L",
+        "MOVIMENTOS": "M",
+        "PRODUCAO_ENTRADA": "N",
+        "SAIDAS_VENDAS": "O",
+        "CONSUMO_PRODUCAO": "P",
+        "SALDO_ATUAL": "Q",
+        "VALOR_ESTOQUE": "R",
+        "STATUS_ESTOQUE": "S",
+        "VENDAS_90D": "T",
+        "MEDIA_VENDAS_DIA": "U",
+        "PONTO_REPOSICAO": "V",
+        "ALERTA_REPOSICAO": "W",
+        "DIAS_COBERTURA": "X",
+        "CUSTO_VENDAS_90D": "Y",
+        "GIRO_90D": "Z",
+        "RANK_VALOR": "AA",
+        "VALOR_ACUMULADO": "AB",
+        "PERCENTUAL_ACUMULADO": "AC",
+        "CLASSE_ABC": "AD"
+      },
+      "capacity": 600
+    },
+    "FIN_RECEBER": {
+      "columns": {
+        "ID_TITULO": "A",
+        "ID_PEDIDO": "B",
+        "PARCELA": "C",
+        "ID_CLIENTE": "D",
+        "CLIENTE": "E",
+        "VENCIMENTO": "F",
+        "VALOR": "G",
+        "VALOR_RECEBIDO": "H",
+        "SALDO": "I",
+        "SITUACAO": "J",
+        "DIAS_ATRASO": "K",
+        "JUROS_MULTA": "L",
+        "ORIGEM": "M"
+      },
+      "capacity": 6000
+    },
+    "FIN_RECEBER_AVULSO": {
+      "columns": {
+        "ID_TITULO": "A",
+        "DATA_EMISSAO": "B",
+        "ID_CLIENTE": "C",
+        "DESCRICAO": "D",
+        "ID_CATEGORIA": "E",
+        "ID_CENTRO_CUSTO": "F",
+        "ID_CONTA": "G",
+        "DOCUMENTO": "H",
+        "VENCIMENTO": "I",
+        "VALOR_ORIGINAL": "J",
+        "DESCONTO": "K",
+        "JUROS": "L",
+        "MULTA": "M",
+        "CANCELADO": "N",
+        "RECORRENTE": "O",
+        "PERIODICIDADE": "P",
+        "PROVISAO": "Q",
+        "OBSERVACOES": "R",
+        "VALOR_ATUAL": "S",
+        "VALOR_RECEBIDO": "T",
+        "SALDO": "U",
+        "SITUACAO": "V",
+        "DIAS_ATRASO": "W",
+        "JUROS_MULTA_EST": "X",
+        "GRUPO_CATEGORIA": "Y",
+        "ANO": "Z",
+        "MES": "AA"
+      },
+      "capacity": 500
+    },
+    "FIN_RECEBIMENTOS": {
+      "columns": {
+        "ID_RECEBIMENTO": "A",
+        "DATA": "B",
+        "ID_TITULO": "C",
+        "TITULO_VALIDO": "D",
+        "ID_CONTA": "E",
+        "FORMA_PAGAMENTO": "F",
+        "VALOR": "G",
+        "CONCILIADO": "H",
+        "OBSERVACAO": "I"
+      },
+      "capacity": 1500
+    },
+    "FIN_PAGAR": {
+      "columns": {
+        "ID_TITULO": "A",
+        "ID_COMPRA": "B",
+        "PARCELA": "C",
+        "ID_FORNECEDOR": "D",
+        "FORNECEDOR": "E",
+        "ID_CATEGORIA": "F",
+        "ID_CENTRO_CUSTO": "G",
+        "VENCIMENTO": "H",
+        "VALOR": "I",
+        "VALOR_PAGO": "J",
+        "SALDO": "K",
+        "SITUACAO": "L",
+        "DIAS_ATRASO": "M",
+        "JUROS_MULTA": "N",
+        "ORIGEM": "O"
+      },
+      "capacity": 6000
+    },
+    "FIN_PAGAR_AVULSO": {
+      "columns": {
+        "ID_TITULO": "A",
+        "DATA_EMISSAO": "B",
+        "ID_FORNECEDOR": "C",
+        "DESCRICAO": "D",
+        "ID_CATEGORIA": "E",
+        "ID_CENTRO_CUSTO": "F",
+        "ID_CONTA": "G",
+        "DOCUMENTO": "H",
+        "VENCIMENTO": "I",
+        "VALOR_ORIGINAL": "J",
+        "DESCONTO": "K",
+        "JUROS": "L",
+        "MULTA": "M",
+        "CANCELADO": "N",
+        "RECORRENTE": "O",
+        "PERIODICIDADE": "P",
+        "PROVISAO": "Q",
+        "OBSERVACOES": "R",
+        "FORNECEDOR": "S",
+        "VALOR_ATUAL": "T",
+        "VALOR_PAGO": "U",
+        "SALDO": "V",
+        "SITUACAO": "W",
+        "DIAS_ATRASO": "X",
+        "JUROS_MULTA_EST": "Y",
+        "GRUPO_CATEGORIA": "Z",
+        "ANO": "AA",
+        "MES": "AB"
+      },
+      "capacity": 1000
+    },
+    "FIN_PAGAMENTOS": {
+      "columns": {
+        "ID_PAGAMENTO": "A",
+        "DATA": "B",
+        "ID_TITULO": "C",
+        "TITULO_VALIDO": "D",
+        "ID_CONTA": "E",
+        "FORMA_PAGAMENTO": "F",
+        "VALOR": "G",
+        "CONCILIADO": "H",
+        "OBSERVACAO": "I"
+      },
+      "capacity": 1500
+    },
+    "FIN_MOV_CAIXA": {
+      "columns": {
+        "ID_MOVIMENTO": "A",
+        "DATA": "B",
+        "ID_CONTA": "C",
+        "TIPO": "D",
+        "DESCRICAO": "E",
+        "ID_CATEGORIA": "F",
+        "ID_CENTRO_CUSTO": "G",
+        "VALOR": "H",
+        "DOCUMENTO": "I",
+        "CONCILIADO": "J",
+        "OBSERVACOES": "K",
+        "EFEITO": "L",
+        "ANO": "M",
+        "MES": "N"
+      },
+      "capacity": 1000
+    },
+    "FIN_TRANSFERENCIAS": {
+      "columns": {
+        "ID_TRANSFERENCIA": "A",
+        "DATA": "B",
+        "ID_CONTA_ORIGEM": "C",
+        "ID_CONTA_DESTINO": "D",
+        "VALOR": "E",
+        "DESCRICAO": "F",
+        "CONCILIADO": "G",
+        "VALIDA": "H"
+      },
+      "capacity": 300
+    },
+    "FIN_SALDOS_CONTAS": {
+      "columns": {
+        "ID_CONTA": "A",
+        "NOME": "B",
+        "TIPO": "C",
+        "SALDO_INICIAL": "D",
+        "ENTRADAS": "E",
+        "SAIDAS": "F",
+        "SALDO_CALCULADO": "G",
+        "PENDENTE_CONCILIACAO": "H"
+      },
+      "capacity": 50
+    },
+    "FIN_ORCAMENTO": {
+      "columns": {
+        "ID_ORCAMENTO": "A",
+        "ANO": "B",
+        "MES": "C",
+        "TIPO": "D",
+        "ID_CATEGORIA": "E",
+        "DESCRICAO": "F",
+        "VALOR_ORCADO": "G",
+        "OBSERVACOES": "H",
+        "VALOR_REALIZADO": "I",
+        "VARIACAO": "J",
+        "ATINGIMENTO": "K"
+      },
+      "capacity": 300
+    },
+    "SRV_ORDENS": {
+      "columns": {
+        "ID_OS": "A",
+        "DATA_ABERTURA": "B",
+        "ID_CLIENTE": "C",
+        "ID_SERVICO": "D",
+        "DESCRICAO": "E",
+        "RESPONSAVEL": "F",
+        "PRIORIDADE": "G",
+        "STATUS": "H",
+        "DATA_PREVISAO": "I",
+        "DATA_CONCLUSAO": "J",
+        "HORAS_ESTIMADAS": "K",
+        "VALOR_COBRADO": "L",
+        "ID_CENTRO_CUSTO": "M",
+        "APROVACAO": "N",
+        "OBSERVACOES": "O",
+        "HORAS_APONTADAS": "P",
+        "CUSTO_TOTAL": "Q",
+        "RESULTADO": "R",
+        "MARGEM": "S",
+        "DIAS_EXECUCAO": "T",
+        "SITUACAO_PRAZO": "U"
+      },
+      "capacity": 500
+    },
+    "SRV_APONTAMENTOS": {
+      "columns": {
+        "ID_APONTAMENTO": "A",
+        "DATA": "B",
+        "ID_OS": "C",
+        "TIPO": "D",
+        "DESCRICAO": "E",
+        "QUANTIDADE": "F",
+        "CUSTO_UNITARIO": "G",
+        "RESPONSAVEL": "H",
+        "CUSTO_TOTAL": "I",
+        "OBSERVACOES": "J"
+      },
+      "capacity": 1500
+    },
+    "PRJ_PROJETOS": {
+      "columns": {
+        "ID_PROJETO": "A",
+        "NOME": "B",
+        "ID_CLIENTE": "C",
+        "RESPONSAVEL": "D",
+        "DATA_INICIO": "E",
+        "DATA_FIM_PREVISTA": "F",
+        "DATA_FIM_REAL": "G",
+        "STATUS": "H",
+        "ORCAMENTO": "I",
+        "OBSERVACOES": "J",
+        "HORAS_TAREFAS": "K",
+        "CUSTO_TAREFAS": "L",
+        "PERCENTUAL_CONCLUIDO": "M",
+        "RESULTADO_ESTIMADO": "N",
+        "TAREFAS_ATRASADAS": "O",
+        "DIAS_RESTANTES": "P"
+      },
+      "capacity": 200
+    },
+    "PRJ_TAREFAS": {
+      "columns": {
+        "ID_TAREFA": "A",
+        "ID_PROJETO": "B",
+        "TITULO": "C",
+        "RESPONSAVEL": "D",
+        "PRIORIDADE": "E",
+        "STATUS": "F",
+        "DATA_INICIO": "G",
+        "PRAZO": "H",
+        "DATA_CONCLUSAO": "I",
+        "HORAS_ESTIMADAS": "J",
+        "HORAS_REALIZADAS": "K",
+        "CUSTO_REALIZADO": "L",
+        "PERCENTUAL": "M",
+        "ATRASADA": "N",
+        "DIAS_ATRASO": "O",
+        "OBSERVACOES": "P"
+      },
+      "capacity": 600
+    },
+    "PRO_FICHAS": {
+      "columns": {
+        "ID_FICHA": "A",
+        "CODIGO_PRODUTO": "B",
+        "CODIGO_COMPONENTE": "C",
+        "QUANTIDADE_POR_UNIDADE": "D",
+        "PERDA_PERCENTUAL": "E",
+        "UNIDADE": "F",
+        "CUSTO_UNITARIO": "G",
+        "CUSTO_COMPONENTE": "H",
+        "OBSERVACOES": "I"
+      },
+      "capacity": 1000
+    },
+    "PRO_ORDENS": {
+      "columns": {
+        "ID_OP": "A",
+        "DATA_ABERTURA": "B",
+        "CODIGO_PRODUTO": "C",
+        "QUANTIDADE_PLANEJADA": "D",
+        "QUANTIDADE_PRODUZIDA": "E",
+        "PERDAS": "F",
+        "STATUS": "G",
+        "DATA_PREVISTA": "H",
+        "DATA_CONCLUSAO": "I",
+        "ID_DEPOSITO": "J",
+        "CUSTO_MAO_OBRA": "K",
+        "CUSTO_OUTROS": "L",
+        "OBSERVACOES": "M",
+        "CUSTO_MATERIAL_PLANEJADO": "N",
+        "CUSTO_MATERIAL_REAL": "O",
+        "CUSTO_TOTAL": "P",
+        "CUSTO_POR_UNIDADE": "Q",
+        "RENDIMENTO": "R",
+        "VARIACAO_MATERIAL": "S"
+      },
+      "capacity": 300
+    },
+    "PRO_CONSUMOS": {
+      "columns": {
+        "ID_CONSUMO": "A",
+        "DATA": "B",
+        "ID_OP": "C",
+        "CODIGO_COMPONENTE": "D",
+        "QUANTIDADE": "E",
+        "CUSTO_UNITARIO": "F",
+        "CUSTO_TOTAL": "G",
+        "OBSERVACOES": "H"
+      },
+      "capacity": 1500
+    },
+    "MKT_CAMPANHAS": {
+      "columns": {
+        "ID_CAMPANHA": "A",
+        "NOME": "B",
+        "CANAL": "C",
+        "DATA_INICIO": "D",
+        "DATA_FIM": "E",
+        "INVESTIMENTO": "F",
+        "ORCAMENTO": "G",
+        "STATUS": "H",
+        "RESPONSAVEL": "I",
+        "OBSERVACOES": "J",
+        "LEADS_GERADOS": "K",
+        "CONVERSOES": "L",
+        "TAXA_CONVERSAO": "M",
+        "RECEITA_ATRIBUIDA": "N",
+        "CUSTO_POR_LEAD": "O",
+        "CAC": "P",
+        "ROI": "Q",
+        "ROAS": "R",
+        "STATUS_ORCAMENTO": "S"
+      },
+      "capacity": 100
+    },
+    "PES_COLABORADORES": {
+      "columns": {
+        "ID_COLABORADOR": "A",
+        "NOME": "B",
+        "TIPO": "C",
+        "DEPARTAMENTO": "D",
+        "FUNCAO": "E",
+        "EMAIL": "F",
+        "TELEFONE": "G",
+        "DATA_ADMISSAO": "H",
+        "CUSTO_MENSAL": "I",
+        "STATUS": "J",
+        "OBSERVACOES": "K",
+        "HORAS_REGISTRADAS": "L",
+        "CUSTO_HORAS": "M",
+        "TAREFAS_ABERTAS": "N",
+        "TAREFAS_CONCLUIDAS": "O",
+        "TAXA_CONCLUSAO": "P",
+        "AUSENCIAS_DIAS": "Q",
+        "REEMBOLSOS_PENDENTES": "R"
+      },
+      "capacity": 200
+    },
+    "PES_HORAS": {
+      "columns": {
+        "ID_HORA": "A",
+        "DATA": "B",
+        "ID_COLABORADOR": "C",
+        "ID_PROJETO": "D",
+        "ID_OS": "E",
+        "TIPO": "F",
+        "HORAS": "G",
+        "DESCRICAO": "H",
+        "OBSERVACOES": "I",
+        "CUSTO_HORA": "J",
+        "CUSTO_TOTAL": "K"
+      },
+      "capacity": 1500
+    },
+    "PES_AUSENCIAS": {
+      "columns": {
+        "ID_AUSENCIA": "A",
+        "ID_COLABORADOR": "B",
+        "TIPO": "C",
+        "DATA_INICIO": "D",
+        "DATA_FIM": "E",
+        "DIAS": "F",
+        "MOTIVO": "G",
+        "OBSERVACOES": "H"
+      },
+      "capacity": 500
+    },
+    "PES_REEMBOLSOS": {
+      "columns": {
+        "ID_REEMBOLSO": "A",
+        "DATA": "B",
+        "ID_COLABORADOR": "C",
+        "TIPO": "D",
+        "DESCRICAO": "E",
+        "VALOR": "F",
+        "STATUS": "G",
+        "DATA_PAGAMENTO": "H",
+        "COMPROVANTE": "I",
+        "OBSERVACOES": "J"
+      },
+      "capacity": 500
+    },
+    "DOC_DOCUMENTOS": {
+      "columns": {
+        "ID_DOCUMENTO": "A",
+        "CATEGORIA": "B",
+        "TITULO": "C",
+        "PARTE_RELACIONADA": "D",
+        "ID_CLIENTE": "E",
+        "ID_FORNECEDOR": "F",
+        "NUMERO": "G",
+        "DATA_EMISSAO": "H",
+        "DATA_VALIDADE": "I",
+        "ARQUIVO_LOCAL": "J",
+        "RESPONSAVEL": "K",
+        "ARQUIVADO": "L",
+        "OBSERVACOES": "M",
+        "DIAS_PARA_VENCER": "N",
+        "SITUACAO_DOC": "O",
+        "LINK": "P"
+      },
+      "capacity": 600
+    },
+    "FIS_DOCUMENTOS": {
+      "columns": {
+        "ID_DOC_FISCAL": "A",
+        "TIPO": "B",
+        "NUMERO": "C",
+        "SERIE": "D",
+        "CHAVE_ACESSO": "E",
+        "DATA_EMISSAO": "F",
+        "ID_FORNECEDOR": "G",
+        "ID_CLIENTE": "H",
+        "ID_COMPRA": "I",
+        "CNPJ_EMITENTE": "J",
+        "VALOR_TOTAL": "K",
+        "BASE_CALCULO": "L",
+        "ICMS": "M",
+        "ISS": "N",
+        "PIS": "O",
+        "COFINS": "P",
+        "IRRF": "Q",
+        "INSS": "R",
+        "OUTROS_TRIBUTOS": "S",
+        "STATUS": "T",
+        "OBSERVACOES": "U",
+        "TOTAL_TRIBUTOS": "V",
+        "ALIQUOTA_EFETIVA": "W"
+      },
+      "capacity": 600
+    },
+    "FIS_OBRIGACOES": {
+      "columns": {
+        "ID_OBRIGACAO": "A",
+        "TIPO": "B",
+        "DESCRICAO": "C",
+        "REGIME": "D",
+        "COMPETENCIA": "E",
+        "VENCIMENTO": "F",
+        "VALOR_ESTIMADO": "G",
+        "DATA_PAGAMENTO": "H",
+        "VALOR_PAGO": "I",
+        "GUIA_ARQUIVO": "J",
+        "OBSERVACOES": "K",
+        "DIAS_PARA_VENCER": "L",
+        "SITUACAO": "M",
+        "LINK_GUIA": "N"
+      },
+      "capacity": 300
+    },
+    "TPL_MODELOS": {
+      "columns": {
+        "ID_TEMPLATE": "A",
+        "CODIGO": "B",
+        "NOME": "C",
+        "CATEGORIA": "D",
+        "SEGMENTO": "E",
+        "DESCRICAO": "F",
+        "CONTEUDO_JSON": "G",
+        "INSTRUCOES": "H",
+        "VERSAO": "I",
+        "CHANGELOG": "J",
+        "DEPENDENCIAS_JSON": "K",
+        "INTEGRADO": "L",
+        "ATIVO": "M",
+        "CRIADO_EM": "N",
+        "ATUALIZADO_EM": "O"
+      },
+      "capacity": 200
+    },
+    "TPL_INSTANCIAS": {
+      "columns": {
+        "ID_INSTANCIA": "A",
+        "ID_TEMPLATE": "B",
+        "ID_CLIENTE": "C",
+        "NOME_PERSONALIZADO": "D",
+        "CONTEUDO_JSON": "E",
+        "PERSONALIZACOES_JSON": "F",
+        "VERSAO_ORIGEM": "G",
+        "STATUS": "H",
+        "CRIADO_EM": "I",
+        "ATUALIZADO_EM": "J"
+      },
+      "capacity": 500
+    },
+    "KIT_BIBLIOTECA": {
+      "columns": {
+        "ID_KIT": "A",
+        "CODIGO": "B",
+        "NOME": "C",
+        "CATEGORIA": "D",
+        "SEGMENTO": "E",
+        "DESCRICAO": "F",
+        "OBJETIVO": "G",
+        "VERSAO": "H",
+        "STATUS": "I",
+        "INTEGRADO": "J",
+        "CHANGELOG": "K",
+        "CRIADO_EM": "L",
+        "ATUALIZADO_EM": "M",
+        "QTD_COMPONENTES": "N"
+      },
+      "capacity": 200
+    },
+    "KIT_COMPONENTES": {
+      "columns": {
+        "ID_COMPONENTE": "A",
+        "ID_KIT": "B",
+        "ORDEM": "C",
+        "TIPO": "D",
+        "ID_REF": "E",
+        "TITULO": "F",
+        "OBRIGATORIO": "G",
+        "PRAZO_DIAS": "H",
+        "INSTRUCOES": "I"
+      },
+      "capacity": 1000
+    },
+    "KIT_EXECUCOES": {
+      "columns": {
+        "ID_EXECUCAO": "A",
+        "ID_KIT": "B",
+        "ID_CLIENTE": "C",
+        "ID_PROJETO": "D",
+        "NOME": "E",
+        "RESPONSIVEL": "F",
+        "STATUS": "G",
+        "DATA_INICIO": "H",
+        "PRAZO": "I",
+        "DATA_CONCLUSAO": "J",
+        "RESUMO": "K",
+        "CRIADO_EM": "L",
+        "ATUALIZADO_EM": "M"
+      },
+      "capacity": 500
+    },
+    "OPS_FORMULARIOS": {
+      "columns": {
+        "ID_FORM": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "DESCRICAO": "D",
+        "CATEGORIA": "E",
+        "SCHEMA_JSON": "F",
+        "ATIVO": "G"
+      },
+      "capacity": 300
+    },
+    "OPS_FORM_RESPOSTAS": {
+      "columns": {
+        "ID_RESPOSTA": "A",
+        "ID_FORM": "B",
+        "ID_CLIENTE": "C",
+        "ID_EXECUCAO": "D",
+        "RESPONDENTE": "E",
+        "DATA_RESPOSTA": "F",
+        "RESPOSTAS_JSON": "G",
+        "STATUS": "H"
+      },
+      "capacity": 1000
+    },
+    "OPS_CHECKLISTS": {
+      "columns": {
+        "ID_CHECKLIST": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "DESCRICAO": "D",
+        "CATEGORIA": "E",
+        "ATIVO": "F",
+        "QTD_ITENS": "G"
+      },
+      "capacity": 300
+    },
+    "OPS_CHECKLIST_ITENS": {
+      "columns": {
+        "ID_ITEM_CHECKLIST": "A",
+        "ID_CHECKLIST": "B",
+        "ORDEM": "C",
+        "TITULO": "D",
+        "DESCRICAO": "E",
+        "OBRIGATORIO": "F",
+        "PRAZO_DIAS": "G"
+      },
+      "capacity": 1000
+    },
+    "OPS_POPS": {
+      "columns": {
+        "ID_POP": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "OBJETIVO": "D",
+        "CONTEUDO": "E",
+        "CATEGORIA": "F",
+        "VERSAO": "G",
+        "ATIVO": "H"
+      },
+      "capacity": 400
+    },
+    "OPS_BRIEFINGS": {
+      "columns": {
+        "ID_BRIEFING": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "PUBLICO": "D",
+        "OBJETIVO": "E",
+        "CONTEUDO": "F",
+        "CATEGORIA": "G",
+        "ATIVO": "H"
+      },
+      "capacity": 400
+    },
+    "OPS_ROTEIROS": {
+      "columns": {
+        "ID_ROTEIRO": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "CANAL": "D",
+        "ASSUNTO": "E",
+        "CORPO": "F",
+        "CATEGORIA": "G",
+        "ATIVO": "H"
+      },
+      "capacity": 500
+    },
+    "OPS_JORNADAS": {
+      "columns": {
+        "ID_JORNADA": "A",
+        "CODIGO": "B",
+        "NOME": "C",
+        "DESCRICAO": "D",
+        "OBJETIVO": "E",
+        "ETAPAS_JSON": "F",
+        "CATEGORIA": "G",
+        "ATIVO": "H"
+      },
+      "capacity": 200
+    },
+    "OPS_PLANOS_ACAO": {
+      "columns": {
+        "ID_PLANO": "A",
+        "CODIGO": "B",
+        "NOME": "C",
+        "DESCRICAO": "D",
+        "OBJETIVO": "E",
+        "HORIZONTE": "F",
+        "ITENS_JSON": "G",
+        "CATEGORIA": "H",
+        "ATIVO": "I"
+      },
+      "capacity": 200
+    },
+    "OPS_MANUAIS": {
+      "columns": {
+        "ID_MANUAL": "A",
+        "CODIGO": "B",
+        "TITULO": "C",
+        "DESCRICAO": "D",
+        "CONTEUDO": "E",
+        "CATEGORIA": "F",
+        "VERSAO": "G",
+        "ATIVO": "H"
+      },
+      "capacity": 300
+    },
+    "BIBLIOTECA": {
+      "columns": {
+        "MODULO": "A",
+        "ABA": "B",
+        "DESCRICAO": "C",
+        "REGISTROS": "D",
+        "OBSERVACAO": "E"
+      },
+      "capacity": 24
+    }
+  },
+  "entities": {
+    "companies": {
+      "targets": [
+        {
+          "sheet": "00_EMPRESAS",
+          "columns": {
+            "id": "A",
+            "razao_social": "B",
+            "nome_fantasia": "C",
+            "cnpj": "D",
+            "inscricao_estadual": "F",
+            "regime_tributario": "S",
+            "email": "Q",
+            "telefone": "P",
+            "cidade": "N",
+            "uf": "O",
+            "data_inicio": "T",
+            "situacao": "W",
+            "observacoes": "X"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "cost_centers": {
+      "targets": [
+        {
+          "sheet": "00_CENTROS_CUSTO",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "responsavel": "D",
+            "situacao": "E",
+            "observacoes": "F"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "finance_categories": {
+      "targets": [
+        {
+          "sheet": "00_CATEGORIAS",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "grupo": "C",
+            "situacao": "D",
+            "observacoes": "E"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "finance_accounts": {
+      "targets": [
+        {
+          "sheet": "00_CONTAS",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "tipo": "C",
+            "banco": "D",
+            "agencia": "E",
+            "numero_conta": "F",
+            "saldo_inicial": "G",
+            "data_saldo_inicial": "H",
+            "situacao": "I",
+            "observacoes": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "payment_methods": {
+      "targets": [
+        {
+          "sheet": "00_FORMAS_PAGTO",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "tipo": "C",
+            "taxa_percentual": "D",
+            "taxa_fixa": "E",
+            "prazo_dias": "F",
+            "situacao": "G",
+            "observacoes": "H"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "pipeline_stages": {
+      "targets": [
+        {
+          "sheet": "CRM_PIPELINE",
+          "columns": {
+            "estagio": "A",
+            "probabilidade": "B",
+            "ordem": "C"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "leads": {
+      "targets": [
+        {
+          "sheet": "CRM_LEADS",
+          "columns": {
+            "id": "A",
+            "data_entrada": "B",
+            "nome": "C",
+            "empresa": "D",
+            "documento": "E",
+            "telefone": "G",
+            "email": "H",
+            "origem": "I",
+            "id_campanha": "J",
+            "segmento": "K",
+            "cidade": "L",
+            "uf": "M",
+            "responsavel": "N",
+            "interesse": "O",
+            "valor_potencial": "P",
+            "prioridade": "Q",
+            "estagio": "R",
+            "situacao": "U",
+            "data_conversao": "V",
+            "id_cliente": "W",
+            "observacoes": "Y"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "clients": {
+      "targets": [
+        {
+          "sheet": "CRM_CLIENTES",
+          "columns": {
+            "id": "A",
+            "tipo_pessoa": "B",
+            "nome": "C",
+            "nome_fantasia": "D",
+            "documento": "E",
+            "inscricao_estadual": "G",
+            "email": "H",
+            "telefone": "I",
+            "contato": "J",
+            "logradouro": "K",
+            "numero": "L",
+            "complemento": "M",
+            "bairro": "N",
+            "cidade": "O",
+            "uf": "P",
+            "cep": "Q",
+            "segmento": "R",
+            "classificacao": "S",
+            "origem": "T",
+            "responsavel": "U",
+            "data_cadastro": "V",
+            "situacao": "W",
+            "observacoes": "AE"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "activities": {
+      "targets": [
+        {
+          "sheet": "CRM_ATIVIDADES",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "tipo": "C",
+            "assunto": "D",
+            "id_lead": "E",
+            "id_cliente": "F",
+            "responsavel": "G",
+            "prioridade": "H",
+            "status": "I",
+            "prazo": "J",
+            "data_conclusao": "K",
+            "descricao": "L",
+            "observacoes": "O"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "products": {
+      "targets": [
+        {
+          "sheet": "VEN_PRODUTOS",
+          "columns": {
+            "id": "A",
+            "descricao": "B",
+            "tipo_produto": "C",
+            "categoria": "D",
+            "unidade": "E",
+            "codigo_barras": "F",
+            "preco_custo": "G",
+            "preco_venda": "H",
+            "estoque_minimo": "M",
+            "estoque_maximo": "N",
+            "estoque_seguranca": "O",
+            "localizacao": "P",
+            "id_fornecedor": "Q",
+            "situacao": "R",
+            "observacoes": "S"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "services": {
+      "targets": [
+        {
+          "sheet": "VEN_SERVICOS",
+          "columns": {
+            "id": "A",
+            "descricao": "B",
+            "categoria": "C",
+            "unidade": "D",
+            "preco_base": "E",
+            "custo_base": "F",
+            "duracao_estimada_h": "I",
+            "situacao": "J",
+            "observacoes": "K"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "suppliers": {
+      "targets": [
+        {
+          "sheet": "COM_FORNECEDORES",
+          "columns": {
+            "id": "A",
+            "razao_social": "B",
+            "nome_fantasia": "C",
+            "cnpj": "D",
+            "inscricao_estadual": "F",
+            "email": "G",
+            "telefone": "H",
+            "contato": "I",
+            "endereco": "J",
+            "cidade": "K",
+            "uf": "L",
+            "categoria": "M",
+            "forma_pagto_padrao": "N",
+            "prazo_pagto_dias": "O",
+            "avaliacao": "P",
+            "situacao": "Q",
+            "observacoes": "V"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "orders": {
+      "targets": [
+        {
+          "sheet": "VEN_PEDIDOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "id_cliente": "C",
+            "id_centro_custo": "G",
+            "vendedor": "H",
+            "id_campanha": "I",
+            "condicao_pagamento": "J",
+            "forma_pagamento": "K",
+            "parcelas": "L",
+            "primeiro_vencimento": "M",
+            "status": "N",
+            "desconto_extra": "O",
+            "comissao_perc": "P",
+            "observacoes": "Q"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "order_items": {
+      "targets": [
+        {
+          "sheet": "VEN_ITENS",
+          "columns": {
+            "id": "A",
+            "id_pedido": "B",
+            "tipo_item": "C",
+            "__codigo_item": "D",
+            "descricao": "E",
+            "quantidade": "F",
+            "preco_unitario": "G",
+            "__desconto_valor": "H",
+            "custo_unitario": "K"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "purchases": {
+      "targets": [
+        {
+          "sheet": "COM_COMPRAS",
+          "columns": {
+            "id": "A",
+            "data_pedido": "B",
+            "id_fornecedor": "C",
+            "id_produto": "D",
+            "quantidade": "F",
+            "preco_unitario": "G",
+            "frete": "H",
+            "outras_despesas": "I",
+            "id_categoria": "L",
+            "id_centro_custo": "M",
+            "condicao_pagamento": "P",
+            "parcelas": "Q",
+            "primeiro_vencimento": "R",
+            "data_prevista": "S",
+            "data_recebimento": "T",
+            "status": "U",
+            "observacoes": "X"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "stock_movements": {
+      "targets": [
+        {
+          "sheet": "EST_MOVIMENTOS",
+          "columns": {
+            "id": "A",
+            "data": "B",
+            "tipo": "C",
+            "id_produto": "D",
+            "quantidade": "G",
+            "custo_unitario": "H",
+            "id_origem": "J",
+            "observacoes": "N"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "finance_titles": {
+      "targets": [
+        {
+          "sheet": "FIN_RECEBER_AVULSO",
+          "columns": {
+            "id": "A",
+            "data_emissao": "B",
+            "descricao": "D",
+            "id_categoria": "E",
+            "id_centro_custo": "F",
+            "id_conta": "G",
+            "documento": "H",
+            "vencimento": "I",
+            "valor_original": "J",
+            "desconto": "K",
+            "juros": "L",
+            "multa": "M",
+            "cancelado": "N",
+            "observacoes": "R",
+            "id_cliente": "C"
+          },
+          "filter": {
+            "field": "tipo",
+            "contains": "receb"
+          },
+          "bool_fields": [
+            "cancelado"
+          ],
+          "first_row": 5
+        },
+        {
+          "sheet": "FIN_PAGAR_AVULSO",
+          "columns": {
+            "id": "A",
+            "data_emissao": "B",
+            "descricao": "D",
+            "id_categoria": "E",
+            "id_centro_custo": "F",
+            "id_conta": "G",
+            "documento": "H",
+            "vencimento": "I",
+            "valor_original": "J",
+            "desconto": "K",
+            "juros": "L",
+            "multa": "M",
+            "cancelado": "N",
+            "observacoes": "R",
+            "id_fornecedor": "C"
+          },
+          "filter": {
+            "field": "tipo",
+            "contains": "pag"
+          },
+          "bool_fields": [
+            "cancelado"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "cancelado"
+      ]
+    },
+    "service_orders": {
+      "targets": [
+        {
+          "sheet": "SRV_ORDENS",
+          "columns": {
+            "id": "A",
+            "data_abertura": "B",
+            "id_cliente": "C",
+            "id_servico": "D",
+            "descricao": "E",
+            "responsavel": "F",
+            "prioridade": "G",
+            "status": "H",
+            "data_previsao": "I",
+            "data_conclusao": "J",
+            "horas_estimadas": "K",
+            "valor_cobrado": "L",
+            "id_centro_custo": "M",
+            "aprovacao": "N",
+            "observacoes": "O"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "projects": {
+      "targets": [
+        {
+          "sheet": "PRJ_PROJETOS",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "id_cliente": "C",
+            "responsavel": "D",
+            "data_inicio": "E",
+            "data_fim_prevista": "F",
+            "data_fim_real": "G",
+            "status": "H",
+            "orcamento": "I",
+            "observacoes": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "tasks": {
+      "targets": [
+        {
+          "sheet": "PRJ_TAREFAS",
+          "columns": {
+            "id": "A",
+            "id_projeto": "B",
+            "titulo": "C",
+            "responsavel": "D",
+            "prioridade": "E",
+            "status": "F",
+            "data_inicio": "G",
+            "prazo": "H",
+            "data_conclusao": "I",
+            "horas_estimadas": "J",
+            "horas_realizadas": "K",
+            "custo_realizado": "L",
+            "percentual": "M",
+            "observacoes": "P"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "employees": {
+      "targets": [
+        {
+          "sheet": "PES_COLABORADORES",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "tipo": "C",
+            "departamento": "D",
+            "funcao": "E",
+            "email": "F",
+            "telefone": "G",
+            "data_admissao": "H",
+            "custo_mensal": "I",
+            "status": "J",
+            "observacoes": "K"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "campaigns": {
+      "targets": [
+        {
+          "sheet": "MKT_CAMPANHAS",
+          "columns": {
+            "id": "A",
+            "nome": "B",
+            "canal": "C",
+            "data_inicio": "D",
+            "data_fim": "E",
+            "investimento": "F",
+            "orcamento": "G",
+            "status": "H",
+            "responsavel": "I",
+            "observacoes": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "documents": {
+      "targets": [
+        {
+          "sheet": "DOC_DOCUMENTOS",
+          "columns": {
+            "id": "A",
+            "categoria": "B",
+            "titulo": "C",
+            "parte_relacionada": "D",
+            "id_cliente": "E",
+            "id_fornecedor": "F",
+            "numero": "G",
+            "data_emissao": "H",
+            "data_validade": "I",
+            "arquivo_local": "J",
+            "responsavel": "K",
+            "arquivado": "L",
+            "observacoes": "M"
+          },
+          "bool_fields": [
+            "arquivado"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "arquivado"
+      ]
+    },
+    "templates": {
+      "targets": [
+        {
+          "sheet": "TPL_MODELOS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "nome": "C",
+            "categoria": "D",
+            "segmento": "E",
+            "descricao": "F",
+            "conteudo_json": "G",
+            "instrucoes": "H",
+            "versao": "I",
+            "changelog": "J",
+            "dependencias_json": "K",
+            "builtin": "L",
+            "ativo": "M",
+            "created_at": "N",
+            "updated_at": "O"
+          },
+          "bool_fields": [
+            "builtin",
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "builtin",
+        "ativo"
+      ]
+    },
+    "template_instances": {
+      "targets": [
+        {
+          "sheet": "TPL_INSTANCIAS",
+          "columns": {
+            "id": "A",
+            "id_template": "B",
+            "id_cliente": "C",
+            "nome_personalizado": "D",
+            "conteudo_json": "E",
+            "personalizacoes_json": "F",
+            "versao_template_origem": "G",
+            "status": "H",
+            "created_at": "I",
+            "updated_at": "J"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "kits": {
+      "targets": [
+        {
+          "sheet": "KIT_BIBLIOTECA",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "nome": "C",
+            "categoria": "D",
+            "segmento": "E",
+            "descricao": "F",
+            "objetivo": "G",
+            "versao": "H",
+            "status": "I",
+            "builtin": "J",
+            "changelog": "K",
+            "created_at": "L",
+            "updated_at": "M"
+          },
+          "bool_fields": [
+            "builtin"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "builtin"
+      ]
+    },
+    "kit_components": {
+      "targets": [
+        {
+          "sheet": "KIT_COMPONENTES",
+          "columns": {
+            "id": "A",
+            "id_kit": "B",
+            "ordem": "C",
+            "tipo": "D",
+            "id_componente": "E",
+            "titulo": "F",
+            "obrigatorio": "G",
+            "prazo_dias": "H",
+            "instrucoes": "I"
+          },
+          "bool_fields": [
+            "obrigatorio"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "obrigatorio"
+      ]
+    },
+    "kit_executions": {
+      "targets": [
+        {
+          "sheet": "KIT_EXECUCOES",
+          "columns": {
+            "id": "A",
+            "id_kit": "B",
+            "id_cliente": "C",
+            "id_projeto": "D",
+            "nome": "E",
+            "responsavel": "F",
+            "status": "G",
+            "data_inicio": "H",
+            "prazo": "I",
+            "data_conclusao": "J",
+            "resumo": "K",
+            "created_at": "L",
+            "updated_at": "M"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "forms": {
+      "targets": [
+        {
+          "sheet": "OPS_FORMULARIOS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "descricao": "D",
+            "categoria": "E",
+            "schema_json": "F",
+            "ativo": "G"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "form_responses": {
+      "targets": [
+        {
+          "sheet": "OPS_FORM_RESPOSTAS",
+          "columns": {
+            "id": "A",
+            "id_form": "B",
+            "id_cliente": "C",
+            "id_kit_execution": "D",
+            "respondente": "E",
+            "data_resposta": "F",
+            "respostas_json": "G",
+            "status": "H"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
+    "checklists": {
+      "targets": [
+        {
+          "sheet": "OPS_CHECKLISTS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "descricao": "D",
+            "categoria": "E",
+            "ativo": "F"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "checklist_items": {
+      "targets": [
+        {
+          "sheet": "OPS_CHECKLIST_ITENS",
+          "columns": {
+            "id": "A",
+            "id_checklist": "B",
+            "ordem": "C",
+            "titulo": "D",
+            "descricao": "E",
+            "obrigatorio": "F",
+            "prazo_dias": "G"
+          },
+          "bool_fields": [
+            "obrigatorio"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "obrigatorio"
+      ]
+    },
+    "procedures": {
+      "targets": [
+        {
+          "sheet": "OPS_POPS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "objetivo": "D",
+            "conteudo": "E",
+            "categoria": "F",
+            "versao": "G",
+            "ativo": "H"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "briefings": {
+      "targets": [
+        {
+          "sheet": "OPS_BRIEFINGS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "publico": "D",
+            "objetivo": "E",
+            "conteudo": "F",
+            "categoria": "G",
+            "ativo": "H"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "messages": {
+      "targets": [
+        {
+          "sheet": "OPS_ROTEIROS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "canal": "D",
+            "assunto": "E",
+            "corpo": "F",
+            "categoria": "G",
+            "ativo": "H"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "journeys": {
+      "targets": [
+        {
+          "sheet": "OPS_JORNADAS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "nome": "C",
+            "descricao": "D",
+            "objetivo": "E",
+            "etapas_json": "F",
+            "categoria": "G",
+            "ativo": "H"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "action_plans": {
+      "targets": [
+        {
+          "sheet": "OPS_PLANOS_ACAO",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "nome": "C",
+            "descricao": "D",
+            "objetivo": "E",
+            "horizonte": "F",
+            "itens_json": "G",
+            "categoria": "H",
+            "ativo": "I"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    },
+    "manuals": {
+      "targets": [
+        {
+          "sheet": "OPS_MANUAIS",
+          "columns": {
+            "id": "A",
+            "codigo": "B",
+            "titulo": "C",
+            "descricao": "D",
+            "conteudo": "E",
+            "categoria": "F",
+            "versao": "G",
+            "ativo": "H"
+          },
+          "bool_fields": [
+            "ativo"
+          ],
+          "first_row": 5
+        }
+      ],
+      "bool_fields": [
+        "ativo"
+      ]
+    }
+  }
+}

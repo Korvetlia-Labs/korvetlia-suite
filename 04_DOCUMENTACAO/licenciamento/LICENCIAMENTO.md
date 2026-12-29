@@ -33,27 +33,20 @@ são incluídas no produto, no Agent ou nos adaptadores.
 - **Contato oficial:** jonathandebritolabs@gmail.com.
 - **Condição comercial (nova):** pagamento único + licença vitalícia; preço total definido por negociação e informado na proposta. Ver `../juridico/LICENCA-VITALICIA-E-SERVICOS.md` e `../comercial/POLITICA-COMERCIAL.md`. Observação: a versão congelada `v1.0.0` mantém em seus artefatos a redação histórica sobre modalidade temporária; a política vigente para novas contratações é a licença vitalícia.
 
-## 3. Fluxo de ativação offline
+## 3. Fluxo oficial de ativação (serial textual no Dashboard)
 
-1. **Instalar o UOL Agent** no computador do cliente (Windows ou Linux desktop suportado) e obter o keyring público confiável (`uol-keyring.json`) junto ao suporte.
-2. **Gerar solicitação** (`.uolreq`):
-   ```bash
-   uol-agent request --product korvetlia-suite --product-version 1.0.0 \
-     --name "Nome do Titular" --email "titular@exemplo.com" --out minha-licenca.uolreq
-   ```
-3. **Enviar o `.uolreq`** ao suporte oficial ou importá-lo no License Manager. O administrador analisa, aprova e emite a licença `.uollic` vinculada ao fingerprint do dispositivo.
-4. **Receber o `.uollic`** e ativar:
-   ```bash
-   uol-agent activate minha-licenca.uollic --product korvetlia-suite --keyring korvetlia-keyring.json
-   ```
-5. **Conferir o status**:
-   ```bash
-   uol-agent status --product korvetlia-suite --json
-   uol-agent status --product korvetlia-suite --format kv   # usado pelos adaptadores
-   ```
-6. **Atualizar o painel da planilha**: no Excel, executar a macro `UOL_VerificarLicenca` (módulo `KORVETLIA_UOL.bas`); no LibreOffice, `UOL_VerificarLicenca` (módulo `KORVETLIA_UOL.bas`). O adaptador chama o Agent e grava os campos nomeados `LIC_*` / células C6:C16 da aba `LICENCA`.
+> **Fluxo vigente para o cliente:** a ativação ocorre **exclusivamente no Dashboard**, por **serial textual KVS1** emitido pelo License Manager privado e vinculado ao Computer ID (`uol-hw-v1`). O cliente não importa `.uolreq`/`.uollic`. Os formatos de arquivo e o `uol-agent` permanecem para administração, backup e compatibilidade legada.
 
-O arquivo `.uollic` é assinado com **Ed25519**; o payload é canonicalizado (`uol-canon-v1`) e seu **SHA-256** é verificado. O Agent rejeita assinatura adulterada, payload alterado, chave desconhecida/revogada, produto incorreto, fingerprint diferente, licença expirada ou estado não ativo.
+1. O Dashboard exibe o **Computer ID** copiável (`COPIAR CÓDIGO DO DISPOSITIVO`), calculado localmente sem IP/MAC.
+2. O cliente envia o código ao suporte oficial (`jonathandebritolabs@gmail.com`).
+3. O administrador registra cliente/licença/dispositivo/produto `korvetlia-suite` no License Manager privado, emite o serial textual e o entrega ao cliente.
+4. O cliente cola o serial na tela **Ativar Korvetlia Suite** e seleciona **ATIVAR LICENÇA**.
+5. O Dashboard valida offline: formato `KVS1.<payload_base64url>.<assinatura_base64url>`, payload canônico (`uol-canon-v1`), assinatura **Ed25519**, `key_id` conhecido/não revogado (keyring público), `product_id`, dispositivo, modalidade `PERPETUAL`, `status=ACTIVE`, `expires_at` nulo e componentes. A ativação é gravada em `<data-dir>/license/activation.json` (`0600` no Unix).
+6. A tela **Minha Licença** exibe Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação e versões. Não há renovação.
+
+A **planilha completa ODS/XLSX** é incluída gratuitamente na licença, é exportada pelo Dashboard (137 abas) e funciona offline e de forma independente, **sem segunda ativação nem serial próprio**. O painel `LICENCA` é informativo.
+
+**Legado/interno:** o `uol-agent` (com `.uolreq`/`.uollic`/`.uolstate`) e o keyring `--keyring` seguem documentados no protocolo UOL e no repositório privado do License Manager; instalações legadas com agente `ACTIVE` ainda são aceitas pelo Dashboard como compatibilidade.
 
 ## 4. Arquivos e formatos
 
@@ -78,9 +71,9 @@ Esquemas JSON formais em `01_PRODUCAO/UOL_LICENSING/schemas/` e no repositório 
 
 ## 6. Integração com a planilha
 
-- Aba `LICENCA`: campos editáveis (desbloqueados) que o adaptador atualiza: `LIC_ESTADO`, `LIC_VALIDO`, `LIC_PRODUTO`, `LIC_ID`, `LIC_TITULAR`, `LIC_EMAIL`, `LIC_VALIDADE`, `LIC_CHAVE`, `LIC_DISPOSITIVO`, `LIC_MENSAGEM`, `LIC_VERIFICADO_EM` (células C6:C16 e intervalos nomeados).
-- Adaptadores: `01_PRODUCAO/UOL_LICENSING/integrations/excel/KORVETLIA_UOL.bas` e `.../libreoffice/KORVETLIA_UOL.bas`. Ambos chamam `uol-agent status --product korvetlia-suite --format kv`, sem chave privada, sem rede e sem shell livre. Foram revisados por inspeção; **não foram executados** neste ambiente (sem Excel; o LibreOffice Basic não foi executado em ambiente gráfico). Consulte os READMEs das integrações.
-- **Modo compatibilidade:** em aplicativos móveis, visualizadores sem macros ou ambientes sem o Agent, o painel `LICENCA` é apenas informativo e **não há verificação criptográfica**. O produto não afirma proteção de licenciamento nesses ambientes.
+- A planilha completa exportada pelo Dashboard (XLSX/ODS, 137 abas) **não exige ativação, serial ou verificação própria**; o painel `LICENCA` é informativo e descreve o fluxo de ativação por serial no Dashboard.
+- Os adaptadores VBA/LibreOffice Basic históricos e o `uol-agent` permanecem apenas como legado administrativo/técnico e não fazem parte do fluxo do cliente; o template de exportação foi atualizado para não orientar importação de `.uolreq`/`.uollic`.
+- A verificação criptográfica (Ed25519) do serial acontece no Dashboard, localmente e offline.
 
 ## 7. Limitações expressas
 
@@ -88,6 +81,6 @@ Esquemas JSON formais em `01_PRODUCAO/UOL_LICENSING/schemas/` e no repositório 
 2. **Sem DRM robusto:** o licenciamento é um mecanismo técnico/dissuasório; não impede cópia do arquivo de planilha nem edição por quem tem acesso ao arquivo (a proteção de planilha não é criptografia).
 3. **Sem renovação/check-in online:** as licenças comerciais são vitalícias e não expiram; o campo `expires_at`/estado `EXPIRED` existem apenas para compatibilidade/legado e testes de protocolo. Não há validação remota nem renovação obrigatória.
 4. **Sem transferência automática:** troca de computador depende de caso de suporte e emissão de nova licença (a antiga é marcada `REPLACED`/`REVOKED`).
-5. **Chave pública de produção:** o pacote de cliente desta versão não contém chave pública de produção embutida; o Agent usa `--keyring` ou build com `UOL_TRUSTED_KEYS`. Procedimento documentado no License Manager.
+5. **Chave pública de produção:** o Dashboard 0.3.0 embute apenas a chave pública de desenvolvimento `key_f63ccea8790f87c6` (rotulada como dev); a chave/keyring de produção UOL ainda precisa ser gerada no License Manager privado antes de release comercial.
 6. **Testes:** a validação criptográfica do Core/Agent foi testada (124 testes Rust no repositório do License Manager); a execução das macros em Excel/LibreOffice não foi testada neste ambiente.
 7. **Sem CNPJ/endereço inventados:** a documentação comercial usa apenas o contato oficial fornecido.

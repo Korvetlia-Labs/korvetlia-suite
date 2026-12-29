@@ -1,4 +1,4 @@
-# Segurança — 0.1.0
+# Segurança — 0.3.0
 
 ## 1. Superfície de ataque e controles implementados
 
@@ -19,7 +19,8 @@
 | Erros | Mensagens em pt-BR sem stack trace; erros de SQLite mapeados para 409/422 genéricos | `error.rs` |
 | Segredos | Nenhuma chave privada, senha, token ou `.env` no repositório; `.gitignore` cobre bancos, backups e chaves | `.gitignore`, `THIRD_PARTY_NOTICES.md` |
 | Dependências | 115 crates Rust + deps npm sob licenças permissivas (MIT/Apache/BSD/ISC/Zlib); nenhum GPL/AGPL; lockfiles versionados | `Cargo.lock`, `pnpm-lock.yaml`, `THIRD_PARTY_NOTICES.md` |
-| Rede de saída | Nenhum cliente HTTP no binário; único processo externo opcional é o `uol-agent` (local) | `Cargo.toml` |
+| Rede de saída | Nenhum cliente HTTP no binário; processos externos opcionais: `uol-agent` legado (local) e `soffice` (LibreOffice local, apenas exportação ODS) | `Cargo.toml`, `workbook.rs` |
+| Ativação local | Serial KVS1 validado com Ed25519/keyring público; ativação gravada em `activation.json` 0600 | `serial.rs`, `license.rs`, `tests/serial_activation.rs` |
 | Backup/restauração | SHA-256 + `integrity_check` + cópia pré-restauração + confirmação explícita | `tests/backup.rs` |
 | Atualizador | Verificação Ed25519 + SHA-256; modo `desativada` sem rede | `tests/updater.rs` |
 

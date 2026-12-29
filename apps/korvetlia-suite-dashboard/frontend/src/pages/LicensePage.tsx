@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Info, KeyRound, RefreshCw, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
+import { CheckCircle2, Copy, Check, Info, KeyRound, RefreshCw, ShieldCheck, ShieldAlert, ShieldX, BadgeCheck, CalendarOff, CreditCard, RefreshCcw } from 'lucide-react';
 import { api, errorMessage } from '../api';
-import type { LicenseStatus } from '../types';
+import type { LicenseStatus, UpdatesStatus } from '../types';
 import { dateTimeBR } from '../lib/format';
+import { useMeta } from '../meta-context';
 import logoCompleto from '../assets/logo-com-tipografia.png';
 import { Badge, Card, ErrorBox, Spinner, type Tone } from '../components/ui';
+import { ActivationPanel } from '../components/ActivationPanel';
 
 function stateTone(state: string): Tone {
   if (state === 'ACTIVE') return 'success';
@@ -17,7 +20,7 @@ function stateLabel(state: string): string {
   const labels: Record<string, string> = {
     ACTIVE: 'Ativa e válida neste dispositivo',
     NOT_ACTIVATED: 'Produto não ativado neste dispositivo',
-    AGENT_INDISPONIVEL: 'UOL Agent não encontrado — modo compatibilidade',
+    AGENT_INDISPONIVEL: 'Aguardando ativação por serial',
     INVALID: 'Licença inválida',
     EXPIRED: 'Licença expirada',
     SUSPENDED: 'Licença suspensa',
@@ -26,21 +29,40 @@ function stateLabel(state: string): string {
     CANCELLED: 'Licença cancelada',
     WRONG_DEVICE: 'Licença vinculada a outro dispositivo',
     UNKNOWN_KEY: 'Chave de assinatura desconhecida',
-    ERROR: 'Erro ao consultar o UOL Agent',
+    ERROR: 'Erro ao verificar a licença',
   };
   return labels[state] ?? state;
 }
 
 export function LicensePage() {
+  const meta = useMeta();
+  const [showSerialForm, setShowSerialForm] = useState(false);
+  const [copied, setCopied] = useState(false);
   const query = useQuery({ queryKey: ['license'], queryFn: () => api<LicenseStatus>('/license/status'), staleTime: 0, refetchOnMount: 'always' });
+  const updates = useQuery({ queryKey: ['updates'], queryFn: () => api<UpdatesStatus>('/updates/status'), staleTime: 30_000 });
   const s = query.data;
+
+  const deviceCode = s?.device_code ?? s?.device_fingerprint ?? '';
+  const copyCode = async () => {
+    if (!deviceCode) return;
+    try {
+      await navigator.clipboard.writeText(deviceCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div className="page">
       <div className="page-intro">
         <div>
-          <h2>Licenciamento UOL (Universal Offline Licensing)</h2>
-          <p>Consulta local ao <code>uol-agent</code> usando o mesmo produto <code>korvetlia-suite</code> e o mesmo contrato offline da suíte. O dashboard apenas lê o status: não ativa, não emite licenças e não embarca chaves privadas.</p>
+          <h2>Minha Licença</h2>
+          <p>
+            Licença vitalícia do Korvetlia Suite (<code>product_id korvetlia-suite</code>). A ativação é feita exclusivamente neste Dashboard
+            pela digitação de um serial textual emitido pelo License Manager. Não há importação de arquivos de licença e não há prazo de expiração.
+          </p>
         </div>
         <div className="page-intro-actions">
           <button type="button" className="btn" onClick={() => query.refetch()} disabled={query.isFetching}>
@@ -50,77 +72,125 @@ export function LicensePage() {
       </div>
 
       {query.isError && <ErrorBox message={errorMessage(query.error)} onRetry={() => query.refetch()} />}
-      {query.isLoading && !s && <Spinner label="Consultando o UOL Agent…" />}
+      {query.isLoading && !s && <Spinner label="Verificando a licença neste dispositivo…" />}
 
-      {s && (
+      {s && !s.valid && (
+        <>
+          <div className="warn-box big">
+            <ShieldAlert size={18} />
+            <div>
+              <strong>{stateLabel(s.state)}</strong>
+              <p>{s.message}</p>
+              <p>
+                A exportação e a importação da planilha completa exigem licença ativa. Ative digitando o serial exclusivo deste dispositivo no painel abaixo.
+              </p>
+            </div>
+          </div>
+          <ActivationPanel onActivated={() => { void query.refetch(); }} />
+        </>
+      )}
+
+      {s && s.valid && (
         <>
           <Card className={`license-card license-${stateTone(s.state)}`}>
             <div className="license-top">
               <img src={logoCompleto} alt="Korvetlia Suite" className="license-logo" />
               <div className="license-state">
-                {s.state === 'ACTIVE' ? <ShieldCheck size={34} /> : s.state === 'NOT_ACTIVATED' || s.state === 'AGENT_INDISPONIVEL' ? <ShieldAlert size={34} /> : <ShieldX size={34} />}
+                <ShieldCheck size={34} />
                 <div>
                   <div className="tpl-card-top">
-                    <Badge tone={stateTone(s.state)}>{s.state}</Badge>
-                    <Badge tone={s.mode === 'compatibilidade' ? 'warning' : 'info'}>{s.mode === 'compatibilidade' ? 'Modo compatibilidade' : 'UOL Agent'}</Badge>
-                    <Badge tone={s.valid ? 'success' : 'neutral'}>{s.valid ? 'válida' : 'não verificada como válida'}</Badge>
+                    <Badge tone="success"><BadgeCheck size={12} /> ATIVA</Badge>
+                    <Badge tone="info">Licença vitalícia</Badge>
+                    <Badge tone={s.mode === 'serial' ? 'success' : 'warning'}>
+                      {s.mode === 'serial' ? 'Ativada por serial local (Ed25519)' : 'Status legado via UOL Agent'}
+                    </Badge>
                   </div>
                   <h3>{stateLabel(s.state)}</h3>
                   <p>{s.message}</p>
                 </div>
               </div>
             </div>
-            <dl className="detail-grid">
+
+            <dl className="detail-grid license-detail-grid">
               <div><dt>Produto</dt><dd>{s.product_name} <code>{s.product_id}</code></dd></div>
-              <div><dt>Licença</dt><dd>{s.license_id ?? '—'}</dd></div>
-              <div><dt>Titular</dt><dd>{s.holder_name ?? '—'}</dd></div>
-              <div><dt>E-mail do titular</dt><dd>{s.holder_email ?? '—'}</dd></div>
-              <div><dt>Validade</dt><dd>{s.expires_at ?? (s.state === 'ACTIVE' ? 'Perpétua' : '—')}</dd></div>
-              <div><dt>Chave (key_id)</dt><dd className="mono">{s.key_id ?? '—'}</dd></div>
-              <div><dt>Fingerprint do dispositivo</dt><dd className="mono break">{s.device_fingerprint ?? '—'}</dd></div>
-              <div><dt>Verificado em</dt><dd>{dateTimeBR(s.checked_at)}</dd></div>
-              <div><dt>Origem do agente</dt><dd>{s.agent_available ? <><code>{s.agent_path}</code> ({s.agent_source})</> : 'não encontrado (env KORVETLIA_UOL_AGENT ou PATH)'}</dd></div>
-              <div><dt>Código de saída</dt><dd>{s.exit_code ?? '—'}</dd></div>
+              <div><dt>Status</dt><dd><Badge tone="success">{s.state}</Badge> válida neste dispositivo</dd></div>
+              <div><dt>Titular</dt><dd>{s.holder_name || '—'}{s.holder_email ? <><br /><span className="muted">{s.holder_email}</span></> : null}</dd></div>
+              <div><dt>Número de licença</dt><dd className="mono">{s.license_id ?? '—'}</dd></div>
+              <div><dt>Modalidade</dt><dd><strong>{s.modality ?? (s.license_type === 'PERPETUAL' || s.valid ? 'Vitalícia' : '—')}</strong></dd></div>
+              <div><dt>Expiração</dt><dd><CalendarOff size={14} /> {s.expires_at ?? s.expiration_label ?? 'Sem expiração'}</dd></div>
+              <div><dt>Pagamento</dt><dd><CreditCard size={14} /> {s.payment_policy ?? 'Pagamento único'}</dd></div>
+              <div><dt>Atualizações</dt><dd><RefreshCcw size={14} /> {s.updates_policy ?? 'Atualizações vitalícias gratuitas do mesmo produto'}</dd></div>
+              <div className="detail-wide"><dt>Componentes autorizados</dt><dd>{(s.components && s.components.length > 0) ? (
+                <ul className="license-list">{s.components.map((c, i) => <li key={i}><CheckCircle2 size={13} /> {c}</li>)}</ul>
+              ) : (s.features && s.features.length > 0) ? (
+                <span>{s.features.join(' · ')}</span>
+              ) : (
+                <span>Licença única do produto korvetlia-suite</span>
+              )}</dd></div>
+              <div className="detail-wide">
+                <dt>Computador autorizado (Computer ID)</dt>
+                <dd>
+                  <div className="device-code-row compact">
+                    <code className="device-code">{s.device_fingerprint ?? deviceCode ?? '—'}</code>
+                    <button type="button" className="btn btn-sm" onClick={copyCode} disabled={!deviceCode}>
+                      {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar'}
+                    </button>
+                  </div>
+                  <span className="muted">Fingerprint {s.fingerprint_algorithm ?? 'uol-hw-v1'} · sem IP/MAC · validado localmente</span>
+                </dd>
+              </div>
+              <div><dt>Data de ativação</dt><dd>{s.activated_at ? dateTimeBR(s.activated_at) : 'Ativada anteriormente neste dispositivo'}</dd></div>
+              <div><dt>Versão instalada</dt><dd>v{meta.app_version}</dd></div>
+              <div><dt>Versão disponível</dt><dd>{updates.data?.current_version ? `v${updates.data.current_version} (verificação de rede pendente nesta build)` : 'Não verificada (sem rede nesta build)'}</dd></div>
+              <div><dt>Chave de assinatura (key_id)</dt><dd className="mono">{s.key_id ?? '—'}</dd></div>
+              <div><dt>ID da ativação</dt><dd className="mono break">{s.activation_id ?? '—'}</dd></div>
+              <div><dt>Emitida em</dt><dd>{s.issued_at ? dateTimeBR(s.issued_at) : '—'}</dd></div>
+              <div><dt>Verificada em</dt><dd>{dateTimeBR(s.checked_at)}</dd></div>
             </dl>
+
+            <div className="info-box subtle">
+              <Info size={16} />
+              <div>
+                Não há avisos de renovação: sua licença é vitalícia e as novas releases oficiais do mesmo produto são gratuitas durante toda a vida da licença.
+                A planilha completa ODS/XLSX está incluída gratuitamente e funciona de forma independente, sem segunda ativação.
+              </div>
+            </div>
           </Card>
 
-          {s.mode === 'compatibilidade' && (
-            <Card title={<span><Info size={17} /> Modo compatibilidade — o que isso significa</span>} subtitle="O painel é apenas informativo enquanto o UOL Agent não está disponível nesta máquina">
-              <ul className="warn-list">
-                {(s.limitations ?? []).map((l, i) => (
-                  <li key={i}><Info size={15} /> <span>{l}</span></li>
-                ))}
-              </ul>
-              <div className="info-box subtle">
-                <KeyRound size={16} />
-                <div>
-                  Para verificar a licença, instale o <code>uol-agent</code> no PATH ou defina <code>KORVETLIA_UOL_AGENT=/caminho/para/uol-agent</code> antes de iniciar o dashboard.
-                  A ativação continua sendo feita exclusivamente pelo agente (<code>uol-agent request</code> / <code>uol-agent activate</code>), com o mesmo <code>product_id</code> <strong>korvetlia-suite</strong> — nenhuma licença nova é criada por este aplicativo.
-                </div>
-              </div>
-            </Card>
-          )}
-
           <div className="two-col">
-            <Card title="Limites honestos desta integração" subtitle="O que este build faz e o que não faz">
+            <Card title="Ativação offline e recuperação" subtitle="Como a licença é protegida neste dispositivo">
               <ul className="check-notes">
-                <li className="ok"><CheckCircle2 size={15} /> Consulta <code>uol-agent status --product korvetlia-suite --json</code> quando o binário está disponível.</li>
-                <li className="ok"><CheckCircle2 size={15} /> Exibe estado real retornado pelo agente (ACTIVE, NOT_ACTIVATED, EXPIRED, etc.), titular, validade, chave e fingerprint.</li>
-                <li className="ok"><CheckCircle2 size={15} /> Em ausência do agente, informa claramente o modo compatibilidade — sem simular licença ativa.</li>
-                <li className="no"><ShieldX size={15} /> Não ativa, não gera <code>.uolreq</code>, não importa <code>.uollic</code> e não faz verificação criptográfica própria.</li>
-                <li className="no"><ShieldX size={15} /> Não contém chave privada, keyring de produção nem código do License Manager (produto privado).</li>
-                <li className="no"><ShieldX size={15} /> Não bloqueia funcionalidades do dashboard quando a licença não está ativa (decisão desta build; ver docs/desktop-mobile/LICENSING.md).</li>
+                <li className="ok"><CheckCircle2 size={15} /> O serial é verificado localmente com Ed25519 e vinculado ao Computer ID deste dispositivo.</li>
+                <li className="ok"><CheckCircle2 size={15} /> A ativação fica registrada no diretório de dados local com permissão restrita (Unix 0600).</li>
+                <li className="ok"><CheckCircle2 size={15} /> O Dashboard não contém chave privada, não valida licenças de terceiros e não envia telemetria.</li>
+                <li className="no"><ShieldX size={15} /> Troca de computador ou reinstalação exigem recuperação autorizada no License Manager; não é automática.</li>
+                <li className="no"><ShieldX size={15} /> Em ambiente sem internet, uma revogação administrativa posterior não chega automaticamente ao dispositivo.</li>
               </ul>
+              {s.mode !== 'serial' && (
+                <div className="info-box subtle">
+                  <KeyRound size={16} />
+                  <div>
+                    Este dispositivo está usando o status legado do UOL Agent. Você também pode ativar por serial textual no Dashboard:{' '}
+                    <button type="button" className="btn btn-sm" onClick={() => setShowSerialForm((v) => !v)}>
+                      <KeyRound size={13} /> {showSerialForm ? 'Ocultar ativação por serial' : 'Ativar por serial neste dispositivo'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </Card>
-            <Card title="Privacidade e segurança" subtitle="Sem rede, sem telemetria">
+            <Card title="Privacidade e segurança" subtitle="Offline-first, dados locais">
               <ul className="warn-list">
-                <li><ShieldCheck size={15} /> <span>A consulta é 100% local: o dashboard executa apenas o binário do agente e lê a saída JSON.</span></li>
-                <li><ShieldCheck size={15} /> <span>Nenhum dado de licença é enviado para servidores ou serviços de terceiros.</span></li>
-                <li><ShieldCheck size={15} /> <span>O fingerprint exibido é o hash calculado pelo agente; identificadores brutos de hardware não são lidos pelo dashboard.</span></li>
-                <li><ShieldAlert size={15} /> <span>O agente é executado sem shell intermediário (sem interpretação de comandos).</span></li>
+                <li><ShieldCheck size={15} /> <span>O Computer ID usa fingerprint SHA-256 versionado (<code>uol-hw-v1</code>), sem IP ou endereço MAC.</span></li>
+                <li><ShieldCheck size={15} /> <span>Os dados empresariais e a licença permanecem na sua máquina; nenhum dado é enviado a servidores.</span></li>
+                <li><ShieldCheck size={15} /> <span>O serial completo não é exibido nem gravado na trilha de auditoria do License Manager (apenas SHA-256).</span></li>
+                <li><ShieldAlert size={15} /> <span>Guarde o serial em local seguro. Ele é exclusivo deste dispositivo e deste produto.</span></li>
               </ul>
             </Card>
           </div>
+
+          {showSerialForm && s.mode !== 'serial' && (
+            <ActivationPanel onActivated={() => { setShowSerialForm(false); void query.refetch(); }} />
+          )}
         </>
       )}
     </div>

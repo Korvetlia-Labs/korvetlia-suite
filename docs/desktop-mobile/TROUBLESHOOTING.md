@@ -1,4 +1,4 @@
-# Solução de problemas — 0.1.0
+# Solução de problemas — 0.3.0
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
@@ -8,7 +8,12 @@
 | Navegador não abre | Ambiente headless/sem `xdg-open` | Acesse manualmente a URL impressa (`http://127.0.0.1:<porta>`). Use `--no-open` para evitar tentativas. |
 | Página em branco / "Não foi possível falar com o servidor local" | Backend encerrado ou porta errada | Verifique `curl http://127.0.0.1:<porta>/api/health`; reinicie o binário e recarregue. |
 | Gráficos não aparecem | Canvas bloqueado por política do navegador/extensão | Use Chrome/Chromium/Firefox atualizados; a CSP permite `script-src 'self'` e `canvas` sem restrição adicional. |
-| Licença em "Modo compatibilidade" | `uol-agent` não encontrado | Instale o binário `uol-agent` no `PATH` ou defina `KORVETLIA_UOL_AGENT=/caminho/absoluto/uol-agent` antes de iniciar; clique em "Atualizar status". Ver `LICENSING.md`. |
+| Tela "Ativar Korvetlia Suite" na abertura | Dispositivo ainda sem ativação local válida (gate de primeira execução) | Copie o Computer ID, solicite o serial ao suporte oficial e cole em **Ativar Korvetlia Suite** → **ATIVAR LICENÇA**. Ver `LICENSING.md`. |
+| Serial rejeitado (WRONG_DEVICE/FORMAT/BAD_SIGNATURE/UNKNOWN_KEY/NOT_LIFETIME) | Serial de outro dispositivo, alterado, chave desconhecida ou não vitalício | Confira se copiou o serial completo sem editar; gere o Computer ID atual e solicite novo serial ao suporte. A mensagem mostra o código do erro. |
+| Exportação/Importação retorna 403 `LICENSE_REQUIRED` | Licença não está ativa neste dispositivo | Ative por serial em `/licenca`; a planilha já exportada continua funcionando sem segunda ativação. |
+| Exportação ODS retorna 503 | LibreOffice (`soffice`) não instalado localmente | Instale o LibreOffice para conversão ODS nativa ou exporte em XLSX. |
+| Importação recusa planilha (422) | IDs duplicados, valores inválidos ou arquivo fora do template/mapeamento | Veja os erros na pré-visualização, corrija a planilha e analise novamente; nada foi gravado. |
+| Licença legada em modo compatibilidade | `uol-agent` opcional não encontrado | O fluxo principal é a ativação por serial no Dashboard; o agente legado só é consultado se não houver ativação local. |
 | Licença em `ERROR` | Agente respondeu algo diferente de JSON válido | Teste no terminal: `uol-agent status --product korvetlia-suite --json`. Confira se o binário é o cliente UOL correto e tem permissão de execução. |
 | "Verificação de atualizações ainda não habilitada nesta build" | Comportamento esperado | Não há cliente de rede nesta versão. O modo `desativada` não faz verificação; `assistida`/`manual` só reportam a pendência. Ver `UPDATER.md`. |
 | Restauração recusada com 422 "confirmação explícita" | Falta `confirm: true` (UI: caixa de confirmação) | Marque a confirmação na UI ou envie `{"confirm": true}` na API. |

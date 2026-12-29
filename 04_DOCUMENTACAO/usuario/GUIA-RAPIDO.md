@@ -1,5 +1,7 @@
 # GUIA RÁPIDO — KORVETLIA SUITE v1.0.0
 
+> **Atualização do fluxo de licenciamento (Dashboard 0.3.0):** a ativação oficial do Korvetlia Suite é feita **exclusivamente no Dashboard**, digitando um **serial textual** recebido do suporte — sem importar `.uolreq`/`.uollic`. A planilha completa ODS/XLSX é incluída gratuitamente na mesma licença, funciona offline e **não exige segunda ativação**. As menções a `uol-agent`/`.uolreq`/`.uollic` nestes guias referem-se ao fluxo histórico/legado de administração; consulte `04_DOCUMENTACAO/licenciamento/ATIVACAO-PASSO-A-PASSO.md` e `docs/desktop-mobile/LICENSING.md`.
+
 **KORVETLIA SUITE** · Gestão Empresarial Integrada · jonathandebritolabs@gmail.com · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
 ## 1. Abrir
@@ -47,7 +49,7 @@ A importação valida antes, detecta duplicidades, preserva os dados existentes 
 
 ## 7. Licença
 - `LICENCA` mostra estado, produto, ID, titular, validade, chave, dispositivo e mensagem.
-- Ativação offline em desktop suportado: `uol-agent request` → `.uolreq` → envio ao suporte/License Manager → `.uollic` → `uol-agent activate` → adaptador (macro) atualiza o painel.
+- Ativação oficial no Dashboard: copie o Computer ID, receba o serial KVS1 (`KVS1...`) emitido pelo License Manager e selecione **ATIVAR LICENÇA** (offline, Ed25519). A planilha completa não exige segunda ativação. O fluxo histórico `uol-agent`/`.uolreq`/`.uollic` permanece apenas como legado interno.
 - Sem agente/adaptador (inclusive mobile): painel apenas informativo, sem verificação criptográfica. Detalhes em `04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md`.
 
 ## 8. Onde buscar ajuda

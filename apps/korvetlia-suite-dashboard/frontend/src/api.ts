@@ -73,3 +73,49 @@ export function qs(params: Record<string, string | number | undefined | null>): 
 export function exportUrl(entity: string, format: 'csv' | 'json'): string {
   return `/api/entities/${encodeURIComponent(entity)}/export?format=${format}`;
 }
+
+/** POST que baixa um arquivo binário (planilha XLSX/ODS) e dispara o download no navegador. */
+export async function downloadPost(path: string, body: unknown, fallbackFilename: string): Promise<{ filename: string; size: number }> {
+  const res = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    let data: unknown = null;
+    const text = await res.text();
+    if (text) {
+      try { data = JSON.parse(text); } catch { data = null; }
+    }
+    const obj = (data ?? {}) as { error?: string; details?: unknown };
+    throw new ApiError(obj.error || `Erro ${res.status}`, res.status, obj.details);
+  }
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(disposition);
+  const filename = match ? decodeURIComponent(match[1].replace(/"/g, '').trim()) : fallbackFilename;
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return { filename, size: blob.size };
+}
+
+export function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo selecionado.'));
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.readAsDataURL(file);
+  });
+}

@@ -1,4 +1,4 @@
-# Backup e recuperação — 0.1.0
+# Backup e recuperação — 0.3.0
 
 ## 1. Onde ficam os arquivos
 
@@ -19,7 +19,7 @@
    ```json
    {
      "format": "korvetlia-backup", "version": 1, "product_id": "korvetlia-suite",
-     "app_version": "0.1.0", "created_at": "2026-...Z", "label": "opcional",
+     "app_version": "0.3.0", "created_at": "2026-...Z", "label": "opcional",
      "db_file": "korvetlia.db", "db_sha256": "<64 hex>", "size_bytes": 123456,
      "schema_version": 4,
      "tables": { "clients": 4, "leads": 6, "orders": 5, "...": 0 }

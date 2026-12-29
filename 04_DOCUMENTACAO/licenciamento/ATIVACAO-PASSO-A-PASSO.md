@@ -1,77 +1,41 @@
-# ATIVAÇÃO PASSO A PASSO — UOL
+# ATIVAÇÃO POR SERIAL — KORVETLIA SUITE
 
 **KORVETLIA SUITE** · PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED. · jonathandebritolabs@gmail.com
 
-> Necessário: computador desktop suportado (Windows ou Linux), UOL Agent instalado e keyring público confiável recebido do suporte.
+> **Fluxo oficial do cliente (Prompt Mestre):** a ativação acontece **exclusivamente no Dashboard**, digitando um **serial textual** recebido do suporte. O cliente **não importa** `.uolreq`/`.uollic`, não seleciona arquivo de licença, não manipula chaves públicas, não executa comandos e não acessa o License Manager administrativo. Os formatos internos `.uolreq`/`.uollic` e o `uol-agent` permanecem apenas para administração, backup e compatibilidade técnica/legado.
 
-## 1. Gerar a solicitação (.uolreq)
+## 1. Primeira execução do Dashboard
 
-```bash
-uol-agent request --product korvetlia-suite --product-version 1.0.0 \
-  --name "Nome do Titular" --email "titular@exemplo.com" \
-  --out minha-licenca.uolreq
-```
+1. Abra o Korvetlia Suite Dashboard.
+2. A tela **Ativar Korvetlia Suite** apresenta a identidade, instruções, contato oficial e o **Computer ID** (fingerprint `uol-hw-v1`, SHA-256 versionado, sem IP/MAC).
+3. Clique em **COPIAR CÓDIGO DO DISPOSITIVO**. Esse código **não é uma licença**: identifica o computador para o suporte preparar uma ativação vinculada a ele.
+4. Envie o código ao contato oficial (`jonathandebritolabs@gmail.com`) com os dados da contratação.
 
-Envie `minha-licenca.uolreq` para **jonathandebritolabs@gmail.com** (ou importe no License Manager, se você for o administrador). O arquivo contém apenas dados de titular, produto e fingerprint SHA-256 do dispositivo — sem IP/MAC.
+## 2. Emissão administrativa (lado Korvetlia)
 
-## 2. Receber e ativar (.uollic)
+No License Manager privado (`korvetlia-suite-license-manager`, não distribuído ao cliente), o administrador registra cliente, licença comercial, produto `korvetlia-suite`, Computer ID, dispositivo, modalidade vitalícia, componentes e condições contratadas. O License Manager emite o serial textual `KVS1.<payload>.<assinatura>` com Ed25519 e registra evento próprio de auditoria (`license.serial_issued`), sem gravar o serial completo.
 
-```bash
-uol-agent activate minha-licenca.uollic --product korvetlia-suite --keyring korvetlia-keyring.json
-```
+## 3. Ativação no Dashboard
 
-- Em caso de sucesso, o estado é salvo em `.uolstate` (diretório de dados local, permissão restrita).
-- Códigos de saída: `0` sucesso; `2` licença inválida/não ativada; `3` uso incorreto; `4` I/O; `5` hardware/criptografia.
-- Erros possíveis: assinatura inválida, produto incorreto, dispositivo diferente (`WRONG_DEVICE`), chave desconhecida (`UNKNOWN_KEY`), licença suspensa/revogada/expirada.
+1. O cliente recebe o serial exclusivo.
+2. Cola o serial no campo indicado e seleciona **ATIVAR LICENÇA**.
+3. O Dashboard valida localmente, offline: formato KVS1, payload canônico (`uol-canon-v1`), assinatura Ed25519 com o keyring público, `key_id` conhecido/não revogado, `product_id = korvetlia-suite`, `device_fingerprint` igual ao Computer ID local, `license_type = PERPETUAL`, `status = ACTIVE`, `expires_at` nulo e componentes autorizados.
+4. Se aprovado, grava a ativação em `<data-dir>/license/activation.json` (diretório `0700`, arquivo `0600` no Unix), libera o Dashboard e exibe **Minha Licença**.
+5. Não é necessária internet permanente; a verificação é refeita localmente a cada consulta.
 
-## 3. Conferir o status
+## 4. Minha Licença
 
-```bash
-uol-agent status --product korvetlia-suite --json
-uol-agent status --product korvetlia-suite --format kv
-```
+A tela `/licenca` mostra: Produto, Status, Titular, Número de licença, Modalidade **Vitalícia**, Expiração **Sem expiração**, Pagamento **Único**, Atualizações **vitalícias e gratuitas do mesmo produto**, Componentes autorizados, Computador autorizado, Data de ativação, Versão instalada, Versão disponível (honesta: verificação de rede pendente nesta build), `key_id` e ID de ativação. Não há aviso de renovação.
 
-O formato `kv` emite pares `CHAVE=valor`:
+## 5. Planilha completa
 
-```
-LIC_ESTADO=ACTIVE
-LIC_VALIDO=SIM
-LIC_PRODUTO=korvetlia-suite
-LIC_ID=LIC-...
-LIC_TITULAR=...
-LIC_EMAIL=...
-LIC_VALIDADE=PERPETUA
-LIC_CHAVE=key_...
-LIC_DISPOSITIVO=<64 hex>
-LIC_MENSAGEM=Licença ativa e válida neste dispositivo.
-LIC_VERIFICADO_EM=2026-06-15T12:00:00Z
-```
+A planilha ODS/XLSX é **incluída gratuitamente na mesma licença**, é exportada pelo Dashboard (`EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE`) e **não exige segunda ativação nem serial próprio**. Ela funciona offline e de forma independente do Dashboard. O painel `LICENCA` da planilha é apenas informativo.
 
-## 4. Atualizar a planilha
+## 6. Recuperação e troca de computador
 
-### Excel (Windows, desktop)
-1. Salve o workbook como `.xlsm` habilitado para macros ou use o arquivo modelo com macros.
-2. `Alt+F11` → Inserir → Módulo → Importar `KORVETLIA_UOL.bas`.
-3. Execute a macro `UOL_VerificarLicenca` (ou crie um botão na aba `LICENCA`).
-4. O painel `LICENCA` (células C6:C16 / nomes `LIC_*`) será preenchido. `UOL_MostrarStatus` exibe um resumo.
+- Cada dispositivo tem seu Computer ID estável; troca de computador/reinstalação exige recuperação ou substituição autorizada pelo suporte no License Manager (não é automática e não gera nova compra).
+- **Limitação offline:** suspensão/revogação administrativa posterior não chega automaticamente a um computador sem internet; passa a valer em nova ativação/atualização autorizada.
 
-### LibreOffice Calc (Windows/Linux)
-1. `Ferramentas → Macros → Organizar macros → Editar` (ou gerenciador de macros do documento).
-2. Importe/cole o módulo `KORVETLIA_UOL.bas`.
-3. Execute `UOL_VerificarLicenca`. O adaptador grava as células C6:C16 da aba `LICENCA`.
+## 7. Compatibilidade legada (informativo interno)
 
-> **Segurança:** os adaptadores não contêm chaves privadas, não acessam a rede e não usam shell livre — apenas executam o `uol-agent` local com argumentos fixos. Habilite macros somente de fontes confiáveis. Em ambientes com macros bloqueadas, o painel permanece informativo (modo compatibilidade).
-
-## 5. Diagnóstico rápido
-
-| Situação | Verificação | Ação |
-|---|---|---|
-| `NÃO VERIFICADO` | Nenhum adaptador executado | Execute `UOL_VerificarLicenca` |
-| `NOT_ACTIVATED` | None `.uolstate` | Gere `.uolreq`, receba `.uollic` e ative |
-| `WRONG_DEVICE` | Licença de outro computador | Solicite substituição ao suporte |
-| `UNKNOWN_KEY` | Keyring desatualizado/ausente | Use o keyring público correto ou recompile o Agent com a chave confiável |
-| `EXPIRED` | Licença temporária/legada vencida (não usada em novas licenças comerciais vitalícias) | Solicite suporte/orientação |
-| `SUSPENDED`/`REVOKED` | Ação administrativa | Contate o suporte; a revogação pode não se propagar offline automaticamente |
-| Agente não encontrado | Caminho errado | Instale em `%LOCALAPPDATA%\Korvetlia\UOL\uol-agent.exe` (Windows) ou `~/.local/bin/uol-agent` (Linux), ou ajuste o módulo |
-
-**Contato oficial:** jonathandebritolabs@gmail.com
+Instalações antigas que usam `uol-agent` com `.uollic` continuam reconhecidas pelo Dashboard quando o agente reporta `ACTIVE`; a tela Minha Licença indica o modo legado. Esse não é o fluxo orientado ao cliente. Documentação técnica do License Manager e do protocolo UOL Interno: `UOL-PROTOCOLO.md` e repositório privado.

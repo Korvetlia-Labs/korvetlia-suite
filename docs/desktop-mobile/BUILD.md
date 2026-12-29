@@ -1,4 +1,4 @@
-# Build e execução — 0.1.0
+# Build e execução — 0.3.0
 
 ## 1. Pré-requisitos
 
@@ -45,7 +45,8 @@ Reexecute os scripts apenas se alterar o schema ou o catálogo; os arquivos gera
 | `--port N` / `KORVETLIA_PORT` | Porta local (padrão 7878; se ocupada, tenta as 19 seguintes) |
 | `--data-dir DIR` / `KORVETLIA_DATA_DIR` | Diretório de dados (padrão `~/.local/share/korvetlia-suite-dashboard` ou `$XDG_DATA_HOME/...`) |
 | `--no-open` / `KORVETLIA_NO_BROWSER=1` | Não tenta abrir o navegador |
-| `KORVETLIA_UOL_AGENT` | Caminho do binário `uol-agent` (senão procura no `PATH`) |
+| `KORVETLIA_UOL_AGENT` | Caminho do binário `uol-agent` legado (opcional; senão procura no `PATH`) |
+| `KORVETLIA_UOL_KEYRING` | Caminho de keyring público alternativo para verificação do serial (padrão: keyring dev embutido) |
 | `KORVETLIA_UPDATER_MODE` | `assistida` \| `manual` \| `desativada` (padrão `desativada`) |
 | `KORVETLIA_UPDATER_PUBLIC_KEY` | Chave pública Ed25519 em hex (padrão: chave de desenvolvimento) |
 

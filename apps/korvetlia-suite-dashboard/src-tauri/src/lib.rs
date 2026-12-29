@@ -11,13 +11,16 @@ pub mod demo;
 pub mod domain;
 pub mod entities;
 pub mod error;
+pub mod fingerprint;
 pub mod interchange;
 pub mod library;
 pub mod license;
 pub mod meta;
+pub mod serial;
 pub mod server;
 pub mod static_assets;
 pub mod updater;
+pub mod workbook;
 
 use error::AppResult;
 use rusqlite::Connection;

@@ -1,58 +1,70 @@
-# Lacunas de paridade — o que ainda falta (versão 0.1.0)
+# Lacunas de paridade — o que ainda falta (Dashboard 0.3.0)
 
-Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo ("Prompt 2"). Nada aqui deve ser interpretado como implementado.
+Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e à planilha completa exportada (137 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo. Nada aqui deve ser interpretado como implementado.
 
-## 1. Lacunas frente à planilha v1.0.0
+## 1. O que foi fechado na versão 0.3.0
 
-### 1.1 Entidades e automações ausentes
-- **Automação venda → financeiro:** pedido faturado/entregue não gera parcelas em `finance_titles` automaticamente (o usuário lança os títulos ou usa a importação/CSV). O mesmo vale para compras recebidas → títulos a pagar.
-- **Automação compra → estoque / venda → estoque:** compras recebidas e pedidos faturados não geram movimentos de estoque automaticamente; os movimentos são lançados manualmente (origem/ID de origem são apenas referências textuais).
-- **Orçamentos (VEN_ORCAMENTOS) e metas por período/vendedor (VEN_METAS):** não há entidades próprias; orçamento = pedido com status "Orçamento"; metas = parâmetros anuais `CFG_META_FAT` / `CFG_META_MARGEM`.
-- **Cotações de compra (COM_COTACOES), depósitos (EST_DEPOSITOS), inventário físico (EST_INVENTARIO):** não modelados. Transferência de estoque é neutra no saldo consolidado.
-- **Financeiro avançado:** sem movimentos avulsos de caixa, transferências entre contas, orçamento empresarial previsto × realizado, DRE completo por competência.
-- **Serviços:** sem apontamentos de horas/materiais (SRV_APONTAMENTOS) nem custo total/margem da OS.
-- **Produção:** fichas técnicas (BOM), ordens de produção e consumos não existem.
-- **Pessoas:** sem apontamento de horas, ausências e reembolsos; colaborador tem apenas custo mensal e contagem de tarefas.
-- **Fiscal gerencial:** documentos fiscais e obrigações (FIS_DOCUMENTOS, FIS_OBRIGACOES) não existem.
-- **Validações brasileiras:** CPF/CNPJ (dígitos verificadores), CEP, UF e máscaras não são validados no backend; há apenas validação de formato de e-mail e listas de opções.
-- **Relatórios (REL_*):** não há os 4 relatórios da planilha; existem exportações CSV/JSON por entidade e o dashboard.
-- **Marcadores de linha (`#` ranking, status calculados como colunas de planilha):** não aplicável; equivalentes derivados existem só para os campos listados em `DATA_MODEL.md`.
+- **Ativação por serial textual** no Dashboard: gate de primeira execução, Computer ID copiável (`uol-hw-v1`), verificação Ed25519 offline, registro local `0600`, tela Minha Licença com modalidade vitalícia/sem expiração/pagamento único/atualizações vitalícias/componentes, recuperação de dispositivo via suporte.
+- **Exportação da planilha completa** (`EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE`) em XLSX e ODS nativos, com dados ou vazia, 137 abas, fórmulas/gráficos/estilos preservados, sem segunda ativação.
+- **Importação controlada** de XLSX/ODS com pré-visualização, validação, duplicidades/conflitos, confirmação, backup automático e aplicação transacional.
+- **Páginas centrais**: Exportar planilha, Importar planilha, Minha Licença (substitui painel informativo), Documentos, Ajuda, Configurações, Backup, Atualizações, Auditoria.
+- **License Manager administrativo**: serial KVS1 + CLI/API, auditoria própria de emissão de serial, permissão `0600` do backup externo, limpeza de temporários WAL/SHM na restauração.
 
-### 1.2 Dashboards
-- DASH_PRODUCAO e DASH_ADMINISTRATIVO: **pendentes**.
-- Os demais dashboards existem apenas como **recortes** dentro de `/api/dashboard` + página inicial (KPIs, séries de 6 meses, funil, top produtos, despesas por grupo, contas, últimos pedidos). Faltam filtros por empresa/filial/centro de custo/responsável/período, comparativos anuais e gráficos diários/semanais.
+## 2. Lacunas frente à planilha v1.0.0 (121 abas)
 
-### 1.3 Intercâmbio
-- **Sem XLSX/ODS/PDF.** Apenas CSV (UTF-8 com BOM, `;`) e JSON.
-- Sem os 14 modelos CSV pré-formatados da planilha; a exportação JSON de cada entidade serve de modelo de colunas.
-- Sem importação de dados diretamente dos arquivos `.xlsx/.ods` oficiais (os artefatos originais não foram alterados).
+### 2.1 Entidades e automações ausentes
+- **Automação venda → financeiro:** pedido faturado/entregue não gera parcelas em `finance_titles` automaticamente (o usuário lança títulos ou usa importação/CSV). O mesmo vale para compras recebidas → títulos a pagar.
+- **Automação compra → estoque / venda → estoque:** compras recebidas e pedidos faturados não geram movimentos de estoque automaticamente.
+- **Orçamentos (VEN_ORCAMENTOS) e metas por período/vendedor (VEN_METAS):** não há entidades próprias; orçamento = pedido com status "Orçamento"; metas = parâmetros anuais.
+- **Cotações de compra, depósitos, inventário físico:** não modelados. Transferência de estoque é neutra no saldo consolidado.
+- **Financeiro avançado:** sem movimentos avulsos de caixa, transferências entre contas, orçamento previsto × realizado, DRE completo por competência.
+- **Serviços/Produção:** sem apontamentos de horas/materiais (SRV_APONTAMENTOS), fichas técnicas (BOM), ordens de produção e consumos.
+- **Pessoas:** sem apontamento de horas, ausências e reembolsos.
+- **Fiscal gerencial:** sem documentos/obrigações fiscais (FIS_DOCUMENTOS, FIS_OBRIGACOES); o Dashboard não substitui sistema fiscal oficial.
+- **Validações brasileiras:** CPF/CNPJ, CEP, UF e máscaras não são validados integralmente no backend (há validação de e-mail e listas de opções).
+- **Relatórios (REL_*):** não há os relatórios da planilha; existem exportações CSV/JSON, planilha completa e dashboard.
 
-## 2. Lacunas de plataforma / produto
+### 2.2 Dashboards
+- DASH_PRODUCAO e DASH_ADMINISTRATIVO: pendentes.
+- Os demais dashboards existem como recortes em `/api/dashboard` + página inicial; faltam filtros por empresa/filial/centro de custo/responsável/período, comparativos anuais e gráficos diários/semanais.
 
-### 2.1 Desktop e mobile nativos
-- **Sem shell Tauri compilado e sem instaladores** (Linux `.deb`/AppImage, Windows `.msi`/`.exe`, macOS `.dmg`). Este ambiente não tem WebKitGTK/GTK dev; a UI foi validada em Chrome headless e o runtime entregue é o servidor local Rust.
-- **Sem app Android/iOS** (nem PWA instalável com service worker/offline cache — a UI é servida localmente pelo binário).
-- Sem bandeja do sistema, auto-start, assinatura de código ou empacotamento.
+### 2.3 Intercâmbio
+- **Exportação/importação da planilha completa:** implementada para 38 das 41 entidades. **Não mapeadas:** `settings` (parâmetros ficam na aba `00_CONFIG` do template), `settlements` (liquidações financeiras não são exportadas para `FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`) e `stock_balances` (entidade virtual derivada; saldos são calculados na planilha).
+- **Sem exportação PDF** e sem os 14 modelos CSV pré-formatados da planilha.
+- **Sem importação de fórmulas/gráficos/validações:** a importação lê apenas dados das abas mapeadas; fórmulas são recalculadas pelo aplicativo de planilha.
+- **Sem exclusão/merge automático** na importação (decisão de segurança).
+- **ODS depende de LibreOffice local** (`soffice`); sem LibreOffice o endpoint retorna 503 e a UI orienta usar XLSX.
+- **Excel Desktop, OnlyOffice, WPS e apps móveis de planilha não foram homologados** nesta máquina; a homologação real foi LibreOffice Calc 26.2 (Linux) + leitura/escrita XLSX/ODS via `calamine`. Não há garantia de compatibilidade não testada.
 
-### 2.2 Licenciamento UOL
-- O app **não ativa** licença (não gera `.uolreq`, não importa `.uollic`), **não valida assinaturas** e **não bloqueia funcionalidades** por licença. Apenas consulta `uol-agent status` quando disponível e exibe o resultado; sem agente, mostra modo compatibilidade.
-- Sem keyring público de produção embutido (não há chaves públicas/privadas no repositório).
+## 3. Lacunas de plataforma / produto
 
-### 2.3 Atualizador
-- Sem cliente HTTP / chamadas a GitHub Releases; sem download, verificação de assinatura de artefato baixado, instalação ou rollback automático de binário.
-- A chave pública embutida para `/api/updates/verify` é **de desenvolvimento** (seed fixa de teste). Não valida releases reais. O modo `desativada` não faz nenhuma chamada; `assistida`/`manual` apenas reportam que a verificação remota não está habilitada.
+### 3.1 Desktop e mobile nativos
+- **Sem shell Tauri compilado e sem instaladores** (Linux `.deb`/AppImage, Windows `.msi`/`.exe`, macOS `.dmg`). Este ambiente não tem WebKitGTK/GTK dev; a UI foi validada em Chrome headless e o runtime entregue é o servidor local Rust + UI embutida.
+- **Sem builds Windows x64/ARM64, Linux ARM64, macOS Intel/Apple Silicon, Android (ARM64/ARMv7/x86_64), iOS/iPadOS ARM64.** Nenhum artefato ARM foi gerado; um build x86_64 não é considerado equivalente.
+- Sem PWA instalável com service worker/offline cache; sem bandeja do sistema, auto-start, assinatura de código ou empacotamento.
 
-### 2.4 Segurança e operação
-- **Sem autenticação/autorização**: qualquer processo local que alcance `127.0.0.1` pode chamar a API; `ator` no audit_log é sempre `local`. Adequado a uso single-user local, insuficiente para multiusuário.
-- Sem criptografia do banco/backups em repouso (backups são ZIP com manifesto SHA-256, não criptografados).
-- Sem limite de requisições, timeout de execução do `uol-agent` (um agente travado bloquearia a thread da requisição) ou log rotativo.
-- CSP usa `style-src 'unsafe-inline'` (necessário a atributos de estilo dinâmicos do ECharts/React); scripts são sempre `'self'`.
-- Sem testes de penetração/fuzzing; cobertura de testes concentrada nas regras de negócio e contratos de API.
+### 3.2 Licenciamento UOL
+- **Keyring de produção ausente:** apenas chave pública de desenvolvimento `key_f63ccea8790f87c6`; nenhuma chave privada está em repositórios públicos.
+- **Ativação por serial:** implementada e testada com serial dev vinculado a este dispositivo; falta gerar par de chaves de produção e distribuir keyring de produção no build.
+- **Recuperação/troca de dispositivo:** processo administrativo existe no License Manager (substituição/support cases), mas o fluxo de UI do cliente é "copiar código e contatar suporte"; sem autoatendimento.
+- **Limitação offline:** suspensão/revogação administrativa não chega automaticamente a dispositivo sem internet.
+- **Modo legado via `uol-agent`:** aceito como compatibilidade; não há timeout configurável na consulta ao agente.
 
-### 2.5 Qualidade / i18n
-- Textos apenas em pt-BR; moeda fixa BRL; sem suporte a outros idiomas/moedas.
-- Frontend sem testes unitários de componentes (a verificação é typecheck + build + smoke visual CDP). Sem testes E2E de interação (clicar, preencher formulários) automatizados nesta passada.
+### 3.3 Atualizador
+- Sem cliente HTTP/chamadas a GitHub Releases; sem download, verificação de assinatura de artefato baixado, instalação ou rollback automático de binário. Modos `assistida`/`manual` apenas reportam que a verificação remota não está habilitada; `desativada` não faz chamadas.
+- A chave pública embutida para `/api/updates/verify` é **de desenvolvimento**; não valida releases reais.
+- Não há manifesto de release assinado nem artefatos publicados.
+
+### 3.4 Segurança e operação
+- **Sem autenticação/autorização** na API local: qualquer processo local que alcance `127.0.0.1` pode chamar a API; `ator` no audit_log é sempre `local`. Adequado a uso single-user local, insuficiente para multiusuário.
+- Sem criptografia do banco/backups do Dashboard em repouso (backups são ZIP com manifesto SHA-256, não criptografados).
+- Sem limite de requisições, timeout de execução do `uol-agent` ou log rotativo. CSP usa `style-src 'unsafe-inline'` (exigido por estilos dinâmicos ECharts/React); scripts são `'self'`.
+- Sem testes de penetração/fuzzing externos.
+
+### 3.5 Qualidade / i18n
+- Textos apenas em pt-BR; moeda fixa BRL; sem outros idiomas/moedas.
+- Frontend sem testes unitários de componentes; verificação por TypeScript strict, build Vite, smoke visual CDP (24 telas) e um fluxo manual CDP de ativação por serial + exportação. Não há suíte E2E automatizada de todos os cliques.
 - Acessibilidade básica (labels, foco visível, ARIA em diálogos/alertas), sem auditoria WCAG completa.
 
-## 3. Itens do escopo original já entregues (para contraste)
-Banco SQLite com migrações e seed; 41 entidades com CRUD/validação/FK; regras derivadas de pedidos, estoque, financeiro, CRM, compras, projetos, campanhas e documentos; dashboard com KPIs e gráficos reais; 45/45 calculadoras testadas por referência; 16 templates com instalação/personalização/rebase; 11 kits (72 componentes) com builder e execução ponta a ponta com checklist, formulário e relatório; backup/restore com SHA-256 e pré-restauração; export/import CSV/JSON com simulação, confirmação e backup automático; licença UOL via agente (com testes de agente falso); fundação do atualizador com Ed25519/SHA-256 e modos; CI; smoke de API 38/38 e visual 16/16.
+## 4. Itens do escopo já entregues (para contraste)
+Banco SQLite com migrações e seed; 41 entidades com CRUD/validação/FK; regras derivadas; dashboard com KPIs e gráficos reais; 45/45 calculadoras; 16 templates; 11 kits (72 componentes) com execução ponta a ponta; backup/restore com SHA-256 e pré-restauração; export/import CSV/JSON; **exportação da planilha completa XLSX/ODS com/sem dados e importação controlada**; **ativação por serial textual com Ed25519/Computer ID/Minha Licença**; backup/restauração `.uolbackup` do License Manager auditados; fundação do atualizador; CI; smoke de API 44/44 e visual 24/24.

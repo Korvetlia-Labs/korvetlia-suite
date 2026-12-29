@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:45543",
-  "generatedAt": "2026-12-29T18:33:53.200Z",
+  "base": "http://127.0.0.1:43335",
+  "generatedAt": "2026-12-29T19:47:41.019Z",
   "results": [
     {
       "shot": "01-dashboard-desktop.png",
@@ -13,10 +13,10 @@
         "Funil comercial"
       ],
       "missing": [],
-      "textLength": 3016,
+      "textLength": 3101,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/01-dashboard-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/01-dashboard-desktop.png"
     },
     {
       "shot": "02-calculadora-c01-desktop.png",
@@ -30,10 +30,10 @@
         "Memória de cálculo"
       ],
       "missing": [],
-      "textLength": 3166,
+      "textLength": 3251,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/02-calculadora-c01-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/02-calculadora-c01-desktop.png"
     },
     {
       "shot": "03-templates-desktop.png",
@@ -45,10 +45,10 @@
         "Instalar"
       ],
       "missing": [],
-      "textLength": 4601,
+      "textLength": 4686,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/03-templates-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/03-templates-desktop.png"
     },
     {
       "shot": "04-kit-detalhe-desktop.png",
@@ -61,10 +61,10 @@
         "Iniciar execução"
       ],
       "missing": [],
-      "textLength": 1891,
+      "textLength": 1976,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/04-kit-detalhe-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/04-kit-detalhe-desktop.png"
     },
     {
       "shot": "05-execucoes-desktop.png",
@@ -76,10 +76,10 @@
         "EXE-0001"
       ],
       "missing": [],
-      "textLength": 1157,
+      "textLength": 1242,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/05-execucoes-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/05-execucoes-desktop.png"
     },
     {
       "shot": "06-execucao-detalhe-desktop.png",
@@ -92,10 +92,10 @@
         "Salvar nova versão da resposta"
       ],
       "missing": [],
-      "textLength": 4614,
+      "textLength": 4699,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/06-execucao-detalhe-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/06-execucao-detalhe-desktop.png"
     },
     {
       "shot": "07-clientes-desktop.png",
@@ -108,10 +108,10 @@
         "Novo"
       ],
       "missing": [],
-      "textLength": 1285,
+      "textLength": 1370,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/07-clientes-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/07-clientes-desktop.png"
     },
     {
       "shot": "08-pedidos-desktop.png",
@@ -124,10 +124,10 @@
         "Receita líquida"
       ],
       "missing": [],
-      "textLength": 1364,
+      "textLength": 1449,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/08-pedidos-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/08-pedidos-desktop.png"
     },
     {
       "shot": "09-licenca-desktop.png",
@@ -135,15 +135,17 @@
       "viewport": "1440x1000",
       "rendered": true,
       "expected": [
-        "Licenciamento UOL",
-        "korvetlia-suite",
-        "Atualizar status"
+        "Minha Licença",
+        "Licença vitalícia",
+        "Pagamento único",
+        "Sem expiração",
+        "Atualizações vitalícias gratuitas"
       ],
       "missing": [],
-      "textLength": 3205,
+      "textLength": 3126,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/09-licenca-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/09-licenca-desktop.png"
     },
     {
       "shot": "10-backup-desktop.png",
@@ -155,10 +157,10 @@
         "Criar backup agora"
       ],
       "missing": [],
-      "textLength": 2288,
+      "textLength": 2373,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/10-backup-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/10-backup-desktop.png"
     },
     {
       "shot": "11-atualizacoes-desktop.png",
@@ -170,10 +172,87 @@
         "ainda não habilitada nesta build"
       ],
       "missing": [],
-      "textLength": 2541,
+      "textLength": 2626,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/11-atualizacoes-desktop.png"
+      "screenshot": "/tmp/opencode/shots-final/11-atualizacoes-desktop.png"
+    },
+    {
+      "shot": "17-exportar-planilha-desktop.png",
+      "route": "/planilha/exportar",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Exportar planilha completa",
+        "EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE",
+        "Planilha completa vazia"
+      ],
+      "missing": [],
+      "textLength": 3423,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/17-exportar-planilha-desktop.png"
+    },
+    {
+      "shot": "18-importar-planilha-desktop.png",
+      "route": "/planilha/importar",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Importar planilha",
+        "Analisar e pré-visualizar",
+        "Importação controlada"
+      ],
+      "missing": [],
+      "textLength": 1886,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/18-importar-planilha-desktop.png"
+    },
+    {
+      "shot": "19-documentos-desktop.png",
+      "route": "/documentos",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Documentos e manuais",
+        "Licenciamento e ativação por serial"
+      ],
+      "missing": [],
+      "textLength": 4150,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/19-documentos-desktop.png"
+    },
+    {
+      "shot": "20-ajuda-desktop.png",
+      "route": "/ajuda",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Ajuda e guia rápido",
+        "Ativar por serial textual"
+      ],
+      "missing": [],
+      "textLength": 5701,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/20-ajuda-desktop.png"
+    },
+    {
+      "shot": "21-configuracoes-desktop.png",
+      "route": "/configuracoes",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Configurações",
+        "Computer ID"
+      ],
+      "missing": [],
+      "textLength": 1964,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/21-configuracoes-desktop.png"
     },
     {
       "shot": "12-dashboard-mobile.png",
@@ -185,10 +264,10 @@
         "Receita líquida"
       ],
       "missing": [],
-      "textLength": 3027,
+      "textLength": 3112,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/12-dashboard-mobile.png"
+      "screenshot": "/tmp/opencode/shots-final/12-dashboard-mobile.png"
     },
     {
       "shot": "13-clientes-mobile.png",
@@ -200,10 +279,10 @@
         "Novo"
       ],
       "missing": [],
-      "textLength": 1296,
+      "textLength": 1381,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/13-clientes-mobile.png"
+      "screenshot": "/tmp/opencode/shots-final/13-clientes-mobile.png"
     },
     {
       "shot": "14-calculadora-mobile.png",
@@ -215,10 +294,10 @@
         "Resultados"
       ],
       "missing": [],
-      "textLength": 3742,
+      "textLength": 3827,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/14-calculadora-mobile.png"
+      "screenshot": "/tmp/opencode/shots-final/14-calculadora-mobile.png"
     },
     {
       "shot": "15-execucao-mobile.png",
@@ -230,10 +309,10 @@
         "Componentes da execução"
       ],
       "missing": [],
-      "textLength": 4625,
+      "textLength": 4710,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/15-execucao-mobile.png"
+      "screenshot": "/tmp/opencode/shots-final/15-execucao-mobile.png"
     },
     {
       "shot": "16-kits-mobile.png",
@@ -245,10 +324,55 @@
         "Novo kit"
       ],
       "missing": [],
-      "textLength": 3834,
+      "textLength": 3919,
       "consoleErrors": [],
       "horizontalOverflow": false,
-      "screenshot": "../../docs/desktop-mobile/screenshots/16-kits-mobile.png"
+      "screenshot": "/tmp/opencode/shots-final/16-kits-mobile.png"
+    },
+    {
+      "shot": "22-licenca-mobile.png",
+      "route": "/licenca",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Minha Licença",
+        "Pagamento único"
+      ],
+      "missing": [],
+      "textLength": 3137,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/22-licenca-mobile.png"
+    },
+    {
+      "shot": "23-exportar-planilha-mobile.png",
+      "route": "/planilha/exportar",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Exportar planilha completa",
+        "EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE"
+      ],
+      "missing": [],
+      "textLength": 3434,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/23-exportar-planilha-mobile.png"
+    },
+    {
+      "shot": "24-ajuda-mobile.png",
+      "route": "/ajuda",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Ajuda e guia rápido",
+        "Ativar por serial textual"
+      ],
+      "missing": [],
+      "textLength": 5713,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "/tmp/opencode/shots-final/24-ajuda-mobile.png"
     }
   ]
 }

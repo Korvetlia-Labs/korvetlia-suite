@@ -17,7 +17,14 @@ import { LicensePage } from './pages/LicensePage';
 import { BackupPage } from './pages/BackupPage';
 import { UpdatesPage } from './pages/UpdatesPage';
 import { AuditPage } from './pages/AuditPage';
+import { WorkbookExportPage } from './pages/WorkbookExportPage';
+import { WorkbookImportPage } from './pages/WorkbookImportPage';
+import { DocumentsPage } from './pages/DocumentsPage';
+import { HelpPage } from './pages/HelpPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { ActivationPanel } from './components/ActivationPanel';
 import { Card, EmptyState, Spinner } from './components/ui';
+import type { LicenseStatus } from './types';
 import logoSimbolo from './assets/logo-simbolo.png';
 
 function NotFound() {
@@ -40,8 +47,15 @@ export default function App() {
     staleTime: Infinity,
     retry: 1,
   });
+  const licenseQuery = useQuery({
+    queryKey: ['license'],
+    queryFn: () => api<LicenseStatus>('/license/status'),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 1,
+  });
 
-  if (metaQuery.isLoading) {
+  if (metaQuery.isLoading || licenseQuery.isLoading) {
     return (
       <div className="boot-screen">
         <img src={logoSimbolo} alt="Korvetlia" />
@@ -63,6 +77,34 @@ export default function App() {
     );
   }
 
+  if (licenseQuery.isError || !licenseQuery.data) {
+    return (
+      <div className="boot-screen">
+        <AlertTriangle size={30} />
+        <strong>Não foi possível verificar a licença neste dispositivo</strong>
+        <p>{errorMessage(licenseQuery.error)}</p>
+        <button type="button" className="btn btn-primary" onClick={() => { qc.invalidateQueries({ queryKey: ['license'] }); licenseQuery.refetch(); }}>
+          <RefreshCw size={15} /> Tentar novamente
+        </button>
+      </div>
+    );
+  }
+
+  // Primeira execução / dispositivo não ativado: a ativação é feita exclusivamente por serial textual.
+  if (!licenseQuery.data.valid) {
+    return (
+      <MetaContext.Provider value={metaQuery.data}>
+        <ActivationPanel
+          gate
+          onActivated={() => {
+            qc.invalidateQueries({ queryKey: ['license'] });
+            qc.invalidateQueries({ queryKey: ['license-device'] });
+          }}
+        />
+      </MetaContext.Provider>
+    );
+  }
+
   return (
     <MetaContext.Provider value={metaQuery.data}>
       <BrowserRouter>
@@ -77,10 +119,15 @@ export default function App() {
             <Route path="kits/:id" element={<KitDetailPage />} />
             <Route path="execucoes" element={<ExecutionsPage />} />
             <Route path="execucoes/:id" element={<ExecutionDetailPage />} />
+            <Route path="planilha/exportar" element={<WorkbookExportPage />} />
+            <Route path="planilha/importar" element={<WorkbookImportPage />} />
             <Route path="licenca" element={<LicensePage />} />
             <Route path="backup" element={<BackupPage />} />
             <Route path="atualizacoes" element={<UpdatesPage />} />
             <Route path="auditoria" element={<AuditPage />} />
+            <Route path="documentos" element={<DocumentsPage />} />
+            <Route path="ajuda" element={<HelpPage />} />
+            <Route path="configuracoes" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

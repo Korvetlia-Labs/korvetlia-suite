@@ -1,46 +1,50 @@
-# Processo de releases — 0.1.0
+# Processo de releases — Dashboard 0.3.0 (em desenvolvimento)
 
-> **Direito às atualizações:** a licença comercial vigente inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional** (sem obrigação de periodicidade/quantidade mínima nem de desenvolvimento; mudança de numeração/arquitetura/interface/tecnologia não cria automaticamente produto novo; produtos independentes não incluídos). O que esta build entrega é apenas a **fundação técnica** do atualizador; a verificação de rede/instalação/rollback automático permanece pendente e não cria modalidade de atualização paga.
+> **Direito às atualizações:** a licença comercial vigente inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. O que esta build entrega é a **fundação técnica** do atualizador; verificação de rede/instalação/rollback automático permanece pendente e não cria modalidade de atualização paga.
 
 ## 1. O que foi produzido e verificado nesta versão
 
 | Artefato | Estado | Observação |
 |---|---|---|
-| Binário local Linux x86_64 `korvetlia-suite-dashboard` (Rust, UI embutida) | **Compilado e testado** (`cargo build` / `cargo test`; debug validado em smoke) | `src-tauri/target/debug/korvetlia-suite-dashboard` (não versionado) |
-| Build de release otimizada (`cargo build --release --locked`, Linux x86_64) | **Compilado** (binário de ~6,5 MB, `opt-level=2`, `strip=true`) | `src-tauri/target/release/korvetlia-suite-dashboard` (não versionado; smoke usa o build debug) |
-| Instalador Linux `.deb`/AppImage | **Pendente** | requer empacotador (ex.: `cargo-deb`, `tauri-bundler`) |
-| Instalador Windows `.msi`/`.exe` | **Não construído** (ambiente Linux sem toolchain/WebView2) | — |
-| Instalador macOS `.dmg`/`.app` | **Não construído** | — |
-| Android / iOS | **Não construído** | ver `MOBILE.md` |
-| Publicação (GitHub Releases, lojas, site) | **Não executada** | nenhum workflow de publicação foi criado |
+| Binário local Linux x86_64 `korvetlia-suite-dashboard` (Rust, UI embutida) | **Compilado e testado** (debug + release) | `src-tauri/target/debug` e `target/release` (não versionados) |
+| Testes e smoke locais | **Executados** | 45 testes de integração + unitários; 44/44 smoke API; 24/24 telas; fluxo CDP de ativação por serial + exportação XLSX |
+| Instalador Linux `.deb`/AppImage/RPM | **Pendente** | requer empacotador (ex.: `cargo-deb`, `tauri-bundler`/`tauri build`) |
+| Instalador Windows `.msi`/`.exe` (x64 e ARM64) | **Não construído** | ambiente Linux sem toolchain/WebView2/assinatura Authenticode |
+| Instalador macOS `.dmg`/`.app` (Intel e Apple Silicon) | **Não construído** | requer macOS + Xcode + codesign/notarização Apple |
+| Android ARM64/ARMv7/x86_64 (APK/AAB assinado) | **Não construído** | requer Android SDK/NDK + keystore própria |
+| iOS/iPadOS ARM64 | **Não construído** | requer macOS + Xcode + credenciais Apple/TestFlight |
+| Publicação (GitHub Releases, lojas) | **Não executada** | nenhuma release/tag nova criada; nenhum workflow de publicação |
 
-O repositório **não** publica releases automaticamente. O workflow `.github/workflows/dashboard-ci.yml` tem apenas `contents: read` e não faz deploy nem push.
+O repositório **não** publica releases automaticamente. `.github/workflows/dashboard-ci.yml` permanece somente leitura/validação, sem deploy nem push.
 
 ## 2. Versionamento
 
-- Versão do app: `Cargo.toml` (`version = "0.1.0"`), refletida em `GET /api/health`, `/api/meta` e `/api/updates/status`.
-- Versão do produto/planilha de referência: `schema_version` `1.0.0` (não confundir com a versão do app).
-- `product_id` do UOL e do atualizador: **sempre** `korvetlia-suite` (não criar novo product_id em releases).
-- Banco: versão de schema controlada por `schema_migrations` (ver `DATABASE_MIGRATIONS.md`); um app novo pode abrir bancos de versões anteriores aplicando migrações pendentes.
-- Changelog: `docs/desktop-mobile/CHANGELOG.md` (e `THIRD_PARTY_NOTICES.md` atualizado se dependências mudarem).
+- Versão do app: `Cargo.toml` / `frontend/package.json` = `0.3.0`, refletida em `/api/health`, `/api/meta` e `/api/updates/status`. Número escolhido para não reutilizar as tags históricas `v0.1.0`, `v0.2.0` e `v1.0.0`; **nenhuma tag/release nova foi criada**.
+- Planilha comercial: `v1.0.0` congelada em `05_VERSOES_COMERCIAIS/v1.0.0/` (intocada). O template de exportação do Dashboard é derivado separadamente em `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (137 abas).
+- `product_id` UOL/atualizador: sempre `korvetlia-suite`.
+- Changelog: `docs/desktop-mobile/CHANGELOG.md` e `CHANGELOG.md` da raiz.
+- **Próxima versão comercial** (diretório em `05_VERSOES_COMERCIAIS/`, manifesto/hashes/notas/tag/GitHub Release) só deve ser criada quando houver artefatos reais compilados, empacotados, assinados e homologados. Nada disso foi fabricado nesta execução.
 
 ## 3. Checklist de release (quando o ambiente permitir)
 
-1. `python3 apps/korvetlia-suite-dashboard/scripts/extract_schema.py` e `build_library.py` (se schema/biblioteca mudarem) — conferir diff em `shared/dashboard/`.
-2. `cd frontend && pnpm install --frozen-lockfile && pnpm build` (typecheck + bundle em `frontend/dist`).
-3. `cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --release`.
-4. `bash scripts/smoke.sh` (API + UI headless; anexar `ui-smoke-report.json`).
-5. Atualizar `CHANGELOG.md`, `FEATURE_PARITY_MATRIX.md` e `PARITY_GAPS.md` com o que mudou de fato.
-6. Gerar manifesto de atualização (`korvetlia-update-manifest`) com hashes SHA-256 dos artefatos e assinar com a chave privada de release **fora do repositório** (a chave pública correspondente entra via `KORVETLIA_UPDATER_PUBLIC_KEY` ou keyring de build).
-7. Assinar instaladores (Authenticode no Windows, codesign/notarização no macOS, pacote assinado no Linux).
-8. Publicar manualmente (fora do CI deste repositório) e anexar hashes/assinaturas.
+1. Gerar par de chaves UOL de **produção** no License Manager privado, distribuir apenas a chave pública e validar o keyring de produção no Dashboard; manter a chave dev rotulada apenas para testes.
+2. `python3 apps/korvetlia-suite-dashboard/scripts/build_export_template.py` (se schema/biblioteca/template mudarem) — conferir 137 abas, 25 gráficos e mapeamento.
+3. `cd frontend && pnpm install --frozen-lockfile && pnpm build`; `cd ../src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --release`.
+4. `bash scripts/smoke.sh docs/desktop-mobile/screenshots` (API + UI; anexar `ui-smoke-report.json`).
+5. Compilar/empacotar por SO/arquitetura em runners nativos: Windows x64/ARM64 (NSIS/MSI + Authenticode), Linux x86_64/ARM64 (AppImage/DEB/RPM), macOS Intel/Apple Silicon (`.app`/`.dmg` + codesign/notarização), Android ARM64/ARMv7/x86_64 (APK/AAB assinado), iOS/iPadOS ARM64 (archive/TestFlight) — cada um com evidência de instalação, execução, banco local, backup/restauração, exportação/importação, licenciamento e atualização.
+6. Gerar SBOM, SHA-256, manifesto de atualização assinado (Ed25519) com chave privada de release fora do repositório; nunca reutilizar chaves entre UOL, updater, Authenticode, Apple e Android.
+7. Criar nova pasta em `05_VERSOES_COMERCIAIS/` para a nova versão, manifesto/hashes/notas, tag nova e GitHub Release somente após autorização expressa; atualizar website/downloads com artefatos reais e hashes.
+8. Atualizar `CHANGELOG.md`, `PROJECT_STATUS.md`, `FEATURE_PARITY_MATRIX.md`, `PARITY_GAPS.md`, `TESTING.md`, este documento e o site.
 
-## 4. Suporte a plataformas (expectativa x evidência)
+## 4. Suporte a plataformas (expectativa × evidência)
 
-| Plataforma | Status |
+| Plataforma | Status real |
 |---|---|
-| Linux x86_64 (navegador Chromium) | **Verificado** nesta máquina (build, testes, smoke, screenshots) |
-| Linux desktop via Tauri | Projetado (ver `ARCHITECTURE_DESKTOP_MOBILE.md` §4), **não compilado** (sem WebKitGTK/GTK dev) |
-| Windows 10/11 | Não construído nem testado; Rust/SQLite/UI portáveis; requer MSVC/WebView2 e teste real |
-| macOS | Não construído nem testado |
-| Android / iOS | Não construído nem testado |
+| Linux x86_64 — runtime local + UI (Chromium headless) | **Compilado, testado e homologado localmente** (sem instalador empacotado) |
+| Linux x86_64 — Tauri `.deb`/AppImage/RPM | **Pendente** (sem WebKitGTK/GTK dev e sem empacotamento) |
+| Linux ARM64 | **Não construído** (sem toolchain/cross e teste ARM) |
+| Windows x64 / ARM64 | **Não construído nem testado** (requer MSVC/WebView2, runner Windows, Authenticode) |
+| macOS Intel / Apple Silicon | **Não construído nem testado** (requer macOS/Xcode, codesign/notarização) |
+| Android ARM64 / ARMv7 / x86_64 | **Não construído nem testado** (requer Android SDK/NDK, keystore, testes em dispositivo/emulador) |
+| iOS / iPadOS ARM64 | **Não construído nem testado** (requer macOS/Xcode/credenciais Apple) |
+| Planilha XLSX/ODS (exportada) | Homologada em **LibreOffice Calc 26.2 (Linux)** + leitura/escrita `calamine`; Excel Desktop/OnlyOffice/WPS/mobile **não homologados** |
