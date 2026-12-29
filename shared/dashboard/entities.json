@@ -1,0 +1,4875 @@
+{
+ "product": "KORVETLIA SUITE",
+ "product_id": "korvetlia-suite",
+ "schema_version": "1.0.0",
+ "modules": [
+  {
+   "id": "crm",
+   "label": "CRM"
+  },
+  {
+   "id": "vendas",
+   "label": "Vendas"
+  },
+  {
+   "id": "compras",
+   "label": "Compras"
+  },
+  {
+   "id": "estoque",
+   "label": "Estoque"
+  },
+  {
+   "id": "financeiro",
+   "label": "Financeiro"
+  },
+  {
+   "id": "servicos",
+   "label": "Serviços"
+  },
+  {
+   "id": "projetos",
+   "label": "Projetos"
+  },
+  {
+   "id": "equipe",
+   "label": "Equipe"
+  },
+  {
+   "id": "marketing",
+   "label": "Marketing"
+  },
+  {
+   "id": "documentos",
+   "label": "Documentos"
+  },
+  {
+   "id": "templates",
+   "label": "Templates"
+  },
+  {
+   "id": "kits",
+   "label": "Kits e Operações"
+  },
+  {
+   "id": "config",
+   "label": "Configuração"
+  }
+ ],
+ "entities": {
+  "settings": {
+   "label": "Parâmetros do sistema",
+   "table": "settings",
+   "module": "config",
+   "prefix": null,
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "valor",
+     "label": "Valor",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "grupo",
+     "label": "Grupo",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "id_label": "Chave",
+   "id_editable": true,
+   "help": "Parâmetros globais (CFG_*). Usados por calculadoras e estimativas (juros, multa, limites ABC)."
+  },
+  "companies": {
+   "label": "Empresas",
+   "table": "companies",
+   "module": "config",
+   "prefix": "EMP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "razao_social",
+     "label": "Razão social",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "nome_fantasia",
+     "label": "Nome fantasia",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "cnpj",
+     "label": "CNPJ",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "inscricao_estadual",
+     "label": "Inscrição estadual",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "regime_tributario",
+     "label": "Regime tributário",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Simples Nacional",
+      "Lucro Presumido",
+      "Lucro Real",
+      "MEI",
+      "Outro"
+     ]
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "cidade",
+     "label": "Cidade",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "uf",
+     "label": "UF",
+     "type": "select",
+     "required": false,
+     "options": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+     ]
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início das atividades",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ]
+  },
+  "cost_centers": {
+   "label": "Centros de custo",
+   "table": "cost_centers",
+   "module": "config",
+   "prefix": "CC",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ]
+  },
+  "finance_categories": {
+   "label": "Categorias financeiras",
+   "table": "finance_categories",
+   "module": "config",
+   "prefix": "CAT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "grupo",
+     "label": "Grupo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Receita",
+      "Custo",
+      "Despesa",
+      "Investimento",
+      "Outro"
+     ],
+     "default": "Despesa"
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ]
+  },
+  "finance_accounts": {
+   "label": "Contas e caixas",
+   "table": "finance_accounts",
+   "module": "config",
+   "prefix": "CTA",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Caixa",
+      "Conta bancária",
+      "Cartão",
+      "Aplicação",
+      "Outro"
+     ],
+     "default": "Conta bancária"
+    },
+    {
+     "key": "banco",
+     "label": "Banco",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "agencia",
+     "label": "Agência",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "numero_conta",
+     "label": "Número da conta",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "saldo_inicial",
+     "label": "Saldo inicial",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "data_saldo_inicial",
+     "label": "Data do saldo inicial",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "saldo_atual",
+     "label": "Saldo atual (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "payment_methods": {
+   "label": "Formas de pagamento",
+   "table": "payment_methods",
+   "module": "config",
+   "prefix": "FPG",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pix",
+      "Boleto",
+      "Cartão de crédito",
+      "Cartão de débito",
+      "Transferência",
+      "Dinheiro",
+      "Cheque",
+      "Outro"
+     ],
+     "default": "Pix"
+    },
+    {
+     "key": "taxa_percentual",
+     "label": "Taxa percentual",
+     "type": "percent",
+     "required": false
+    },
+    {
+     "key": "taxa_fixa",
+     "label": "Tarifa fixa",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "prazo_dias",
+     "label": "Prazo de liquidação (dias)",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ]
+  },
+  "pipeline_stages": {
+   "label": "Estágios do pipeline",
+   "table": "pipeline_stages",
+   "module": "crm",
+   "prefix": "PIPE",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "estagio",
+     "label": "Estágio",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "probabilidade",
+     "label": "Probabilidade",
+     "type": "percent",
+     "required": true,
+     "default": 0.1,
+     "help": "Fração de 0 a 1 (ex.: 0,5 = 50%)."
+    },
+    {
+     "key": "ordem",
+     "label": "Ordem",
+     "type": "integer",
+     "required": false,
+     "default": 1
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ],
+   "computed": [
+    {
+     "key": "qtd_leads",
+     "label": "Leads no estágio",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_potencial",
+     "label": "Valor potencial no estágio",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_ponderado",
+     "label": "Valor ponderado no estágio",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "leads": {
+   "label": "Leads",
+   "table": "leads",
+   "module": "crm",
+   "prefix": "LD",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data_entrada",
+     "label": "Data de entrada",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "nome",
+     "label": "Nome do contato",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "empresa",
+     "label": "Empresa",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "documento",
+     "label": "CPF/CNPJ",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone/WhatsApp",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": false,
+     "format": "email"
+    },
+    {
+     "key": "origem",
+     "label": "Origem",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Indicação",
+      "Site",
+      "Instagram",
+      "Facebook",
+      "WhatsApp",
+      "Google",
+      "Evento",
+      "Prospecção ativa",
+      "Cliente antigo",
+      "Outro"
+     ],
+     "default": "Site"
+    },
+    {
+     "key": "id_campanha",
+     "label": "Campanha",
+     "type": "ref",
+     "required": false,
+     "ref": "campaigns",
+     "ref_label": "nome"
+    },
+    {
+     "key": "segmento",
+     "label": "Segmento",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Comércio",
+      "Serviços",
+      "Indústria",
+      "Tecnologia",
+      "Saúde",
+      "Educação",
+      "Construção",
+      "Alimentação",
+      "Logística",
+      "Outro"
+     ]
+    },
+    {
+     "key": "cidade",
+     "label": "Cidade",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "uf",
+     "label": "UF",
+     "type": "select",
+     "required": false,
+     "options": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+     ]
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "interesse",
+     "label": "Interesse / necessidade",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "valor_potencial",
+     "label": "Valor potencial",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "prioridade",
+     "label": "Prioridade",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Baixa",
+      "Média",
+      "Alta",
+      "Urgente"
+     ]
+    },
+    {
+     "key": "estagio",
+     "label": "Estágio",
+     "type": "text",
+     "required": true,
+     "default": "Novo lead",
+     "suggest": [
+      "Novo lead",
+      "Qualificação",
+      "Primeiro contato",
+      "Diagnóstico",
+      "Proposta",
+      "Negociação",
+      "Ganho",
+      "Perdido"
+     ]
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Aberto",
+      "Em andamento",
+      "Qualificado",
+      "Convertido",
+      "Perdido",
+      "Descartado"
+     ],
+     "default": "Aberto"
+    },
+    {
+     "key": "data_conversao",
+     "label": "Data de conversão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente gerado",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "probabilidade",
+     "label": "Probabilidade do estágio (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_ponderado",
+     "label": "Valor ponderado (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "dias_em_aberto",
+     "label": "Dias em aberto",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "estagio_probabilidade",
+     "label": "Fonte",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_entrada DESC, id DESC"
+  },
+  "clients": {
+   "label": "Clientes",
+   "table": "clients",
+   "module": "crm",
+   "prefix": "CLI",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "tipo_pessoa",
+     "label": "Tipo de pessoa",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pessoa Física",
+      "Pessoa Jurídica"
+     ],
+     "default": "Pessoa Física"
+    },
+    {
+     "key": "nome",
+     "label": "Nome / Razão social",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "nome_fantasia",
+     "label": "Nome fantasia",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "documento",
+     "label": "CPF/CNPJ",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "inscricao_estadual",
+     "label": "Inscrição estadual",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": false,
+     "format": "email"
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "contato",
+     "label": "Contato",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "logradouro",
+     "label": "Logradouro",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "numero",
+     "label": "Número",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "complemento",
+     "label": "Complemento",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "bairro",
+     "label": "Bairro",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "cidade",
+     "label": "Cidade",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "uf",
+     "label": "UF",
+     "type": "select",
+     "required": false,
+     "options": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+     ]
+    },
+    {
+     "key": "cep",
+     "label": "CEP",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "segmento",
+     "label": "Segmento",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Comércio",
+      "Serviços",
+      "Indústria",
+      "Tecnologia",
+      "Saúde",
+      "Educação",
+      "Construção",
+      "Alimentação",
+      "Logística",
+      "Outro"
+     ]
+    },
+    {
+     "key": "classificacao",
+     "label": "Classificação",
+     "type": "select",
+     "required": false,
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ]
+    },
+    {
+     "key": "origem",
+     "label": "Origem",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Indicação",
+      "Site",
+      "Instagram",
+      "Facebook",
+      "WhatsApp",
+      "Google",
+      "Evento",
+      "Prospecção ativa",
+      "Cliente antigo",
+      "Outro"
+     ]
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_cadastro",
+     "label": "Data de cadastro",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "total_pedidos",
+     "label": "Pedidos (derivado)",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "receita_total",
+     "label": "Receita líquida (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "ticket_medio",
+     "label": "Ticket médio (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "ultima_compra",
+     "label": "Última compra",
+     "type": "date",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "activities": {
+   "label": "Atividades e follow-ups",
+   "table": "activities",
+   "module": "crm",
+   "prefix": "ATV",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Tarefa",
+      "Reunião",
+      "Retorno",
+      "Follow-up",
+      "Ligação",
+      "E-mail",
+      "Outro"
+     ],
+     "default": "Follow-up"
+    },
+    {
+     "key": "assunto",
+     "label": "Assunto",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "id_lead",
+     "label": "Lead",
+     "type": "ref",
+     "required": false,
+     "ref": "leads",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "prioridade",
+     "label": "Prioridade",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Baixa",
+      "Média",
+      "Alta",
+      "Urgente"
+     ],
+     "default": "Média"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pendente",
+      "Em andamento",
+      "Concluída",
+      "Cancelada"
+     ],
+     "default": "Pendente"
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_conclusao",
+     "label": "Data de conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "atrasada",
+     "label": "Atrasada",
+     "type": "boolean",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "products": {
+   "label": "Produtos e SKUs",
+   "table": "products",
+   "module": "vendas",
+   "prefix": "PRD",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código / SKU",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "tipo_produto",
+     "label": "Tipo de produto",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Revenda",
+      "Matéria-prima",
+      "Insumo",
+      "Produto acabado",
+      "Uso e consumo",
+      "Outro"
+     ],
+     "default": "Revenda"
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "unidade",
+     "label": "Unidade",
+     "type": "text",
+     "required": true,
+     "default": "UN",
+     "suggest": [
+      "UN",
+      "KG",
+      "G",
+      "L",
+      "ML",
+      "M",
+      "M2",
+      "M3",
+      "CX",
+      "PCT",
+      "PAR",
+      "HORA",
+      "DIA",
+      "MÊS",
+      "SERVIÇO"
+     ]
+    },
+    {
+     "key": "codigo_barras",
+     "label": "Código de barras",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "preco_custo",
+     "label": "Preço de custo",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "preco_venda",
+     "label": "Preço de venda",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "estoque_minimo",
+     "label": "Estoque mínimo",
+     "type": "number",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "estoque_maximo",
+     "label": "Estoque máximo",
+     "type": "number",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "estoque_seguranca",
+     "label": "Estoque de segurança",
+     "type": "number",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "localizacao",
+     "label": "Localização",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor preferencial",
+     "type": "ref",
+     "required": false,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "estoque_atual",
+     "label": "Estoque atual (derivado)",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_medio",
+     "label": "Custo médio (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_estoque",
+     "label": "Valor em estoque (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "margem_bruta",
+     "label": "Margem bruta (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "markup",
+     "label": "Markup (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "status_estoque",
+     "label": "Status do estoque",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "services": {
+   "label": "Serviços",
+   "table": "services",
+   "module": "vendas",
+   "prefix": "SRV",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código do serviço",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "unidade",
+     "label": "Unidade de cobrança",
+     "type": "text",
+     "required": false,
+     "default": "SERVIÇO",
+     "suggest": [
+      "UN",
+      "KG",
+      "G",
+      "L",
+      "ML",
+      "M",
+      "M2",
+      "M3",
+      "CX",
+      "PCT",
+      "PAR",
+      "HORA",
+      "DIA",
+      "MÊS",
+      "SERVIÇO"
+     ]
+    },
+    {
+     "key": "preco_base",
+     "label": "Preço base",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "custo_base",
+     "label": "Custo base",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "duracao_estimada_h",
+     "label": "Duração estimada (h)",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "margem_bruta",
+     "label": "Margem bruta (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "markup",
+     "label": "Markup (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "orders": {
+   "label": "Pedidos de venda",
+   "table": "orders",
+   "module": "vendas",
+   "prefix": "PED",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": true,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_centro_custo",
+     "label": "Centro de custo",
+     "type": "ref",
+     "required": false,
+     "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "vendedor",
+     "label": "Vendedor",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "id_campanha",
+     "label": "Campanha",
+     "type": "ref",
+     "required": false,
+     "ref": "campaigns",
+     "ref_label": "nome"
+    },
+    {
+     "key": "condicao_pagamento",
+     "label": "Condição de pagamento",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "À vista",
+      "Parcelado",
+      "Entrada + parcelas",
+      "Boleto",
+      "Pix",
+      "Cartão",
+      "Transferência",
+      "Dinheiro",
+      "Prazo 30 dias",
+      "Outro"
+     ]
+    },
+    {
+     "key": "forma_pagamento",
+     "label": "Forma de pagamento",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "Pix",
+      "Boleto",
+      "Cartão de crédito",
+      "Cartão de débito",
+      "Transferência",
+      "Dinheiro",
+      "Cheque",
+      "Outro"
+     ]
+    },
+    {
+     "key": "parcelas",
+     "label": "Parcelas",
+     "type": "integer",
+     "required": false,
+     "default": 1,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "primeiro_vencimento",
+     "label": "1º vencimento",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Orçamento",
+      "Aguardando aprovação",
+      "Em separação",
+      "Faturado",
+      "Entregue",
+      "Cancelado",
+      "Devolvido"
+     ],
+     "default": "Orçamento"
+    },
+    {
+     "key": "desconto_extra",
+     "label": "Desconto extra (cabeçalho)",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "comissao_perc",
+     "label": "Comissão (%)",
+     "type": "percent",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "quantidade_itens",
+     "label": "Itens",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "receita_bruta",
+     "label": "Receita bruta",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "descontos",
+     "label": "Descontos",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "receita_liquida",
+     "label": "Receita líquida",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "lucro_bruto",
+     "label": "Lucro bruto",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "margem_bruta",
+     "label": "Margem bruta",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "comissao_valor",
+     "label": "Comissão",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data DESC, id DESC"
+  },
+  "order_items": {
+   "label": "Itens de pedido",
+   "table": "order_items",
+   "module": "vendas",
+   "prefix": "IT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_pedido",
+     "label": "Pedido",
+     "type": "ref",
+     "required": true,
+     "ref": "orders",
+     "ref_label": "id"
+    },
+    {
+     "key": "tipo_item",
+     "label": "Tipo de item",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Produto",
+      "Serviço"
+     ],
+     "default": "Produto"
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto",
+     "type": "ref",
+     "required": false,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "id_servico",
+     "label": "Serviço",
+     "type": "ref",
+     "required": false,
+     "ref": "services",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade",
+     "type": "number",
+     "required": true,
+     "default": 1,
+     "min": 0
+    },
+    {
+     "key": "preco_unitario",
+     "label": "Preço unitário",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "desconto_pct",
+     "label": "Desconto (%)",
+     "type": "percent",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "desconto_valor",
+     "label": "Desconto (valor)",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário (vazio = custo do cadastro)",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "comissao_pct",
+     "label": "Comissão (%) (vazio = do pedido)",
+     "type": "percent",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "receita_bruta",
+     "label": "Receita bruta",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "desconto",
+     "label": "Desconto",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "receita_liquida",
+     "label": "Receita líquida",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "lucro_bruto",
+     "label": "Lucro bruto",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "margem_bruta",
+     "label": "Margem bruta",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "suppliers": {
+   "label": "Fornecedores",
+   "table": "suppliers",
+   "module": "compras",
+   "prefix": "FOR",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "razao_social",
+     "label": "Razão social",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "nome_fantasia",
+     "label": "Nome fantasia",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "cnpj",
+     "label": "CNPJ/CPF",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "inscricao_estadual",
+     "label": "Inscrição estadual",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": false,
+     "format": "email"
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "contato",
+     "label": "Contato",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "endereco",
+     "label": "Endereço",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "cidade",
+     "label": "Cidade",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "uf",
+     "label": "UF",
+     "type": "select",
+     "required": false,
+     "options": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+     ]
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "forma_pagto_padrao",
+     "label": "Forma de pagamento padrão",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "Pix",
+      "Boleto",
+      "Cartão de crédito",
+      "Cartão de débito",
+      "Transferência",
+      "Dinheiro",
+      "Cheque",
+      "Outro"
+     ]
+    },
+    {
+     "key": "prazo_pagto_dias",
+     "label": "Prazo de pagamento (dias)",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "key": "avaliacao",
+     "label": "Avaliação (1-5)",
+     "type": "integer",
+     "required": false,
+     "min": 1,
+     "max": 5
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "qtd_compras",
+     "label": "Compras recebidas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "total_comprado",
+     "label": "Total comprado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "ultima_compra",
+     "label": "Última compra",
+     "type": "date",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "purchases": {
+   "label": "Compras",
+   "table": "purchases",
+   "module": "compras",
+   "prefix": "CMP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data_pedido",
+     "label": "Data do pedido",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor",
+     "type": "ref",
+     "required": true,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade",
+     "type": "number",
+     "required": true,
+     "default": 1,
+     "min": 0
+    },
+    {
+     "key": "preco_unitario",
+     "label": "Preço unitário",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "frete",
+     "label": "Frete",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "outras_despesas",
+     "label": "Outras despesas",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "id_categoria",
+     "label": "Categoria financeira",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_categories",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_centro_custo",
+     "label": "Centro de custo",
+     "type": "ref",
+     "required": false,
+     "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "condicao_pagamento",
+     "label": "Condição de pagamento",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "À vista",
+      "Parcelado",
+      "Entrada + parcelas",
+      "Boleto",
+      "Pix",
+      "Cartão",
+      "Transferência",
+      "Dinheiro",
+      "Prazo 30 dias",
+      "Outro"
+     ]
+    },
+    {
+     "key": "parcelas",
+     "label": "Parcelas",
+     "type": "integer",
+     "required": false,
+     "default": 1,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "primeiro_vencimento",
+     "label": "1º vencimento",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_prevista",
+     "label": "Entrega prevista",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_recebimento",
+     "label": "Data de recebimento",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Solicitada",
+      "Em cotação",
+      "Aprovada",
+      "Enviada",
+      "Recebida",
+      "Cancelada"
+     ],
+     "default": "Solicitada"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "total",
+     "label": "Total dos produtos",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_unitario_final",
+     "label": "Custo unitário final",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "dias_entrega",
+     "label": "Dias de entrega",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "entrega_atrasada",
+     "label": "Entrega atrasada",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_pedido DESC, id DESC"
+  },
+  "stock_movements": {
+   "label": "Movimentos de estoque",
+   "table": "stock_movements",
+   "module": "estoque",
+   "prefix": "MOV",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo de movimento",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Saldo inicial",
+      "Entrada",
+      "Saída",
+      "Ajuste positivo",
+      "Ajuste negativo",
+      "Transferência",
+      "Devolução",
+      "Perda"
+     ],
+     "default": "Entrada"
+    },
+    {
+     "key": "id_produto",
+     "label": "Produto",
+     "type": "ref",
+     "required": true,
+     "ref": "products",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade",
+     "type": "number",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "custo_unitario",
+     "label": "Custo unitário",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "origem",
+     "label": "Origem",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Manual",
+      "Compra",
+      "Venda",
+      "Devolução",
+      "Outro"
+     ],
+     "default": "Manual"
+    },
+    {
+     "key": "id_origem",
+     "label": "Documento de origem",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "efeito_saldo",
+     "label": "Efeito no saldo",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "help": "Saldos nunca são editados manualmente: são derivados deste livro de movimentos.",
+   "default_order": "data DESC, id DESC"
+  },
+  "stock_balances": {
+   "label": "Saldos de estoque (derivado)",
+   "table": null,
+   "module": "estoque",
+   "virtual": true,
+   "readonly": true,
+   "prefix": null,
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID do produto",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "codigo",
+     "label": "Código / SKU",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "unidade",
+     "label": "Unidade",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "saldo_atual",
+     "label": "Saldo atual",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_medio",
+     "label": "Custo médio",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_estoque",
+     "label": "Valor em estoque",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "estoque_minimo",
+     "label": "Estoque mínimo",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "estoque_maximo",
+     "label": "Estoque máximo",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "total_entradas",
+     "label": "Entradas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "total_saidas",
+     "label": "Saídas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "help": "Calculado em tempo real a partir de stock_movements; não possui tabela própria."
+  },
+  "finance_titles": {
+   "label": "Títulos financeiros",
+   "table": "finance_titles",
+   "module": "financeiro",
+   "prefix": "TIT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Receber",
+      "Pagar"
+     ],
+     "default": "Receber"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor",
+     "type": "ref",
+     "required": false,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_categoria",
+     "label": "Categoria",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_categories",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_centro_custo",
+     "label": "Centro de custo",
+     "type": "ref",
+     "required": false,
+     "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_conta",
+     "label": "Conta",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_accounts",
+     "ref_label": "nome"
+    },
+    {
+     "key": "documento",
+     "label": "Documento",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_emissao",
+     "label": "Data de emissão",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "vencimento",
+     "label": "Vencimento",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "valor_original",
+     "label": "Valor original",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "desconto",
+     "label": "Desconto",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "juros",
+     "label": "Juros",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "multa",
+     "label": "Multa",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "cancelado",
+     "label": "Cancelado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "origem",
+     "label": "Origem",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Avulso",
+      "Venda",
+      "Compra"
+     ],
+     "default": "Avulso"
+    },
+    {
+     "key": "id_origem",
+     "label": "ID de origem",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "parcela",
+     "label": "Parcela",
+     "type": "integer",
+     "required": false,
+     "default": 1
+    },
+    {
+     "key": "total_parcelas",
+     "label": "Total de parcelas",
+     "type": "integer",
+     "required": false,
+     "default": 1
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "valor_atual",
+     "label": "Valor atual",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "valor_liquidado",
+     "label": "Valor liquidado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "saldo",
+     "label": "Saldo",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "dias_atraso",
+     "label": "Dias de atraso",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "faixa_aging",
+     "label": "Faixa de aging",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "juros_multa_est",
+     "label": "Juros/multa estimados",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "grupo_categoria",
+     "label": "Grupo da categoria",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "contraparte",
+     "label": "Cliente / Fornecedor",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "help": "Situação (Em aberto, Parcial, Recebido/Pago, Vencido, Cancelado) é sempre derivada dos settlements.",
+   "default_order": "vencimento ASC, id ASC"
+  },
+  "settlements": {
+   "label": "Liquidações (recebimentos e pagamentos)",
+   "table": "settlements",
+   "module": "financeiro",
+   "prefix": "LIQ",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_titulo",
+     "label": "Título",
+     "type": "ref",
+     "required": true,
+     "ref": "finance_titles",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "data",
+     "label": "Data",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "valor",
+     "label": "Valor",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "id_conta",
+     "label": "Conta",
+     "type": "ref",
+     "required": false,
+     "ref": "finance_accounts",
+     "ref_label": "nome"
+    },
+    {
+     "key": "forma_pagamento",
+     "label": "Forma de pagamento",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "Pix",
+      "Boleto",
+      "Cartão de crédito",
+      "Cartão de débito",
+      "Transferência",
+      "Dinheiro",
+      "Cheque",
+      "Outro"
+     ]
+    },
+    {
+     "key": "conciliado",
+     "label": "Conciliado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "observacao",
+     "label": "Observação",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "tipo_titulo",
+     "label": "Tipo do título",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "help": "Um título pode ter várias liquidações parciais. O saldo e a situação são recalculados automaticamente.",
+   "default_order": "data DESC, id DESC"
+  },
+  "service_orders": {
+   "label": "Ordens de serviço",
+   "table": "service_orders",
+   "module": "servicos",
+   "prefix": "OS",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "data_abertura",
+     "label": "Data de abertura",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": true,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_servico",
+     "label": "Serviço",
+     "type": "ref",
+     "required": false,
+     "ref": "services",
+     "ref_label": "descricao"
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "prioridade",
+     "label": "Prioridade",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Baixa",
+      "Média",
+      "Alta",
+      "Urgente"
+     ],
+     "default": "Média"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Aberta",
+      "Aguardando aprovação",
+      "Aprovada",
+      "Em execução",
+      "Pausada",
+      "Concluída",
+      "Cancelada"
+     ],
+     "default": "Aberta"
+    },
+    {
+     "key": "data_previsao",
+     "label": "Previsão de conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_conclusao",
+     "label": "Data de conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "horas_estimadas",
+     "label": "Horas estimadas",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "valor_cobrado",
+     "label": "Valor cobrado",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "id_centro_custo",
+     "label": "Centro de custo",
+     "type": "ref",
+     "required": false,
+     "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "aprovacao",
+     "label": "Aprovação do cliente",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Sim",
+      "Não"
+     ]
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "dias_execucao",
+     "label": "Dias de execução",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "situacao_prazo",
+     "label": "Situação do prazo",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_abertura DESC, id DESC"
+  },
+  "projects": {
+   "label": "Projetos",
+   "table": "projects",
+   "module": "projetos",
+   "prefix": "PRJ",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_fim_prevista",
+     "label": "Fim previsto",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_fim_real",
+     "label": "Fim real",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Planejado",
+      "Em andamento",
+      "Pausado",
+      "Concluído",
+      "Cancelado"
+     ],
+     "default": "Planejado"
+    },
+    {
+     "key": "orcamento",
+     "label": "Orçamento",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "total_tarefas",
+     "label": "Tarefas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "tarefas_concluidas",
+     "label": "Tarefas concluídas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "percentual_concluido",
+     "label": "Percentual concluído",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_tarefas",
+     "label": "Custo das tarefas",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "resultado_estimado",
+     "label": "Resultado estimado",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "tarefas_atrasadas",
+     "label": "Tarefas atrasadas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "dias_restantes",
+     "label": "Dias restantes",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "tasks": {
+   "label": "Tarefas",
+   "table": "tasks",
+   "module": "projetos",
+   "prefix": "TRF",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_projeto",
+     "label": "Projeto",
+     "type": "ref",
+     "required": true,
+     "ref": "projects",
+     "ref_label": "nome"
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "prioridade",
+     "label": "Prioridade",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Baixa",
+      "Média",
+      "Alta",
+      "Urgente"
+     ],
+     "default": "Média"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Pendente",
+      "Em andamento",
+      "Concluída",
+      "Cancelada"
+     ],
+     "default": "Pendente"
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_conclusao",
+     "label": "Conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "horas_estimadas",
+     "label": "Horas estimadas",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "horas_realizadas",
+     "label": "Horas realizadas",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "custo_realizado",
+     "label": "Custo realizado",
+     "type": "money",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "percentual",
+     "label": "Percentual concluído",
+     "type": "percent",
+     "required": false,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "atrasada",
+     "label": "Atrasada",
+     "type": "boolean",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "dias_atraso",
+     "label": "Dias de atraso",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "prazo ASC, id ASC"
+  },
+  "employees": {
+   "label": "Equipe e prestadores",
+   "table": "employees",
+   "module": "equipe",
+   "prefix": "COL",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Colaborador",
+      "Prestador",
+      "Estagiário",
+      "Sócio"
+     ],
+     "default": "Colaborador"
+    },
+    {
+     "key": "departamento",
+     "label": "Departamento",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "funcao",
+     "label": "Função",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": false,
+     "format": "email"
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_admissao",
+     "label": "Data de admissão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "custo_mensal",
+     "label": "Custo mensal",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "tarefas_abertas",
+     "label": "Tarefas abertas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "tarefas_concluidas",
+     "label": "Tarefas concluídas",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "campaigns": {
+   "label": "Campanhas de marketing",
+   "table": "campaigns",
+   "module": "marketing",
+   "prefix": "MKT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "canal",
+     "label": "Canal",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Instagram",
+      "Facebook",
+      "Google Ads",
+      "Meta Ads",
+      "LinkedIn",
+      "TikTok",
+      "E-mail",
+      "WhatsApp",
+      "Evento",
+      "Indicação",
+      "Outro"
+     ],
+     "default": "Instagram"
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_fim",
+     "label": "Fim",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "investimento",
+     "label": "Investimento",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "orcamento",
+     "label": "Orçamento aprovado",
+     "type": "money",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Planejada",
+      "Ativa",
+      "Pausada",
+      "Encerrada"
+     ],
+     "default": "Planejada"
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "leads_gerados",
+     "label": "Leads gerados",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "conversoes",
+     "label": "Conversões",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "taxa_conversao",
+     "label": "Taxa de conversão",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "receita_atribuida",
+     "label": "Receita atribuída",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "custo_por_lead",
+     "label": "Custo por lead",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "cac",
+     "label": "CAC",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "roi",
+     "label": "ROI",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "roas",
+     "label": "ROAS",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "status_orcamento",
+     "label": "Status do orçamento",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "documents": {
+   "label": "Documentos",
+   "table": "documents",
+   "module": "documentos",
+   "prefix": "DOC",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Contrato",
+      "Proposta",
+      "Comprovante",
+      "Nota fiscal",
+      "Documento de fornecedor",
+      "Documento de cliente",
+      "Certidão",
+      "Licença",
+      "Outro"
+     ],
+     "default": "Contrato"
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "parte_relacionada",
+     "label": "Parte relacionada",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_fornecedor",
+     "label": "Fornecedor",
+     "type": "ref",
+     "required": false,
+     "ref": "suppliers",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "numero",
+     "label": "Número / referência",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_emissao",
+     "label": "Emissão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_validade",
+     "label": "Validade",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "arquivo_local",
+     "label": "Caminho local do arquivo",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "arquivado",
+     "label": "Arquivado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "dias_para_vencer",
+     "label": "Dias para vencer",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "situacao_doc",
+     "label": "Situação",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "templates": {
+   "label": "Modelos (templates)",
+   "table": "templates",
+   "module": "templates",
+   "prefix": "TPL",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "segmento",
+     "label": "Segmento",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "conteudo_json",
+     "label": "Conteúdo (JSON)",
+     "type": "json",
+     "required": true
+    },
+    {
+     "key": "instrucoes",
+     "label": "Instruções de uso",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "versao",
+     "label": "Versão",
+     "type": "text",
+     "required": false,
+     "default": "1.0.0"
+    },
+    {
+     "key": "changelog",
+     "label": "Changelog",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "dependencias_json",
+     "label": "Dependências (JSON)",
+     "type": "json",
+     "required": false
+    },
+    {
+     "key": "builtin",
+     "label": "Modelo integrado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    },
+    {
+     "key": "created_at",
+     "label": "Criado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    },
+    {
+     "key": "updated_at",
+     "label": "Atualizado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    }
+   ],
+   "managed": true,
+   "help": "Modelos integrados (builtin) não podem ser excluídos; duplique para criar variações."
+  },
+  "template_instances": {
+   "label": "Instâncias de modelos",
+   "table": "template_instances",
+   "module": "templates",
+   "prefix": "TIN",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_template",
+     "label": "Modelo",
+     "type": "ref",
+     "required": true,
+     "ref": "templates",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente / empresa",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "nome_personalizado",
+     "label": "Nome da instância",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "conteudo_json",
+     "label": "Conteúdo base (snapshot)",
+     "type": "json",
+     "required": false
+    },
+    {
+     "key": "personalizacoes_json",
+     "label": "Personalizações (JSON)",
+     "type": "json",
+     "required": false
+    },
+    {
+     "key": "versao_template_origem",
+     "label": "Versão de origem",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "created_at",
+     "label": "Criado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    },
+    {
+     "key": "updated_at",
+     "label": "Atualizado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    }
+   ],
+   "managed": true
+  },
+  "forms": {
+   "label": "Formulários",
+   "table": "forms",
+   "module": "kits",
+   "prefix": "FRM",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "schema_json",
+     "label": "Campos do formulário (JSON)",
+     "type": "json",
+     "required": true
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ],
+   "help": "schema_json: lista de campos [{\"key\",\"label\",\"type\":\"text|textarea|select|number|date|boolean\",\"required\":true,\"options\":[]}]."
+  },
+  "form_responses": {
+   "label": "Respostas de formulários",
+   "table": "form_responses",
+   "module": "kits",
+   "prefix": "RSP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_form",
+     "label": "Formulário",
+     "type": "ref",
+     "required": true,
+     "ref": "forms",
+     "ref_label": "titulo"
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_kit_execution",
+     "label": "Execução de kit",
+     "type": "text",
+     "required": false,
+     "auto": true
+    },
+    {
+     "key": "respondente",
+     "label": "Respondente",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "data_resposta",
+     "label": "Data da resposta",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "respostas_json",
+     "label": "Respostas (JSON)",
+     "type": "json",
+     "required": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Rascunho",
+      "Concluído"
+     ],
+     "default": "Concluído"
+    }
+   ]
+  },
+  "checklists": {
+   "label": "Checklists",
+   "table": "checklists",
+   "module": "kits",
+   "prefix": "CHK",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ]
+  },
+  "checklist_items": {
+   "label": "Itens de checklist",
+   "table": "checklist_items",
+   "module": "kits",
+   "prefix": "CHI",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_checklist",
+     "label": "Checklist",
+     "type": "ref",
+     "required": true,
+     "ref": "checklists",
+     "ref_label": "titulo"
+    },
+    {
+     "key": "ordem",
+     "label": "Ordem",
+     "type": "integer",
+     "required": false,
+     "default": 1
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "obrigatorio",
+     "label": "Obrigatório",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    },
+    {
+     "key": "prazo_dias",
+     "label": "Prazo (dias)",
+     "type": "integer",
+     "required": false
+    }
+   ]
+  },
+  "procedures": {
+   "label": "POPs (procedimentos operacionais)",
+   "table": "procedures",
+   "module": "kits",
+   "prefix": "POP",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "conteudo",
+     "label": "Conteúdo",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "versao",
+     "label": "Versão",
+     "type": "text",
+     "required": false,
+     "default": "1.0.0"
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ]
+  },
+  "briefings": {
+   "label": "Briefings",
+   "table": "briefings",
+   "module": "kits",
+   "prefix": "BRF",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "publico",
+     "label": "Público-alvo",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "conteudo",
+     "label": "Conteúdo",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ]
+  },
+  "messages": {
+   "label": "Mensagens e scripts",
+   "table": "messages",
+   "module": "kits",
+   "prefix": "MSG",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "canal",
+     "label": "Canal",
+     "type": "text",
+     "required": false,
+     "suggest": [
+      "Instagram",
+      "Facebook",
+      "Google Ads",
+      "Meta Ads",
+      "LinkedIn",
+      "TikTok",
+      "E-mail",
+      "WhatsApp",
+      "Evento",
+      "Indicação",
+      "Outro",
+      "WhatsApp",
+      "Telefone",
+      "SMS"
+     ]
+    },
+    {
+     "key": "assunto",
+     "label": "Assunto",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "corpo",
+     "label": "Corpo da mensagem",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ]
+  },
+  "journeys": {
+   "label": "Jornadas",
+   "table": "journeys",
+   "module": "kits",
+   "prefix": "JRN",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "etapas_json",
+     "label": "Etapas (JSON)",
+     "type": "json",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ],
+   "help": "etapas_json: lista [{\"nome\",\"prazo_dias\",\"descricao\",\"canal\"}]."
+  },
+  "action_plans": {
+   "label": "Planos de ação (modelos)",
+   "table": "action_plans",
+   "module": "kits",
+   "prefix": "PLA",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "horizonte",
+     "label": "Horizonte",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "itens_json",
+     "label": "Itens do plano (JSON)",
+     "type": "json",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ],
+   "help": "itens_json: lista [{\"acao\",\"responsavel\",\"prazo_dias\",\"indicador\"}]."
+  },
+  "manuals": {
+   "label": "Manuais e treinamentos",
+   "table": "manuals",
+   "module": "kits",
+   "prefix": "MAN",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "conteudo",
+     "label": "Conteúdo",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "versao",
+     "label": "Versão",
+     "type": "text",
+     "required": false,
+     "default": "1.0.0"
+    },
+    {
+     "key": "ativo",
+     "label": "Ativo",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    }
+   ]
+  },
+  "kits": {
+   "label": "Kits operacionais",
+   "table": "kits",
+   "module": "kits",
+   "prefix": "KIT",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "codigo",
+     "label": "Código",
+     "type": "text",
+     "required": true,
+     "unique": true
+    },
+    {
+     "key": "nome",
+     "label": "Nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "segmento",
+     "label": "Segmento",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "descricao",
+     "label": "Descrição",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "versao",
+     "label": "Versão",
+     "type": "text",
+     "required": false,
+     "default": "1.0.0"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Rascunho",
+      "Publicado",
+      "Arquivado"
+     ],
+     "default": "Publicado"
+    },
+    {
+     "key": "builtin",
+     "label": "Kit integrado",
+     "type": "boolean",
+     "required": false,
+     "default": false
+    },
+    {
+     "key": "changelog",
+     "label": "Changelog",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "created_at",
+     "label": "Criado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    },
+    {
+     "key": "updated_at",
+     "label": "Atualizado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    }
+   ],
+   "managed": true,
+   "computed": [
+    {
+     "key": "total_componentes",
+     "label": "Componentes",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "kit_components": {
+   "label": "Componentes do kit",
+   "table": "kit_components",
+   "module": "kits",
+   "prefix": "KCO",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_kit",
+     "label": "Kit",
+     "type": "ref",
+     "required": true,
+     "ref": "kits",
+     "ref_label": "nome"
+    },
+    {
+     "key": "ordem",
+     "label": "Ordem",
+     "type": "integer",
+     "required": false,
+     "default": 1
+    },
+    {
+     "key": "tipo",
+     "label": "Tipo",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Formulário",
+      "Checklist",
+      "POP",
+      "Briefing",
+      "Mensagem",
+      "Jornada",
+      "Plano de Ação",
+      "Manual"
+     ]
+    },
+    {
+     "key": "id_componente",
+     "label": "Componente",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "titulo",
+     "label": "Título no kit",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "obrigatorio",
+     "label": "Obrigatório",
+     "type": "boolean",
+     "required": false,
+     "default": true
+    },
+    {
+     "key": "prazo_dias",
+     "label": "Prazo (dias)",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "key": "instrucoes",
+     "label": "Instruções",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "componente_nome",
+     "label": "Nome do componente",
+     "type": "text",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ]
+  },
+  "kit_executions": {
+   "label": "Execuções de kits",
+   "table": "kit_executions",
+   "module": "kits",
+   "prefix": "EXE",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_kit",
+     "label": "Kit",
+     "type": "ref",
+     "required": true,
+     "ref": "kits",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_cliente",
+     "label": "Cliente",
+     "type": "ref",
+     "required": false,
+     "ref": "clients",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_projeto",
+     "label": "Projeto",
+     "type": "ref",
+     "required": false,
+     "ref": "projects",
+     "ref_label": "nome"
+    },
+    {
+     "key": "nome",
+     "label": "Nome da execução",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Em andamento",
+      "Concluído",
+      "Cancelado"
+     ],
+     "default": "Em andamento"
+    },
+    {
+     "key": "data_inicio",
+     "label": "Início",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo final",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "data_conclusao",
+     "label": "Conclusão",
+     "type": "date",
+     "required": false
+    },
+    {
+     "key": "resumo",
+     "label": "Resumo do relatório",
+     "type": "textarea",
+     "required": false
+    },
+    {
+     "key": "created_at",
+     "label": "Criado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    },
+    {
+     "key": "updated_at",
+     "label": "Atualizado em",
+     "type": "datetime",
+     "required": false,
+     "readonly": true,
+     "auto": true
+    }
+   ],
+   "computed": [
+    {
+     "key": "progresso_percentual",
+     "label": "Progresso",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "total_itens",
+     "label": "Itens",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "itens_concluidos",
+     "label": "Itens concluídos",
+     "type": "number",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "atrasada",
+     "label": "Atrasada",
+     "type": "boolean",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "data_inicio DESC, id DESC"
+  }
+ },
+ "config_defaults": [
+  {
+   "key": "CFG_MOEDA",
+   "valor": "R$",
+   "grupo": "Geral",
+   "descricao": "Moeda principal."
+  },
+  {
+   "key": "CFG_META_FAT",
+   "valor": "0",
+   "grupo": "Metas",
+   "descricao": "Meta anual de faturamento."
+  },
+  {
+   "key": "CFG_META_MARGEM",
+   "valor": "0.2",
+   "grupo": "Metas",
+   "descricao": "Meta de margem bruta (fração)."
+  },
+  {
+   "key": "CFG_JUROS_MORA",
+   "valor": "0.02",
+   "grupo": "Financeiro",
+   "descricao": "Juros de mora mensal (fração)."
+  },
+  {
+   "key": "CFG_MULTA",
+   "valor": "0.02",
+   "grupo": "Financeiro",
+   "descricao": "Multa por atraso (fração)."
+  },
+  {
+   "key": "CFG_DESCONTO_MAX",
+   "valor": "0.2",
+   "grupo": "Comercial",
+   "descricao": "Desconto máximo de referência (fração)."
+  },
+  {
+   "key": "CFG_COMISSAO",
+   "valor": "0.05",
+   "grupo": "Comercial",
+   "descricao": "Comissão padrão (fração)."
+  },
+  {
+   "key": "CFG_TAXA_CARTAO",
+   "valor": "0.03",
+   "grupo": "Financeiro",
+   "descricao": "Taxa de cartão (fração)."
+  },
+  {
+   "key": "CFG_TAXA_PIX",
+   "valor": "0",
+   "grupo": "Financeiro",
+   "descricao": "Taxa de Pix (fração)."
+  },
+  {
+   "key": "CFG_ABC_A",
+   "valor": "0.8",
+   "grupo": "Estoque",
+   "descricao": "Limite ABC — classe A (fração)."
+  },
+  {
+   "key": "CFG_ABC_B",
+   "valor": "0.95",
+   "grupo": "Estoque",
+   "descricao": "Limite ABC — classe B (fração)."
+  },
+  {
+   "key": "CFG_ALIQ_SIMPLES",
+   "valor": "0.06",
+   "grupo": "Tributos",
+   "descricao": "Alíquota estimada — Simples Nacional (fração)."
+  },
+  {
+   "key": "CFG_ALIQ_ISS",
+   "valor": "0.05",
+   "grupo": "Tributos",
+   "descricao": "Alíquota estimada — ISS (fração)."
+  },
+  {
+   "key": "CFG_ALIQ_ICMS",
+   "valor": "0.18",
+   "grupo": "Tributos",
+   "descricao": "Alíquota estimada — ICMS (fração)."
+  },
+  {
+   "key": "CFG_JUROS_FIN",
+   "valor": "0.01",
+   "grupo": "Financeiro",
+   "descricao": "Juros padrão de financiamento ao mês (fração)."
+  },
+  {
+   "key": "CFG_TAXA_DESCONTO",
+   "valor": "0.01",
+   "grupo": "Financeiro",
+   "descricao": "Taxa de desconto para valor presente ao mês (fração)."
+  },
+  {
+   "key": "CFG_DIAS_UTEIS_MES",
+   "valor": "22",
+   "grupo": "Geral",
+   "descricao": "Dias úteis por mês."
+  },
+  {
+   "key": "CFG_REGIME",
+   "valor": "Simples Nacional",
+   "grupo": "Tributos",
+   "descricao": "Regime tributário padrão."
+  },
+  {
+   "key": "CFG_VERSAO",
+   "valor": "1.0.0",
+   "grupo": "Geral",
+   "descricao": "Versão do produto de referência (planilha)."
+  },
+  {
+   "key": "CFG_IDIOMA",
+   "valor": "pt-BR",
+   "grupo": "Geral",
+   "descricao": "Idioma."
+  },
+  {
+   "key": "CFG_PIPELINE_PROBABILIDADES",
+   "valor": "Novo lead=0.10; Qualificação=0.25; Primeiro contato=0.30; Diagnóstico=0.40; Proposta=0.50; Negociação=0.75; Ganho=1.00; Perdido=0",
+   "grupo": "CRM",
+   "descricao": "Probabilidade padrão por estágio quando o estágio não está cadastrado em pipeline_stages."
+  }
+ ]
+}

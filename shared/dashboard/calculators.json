@@ -1,0 +1,5463 @@
+{
+ "source": "01_PRODUCAO/KORVETLIA_SUITE/data_model/schema.json",
+ "product": "KORVETLIA SUITE",
+ "schema_version": "1.0.0",
+ "generated_at": "2026-12-29T17:07:19+00:00",
+ "calculators": [
+  {
+   "code": "C01",
+   "sheet": "C01_MARKUP",
+   "title": "Markup",
+   "category": "Comercial e precificação",
+   "objective": "Calcula o preço de venda a partir do custo e do markup desejado, mostrando lucro e margem sobre a venda.",
+   "inputs": [
+    {
+     "key": "custo",
+     "label": "Custo unitário",
+     "unit": "R$",
+     "default": 100.0,
+     "fmt": "money",
+     "desc": "Custo de aquisição ou produção por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": "100,00"
+    },
+    {
+     "key": "markup",
+     "label": "Markup desejado",
+     "unit": "%",
+     "default": 0.4,
+     "fmt": "pct",
+     "desc": "Percentual aplicado sobre o custo (não é margem sobre a venda).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": "40%"
+    }
+   ],
+   "outputs": [
+    {
+     "key": "preco",
+     "label": "Preço de venda sugerido",
+     "unit": "R$",
+     "formula": "={custo}*(1+{markup})",
+     "fmt": "money",
+     "desc": "Custo × (1 + markup).",
+     "formula_text": "Preço = Custo × (1 + Markup)",
+     "bold": true
+    },
+    {
+     "key": "lucro",
+     "label": "Lucro bruto por unidade",
+     "unit": "R$",
+     "formula": "={preco}-{custo}",
+     "fmt": "money",
+     "desc": "Preço − custo.",
+     "formula_text": "Lucro = Preço − Custo",
+     "bold": false
+    },
+    {
+     "key": "margem",
+     "label": "Margem sobre a venda",
+     "unit": "%",
+     "formula": "=IF({preco}<=0,0,{lucro}/{preco})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ preço de venda.",
+     "formula_text": "Margem = Lucro ÷ Preço",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo",
+     "label": "Custo informado",
+     "unit": "R$",
+     "formula": "={custo}",
+     "fmt": "money",
+     "desc": "Ponto de partida."
+    },
+    {
+     "key": "m_acrescimo",
+     "label": "Valor adicionado ao custo",
+     "unit": "R$",
+     "formula": "={custo}*{markup}",
+     "fmt": "money",
+     "desc": "Custo × markup."
+    }
+   ],
+   "interpretation": "=IF({markup}<0,\"Markup negativo: o preço fica abaixo do custo.\",\"Preço de venda de R$ \"&ROUND({preco},2)&\"; margem sobre a venda de \"&ROUND({margem}*100,2)&\"%.\")",
+   "example": "Custo R$ 100,00 e markup de 40% resultam em preço de R$ 140,00; lucro de R$ 40,00 e margem sobre a venda de 28,57%.",
+   "warnings": [
+    "Markup incide sobre o custo; margem incide sobre o preço. Não confunda os conceitos.",
+    "Tributos, comissões, fretes e despesas variáveis devem ser considerados na formação do preço (ver C05 e C06)."
+   ]
+  },
+  {
+   "code": "C02",
+   "sheet": "C02_MARGEM_CONTRIB",
+   "title": "Margem de contribuição",
+   "category": "Comercial e precificação",
+   "objective": "Apura a margem de contribuição unitária e total e estima o ponto de equilíbrio em unidades.",
+   "inputs": [
+    {
+     "key": "preco",
+     "label": "Preço de venda unitário",
+     "unit": "R$",
+     "default": 100.0,
+     "fmt": "money",
+     "desc": "Preço líquido de venda por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_var",
+     "label": "Custo variável unitário",
+     "unit": "R$",
+     "default": 60.0,
+     "fmt": "money",
+     "desc": "Custo que varia com a quantidade vendida.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "desp_var",
+     "label": "Despesas variáveis unitárias",
+     "unit": "R$",
+     "default": 5.0,
+     "fmt": "money",
+     "desc": "Comissões, taxas e fretes por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "qtd",
+     "label": "Quantidade vendida",
+     "unit": "un",
+     "default": 100.0,
+     "fmt": "qty",
+     "desc": "Quantidade no período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custos_fixos",
+     "label": "Custos e despesas fixos do período",
+     "unit": "R$",
+     "default": 3500.0,
+     "fmt": "money",
+     "desc": "Aluguéis, folha, software etc.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "mc_unit",
+     "label": "Margem de contribuição unitária",
+     "unit": "R$",
+     "formula": "={preco}-{custo_var}-{desp_var}",
+     "fmt": "money",
+     "desc": "Preço − custos variáveis − despesas variáveis.",
+     "formula_text": "MC unit. = Preço − Custo variável − Despesas variáveis",
+     "bold": true
+    },
+    {
+     "key": "mc_total",
+     "label": "Margem de contribuição total",
+     "unit": "R$",
+     "formula": "={mc_unit}*{qtd}",
+     "fmt": "money",
+     "desc": "Margem unitária × quantidade.",
+     "formula_text": "MC total = MC unit. × Quantidade",
+     "bold": false
+    },
+    {
+     "key": "mc_pct",
+     "label": "Margem de contribuição (%)",
+     "unit": "%",
+     "formula": "=IF({preco}<=0,0,{mc_unit}/{preco})",
+     "fmt": "pct",
+     "desc": "Margem unitária ÷ preço.",
+     "formula_text": "MC % = MC unit. ÷ Preço",
+     "bold": false
+    },
+    {
+     "key": "pe_un",
+     "label": "Ponto de equilíbrio (unidades)",
+     "unit": "un",
+     "formula": "=IF({mc_unit}<=0,\"\",ROUNDUP({custos_fixos}/{mc_unit},0))",
+     "fmt": "qty",
+     "desc": "Custos fixos ÷ margem de contribuição unitária.",
+     "formula_text": "PE (un.) = Custos fixos ÷ MC unit.",
+     "bold": false
+    },
+    {
+     "key": "pe_valor",
+     "label": "Ponto de equilíbrio (valor)",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({pe_un}),{pe_un}*{preco},\"\")",
+     "fmt": "money",
+     "desc": "Unidades de equilíbrio × preço.",
+     "formula_text": "PE (R$) = PE (un.) × Preço",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_cv_total",
+     "label": "Custos e despesas variáveis totais",
+     "unit": "R$",
+     "formula": "=({custo_var}+{desp_var})*{qtd}",
+     "fmt": "money",
+     "desc": "Variáveis por unidade × quantidade."
+    },
+    {
+     "key": "m_resultado",
+     "label": "Resultado antes dos custos fixos",
+     "unit": "R$",
+     "formula": "={preco}*{qtd}-{m_cv_total}",
+     "fmt": "money",
+     "desc": "Receita − variáveis totais."
+    }
+   ],
+   "interpretation": "=IF({mc_unit}<=0,\"A margem de contribuição é nula ou negativa: cada venda não cobre os custos variáveis e o ponto de equilíbrio não é atingível.\",IF(ISNUMBER({pe_un}),\"Cada unidade contribui com R$ \"&ROUND({mc_unit},2)&\". São necessárias \"&{pe_un}&\" unidades para cobrir os custos fixos.\",\"Vendas atuais geram contribuição total de R$ \"&ROUND({mc_total},2)&\".\"))",
+   "example": "Preço R$ 100,00, custo variável R$ 60,00, despesas variáveis R$ 5,00 e custos fixos R$ 3.500,00: MC unitária R$ 35,00 (35%) e ponto de equilíbrio de 100 unidades.",
+   "warnings": [
+    "Classifique corretamente custos fixos e variáveis; a precisão do ponto de equilíbrio depende disso.",
+    "O ponto de equilíbrio é arredondado para cima (unidades inteiras)."
+   ]
+  },
+  {
+   "code": "C03",
+   "sheet": "C03_MARGEM_BRUTA",
+   "title": "Margem bruta",
+   "category": "Comercial e precificação",
+   "objective": "Calcula lucro bruto, margem bruta e markup a partir da receita líquida e do custo dos produtos/serviços vendidos.",
+   "inputs": [
+    {
+     "key": "receita",
+     "label": "Receita líquida",
+     "unit": "R$",
+     "default": 200000.0,
+     "fmt": "money",
+     "desc": "Receita após deduções e descontos.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "cmv",
+     "label": "Custo dos produtos/serviços vendidos",
+     "unit": "R$",
+     "default": 120000.0,
+     "fmt": "money",
+     "desc": "CMV/CSV do período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "lucro",
+     "label": "Lucro bruto",
+     "unit": "R$",
+     "formula": "={receita}-{cmv}",
+     "fmt": "money",
+     "desc": "Receita líquida − custo.",
+     "formula_text": "Lucro bruto = Receita líquida − CMV",
+     "bold": true
+    },
+    {
+     "key": "margem",
+     "label": "Margem bruta",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,{lucro}/{receita})",
+     "fmt": "pct",
+     "desc": "Lucro bruto ÷ receita líquida.",
+     "formula_text": "Margem bruta = Lucro bruto ÷ Receita líquida",
+     "bold": false
+    },
+    {
+     "key": "markup",
+     "label": "Markup sobre o custo",
+     "unit": "%",
+     "formula": "=IF({cmv}<=0,0,{lucro}/{cmv})",
+     "fmt": "pct",
+     "desc": "Lucro bruto ÷ custo.",
+     "formula_text": "Markup = Lucro bruto ÷ CMV",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_receita_custo",
+     "label": "Relação receita/custo",
+     "unit": "x",
+     "formula": "=IF({cmv}>0,{receita}/{cmv},0)",
+     "fmt": "qty",
+     "desc": "Quanto de receita cada R$ 1,00 de custo gera."
+    }
+   ],
+   "interpretation": "=IF({receita}<=0,\"Receita líquida inválida ou zero.\",IF({margem}>=0,\"A operação retém \"&ROUND({margem}*100,2)&\"% da receita líquida após os custos diretos.\",\"A operação vende abaixo do custo: margem bruta negativa de \"&ROUND(ABS({margem})*100,2)&\"%.\"))",
+   "example": "Receita líquida de R$ 200.000,00 e CMV de R$ 120.000,00 resultam em lucro bruto de R$ 80.000,00, margem bruta de 40% e markup de 66,67%.",
+   "warnings": [
+    "Use receita líquida (após descontos, devoluções e tributos sobre venda) para comparar com o CMV.",
+    "A margem bruta não considera despesas operacionais, financeiras ou impostos sobre o lucro."
+   ]
+  },
+  {
+   "code": "C04",
+   "sheet": "C04_MARGEM_LIQUIDA",
+   "title": "Margem líquida estimada",
+   "category": "Comercial e precificação",
+   "objective": "Estima o lucro líquido e a margem líquida após custos, despesas e tributos sobre o lucro.",
+   "inputs": [
+    {
+     "key": "receita",
+     "label": "Receita líquida",
+     "unit": "R$",
+     "default": 200000.0,
+     "fmt": "money",
+     "desc": "Receita líquida do período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custos",
+     "label": "Custos totais",
+     "unit": "R$",
+     "default": 120000.0,
+     "fmt": "money",
+     "desc": "Custos diretos (CMV/CSV).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas",
+     "label": "Despesas operacionais e financeiras",
+     "unit": "R$",
+     "default": 50000.0,
+     "fmt": "money",
+     "desc": "Despesas do período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "tributos",
+     "label": "Tributos sobre o lucro (estimativa)",
+     "unit": "R$",
+     "default": 6000.0,
+     "fmt": "money",
+     "desc": "IRPJ/CSLL ou estimativa configurável.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "lucro_bruto",
+     "label": "Lucro bruto",
+     "unit": "R$",
+     "formula": "={receita}-{custos}",
+     "fmt": "money",
+     "desc": "Receita − custos.",
+     "formula_text": "Lucro bruto = Receita − Custos",
+     "bold": false
+    },
+    {
+     "key": "lucro_liquido",
+     "label": "Lucro líquido estimado",
+     "unit": "R$",
+     "formula": "={receita}-{custos}-{despesas}-{tributos}",
+     "fmt": "money",
+     "desc": "Receita − custos − despesas − tributos.",
+     "formula_text": "Lucro líquido = Receita − Custos − Despesas − Tributos",
+     "bold": true
+    },
+    {
+     "key": "margem_bruta",
+     "label": "Margem bruta",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,{lucro_bruto}/{receita})",
+     "fmt": "pct",
+     "desc": "Lucro bruto ÷ receita.",
+     "formula_text": "Margem bruta = Lucro bruto ÷ Receita",
+     "bold": false
+    },
+    {
+     "key": "margem_liquida",
+     "label": "Margem líquida estimada",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,{lucro_liquido}/{receita})",
+     "fmt": "pct",
+     "desc": "Lucro líquido ÷ receita.",
+     "formula_text": "Margem líquida = Lucro líquido ÷ Receita",
+     "bold": false
+    },
+    {
+     "key": "despesas_pct",
+     "label": "Despesas + tributos sobre a receita",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,({despesas}+{tributos})/{receita})",
+     "fmt": "pct",
+     "desc": "Peso das despesas e tributos na receita.",
+     "formula_text": "(Despesas + Tributos) ÷ Receita",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_total_saidas",
+     "label": "Total de custos, despesas e tributos",
+     "unit": "R$",
+     "formula": "={custos}+{despesas}+{tributos}",
+     "fmt": "money",
+     "desc": "Somatório das saídas deduzidas."
+    }
+   ],
+   "interpretation": "=IF({receita}<=0,\"Receita inválida ou zero.\",IF({lucro_liquido}>=0,\"O lucro líquido estimado é R$ \"&ROUND({lucro_liquido},2)&\", equivalente a \"&ROUND({margem_liquida}*100,2)&\"% da receita líquida.\",\"Prejuízo estimado de R$ \"&ROUND(ABS({lucro_liquido}),2)&\" no período.\"))",
+   "example": "Receita R$ 200.000,00, custos R$ 120.000,00, despesas R$ 50.000,00 e tributos R$ 6.000,00: lucro líquido R$ 24.000,00 e margem líquida de 12%.",
+   "warnings": [
+    "Os tributos sobre o lucro são uma estimativa; confirme o cálculo com contador.",
+    "Não inclui depreciação, resultado financeiro ou itens não recorrentes."
+   ]
+  },
+  {
+   "code": "C05",
+   "sheet": "C05_FORMACAO_PRECO",
+   "title": "Formação de preço por dentro",
+   "category": "Comercial e precificação",
+   "objective": "Calcula o preço de venda necessário para cobrir custo, despesas, tributos, comissão e a margem desejada (% sobre o preço).",
+   "inputs": [
+    {
+     "key": "custo",
+     "label": "Custo unitário",
+     "unit": "R$",
+     "default": 100.0,
+     "fmt": "money",
+     "desc": "Custo de aquisição/produção por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas_pct",
+     "label": "Despesas operacionais (% do preço)",
+     "unit": "%",
+     "default": 0.1,
+     "fmt": "pct",
+     "desc": "Peso das despesas sobre o preço de venda.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "tributos_pct",
+     "label": "Tributos sobre a venda (% do preço)",
+     "unit": "%",
+     "default": 0.08,
+     "fmt": "pct",
+     "desc": "Alíquota estimada incidente sobre o preço.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "comissao_pct",
+     "label": "Comissão (% do preço)",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Comissão de vendas.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "margem_pct",
+     "label": "Margem desejada (% do preço)",
+     "unit": "%",
+     "default": 0.2,
+     "fmt": "pct",
+     "desc": "Lucro desejado como percentual do preço.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "deducoes",
+     "label": "Total de deduções (% do preço)",
+     "unit": "%",
+     "formula": "={despesas_pct}+{tributos_pct}+{comissao_pct}+{margem_pct}",
+     "fmt": "pct",
+     "desc": "Soma dos percentuais que incidem sobre o preço.",
+     "formula_text": "Deduções % = Despesas + Tributos + Comissão + Margem",
+     "bold": true
+    },
+    {
+     "key": "preco",
+     "label": "Preço de venda sugerido",
+     "unit": "R$",
+     "formula": "=IF({deducoes}>=1,\"\",{custo}/(1-{deducoes}))",
+     "fmt": "money",
+     "desc": "Custo ÷ (1 − deduções).",
+     "formula_text": "Preço = Custo ÷ (1 − Deduções %)",
+     "bold": false
+    },
+    {
+     "key": "valor_deducoes",
+     "label": "Valor das deduções",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({preco}),{preco}*{deducoes},\"\")",
+     "fmt": "money",
+     "desc": "Preço × deduções %.",
+     "formula_text": "Deduções (R$) = Preço × Deduções %",
+     "bold": false
+    },
+    {
+     "key": "lucro",
+     "label": "Lucro desejado por unidade",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({preco}),{preco}*{margem_pct},\"\")",
+     "fmt": "money",
+     "desc": "Preço × margem desejada.",
+     "formula_text": "Lucro = Preço × Margem %",
+     "bold": false
+    },
+    {
+     "key": "markup",
+     "label": "Markup implícito",
+     "unit": "%",
+     "formula": "=IF(OR(NOT(ISNUMBER({preco})),{custo}<=0),\"\",({preco}-{custo})/{custo})",
+     "fmt": "pct",
+     "desc": "Margem sobre o custo equivalente.",
+     "formula_text": "Markup = (Preço − Custo) ÷ Custo",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_soma_pct",
+     "label": "Soma dos percentuais sobre o preço",
+     "unit": "%",
+     "formula": "={despesas_pct}+{tributos_pct}+{comissao_pct}+{margem_pct}",
+     "fmt": "pct",
+     "desc": "Se ≥ 100%, não há preço possível."
+    },
+    {
+     "key": "m_fator",
+     "label": "Fator aplicável ao custo",
+     "unit": "x",
+     "formula": "=IF({m_soma_pct}>=1,\"\",1/(1-{m_soma_pct}))",
+     "fmt": "qty",
+     "desc": "1 ÷ (1 − soma dos percentuais)."
+    }
+   ],
+   "interpretation": "=IF({deducoes}>=1,\"A soma de despesas, tributos, comissão e margem é igual ou superior a 100% do preço: não existe preço de venda capaz de cobrir todos os percentuais.\",\"Preço sugerido: R$ \"&ROUND({preco},2)&\" (markup de \"&ROUND({markup}*100,2)&\"%). O lucro desejado representa R$ \"&ROUND({lucro},2)&\" por unidade.\")",
+   "example": "Custo R$ 100,00, despesas 10%, tributos 8%, comissão 5% e margem 20%: deduções 43% e preço de R$ 175,44.",
+   "warnings": [
+    "Percentuais incidentes sobre o preço (por dentro) exigem divisão por (1 − soma). Não use markup simples nesse caso.",
+    "Alíquotas e despesas são premissas do usuário; valide a carga tributária com profissional habilitado."
+   ]
+  },
+  {
+   "code": "C06",
+   "sheet": "C06_PRECO_MINIMO",
+   "title": "Preço mínimo",
+   "category": "Comercial e precificação",
+   "objective": "Determina o preço mínimo que cobre custo, despesas variáveis, tributos, comissão e a margem mínima aceitável.",
+   "inputs": [
+    {
+     "key": "custo",
+     "label": "Custo unitário",
+     "unit": "R$",
+     "default": 100.0,
+     "fmt": "money",
+     "desc": "Custo de aquisição/produção.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "desp_var",
+     "label": "Despesas variáveis unitárias",
+     "unit": "R$",
+     "default": 5.0,
+     "fmt": "money",
+     "desc": "Frete, embalagem e outras despesas por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "tributos_pct",
+     "label": "Tributos sobre a venda",
+     "unit": "%",
+     "default": 0.08,
+     "fmt": "pct",
+     "desc": "Percentual estimado sobre o preço.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "comissao_pct",
+     "label": "Comissão",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Percentual sobre o preço.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "margem_min",
+     "label": "Margem mínima aceitável",
+     "unit": "%",
+     "default": 0.1,
+     "fmt": "pct",
+     "desc": "Margem mínima sobre o preço.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "preco_tabela",
+     "label": "Preço de tabela praticado",
+     "unit": "R$",
+     "default": 150.0,
+     "fmt": "money",
+     "desc": "Preço cheio de venda para calcular o desconto máximo.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "soma_pct",
+     "label": "Total de percentuais sobre o preço",
+     "unit": "%",
+     "formula": "={tributos_pct}+{comissao_pct}+{margem_min}",
+     "fmt": "pct",
+     "desc": "Soma dos percentuais.",
+     "formula_text": "Soma % = Tributos + Comissão + Margem mínima",
+     "bold": true
+    },
+    {
+     "key": "preco_min",
+     "label": "Preço mínimo",
+     "unit": "R$",
+     "formula": "=IF({soma_pct}>=1,\"\",({custo}+{desp_var})/(1-{soma_pct}))",
+     "fmt": "money",
+     "desc": "(Custo + despesas variáveis) ÷ (1 − soma %).",
+     "formula_text": "Preço mínimo = (Custo + Desp. variáveis) ÷ (1 − Soma %)",
+     "bold": false
+    },
+    {
+     "key": "margem_valor",
+     "label": "Margem mínima em valor",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({preco_min}),{preco_min}*{margem_min},\"\")",
+     "fmt": "money",
+     "desc": "Preço mínimo × margem mínima.",
+     "formula_text": "Margem (R$) = Preço mínimo × Margem mínima",
+     "bold": false
+    },
+    {
+     "key": "desconto_max",
+     "label": "Desconto máximo sobre o preço de tabela",
+     "unit": "%",
+     "formula": "=IF(OR(NOT(ISNUMBER({preco_min})),{preco_tabela}<=0),\"\",MAX(0,1-{preco_min}/{preco_tabela}))",
+     "fmt": "pct",
+     "desc": "Quanto o preço de tabela pode cair antes de atingir o preço mínimo.",
+     "formula_text": "Desconto máx. = 1 − (Preço mínimo ÷ Preço de tabela)",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_base",
+     "label": "Base de custo a cobrir",
+     "unit": "R$",
+     "formula": "={custo}+{desp_var}",
+     "fmt": "money",
+     "desc": "Custo + despesas variáveis."
+    },
+    {
+     "key": "m_disponivel",
+     "label": "Fração do preço disponível",
+     "unit": "%",
+     "formula": "=1-{soma_pct}",
+     "fmt": "pct",
+     "desc": "Parte do preço que sobra para cobrir custo e despesas."
+    }
+   ],
+   "interpretation": "=IF({soma_pct}>=1,\"A soma de tributos, comissão e margem mínima atinge ou supera 100%: preço mínimo inviável.\",\"O preço mínimo é R$ \"&ROUND({preco_min},2)&\". Abaixo disso a operação não cobre custos, despesas variáveis e a margem mínima. Sobre um preço de tabela de R$ \"&ROUND({preco_tabela},2)&\", o desconto máximo é de \"&ROUND(IF(ISNUMBER({desconto_max}),{desconto_max}*100,0),2)&\"%.\")",
+   "example": "Custo R$ 100,00, despesas variáveis R$ 5,00, tributos 8%, comissão 5%, margem mínima 10% e preço de tabela R$ 150,00: preço mínimo de R$ 136,36 e desconto máximo de 9,09%.",
+   "warnings": [
+    "O preço mínimo é um piso gerencial; descontos comerciais nunca devem levá-lo abaixo desse valor sem decisão explícita.",
+    "A margem mínima é premissa da empresa, não uma regra contábil."
+   ]
+  },
+  {
+   "code": "C07",
+   "sheet": "C07_PRECO_SUGERIDO",
+   "title": "Preço de venda sugerido (com frete)",
+   "category": "Comercial e precificação",
+   "objective": "Sugere o preço de venda a partir do custo, frete unitário, percentuais incidentes sobre o preço e lucro desejado.",
+   "inputs": [
+    {
+     "key": "custo",
+     "label": "Custo unitário",
+     "unit": "R$",
+     "default": 80.0,
+     "fmt": "money",
+     "desc": "Custo do produto/serviço.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "frete",
+     "label": "Frete/despesa direta unitária",
+     "unit": "R$",
+     "default": 5.0,
+     "fmt": "money",
+     "desc": "Frete ou despesa diretamente atribuível à unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas_pct",
+     "label": "Despesas (% do preço)",
+     "unit": "%",
+     "default": 0.08,
+     "fmt": "pct",
+     "desc": "Despesas operacionais rateadas.",
+     "min": 0,
+     "max": 0.95,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "tributos_pct",
+     "label": "Tributos (% do preço)",
+     "unit": "%",
+     "default": 0.08,
+     "fmt": "pct",
+     "desc": "Tributos sobre a venda.",
+     "min": 0,
+     "max": 0.95,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "comissao_pct",
+     "label": "Comissão (% do preço)",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Comissão de vendas.",
+     "min": 0,
+     "max": 0.95,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "lucro_pct",
+     "label": "Lucro desejado (% do preço)",
+     "unit": "%",
+     "default": 0.15,
+     "fmt": "pct",
+     "desc": "Margem de lucro desejada.",
+     "min": 0,
+     "max": 0.95,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "total_pct",
+     "label": "Total de percentuais",
+     "unit": "%",
+     "formula": "={despesas_pct}+{tributos_pct}+{comissao_pct}+{lucro_pct}",
+     "fmt": "pct",
+     "desc": "Soma dos percentuais sobre o preço.",
+     "formula_text": "Total % = Despesas + Tributos + Comissão + Lucro",
+     "bold": true
+    },
+    {
+     "key": "preco",
+     "label": "Preço de venda sugerido",
+     "unit": "R$",
+     "formula": "=IF({total_pct}>=1,\"\",({custo}+{frete})/(1-{total_pct}))",
+     "fmt": "money",
+     "desc": "(Custo + frete) ÷ (1 − total %).",
+     "formula_text": "Preço = (Custo + Frete) ÷ (1 − Total %)",
+     "bold": false
+    },
+    {
+     "key": "lucro_valor",
+     "label": "Lucro por unidade",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({preco}),{preco}*{lucro_pct},\"\")",
+     "fmt": "money",
+     "desc": "Preço × lucro %.",
+     "formula_text": "Lucro = Preço × Lucro %",
+     "bold": false
+    },
+    {
+     "key": "markup",
+     "label": "Markup sobre o custo",
+     "unit": "%",
+     "formula": "=IF(OR(NOT(ISNUMBER({preco})),{custo}<=0),\"\",({preco}-{custo})/{custo})",
+     "fmt": "pct",
+     "desc": "Lucro/preço vs custo.",
+     "formula_text": "Markup = (Preço − Custo) ÷ Custo",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_total",
+     "label": "Custo + frete",
+     "unit": "R$",
+     "formula": "={custo}+{frete}",
+     "fmt": "money",
+     "desc": "Base a recuperar."
+    },
+    {
+     "key": "m_disponivel",
+     "label": "Fração do preço para cobrir custo e frete",
+     "unit": "%",
+     "formula": "=1-{total_pct}",
+     "fmt": "pct",
+     "desc": "1 − total %."
+    }
+   ],
+   "interpretation": "=IF({total_pct}>=1,\"Os percentuais somam 100% ou mais: preço inviável.\",\"Preço sugerido: R$ \"&ROUND({preco},2)&\", com lucro de R$ \"&ROUND({lucro_valor},2)&\" por unidade (\"&ROUND({lucro_pct}*100,2)&\"% do preço).\")",
+   "example": "Custo R$ 80,00, frete R$ 5,00, despesas 8%, tributos 8%, comissão 5% e lucro 15%: total 36% e preço de R$ 132,81.",
+   "warnings": [
+    "Despesas e tributos percentuais são premissas; ajuste conforme o regime e o contrato.",
+    "Se o mercado não aceitar o preço sugerido, revise custos, despesas ou margem — não reduzir silenciosamente a premissa."
+   ]
+  },
+  {
+   "code": "C08",
+   "sheet": "C08_DESCONTOS",
+   "title": "Descontos e impacto no lucro",
+   "category": "Comercial e precificação",
+   "objective": "Calcula o valor do desconto, o preço final e o impacto no lucro em relação à venda sem desconto.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor de venda sem desconto",
+     "unit": "R$",
+     "default": 1000.0,
+     "fmt": "money",
+     "desc": "Preço de tabela total.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "desconto_pct",
+     "label": "Desconto concedido",
+     "unit": "%",
+     "default": 0.1,
+     "fmt": "pct",
+     "desc": "Percentual de desconto sobre o valor.",
+     "min": 0,
+     "max": 0.99,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo",
+     "label": "Custo total da venda",
+     "unit": "R$",
+     "default": 600.0,
+     "fmt": "money",
+     "desc": "Custo dos itens vendidos.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "desconto_valor",
+     "label": "Valor do desconto",
+     "unit": "R$",
+     "formula": "={valor}*{desconto_pct}",
+     "fmt": "money",
+     "desc": "Valor × desconto %.",
+     "formula_text": "Desconto = Valor × Desconto %",
+     "bold": true
+    },
+    {
+     "key": "valor_final",
+     "label": "Valor final com desconto",
+     "unit": "R$",
+     "formula": "={valor}-{desconto_valor}",
+     "fmt": "money",
+     "desc": "Valor − desconto.",
+     "formula_text": "Valor final = Valor − Desconto",
+     "bold": false
+    },
+    {
+     "key": "lucro_antes",
+     "label": "Lucro antes do desconto",
+     "unit": "R$",
+     "formula": "={valor}-{custo}",
+     "fmt": "money",
+     "desc": "Valor − custo.",
+     "formula_text": "Lucro antes = Valor − Custo",
+     "bold": false
+    },
+    {
+     "key": "lucro_depois",
+     "label": "Lucro após o desconto",
+     "unit": "R$",
+     "formula": "={valor_final}-{custo}",
+     "fmt": "money",
+     "desc": "Valor final − custo.",
+     "formula_text": "Lucro depois = Valor final − Custo",
+     "bold": false
+    },
+    {
+     "key": "queda_lucro",
+     "label": "Queda no lucro",
+     "unit": "%",
+     "formula": "=IF({lucro_antes}<=0,0,({lucro_antes}-{lucro_depois})/{lucro_antes})",
+     "fmt": "pct",
+     "desc": "Quanto do lucro foi consumido pelo desconto.",
+     "formula_text": "Queda = (Lucro antes − Lucro depois) ÷ Lucro antes",
+     "bold": false
+    },
+    {
+     "key": "margem_depois",
+     "label": "Margem após desconto",
+     "unit": "%",
+     "formula": "=IF({valor_final}<=0,0,{lucro_depois}/{valor_final})",
+     "fmt": "pct",
+     "desc": "Lucro depois ÷ valor final.",
+     "formula_text": "Margem = Lucro depois ÷ Valor final",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_perda_receita",
+     "label": "Receita sacrificada",
+     "unit": "R$",
+     "formula": "={desconto_valor}",
+     "fmt": "money",
+     "desc": "Valor que deixou de entrar."
+    }
+   ],
+   "interpretation": "=IF({lucro_depois}<0,\"O desconto torna a venda prejuízo: lucro de R$ \"&ROUND({lucro_depois},2)&\".\",\"O desconto de \"&ROUND({desconto_pct}*100,2)&\"% reduz o lucro em \"&ROUND({queda_lucro}*100,2)&\"%. Lucro após o desconto: R$ \"&ROUND({lucro_depois},2)&\".\")",
+   "example": "Venda de R$ 1.000,00 com custo de R$ 600,00 e desconto de 10%: valor final R$ 900,00 e lucro de R$ 300,00 (queda de 25% no lucro).",
+   "warnings": [
+    "Descontos percentuais têm efeito ampliado sobre o lucro; avalie sempre o impacto em reais e a margem resultante.",
+    "Descontos acima de CFG_DESCONTO_MAXIMO (parâmetro gerencial) devem ter aprovação."
+   ]
+  },
+  {
+   "code": "C09",
+   "sheet": "C09_ACRESCIMOS",
+   "title": "Acréscimos e juros",
+   "category": "Comercial e precificação",
+   "objective": "Calcula acréscimos percentuais e fixos sobre um valor, valor final e percentual efetivo.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor original",
+     "unit": "R$",
+     "default": 500.0,
+     "fmt": "money",
+     "desc": "Valor base.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "acrescimo_pct",
+     "label": "Acréscimo percentual",
+     "unit": "%",
+     "default": 0.1,
+     "fmt": "pct",
+     "desc": "Percentual de acréscimo.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "acrescimo_fixo",
+     "label": "Acréscimo fixo",
+     "unit": "R$",
+     "default": 20.0,
+     "fmt": "money",
+     "desc": "Valor fixo adicionado (juros, multa, tarifa).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "acrescimo_perc_valor",
+     "label": "Acréscimo percentual (R$)",
+     "unit": "R$",
+     "formula": "={valor}*{acrescimo_pct}",
+     "fmt": "money",
+     "desc": "Valor × percentual.",
+     "formula_text": "Acréscimo % = Valor × Percentual",
+     "bold": true
+    },
+    {
+     "key": "acrescimo_total",
+     "label": "Acréscimo total (R$)",
+     "unit": "R$",
+     "formula": "={acrescimo_perc_valor}+{acrescimo_fixo}",
+     "fmt": "money",
+     "desc": "Percentual + fixo.",
+     "formula_text": "Acréscimo total = Acréscimo % + Fixo",
+     "bold": false
+    },
+    {
+     "key": "valor_final",
+     "label": "Valor final",
+     "unit": "R$",
+     "formula": "={valor}+{acrescimo_total}",
+     "fmt": "money",
+     "desc": "Valor original + acréscimos.",
+     "formula_text": "Valor final = Valor + Acréscimo total",
+     "bold": false
+    },
+    {
+     "key": "pct_efetivo",
+     "label": "Percentual efetivo de acréscimo",
+     "unit": "%",
+     "formula": "=IF({valor}<=0,0,{acrescimo_total}/{valor})",
+     "fmt": "pct",
+     "desc": "Acréscimo total ÷ valor original.",
+     "formula_text": "Percentual efetivo = Acréscimo total ÷ Valor",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_base",
+     "label": "Valor base",
+     "unit": "R$",
+     "formula": "={valor}",
+     "fmt": "money",
+     "desc": "Valor de referência."
+    }
+   ],
+   "interpretation": "=\"O valor final é R$ \"&ROUND({valor_final},2)&\", equivalente a um acréscimo efetivo de \"&ROUND({pct_efetivo}*100,2)&\"% sobre o valor original.\"",
+   "example": "Valor R$ 500,00 com acréscimo de 10% e R$ 20,00 fixos: acréscimo total R$ 70,00, valor final R$ 570,00 (14% efetivos).",
+   "warnings": [
+    "Encargos por atraso devem observar o contrato e a legislação aplicável; esta calculadora é apenas aritmética."
+   ]
+  },
+  {
+   "code": "C10",
+   "sheet": "C10_COMISSOES",
+   "title": "Comissões",
+   "category": "Comercial e precificação",
+   "objective": "Calcula comissão sobre vendas, valor líquido para a empresa e participação percentual.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor da venda",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Base de cálculo da comissão.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "comissao_pct",
+     "label": "Percentual de comissão",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Percentual devido ao vendedor.",
+     "min": 0,
+     "max": 0.5,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "vendas",
+     "label": "Quantidade de vendas",
+     "unit": "un",
+     "default": 1.0,
+     "fmt": "qty",
+     "desc": "Número de vendas para totalizar.",
+     "min": 1,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "comissao_un",
+     "label": "Comissão por venda",
+     "unit": "R$",
+     "formula": "={valor}*{comissao_pct}",
+     "fmt": "money",
+     "desc": "Valor × percentual.",
+     "formula_text": "Comissão = Valor × Percentual",
+     "bold": true
+    },
+    {
+     "key": "comissao_total",
+     "label": "Comissão total",
+     "unit": "R$",
+     "formula": "={comissao_un}*{vendas}",
+     "fmt": "money",
+     "desc": "Comissão por venda × quantidade.",
+     "formula_text": "Comissão total = Comissão × Vendas",
+     "bold": false
+    },
+    {
+     "key": "liquido",
+     "label": "Valor líquido para a empresa (por venda)",
+     "unit": "R$",
+     "formula": "={valor}-{comissao_un}",
+     "fmt": "money",
+     "desc": "Venda − comissão.",
+     "formula_text": "Líquido = Venda − Comissão",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_base_total",
+     "label": "Base total de vendas",
+     "unit": "R$",
+     "formula": "={valor}*{vendas}",
+     "fmt": "money",
+     "desc": "Valor × quantidade."
+    },
+    {
+     "key": "m_pct_liquido",
+     "label": "Percentual líquido",
+     "unit": "%",
+     "formula": "=1-{comissao_pct}",
+     "fmt": "pct",
+     "desc": "1 − comissão %."
+    }
+   ],
+   "interpretation": "=\"Comissão de R$ \"&ROUND({comissao_total},2)&\" sobre \"&{vendas}&\" venda(s), representando \"&ROUND({comissao_pct}*100,2)&\"% da base. A empresa retém R$ \"&ROUND({liquido},2)&\" por venda antes de custos e tributos.\"",
+   "example": "Venda de R$ 10.000,00 com comissão de 5%: comissão de R$ 500,00 e líquido de R$ 9.500,00.",
+   "warnings": [
+    "A base de comissão deve estar definida em contrato ou política comercial (venda bruta, receita líquida ou recebimento).",
+    "Comissão não é despesa dedutível automaticamente; trate os aspectos tributários com contador."
+   ]
+  },
+  {
+   "code": "C11",
+   "sheet": "C11_TAXAS_PAGTO",
+   "title": "Taxas de meios de pagamento",
+   "category": "Comercial e precificação",
+   "objective": "Apura a taxa total, o valor líquido recebido e o custo de antecipação de uma transação.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor da transação",
+     "unit": "R$",
+     "default": 1000.0,
+     "fmt": "money",
+     "desc": "Valor bruto cobrado do cliente.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa_pct",
+     "label": "Taxa percentual",
+     "unit": "%",
+     "default": 0.03,
+     "fmt": "pct",
+     "desc": "Taxa da adquirente/meio de pagamento.",
+     "min": 0,
+     "max": 0.5,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa_fixa",
+     "label": "Taxa fixa por transação",
+     "unit": "R$",
+     "default": 1.0,
+     "fmt": "money",
+     "desc": "Tarifa fixa.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo_dias",
+     "label": "Prazo de recebimento (dias)",
+     "unit": "dias",
+     "default": 30.0,
+     "fmt": "int",
+     "desc": "Prazo para liquidação.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "antecip_pct_mes",
+     "label": "Taxa de antecipação (% ao mês)",
+     "unit": "%",
+     "default": 0.015,
+     "fmt": "pct",
+     "desc": "Taxa mensal para antecipar.",
+     "min": 0,
+     "max": 0.5,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "taxa_total",
+     "label": "Taxa total (R$)",
+     "unit": "R$",
+     "formula": "={valor}*{taxa_pct}+{taxa_fixa}",
+     "fmt": "money",
+     "desc": "Valor × taxa % + taxa fixa.",
+     "formula_text": "Taxa total = Valor × Taxa % + Fixa",
+     "bold": true
+    },
+    {
+     "key": "liquido",
+     "label": "Valor líquido sem antecipação",
+     "unit": "R$",
+     "formula": "={valor}-{taxa_total}",
+     "fmt": "money",
+     "desc": "Valor − taxa total.",
+     "formula_text": "Líquido = Valor − Taxa total",
+     "bold": false
+    },
+    {
+     "key": "taxa_efetiva",
+     "label": "Taxa efetiva",
+     "unit": "%",
+     "formula": "=IF({valor}<=0,0,{taxa_total}/{valor})",
+     "fmt": "pct",
+     "desc": "Taxa total ÷ valor.",
+     "formula_text": "Taxa efetiva = Taxa total ÷ Valor",
+     "bold": false
+    },
+    {
+     "key": "custo_antecip",
+     "label": "Custo de antecipação (R$)",
+     "unit": "R$",
+     "formula": "={liquido}*{antecip_pct_mes}*({prazo_dias}/30)",
+     "fmt": "money",
+     "desc": "Líquido × taxa mensal × prazo em meses.",
+     "formula_text": "Custo antecip. = Líquido × Taxa mensal × (Dias ÷ 30)",
+     "bold": false
+    },
+    {
+     "key": "liquido_antecip",
+     "label": "Valor líquido com antecipação",
+     "unit": "R$",
+     "formula": "={liquido}-{custo_antecip}",
+     "fmt": "money",
+     "desc": "Líquido − custo de antecipação.",
+     "formula_text": "Líquido antecipado = Líquido − Custo antecip.",
+     "bold": false
+    },
+    {
+     "key": "taxa_total_antecip",
+     "label": "Custo total sobre a transação (com antecipação)",
+     "unit": "%",
+     "formula": "=IF({valor}<=0,0,({valor}-{liquido_antecip})/{valor})",
+     "fmt": "pct",
+     "desc": "Quanto a transação custa no total.",
+     "formula_text": "(Valor − Líquido antecipado) ÷ Valor",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_recebido",
+     "label": "Recebível líquido",
+     "unit": "R$",
+     "formula": "={liquido}",
+     "fmt": "money",
+     "desc": "Valor após taxas."
+    },
+    {
+     "key": "m_prazo_meses",
+     "label": "Prazo em meses",
+     "unit": "meses",
+     "formula": "={prazo_dias}/30",
+     "fmt": "qty",
+     "desc": "Prazo convertido em meses de 30 dias."
+    }
+   ],
+   "interpretation": "=\"Taxa total de R$ \"&ROUND({taxa_total},2)&\" (\"&ROUND({taxa_efetiva}*100,2)&\"%). O líquido é R$ \"&ROUND({liquido},2)&\"; com antecipação, R$ \"&ROUND({liquido_antecip},2)&\".\"",
+   "example": "Transação de R$ 1.000,00, taxa de 3% + R$ 1,00, prazo de 30 dias e antecipação de 1,5% ao mês: taxa total R$ 31,00, líquido R$ 969,00 e líquido antecipado R$ 954,47.",
+   "warnings": [
+    "Confirme as taxas reais no contrato da adquirente; valores aqui são configuráveis.",
+    "A antecipação é calculada de forma linear (taxa mensal × prazo/30); instituições podem usar outro critério."
+   ]
+  },
+  {
+   "code": "C12",
+   "sheet": "C12_COMPARA_PRECOS",
+   "title": "Comparação de preços de fornecedores",
+   "category": "Comercial e precificação",
+   "objective": "Compara duas propostas considerando preço, frete e prazo, trazendo os valores a valor presente.",
+   "inputs": [
+    {
+     "key": "preco_a",
+     "label": "Preço unitário — Fornecedor A",
+     "unit": "R$",
+     "default": 1000.0,
+     "fmt": "money",
+     "desc": "Preço do produto/serviço A.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "frete_a",
+     "label": "Frete — A",
+     "unit": "R$",
+     "default": 50.0,
+     "fmt": "money",
+     "desc": "Frete/despesas A.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo_a",
+     "label": "Prazo de entrega — A (dias)",
+     "unit": "dias",
+     "default": 30.0,
+     "fmt": "int",
+     "desc": "Prazo em dias.",
+     "min": 0,
+     "max": 3650,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "preco_b",
+     "label": "Preço unitário — Fornecedor B",
+     "unit": "R$",
+     "default": 980.0,
+     "fmt": "money",
+     "desc": "Preço do produto/serviço B.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "frete_b",
+     "label": "Frete — B",
+     "unit": "R$",
+     "default": 80.0,
+     "fmt": "money",
+     "desc": "Frete/despesas B.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo_b",
+     "label": "Prazo de entrega — B (dias)",
+     "unit": "dias",
+     "default": 60.0,
+     "fmt": "int",
+     "desc": "Prazo em dias.",
+     "min": 0,
+     "max": 3650,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa_vp",
+     "label": "Taxa de desconto mensal",
+     "unit": "%",
+     "default": 0.01,
+     "fmt": "pct",
+     "desc": "Custo do dinheiro no tempo.",
+     "min": 0,
+     "max": 0.5,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "total_a",
+     "label": "Custo total — A (R$)",
+     "unit": "R$",
+     "formula": "={preco_a}+{frete_a}",
+     "fmt": "money",
+     "desc": "Preço + frete.",
+     "formula_text": "Total = Preço + Frete",
+     "bold": true
+    },
+    {
+     "key": "total_b",
+     "label": "Custo total — B (R$)",
+     "unit": "R$",
+     "formula": "={preco_b}+{frete_b}",
+     "fmt": "money",
+     "desc": "Preço + frete.",
+     "formula_text": "Total = Preço + Frete",
+     "bold": false
+    },
+    {
+     "key": "vp_a",
+     "label": "Valor presente — A (R$)",
+     "unit": "R$",
+     "formula": "={total_a}/(1+{taxa_vp})^({prazo_a}/30)",
+     "fmt": "money",
+     "desc": "Total ÷ (1 + taxa)^(prazo/30).",
+     "formula_text": "VP = Total ÷ (1 + Taxa)^(Prazo ÷ 30)",
+     "bold": false
+    },
+    {
+     "key": "vp_b",
+     "label": "Valor presente — B (R$)",
+     "unit": "R$",
+     "formula": "={total_b}/(1+{taxa_vp})^({prazo_b}/30)",
+     "fmt": "money",
+     "desc": "Total ÷ (1 + taxa)^(prazo/30).",
+     "formula_text": "VP = Total ÷ (1 + Taxa)^(Prazo ÷ 30)",
+     "bold": false
+    },
+    {
+     "key": "melhor",
+     "label": "Melhor opção a valor presente",
+     "unit": "texto",
+     "formula": "=IF({vp_a}<={vp_b},\"Fornecedor A\",\"Fornecedor B\")",
+     "fmt": "text",
+     "desc": "Menor valor presente.",
+     "formula_text": "Melhor = menor VP",
+     "bold": false
+    },
+    {
+     "key": "economia_vp",
+     "label": "Economia da melhor opção (R$)",
+     "unit": "R$",
+     "formula": "=ABS({vp_a}-{vp_b})",
+     "fmt": "money",
+     "desc": "Diferença absoluta entre os VPs.",
+     "formula_text": "Economia = |VP A − VP B|",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_dif_nominal",
+     "label": "Diferença nominal (A − B)",
+     "unit": "R$",
+     "formula": "={total_a}-{total_b}",
+     "fmt": "money",
+     "desc": "Comparação sem valor do dinheiro no tempo."
+    },
+    {
+     "key": "m_dif_prazo",
+     "label": "Diferença de prazo (dias)",
+     "unit": "dias",
+     "formula": "={prazo_b}-{prazo_a}",
+     "fmt": "int",
+     "desc": "B − A. Positivo significa que B entrega depois."
+    }
+   ],
+   "interpretation": "=\"A melhor opção a valor presente é o \"&{melhor}&\", com economia estimada de R$ \"&ROUND({economia_vp},2)&\" em relação à outra proposta. Custo nominal: A R$ \"&ROUND({total_a},2)&\" e B R$ \"&ROUND({total_b},2)&\".\"",
+   "example": "A: R$ 1.000,00 + R$ 50,00 em 30 dias; B: R$ 980,00 + R$ 80,00 em 60 dias; taxa 1% ao mês. VP A = R$ 1.039,60 e VP B = R$ 1.039,11 → B é ligeiramente melhor (economia de R$ 0,49).",
+   "warnings": [
+    "A comparação usa taxa de desconto informada; mudanças na taxa podem inverter o resultado.",
+    "Não considera qualidade, risco de atraso, garantia ou condições de pagamento — avalie esses critérios qualitativamente."
+   ]
+  },
+  {
+   "code": "C13",
+   "sheet": "C13_RENT_PRODUTO",
+   "title": "Rentabilidade por produto",
+   "category": "Comercial e precificação",
+   "objective": "Apura receita, custo, lucro, margem, lucro por unidade e ROI de um produto.",
+   "inputs": [
+    {
+     "key": "preco",
+     "label": "Preço de venda unitário",
+     "unit": "R$",
+     "default": 80.0,
+     "fmt": "money",
+     "desc": "Preço líquido por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo",
+     "label": "Custo unitário",
+     "unit": "R$",
+     "default": 50.0,
+     "fmt": "money",
+     "desc": "Custo de aquisição/produção.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "qtd",
+     "label": "Quantidade vendida",
+     "unit": "un",
+     "default": 200.0,
+     "fmt": "qty",
+     "desc": "Quantidade no período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas",
+     "label": "Despesas variáveis totais",
+     "unit": "R$",
+     "default": 0.0,
+     "fmt": "money",
+     "desc": "Despesas adicionais do período (opcional).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "receita",
+     "label": "Receita total",
+     "unit": "R$",
+     "formula": "={preco}*{qtd}",
+     "fmt": "money",
+     "desc": "Preço × quantidade.",
+     "formula_text": "Receita = Preço × Quantidade",
+     "bold": true
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "unit": "R$",
+     "formula": "={custo}*{qtd}",
+     "fmt": "money",
+     "desc": "Custo × quantidade.",
+     "formula_text": "Custo total = Custo × Quantidade",
+     "bold": false
+    },
+    {
+     "key": "lucro",
+     "label": "Lucro total",
+     "unit": "R$",
+     "formula": "={receita}-{custo_total}-{despesas}",
+     "fmt": "money",
+     "desc": "Receita − custo total − despesas.",
+     "formula_text": "Lucro = Receita − Custo total − Despesas",
+     "bold": false
+    },
+    {
+     "key": "margem",
+     "label": "Margem",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,{lucro}/{receita})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ receita.",
+     "formula_text": "Margem = Lucro ÷ Receita",
+     "bold": false
+    },
+    {
+     "key": "lucro_unit",
+     "label": "Lucro por unidade",
+     "unit": "R$",
+     "formula": "=IF({qtd}<=0,0,{lucro}/{qtd})",
+     "fmt": "money",
+     "desc": "Lucro ÷ quantidade.",
+     "formula_text": "Lucro unit. = Lucro ÷ Quantidade",
+     "bold": false
+    },
+    {
+     "key": "roi",
+     "label": "ROI sobre o custo",
+     "unit": "%",
+     "formula": "=IF({custo_total}<=0,0,{lucro}/{custo_total})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ custo total.",
+     "formula_text": "ROI = Lucro ÷ Custo total",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_unit_desp",
+     "label": "Despesas por unidade",
+     "unit": "R$",
+     "formula": "=IF({qtd}>0,{despesas}/{qtd},0)",
+     "fmt": "money",
+     "desc": "Despesas totais ÷ quantidade."
+    }
+   ],
+   "interpretation": "=IF({lucro}>=0,\"O produto gera lucro de R$ \"&ROUND({lucro},2)&\" no período (\"&ROUND({margem}*100,2)&\"% de margem e ROI de \"&ROUND({roi}*100,2)&\"% sobre o custo).\",\"O produto gera prejuízo de R$ \"&ROUND(ABS({lucro}),2)&\" no período.\")",
+   "example": "Preço R$ 80,00, custo R$ 50,00 e 200 unidades: receita R$ 16.000,00, custo R$ 10.000,00, lucro R$ 6.000,00, margem 37,5% e ROI 60%.",
+   "warnings": [
+    "Despesas fixas rateadas devem ser informadas em 'despesas variáveis totais' se você quiser avaliar o lucro após rateio.",
+    "Preço e custo devem estar na mesma unidade (por unidade vendida)."
+   ]
+  },
+  {
+   "code": "C14",
+   "sheet": "C14_RENT_SERVICO",
+   "title": "Rentabilidade por serviço",
+   "category": "Comercial e precificação",
+   "objective": "Calcula custo, lucro, margem e lucro por hora de um serviço, considerando horas, materiais e deslocamento.",
+   "inputs": [
+    {
+     "key": "preco",
+     "label": "Preço cobrado do cliente",
+     "unit": "R$",
+     "default": 5000.0,
+     "fmt": "money",
+     "desc": "Receita total do serviço.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "horas",
+     "label": "Horas trabalhadas",
+     "unit": "h",
+     "default": 40.0,
+     "fmt": "hours",
+     "desc": "Horas dedicadas ao serviço.",
+     "min": 0.1,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_hora",
+     "label": "Custo por hora",
+     "unit": "R$",
+     "default": 60.0,
+     "fmt": "money",
+     "desc": "Custo hora da equipe.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "materiais",
+     "label": "Materiais",
+     "unit": "R$",
+     "default": 800.0,
+     "fmt": "money",
+     "desc": "Custo de materiais.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "deslocamento",
+     "label": "Deslocamento e outros custos",
+     "unit": "R$",
+     "default": 200.0,
+     "fmt": "money",
+     "desc": "Custos diretos adicionais.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "unit": "R$",
+     "formula": "={horas}*{custo_hora}+{materiais}+{deslocamento}",
+     "fmt": "money",
+     "desc": "Horas × custo hora + materiais + deslocamento.",
+     "formula_text": "Custo total = Horas × Custo/hora + Materiais + Deslocamento",
+     "bold": true
+    },
+    {
+     "key": "lucro",
+     "label": "Lucro",
+     "unit": "R$",
+     "formula": "={preco}-{custo_total}",
+     "fmt": "money",
+     "desc": "Preço − custo total.",
+     "formula_text": "Lucro = Preço − Custo total",
+     "bold": false
+    },
+    {
+     "key": "margem",
+     "label": "Margem",
+     "unit": "%",
+     "formula": "=IF({preco}<=0,0,{lucro}/{preco})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ preço.",
+     "formula_text": "Margem = Lucro ÷ Preço",
+     "bold": false
+    },
+    {
+     "key": "lucro_hora",
+     "label": "Lucro por hora",
+     "unit": "R$",
+     "formula": "={lucro}/{horas}",
+     "fmt": "money",
+     "desc": "Lucro ÷ horas.",
+     "formula_text": "Lucro/hora = Lucro ÷ Horas",
+     "bold": false
+    },
+    {
+     "key": "preco_hora",
+     "label": "Preço por hora efetivo",
+     "unit": "R$",
+     "formula": "={preco}/{horas}",
+     "fmt": "money",
+     "desc": "Preço ÷ horas.",
+     "formula_text": "Preço/hora = Preço ÷ Horas",
+     "bold": false
+    },
+    {
+     "key": "custo_hora_total",
+     "label": "Custo por hora total",
+     "unit": "R$",
+     "formula": "={custo_total}/{horas}",
+     "fmt": "money",
+     "desc": "Custo total ÷ horas.",
+     "formula_text": "Custo/hora total = Custo total ÷ Horas",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_horas",
+     "label": "Custo da mão de obra",
+     "unit": "R$",
+     "formula": "={horas}*{custo_hora}",
+     "fmt": "money",
+     "desc": "Horas × custo hora."
+    }
+   ],
+   "interpretation": "=IF({lucro}>=0,\"O serviço gera lucro de R$ \"&ROUND({lucro},2)&\" (margem de \"&ROUND({margem}*100,2)&\"%) e lucro de R$ \"&ROUND({lucro_hora},2)&\" por hora trabalhada.\",\"O serviço gera prejuízo de R$ \"&ROUND(ABS({lucro}),2)&\" — revise preço, horas ou custos.\")",
+   "example": "Preço R$ 5.000,00, 40 horas, custo hora R$ 60,00, materiais R$ 800,00 e deslocamento R$ 200,00: custo total R$ 3.400,00, lucro R$ 1.600,00, margem 32% e lucro/hora R$ 40,00.",
+   "warnings": [
+    "Se o serviço consumir mais horas do que o estimado, o lucro por hora cai rapidamente.",
+    "Materiais e deslocamento devem ser custos reais, sem impostos recuperáveis incluídos."
+   ]
+  },
+  {
+   "code": "F01",
+   "sheet": "F01_JUROS_SIMPLES",
+   "title": "Juros simples",
+   "category": "Financeiras",
+   "objective": "Calcula juros simples, montante e fator de juros para um capital, taxa mensal e prazo em meses.",
+   "inputs": [
+    {
+     "key": "capital",
+     "label": "Capital inicial",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor principal.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Taxa de juros mensal",
+     "unit": "%",
+     "default": 0.015,
+     "fmt": "pct",
+     "desc": "Taxa ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "qty",
+     "desc": "Prazo em meses.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "juros",
+     "label": "Juros",
+     "unit": "R$",
+     "formula": "={capital}*{taxa}*{prazo}",
+     "fmt": "money",
+     "desc": "Capital × taxa × prazo.",
+     "formula_text": "Juros = Capital × Taxa × Prazo",
+     "bold": true
+    },
+    {
+     "key": "montante",
+     "label": "Montante final",
+     "unit": "R$",
+     "formula": "={capital}+{juros}",
+     "fmt": "money",
+     "desc": "Capital + juros.",
+     "formula_text": "Montante = Capital + Juros",
+     "bold": false
+    },
+    {
+     "key": "fator",
+     "label": "Fator de juros",
+     "unit": "x",
+     "formula": "=IF({capital}<=0,0,{montante}/{capital})",
+     "fmt": "qty",
+     "desc": "Montante ÷ capital.",
+     "formula_text": "Fator = Montante ÷ Capital",
+     "bold": false
+    },
+    {
+     "key": "juros_mes",
+     "label": "Juros por mês",
+     "unit": "R$",
+     "formula": "={capital}*{taxa}",
+     "fmt": "money",
+     "desc": "Juros de um mês.",
+     "formula_text": "Juros/mês = Capital × Taxa",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_taxa_periodo",
+     "label": "Taxa total do período",
+     "unit": "%",
+     "formula": "={taxa}*{prazo}",
+     "fmt": "pct",
+     "desc": "Taxa mensal × prazo (linear)."
+    }
+   ],
+   "interpretation": "=\"Juros simples de R$ \"&ROUND({juros},2)&\" em \"&{prazo}&\" meses, gerando montante de R$ \"&ROUND({montante},2)&\" (fator de \"&ROUND({fator},4)&\").\"",
+   "example": "Capital R$ 10.000,00, taxa 1,5% ao mês e prazo de 12 meses: juros de R$ 1.800,00 e montante de R$ 11.800,00.",
+   "warnings": [
+    "Juros simples incidem sempre sobre o capital inicial; não há capitalização.",
+    "A taxa e o prazo devem estar na mesma unidade (mensal)."
+   ]
+  },
+  {
+   "code": "F02",
+   "sheet": "F02_JUROS_COMPOSTOS",
+   "title": "Juros compostos",
+   "category": "Financeiras",
+   "objective": "Calcula montante e juros compostos com capital inicial e aportes mensais opcionais.",
+   "inputs": [
+    {
+     "key": "capital",
+     "label": "Capital inicial",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor aplicado no início.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Taxa de juros mensal",
+     "unit": "%",
+     "default": 0.01,
+     "fmt": "pct",
+     "desc": "Taxa ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "int",
+     "desc": "Número de meses.",
+     "min": 0,
+     "max": 600,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "aporte",
+     "label": "Aporte mensal",
+     "unit": "R$",
+     "default": 0.0,
+     "fmt": "money",
+     "desc": "Valor aplicado ao final de cada mês (opcional).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "saldo_aporte",
+     "label": "Total de aportes",
+     "unit": "R$",
+     "formula": "={aporte}*{prazo}",
+     "fmt": "money",
+     "desc": "Aporte mensal × prazo.",
+     "formula_text": "Aportes = Aporte × Prazo",
+     "bold": true
+    },
+    {
+     "key": "montante",
+     "label": "Montante final",
+     "unit": "R$",
+     "formula": "={capital}*(1+{taxa})^{prazo}+IF({taxa}=0,{aporte}*{prazo},{aporte}*(((1+{taxa})^{prazo}-1)/{taxa}))",
+     "fmt": "money",
+     "desc": "Capital capitalizado + valor futuro dos aportes.",
+     "formula_text": "M = C×(1+i)^n + A×[((1+i)^n − 1) ÷ i]",
+     "bold": false
+    },
+    {
+     "key": "juros",
+     "label": "Juros ganhos",
+     "unit": "R$",
+     "formula": "={montante}-{capital}-{saldo_aporte}",
+     "fmt": "money",
+     "desc": "Montante − capital − aportes.",
+     "formula_text": "Juros = Montante − Capital − Aportes",
+     "bold": false
+    },
+    {
+     "key": "total_investido",
+     "label": "Total investido",
+     "unit": "R$",
+     "formula": "={capital}+{saldo_aporte}",
+     "fmt": "money",
+     "desc": "Capital + aportes.",
+     "formula_text": "Total investido = Capital + Aportes",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_fator",
+     "label": "Fator de capitalização",
+     "unit": "x",
+     "formula": "=(1+{taxa})^{prazo}",
+     "fmt": "qty",
+     "desc": "(1 + taxa)^prazo."
+    },
+    {
+     "key": "m_juros_capital",
+     "label": "Juros do capital inicial",
+     "unit": "R$",
+     "formula": "={capital}*((1+{taxa})^{prazo}-1)",
+     "fmt": "money",
+     "desc": "Capital × ((1+i)^n − 1)."
+    }
+   ],
+   "interpretation": "=\"Montante de R$ \"&ROUND({montante},2)&\" após \"&{prazo}&\" meses, sendo R$ \"&ROUND({juros},2)&\" de juros sobre R$ \"&ROUND({total_investido},2)&\" investidos.\"",
+   "example": "Capital R$ 10.000,00, 1% ao mês, 12 meses e sem aportes: montante de R$ 11.268,25 e juros de R$ 1.268,25.",
+   "warnings": [
+    "A calculadora considera aportes ao final de cada mês e taxa constante.",
+    "Taxas variáveis ou aportes em datas diferentes exigem fluxo de caixa detalhado."
+   ]
+  },
+  {
+   "code": "F03",
+   "sheet": "F03_DESCONTO_SIMPLES",
+   "title": "Desconto simples",
+   "category": "Financeiras",
+   "objective": "Calcula desconto comercial simples ('por fora'), valor presente e taxa efetiva do período.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor nominal (valor de face)",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor a receber no vencimento.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Taxa de desconto mensal",
+     "unit": "%",
+     "default": 0.02,
+     "fmt": "pct",
+     "desc": "Taxa de desconto ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 3.0,
+     "fmt": "qty",
+     "desc": "Antecedência do recebimento.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "desconto",
+     "label": "Desconto",
+     "unit": "R$",
+     "formula": "={valor}*{taxa}*{prazo}",
+     "fmt": "money",
+     "desc": "Valor nominal × taxa × prazo.",
+     "formula_text": "Desconto = Valor × Taxa × Prazo",
+     "bold": true
+    },
+    {
+     "key": "presente",
+     "label": "Valor presente (líquido)",
+     "unit": "R$",
+     "formula": "={valor}-{desconto}",
+     "fmt": "money",
+     "desc": "Valor nominal − desconto.",
+     "formula_text": "Valor presente = Valor nominal − Desconto",
+     "bold": false
+    },
+    {
+     "key": "taxa_efetiva",
+     "label": "Taxa efetiva do período",
+     "unit": "%",
+     "formula": "=IF({presente}<=0,0,{desconto}/{presente})",
+     "fmt": "pct",
+     "desc": "Desconto ÷ valor presente.",
+     "formula_text": "Taxa efetiva = Desconto ÷ Valor presente",
+     "bold": false
+    },
+    {
+     "key": "taxa_mensal_efetiva",
+     "label": "Taxa efetiva mensal",
+     "unit": "%",
+     "formula": "=IF(OR({presente}<=0,{prazo}<=0),0,(1+{taxa_efetiva})^(1/{prazo})-1)",
+     "fmt": "pct",
+     "desc": "Taxa mensal composta equivalente.",
+     "formula_text": "(1 + Taxa efetiva)^(1/prazo) − 1",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_fator_desconto",
+     "label": "Fator de desconto",
+     "unit": "x",
+     "formula": "=1-{taxa}*{prazo}",
+     "fmt": "qty",
+     "desc": "1 − taxa × prazo."
+    }
+   ],
+   "interpretation": "=\"Desconto de R$ \"&ROUND({desconto},2)&\"; valor presente de R$ \"&ROUND({presente},2)&\". A taxa efetiva do período é \"&ROUND({taxa_efetiva}*100,2)&\"%, equivalente a \"&ROUND({taxa_mensal_efetiva}*100,2)&\"% ao mês.\"",
+   "example": "Título de R$ 10.000,00 descontado 3 meses antes a 2% ao mês: desconto R$ 600,00, valor presente R$ 9.400,00 e taxa efetiva de 6,38% no período (2,09% ao mês).",
+   "warnings": [
+    "Desconto comercial simples ('por fora') difere do desconto racional ('por dentro'); a taxa efetiva é maior que a taxa informada.",
+    "Bancos podem cobrar IOF e tarifas adicionais, não incluídos aqui."
+   ]
+  },
+  {
+   "code": "F04",
+   "sheet": "F04_PARCELAMENTOS",
+   "title": "Parcelamentos",
+   "category": "Financeiras",
+   "objective": "Calcula parcelas de um parcelamento com entrada, juros compostos e sistema de prestações iguais (Tabela Price).",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor total da compra",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor à vista.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "entrada",
+     "label": "Entrada",
+     "unit": "R$",
+     "default": 1000.0,
+     "fmt": "money",
+     "desc": "Valor pago no ato.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "parcelas",
+     "label": "Número de parcelas",
+     "unit": "n",
+     "default": 12.0,
+     "fmt": "int",
+     "desc": "Quantidade de parcelas mensais.",
+     "min": 1,
+     "max": 360,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Juros mensais",
+     "unit": "%",
+     "default": 0.015,
+     "fmt": "pct",
+     "desc": "Taxa de juros ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "financiado",
+     "label": "Valor financiado",
+     "unit": "R$",
+     "formula": "=MAX(0,{valor}-{entrada})",
+     "fmt": "money",
+     "desc": "Valor total − entrada.",
+     "formula_text": "Financiado = Valor − Entrada",
+     "bold": true
+    },
+    {
+     "key": "parcela",
+     "label": "Valor da parcela",
+     "unit": "R$",
+     "formula": "=IF({parcelas}<=0,0,IF({taxa}=0,{financiado}/{parcelas},{financiado}*{taxa}/(1-(1+{taxa})^(-{parcelas}))))",
+     "fmt": "money",
+     "desc": "Prestação pela Tabela Price.",
+     "formula_text": "Parcela = Financiado × i ÷ [1 − (1+i)^−n]",
+     "bold": false
+    },
+    {
+     "key": "total_pago",
+     "label": "Total pago (entrada + parcelas)",
+     "unit": "R$",
+     "formula": "={entrada}+{parcela}*{parcelas}",
+     "fmt": "money",
+     "desc": "Entrada + parcela × n.",
+     "formula_text": "Total pago = Entrada + Parcela × n",
+     "bold": false
+    },
+    {
+     "key": "juros_total",
+     "label": "Juros totais",
+     "unit": "R$",
+     "formula": "={total_pago}-{valor}",
+     "fmt": "money",
+     "desc": "Total pago − valor total.",
+     "formula_text": "Juros = Total pago − Valor",
+     "bold": false
+    },
+    {
+     "key": "custo_total_pct",
+     "label": "Custo total sobre o valor",
+     "unit": "%",
+     "formula": "=IF({valor}<=0,0,{juros_total}/{valor})",
+     "fmt": "pct",
+     "desc": "Juros ÷ valor total.",
+     "formula_text": "Custo % = Juros ÷ Valor",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_saldo",
+     "label": "Saldo financiado",
+     "unit": "R$",
+     "formula": "={financiado}",
+     "fmt": "money",
+     "desc": "Valor a parcelar."
+    },
+    {
+     "key": "m_juros_primeira",
+     "label": "Juros embutidos na 1ª parcela",
+     "unit": "R$",
+     "formula": "={financiado}*{taxa}",
+     "fmt": "money",
+     "desc": "Saldo × taxa."
+    }
+   ],
+   "interpretation": "=IF({parcela}<=0,\"Verifique os dados: parcela inválida.\",\"Parcela de R$ \"&ROUND({parcela},2)&\" em \"&{parcelas}&\" vezes, totalizando R$ \"&ROUND({total_pago},2)&\" (juros de R$ \"&ROUND({juros_total},2)&\").\")",
+   "example": "Compra de R$ 10.000,00 com entrada de R$ 1.000,00 em 12 parcelas a 1,5% ao mês: parcela de R$ 824,93, total pago de R$ 10.899,17 e juros de R$ 899,17.",
+   "warnings": [
+    "Prestações iguais com juros compostos (Price). O valor da última parcela pode variar centavos por arredondamento no contrato.",
+    "Não considera IOF, seguros, tarifas ou carência."
+   ]
+  },
+  {
+   "code": "F05",
+   "sheet": "F05_FINANCIAMENTOS",
+   "title": "Financiamentos",
+   "category": "Financeiras",
+   "objective": "Simula financiamento sem entrada, com prestação fixa, total pago, juros e composição da primeira parcela.",
+   "inputs": [
+    {
+     "key": "valor",
+     "label": "Valor financiado",
+     "unit": "R$",
+     "default": 50000.0,
+     "fmt": "money",
+     "desc": "Valor liberado/financiado.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Juros mensais",
+     "unit": "%",
+     "default": 0.01,
+     "fmt": "pct",
+     "desc": "Taxa ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 60.0,
+     "fmt": "int",
+     "desc": "Número de prestações.",
+     "min": 1,
+     "max": 600,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "parcela",
+     "label": "Prestação mensal",
+     "unit": "R$",
+     "formula": "=IF({taxa}=0,{valor}/{prazo},{valor}*{taxa}/(1-(1+{taxa})^(-{prazo})))",
+     "fmt": "money",
+     "desc": "Prestação pela Tabela Price.",
+     "formula_text": "Prestação = VF × i ÷ [1 − (1+i)^−n]",
+     "bold": true
+    },
+    {
+     "key": "total_pago",
+     "label": "Total pago",
+     "unit": "R$",
+     "formula": "={parcela}*{prazo}",
+     "fmt": "money",
+     "desc": "Prestação × prazo.",
+     "formula_text": "Total pago = Prestação × Prazo",
+     "bold": false
+    },
+    {
+     "key": "juros_total",
+     "label": "Juros totais",
+     "unit": "R$",
+     "formula": "={total_pago}-{valor}",
+     "fmt": "money",
+     "desc": "Total pago − valor financiado.",
+     "formula_text": "Juros = Total pago − Valor financiado",
+     "bold": false
+    },
+    {
+     "key": "juros_1a",
+     "label": "Juros na 1ª parcela",
+     "unit": "R$",
+     "formula": "={valor}*{taxa}",
+     "fmt": "money",
+     "desc": "Saldo × taxa.",
+     "formula_text": "Juros 1ª = Valor × Taxa",
+     "bold": false
+    },
+    {
+     "key": "amort_1a",
+     "label": "Amortização na 1ª parcela",
+     "unit": "R$",
+     "formula": "={parcela}-{juros_1a}",
+     "fmt": "money",
+     "desc": "Prestação − juros.",
+     "formula_text": "Amortização 1ª = Prestação − Juros",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_total",
+     "label": "Juros por real financiado",
+     "unit": "R$",
+     "formula": "=IF({valor}>0,{juros_total}/{valor},0)",
+     "fmt": "money",
+     "desc": "Juros totais ÷ valor financiado."
+    }
+   ],
+   "interpretation": "=\"Prestação de R$ \"&ROUND({parcela},2)&\" em \"&{prazo}&\" meses. Total pago de R$ \"&ROUND({total_pago},2)&\", com juros de R$ \"&ROUND({juros_total},2)&\" (\"&ROUND(IF({valor}>0,{juros_total}/{valor},0)*100,2)&\"% do valor financiado.\"",
+   "example": "Financiamento de R$ 50.000,00 em 60 meses a 1% ao mês: prestação de R$ 1.112,22, total pago de R$ 66.733,34 e juros de R$ 16.733,34.",
+   "warnings": [
+    "Sistema Price (prestações iguais). Sistemas SAC/SAM exigem cálculo próprio.",
+    "Custos acessórios (seguro, tarifa de cadastro, IOF) não estão incluídos."
+   ]
+  },
+  {
+   "code": "F06",
+   "sheet": "F06_VALOR_PRESENTE",
+   "title": "Valor presente",
+   "category": "Financeiras",
+   "objective": "Traz um valor futuro a valor presente usando uma taxa de desconto mensal e um prazo.",
+   "inputs": [
+    {
+     "key": "vf",
+     "label": "Valor futuro",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor a receber no futuro.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Taxa de desconto mensal",
+     "unit": "%",
+     "default": 0.01,
+     "fmt": "pct",
+     "desc": "Custo de oportunidade ao mês.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "qty",
+     "desc": "Tempo até o recebimento.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "vp",
+     "label": "Valor presente",
+     "unit": "R$",
+     "formula": "={vf}/(1+{taxa})^{prazo}",
+     "fmt": "money",
+     "desc": "VF ÷ (1 + taxa)^prazo.",
+     "formula_text": "VP = VF ÷ (1 + i)^n",
+     "bold": true
+    },
+    {
+     "key": "desconto",
+     "label": "Desconto (valor do dinheiro no tempo)",
+     "unit": "R$",
+     "formula": "={vf}-{vp}",
+     "fmt": "money",
+     "desc": "VF − VP.",
+     "formula_text": "Desconto = VF − VP",
+     "bold": false
+    },
+    {
+     "key": "desconto_pct",
+     "label": "Desconto percentual",
+     "unit": "%",
+     "formula": "=IF({vf}<=0,0,{desconto}/{vf})",
+     "fmt": "pct",
+     "desc": "Desconto ÷ VF.",
+     "formula_text": "Desconto % = Desconto ÷ VF",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_fator",
+     "label": "Fator de desconto",
+     "unit": "x",
+     "formula": "=1/(1+{taxa})^{prazo}",
+     "fmt": "qty",
+     "desc": "1 ÷ (1 + taxa)^prazo."
+    }
+   ],
+   "interpretation": "=\"R$ \"&ROUND({vf},2)&\" daqui a \"&{prazo}&\" meses equivalem a R$ \"&ROUND({vp},2)&\" hoje, considerando \"&ROUND({taxa}*100,2)&\"% ao mês (desconto de R$ \"&ROUND({desconto},2)&\").\"",
+   "example": "Valor futuro de R$ 10.000,00 em 12 meses, taxa de 1% ao mês: valor presente de R$ 8.874,49 e desconto de R$ 1.125,51.",
+   "warnings": [
+    "A taxa de desconto deve refletir o custo de oportunidade ou o custo de captação da empresa.",
+    "Não considera risco de crédito ou inflação específica."
+   ]
+  },
+  {
+   "code": "F07",
+   "sheet": "F07_VALOR_FUTURO",
+   "title": "Valor futuro",
+   "category": "Financeiras",
+   "objective": "Projeta o valor futuro de um capital aplicado a juros compostos por um prazo em meses.",
+   "inputs": [
+    {
+     "key": "vp",
+     "label": "Valor presente (capital)",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Valor aplicado hoje.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Taxa mensal",
+     "unit": "%",
+     "default": 0.01,
+     "fmt": "pct",
+     "desc": "Rendimento mensal.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "qty",
+     "desc": "Tempo da aplicação.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "vf",
+     "label": "Valor futuro",
+     "unit": "R$",
+     "formula": "={vp}*(1+{taxa})^{prazo}",
+     "fmt": "money",
+     "desc": "VP × (1 + taxa)^prazo.",
+     "formula_text": "VF = VP × (1 + i)^n",
+     "bold": true
+    },
+    {
+     "key": "juros",
+     "label": "Juros acumulados",
+     "unit": "R$",
+     "formula": "={vf}-{vp}",
+     "fmt": "money",
+     "desc": "VF − VP.",
+     "formula_text": "Juros = VF − VP",
+     "bold": false
+    },
+    {
+     "key": "rentab_pct",
+     "label": "Rentabilidade total",
+     "unit": "%",
+     "formula": "=IF({vp}<=0,0,{juros}/{vp})",
+     "fmt": "pct",
+     "desc": "Juros ÷ VP.",
+     "formula_text": "Rentabilidade = Juros ÷ VP",
+     "bold": false
+    },
+    {
+     "key": "rentab_mes",
+     "label": "Rentabilidade mensal",
+     "unit": "%",
+     "formula": "={taxa}",
+     "fmt": "pct",
+     "desc": "Taxa mensal informada.",
+     "formula_text": "Rentabilidade mensal = Taxa",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_fator",
+     "label": "Fator de capitalização",
+     "unit": "x",
+     "formula": "=(1+{taxa})^{prazo}",
+     "fmt": "qty",
+     "desc": "(1 + taxa)^prazo."
+    }
+   ],
+   "interpretation": "=\"R$ \"&ROUND({vp},2)&\" a \"&ROUND({taxa}*100,2)&\"% ao mês por \"&{prazo}&\" meses resultam em R$ \"&ROUND({vf},2)&\" (juros de R$ \"&ROUND({juros},2)&\").\"",
+   "example": "R$ 10.000,00 a 1% ao mês por 12 meses: valor futuro de R$ 11.268,25 e juros de R$ 1.268,25.",
+   "warnings": [
+    "Considera taxa constante e capitalização mensal, sem impostos ou taxas de administração."
+   ]
+  },
+  {
+   "code": "F08",
+   "sheet": "F08_RENTABILIDADE",
+   "title": "Rentabilidade",
+   "category": "Financeiras",
+   "objective": "Calcula o lucro, a rentabilidade total e a rentabilidade mensal equivalente de um investimento ou projeto.",
+   "inputs": [
+    {
+     "key": "investimento",
+     "label": "Investimento inicial",
+     "unit": "R$",
+     "default": 50000.0,
+     "fmt": "money",
+     "desc": "Capital investido.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "receitas",
+     "label": "Receitas totais",
+     "unit": "R$",
+     "default": 80000.0,
+     "fmt": "money",
+     "desc": "Entradas geradas no período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custos",
+     "label": "Custos totais",
+     "unit": "R$",
+     "default": 60000.0,
+     "fmt": "money",
+     "desc": "Custos e despesas do projeto.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "qty",
+     "desc": "Duração do investimento.",
+     "min": 0.1,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "lucro",
+     "label": "Lucro líquido",
+     "unit": "R$",
+     "formula": "={receitas}-{custos}",
+     "fmt": "money",
+     "desc": "Receitas − custos.",
+     "formula_text": "Lucro = Receitas − Custos",
+     "bold": true
+    },
+    {
+     "key": "rent_total",
+     "label": "Rentabilidade total sobre o investimento",
+     "unit": "%",
+     "formula": "=IF({investimento}<=0,0,{lucro}/{investimento})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ investimento.",
+     "formula_text": "Rentabilidade = Lucro ÷ Investimento",
+     "bold": false
+    },
+    {
+     "key": "rent_mensal",
+     "label": "Rentabilidade mensal equivalente",
+     "unit": "%",
+     "formula": "=IF(OR({investimento}<=0,{prazo}<=0,1+{rent_total}<=0),0,(1+{rent_total})^(1/{prazo})-1)",
+     "fmt": "pct",
+     "desc": "(1 + rentabilidade total)^(1/prazo) − 1.",
+     "formula_text": "(1 + Rentabilidade total)^(1/prazo) − 1",
+     "bold": false
+    },
+    {
+     "key": "margem",
+     "label": "Margem sobre receitas",
+     "unit": "%",
+     "formula": "=IF({receitas}<=0,0,{lucro}/{receitas})",
+     "fmt": "pct",
+     "desc": "Lucro ÷ receitas.",
+     "formula_text": "Margem = Lucro ÷ Receitas",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_retorno_invest",
+     "label": "Retorno sobre o investimento (ROI)",
+     "unit": "%",
+     "formula": "={rent_total}",
+     "fmt": "pct",
+     "desc": "Equivalente ao ROI simples."
+    }
+   ],
+   "interpretation": "=IF({lucro}>=0,\"Rentabilidade total de \"&ROUND({rent_total}*100,2)&\"% no período (\"&ROUND({rent_mensal}*100,2)&\"% ao mês) e margem de \"&ROUND({margem}*100,2)&\"% sobre as receitas.\",\"O projeto apresenta prejuízo de R$ \"&ROUND(ABS({lucro}),2)&\" no período.\")",
+   "example": "Investimento R$ 50.000,00, receitas R$ 80.000,00, custos R$ 60.000,00 e 12 meses: lucro R$ 20.000,00, rentabilidade total 40% e mensal 2,84%.",
+   "warnings": [
+    "A rentabilidade mensal é a taxa composta equivalente; não é simples divisão por meses.",
+    "Fluxos de caixa intermediários não são considerados; para projetos com entradas ao longo do tempo use VPL/TIR."
+   ]
+  },
+  {
+   "code": "F09",
+   "sheet": "F09_ROI",
+   "title": "ROI — Retorno sobre investimento",
+   "category": "Financeiras",
+   "objective": "Calcula o ROI, o lucro e o múltiplo de retorno de um investimento.",
+   "inputs": [
+    {
+     "key": "investimento",
+     "label": "Valor investido",
+     "unit": "R$",
+     "default": 20000.0,
+     "fmt": "money",
+     "desc": "Capital aplicado.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "retorno",
+     "label": "Retorno total obtido",
+     "unit": "R$",
+     "default": 27500.0,
+     "fmt": "money",
+     "desc": "Valor recebido (inclui capital e ganho).",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "lucro",
+     "label": "Ganho líquido",
+     "unit": "R$",
+     "formula": "={retorno}-{investimento}",
+     "fmt": "money",
+     "desc": "Retorno − investimento.",
+     "formula_text": "Ganho = Retorno − Investimento",
+     "bold": true
+    },
+    {
+     "key": "roi",
+     "label": "ROI",
+     "unit": "%",
+     "formula": "=IF({investimento}<=0,0,{lucro}/{investimento})",
+     "fmt": "pct",
+     "desc": "Ganho ÷ investimento.",
+     "formula_text": "ROI = Ganho ÷ Investimento",
+     "bold": false
+    },
+    {
+     "key": "multiplo",
+     "label": "Múltiplo de retorno",
+     "unit": "x",
+     "formula": "=IF({investimento}<=0,0,{retorno}/{investimento})",
+     "fmt": "qty",
+     "desc": "Retorno ÷ investimento.",
+     "formula_text": "Múltiplo = Retorno ÷ Investimento",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_ganho_pct",
+     "label": "Ganho percentual",
+     "unit": "%",
+     "formula": "={roi}",
+     "fmt": "pct",
+     "desc": "Mesmo que ROI."
+    }
+   ],
+   "interpretation": "=\"ROI de \"&ROUND({roi}*100,2)&\"%: cada R$ 1,00 investido retornou R$ \"&ROUND({multiplo},2)&\" (ganho líquido de R$ \"&ROUND({lucro},2)&\").\"",
+   "example": "Investimento de R$ 20.000,00 e retorno de R$ 27.500,00: ganho de R$ 7.500,00, ROI de 37,5% e múltiplo de 1,375.",
+   "warnings": [
+    "ROI simples não considera o prazo. Para comparação temporal, use F10 (payback), F08 (rentabilidade mensal) ou VPL/TIR.",
+    "Defina claramente se o retorno inclui a recuperação do capital investido."
+   ]
+  },
+  {
+   "code": "F10",
+   "sheet": "F10_PAYBACK",
+   "title": "Payback",
+   "category": "Financeiras",
+   "objective": "Calcula o tempo de retorno do investimento (payback simples) a partir do investimento e do fluxo de caixa mensal.",
+   "inputs": [
+    {
+     "key": "investimento",
+     "label": "Investimento inicial",
+     "unit": "R$",
+     "default": 60000.0,
+     "fmt": "money",
+     "desc": "Valor investido.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "fluxo",
+     "label": "Fluxo de caixa líquido mensal",
+     "unit": "R$",
+     "default": 5000.0,
+     "fmt": "money",
+     "desc": "Entradas − saídas por mês.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "payback_meses",
+     "label": "Payback (meses)",
+     "unit": "meses",
+     "formula": "=IF({fluxo}<=0,\"\",{investimento}/{fluxo})",
+     "fmt": "qty",
+     "desc": "Investimento ÷ fluxo mensal.",
+     "formula_text": "Payback (meses) = Investimento ÷ Fluxo mensal",
+     "bold": true
+    },
+    {
+     "key": "payback_anos",
+     "label": "Payback (anos)",
+     "unit": "anos",
+     "formula": "=IF(ISNUMBER({payback_meses}),{payback_meses}/12,\"\")",
+     "fmt": "qty",
+     "desc": "Payback em meses ÷ 12.",
+     "formula_text": "Payback (anos) = Payback (meses) ÷ 12",
+     "bold": false
+    },
+    {
+     "key": "retorno_12m",
+     "label": "Retorno em 12 meses",
+     "unit": "%",
+     "formula": "=IF({investimento}<=0,0,{fluxo}*12/{investimento})",
+     "fmt": "pct",
+     "desc": "Fluxo anual ÷ investimento.",
+     "formula_text": "Retorno 12m = Fluxo × 12 ÷ Investimento",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_fluxo_anual",
+     "label": "Fluxo de caixa anual",
+     "unit": "R$",
+     "formula": "={fluxo}*12",
+     "fmt": "money",
+     "desc": "Fluxo mensal × 12."
+    }
+   ],
+   "interpretation": "=IF({fluxo}<=0,\"O fluxo de caixa mensal é zero ou negativo: o investimento não se paga com esse fluxo.\",\"O investimento se paga em aproximadamente \"&ROUND({payback_meses},1)&\" meses (\"&ROUND({payback_anos},2)&\" anos), mantendo-se o fluxo mensal constante.\")",
+   "example": "Investimento de R$ 60.000,00 e fluxo mensal de R$ 5.000,00: payback de 12 meses (1 ano) e retorno de 100% em 12 meses.",
+   "warnings": [
+    "Payback simples ignora o valor do dinheiro no tempo e fluxos após o período de retorno.",
+    "Para análise mais rigorosa, desconte os fluxos de caixa a valor presente (payback descontado)."
+   ]
+  },
+  {
+   "code": "F11",
+   "sheet": "F11_FLUXO_PROJETADO",
+   "title": "Fluxo de caixa projetado",
+   "category": "Financeiras",
+   "objective": "Projeta o saldo final de caixa a partir do saldo inicial, do resultado mensal e de uma taxa de rendimento sobre o saldo.",
+   "inputs": [
+    {
+     "key": "saldo_inicial",
+     "label": "Saldo inicial",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Caixa disponível no início.",
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "entradas",
+     "label": "Entradas mensais",
+     "unit": "R$",
+     "default": 8000.0,
+     "fmt": "money",
+     "desc": "Recebimentos previstos por mês.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "saidas",
+     "label": "Saídas mensais",
+     "unit": "R$",
+     "default": 6000.0,
+     "fmt": "money",
+     "desc": "Pagamentos previstos por mês.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "meses",
+     "label": "Horizonte (meses)",
+     "unit": "meses",
+     "default": 12.0,
+     "fmt": "int",
+     "desc": "Número de meses projetados.",
+     "min": 1,
+     "max": 360,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "taxa",
+     "label": "Rendimento mensal do saldo",
+     "unit": "%",
+     "default": 0.005,
+     "fmt": "pct",
+     "desc": "Rendimento sobre o saldo (0 se não houver).",
+     "min": 0,
+     "max": 0.5,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "resultado_mes",
+     "label": "Resultado mensal (entradas − saídas)",
+     "unit": "R$",
+     "formula": "={entradas}-{saidas}",
+     "fmt": "money",
+     "desc": "Entradas − saídas.",
+     "formula_text": "Resultado mensal = Entradas − Saídas",
+     "bold": true
+    },
+    {
+     "key": "saldo_final",
+     "label": "Saldo final projetado",
+     "unit": "R$",
+     "formula": "={saldo_inicial}*(1+{taxa})^{meses}+IF({taxa}=0,({entradas}-{saidas})*{meses},({entradas}-{saidas})*(((1+{taxa})^{meses}-1)/{taxa}))",
+     "fmt": "money",
+     "desc": "Saldo inicial capitalizado + valor futuro do fluxo mensal.",
+     "formula_text": "VF = Saldo inicial × (1+i)^n + Resultado × [((1+i)^n − 1) ÷ i]",
+     "bold": false
+    },
+    {
+     "key": "total_entradas",
+     "label": "Total de entradas",
+     "unit": "R$",
+     "formula": "={entradas}*{meses}",
+     "fmt": "money",
+     "desc": "Entradas × meses.",
+     "formula_text": "Total entradas = Entradas × Meses",
+     "bold": false
+    },
+    {
+     "key": "total_saidas",
+     "label": "Total de saídas",
+     "unit": "R$",
+     "formula": "={saidas}*{meses}",
+     "fmt": "money",
+     "desc": "Saídas × meses.",
+     "formula_text": "Total saídas = Saídas × Meses",
+     "bold": false
+    },
+    {
+     "key": "juros_estimados",
+     "label": "Rendimento estimado",
+     "unit": "R$",
+     "formula": "={saldo_final}-{saldo_inicial}-({entradas}-{saidas})*{meses}",
+     "fmt": "money",
+     "desc": "Saldo final − saldo inicial − resultado acumulado.",
+     "formula_text": "Rendimento = Saldo final − Saldo inicial − Resultado × Meses",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_resultado_total",
+     "label": "Resultado acumulado sem rendimento",
+     "unit": "R$",
+     "formula": "=({entradas}-{saidas})*{meses}",
+     "fmt": "money",
+     "desc": "Fluxo líquido × meses."
+    },
+    {
+     "key": "m_fator",
+     "label": "Fator de capitalização",
+     "unit": "x",
+     "formula": "=(1+{taxa})^{meses}",
+     "fmt": "qty",
+     "desc": "(1 + i)^n."
+    }
+   ],
+   "interpretation": "=\"Saldo final projetado de R$ \"&ROUND({saldo_final},2)&\" em \"&{meses}&\" meses, com resultado mensal de R$ \"&ROUND({resultado_mes},2)&\" e rendimento estimado de R$ \"&ROUND({juros_estimados},2)&\".\"",
+   "example": "Saldo inicial R$ 10.000,00, entradas R$ 8.000,00/mês, saídas R$ 6.000,00/mês, 12 meses e rendimento de 0,5% ao mês: saldo final projetado de R$ 35.287,90 (rendimento estimado de R$ 1.287,90).",
+   "warnings": [
+    "Entradas e saídas são consideradas constantes e ocorrem ao final de cada mês; o rendimento incide sobre o saldo acumulado.",
+    "Projeção gerencial: choques de caixa, sazonalidade e atrasos não estão modelados."
+   ]
+  },
+  {
+   "code": "F12",
+   "sheet": "F12_CAPITAL_GIRO",
+   "title": "Capital de giro",
+   "category": "Financeiras",
+   "objective": "Calcula o capital de giro líquido e o índice de liquidez corrente a partir do ativo e passivo circulantes.",
+   "inputs": [
+    {
+     "key": "ativo_circ",
+     "label": "Ativo circulante",
+     "unit": "R$",
+     "default": 150000.0,
+     "fmt": "money",
+     "desc": "Caixa, recebíveis, estoques etc.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "passivo_circ",
+     "label": "Passivo circulante",
+     "unit": "R$",
+     "default": 90000.0,
+     "fmt": "money",
+     "desc": "Fornecedores, empréstimos e obrigações de curto prazo.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "cgl",
+     "label": "Capital de giro líquido",
+     "unit": "R$",
+     "formula": "={ativo_circ}-{passivo_circ}",
+     "fmt": "money",
+     "desc": "Ativo circulante − passivo circulante.",
+     "formula_text": "CGL = Ativo circulante − Passivo circulante",
+     "bold": true
+    },
+    {
+     "key": "liquidez",
+     "label": "Índice de liquidez corrente",
+     "unit": "x",
+     "formula": "=IF({passivo_circ}<=0,0,{ativo_circ}/{passivo_circ})",
+     "fmt": "qty",
+     "desc": "Ativo circulante ÷ passivo circulante.",
+     "formula_text": "Liquidez corrente = Ativo circulante ÷ Passivo circulante",
+     "bold": false
+    },
+    {
+     "key": "folga_pct",
+     "label": "Folga sobre o passivo circulante",
+     "unit": "%",
+     "formula": "=IF({passivo_circ}<=0,0,{cgl}/{passivo_circ})",
+     "fmt": "pct",
+     "desc": "CGL ÷ passivo circulante.",
+     "formula_text": "Folga % = CGL ÷ Passivo circulante",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_abs",
+     "label": "Capital de giro líquido absoluto",
+     "unit": "R$",
+     "formula": "={cgl}",
+     "fmt": "money",
+     "desc": "Valor absoluto."
+    }
+   ],
+   "interpretation": "=IF({cgl}>=0,\"Capital de giro líquido positivo de R$ \"&ROUND({cgl},2)&\" e liquidez corrente de \"&ROUND({liquidez},2)&\". A empresa tem folga para honrar o passivo circulante.\",\"Capital de giro líquido negativo de R$ \"&ROUND(ABS({cgl}),2)&\" e liquidez corrente de \"&ROUND({liquidez},2)&\": atenção à capacidade de pagamento de curto prazo.\")",
+   "example": "Ativo circulante R$ 150.000,00 e passivo circulante R$ 90.000,00: capital de giro líquido de R$ 60.000,00 e liquidez corrente de 1,67.",
+   "warnings": [
+    "Índices devem ser interpretados no contexto do setor e da sazonalidade.",
+    "Ativos de baixa liquidez (estoques obsoletos, recebíveis vencidos) podem superestimar a liquidez."
+   ]
+  },
+  {
+   "code": "F13",
+   "sheet": "F13_NECESSIDADE_CAPITAL",
+   "title": "Necessidade de capital de giro",
+   "category": "Financeiras",
+   "objective": "Estima a necessidade líquida de capital de giro e a folga ou déficit em relação ao caixa disponível.",
+   "inputs": [
+    {
+     "key": "receber",
+     "label": "Contas a receber",
+     "unit": "R$",
+     "default": 80000.0,
+     "fmt": "money",
+     "desc": "Valores a receber de clientes.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "estoque",
+     "label": "Estoques",
+     "unit": "R$",
+     "default": 60000.0,
+     "fmt": "money",
+     "desc": "Estoque avaliado.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "caixa_min",
+     "label": "Caixa mínimo operacional",
+     "unit": "R$",
+     "default": 15000.0,
+     "fmt": "money",
+     "desc": "Reserva mínima desejada.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "fornecedores",
+     "label": "Fornecedores a pagar",
+     "unit": "R$",
+     "default": 40000.0,
+     "fmt": "money",
+     "desc": "Obrigações com fornecedores.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "obrigacoes",
+     "label": "Obrigações trabalhistas e tributárias",
+     "unit": "R$",
+     "default": 25000.0,
+     "fmt": "money",
+     "desc": "Obrigações de curto prazo.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "outras",
+     "label": "Outras contas a pagar",
+     "unit": "R$",
+     "default": 10000.0,
+     "fmt": "money",
+     "desc": "Demais obrigações.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "disponivel",
+     "label": "Caixa e equivalentes disponíveis",
+     "unit": "R$",
+     "default": 20000.0,
+     "fmt": "money",
+     "desc": "Disponível hoje.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "aplicacoes",
+     "label": "Necessidade operacional de recursos",
+     "unit": "R$",
+     "formula": "={receber}+{estoque}+{caixa_min}",
+     "fmt": "money",
+     "desc": "Recebíveis + estoque + caixa mínimo.",
+     "formula_text": "Necessidade bruta = Receber + Estoque + Caixa mínimo",
+     "bold": true
+    },
+    {
+     "key": "fontes",
+     "label": "Fontes operacionais (prazos de pagamento)",
+     "unit": "R$",
+     "formula": "={fornecedores}+{obrigacoes}+{outras}",
+     "fmt": "money",
+     "desc": "Fornecedores + obrigações + outras.",
+     "formula_text": "Fontes = Fornecedores + Obrigações + Outras",
+     "bold": false
+    },
+    {
+     "key": "necessidade",
+     "label": "Necessidade líquida de capital de giro",
+     "unit": "R$",
+     "formula": "={aplicacoes}-{fontes}",
+     "fmt": "money",
+     "desc": "Necessidade bruta − fontes.",
+     "formula_text": "Necessidade = Necessidade bruta − Fontes",
+     "bold": false
+    },
+    {
+     "key": "folga",
+     "label": "Folga / (déficit) de caixa",
+     "unit": "R$",
+     "formula": "={disponivel}-{necessidade}",
+     "fmt": "money",
+     "desc": "Disponível − necessidade.",
+     "formula_text": "Folga = Disponível − Necessidade",
+     "bold": false
+    },
+    {
+     "key": "cobertura",
+     "label": "Disponível cobre a necessidade?",
+     "unit": "texto",
+     "formula": "=IF({folga}>=0,\"Sim\",\"Não\")",
+     "fmt": "text",
+     "desc": "Sim quando a folga é positiva.",
+     "formula_text": "Cobertura = Disponível ≥ Necessidade",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_ncg_pct",
+     "label": "Necessidade sobre as aplicações",
+     "unit": "%",
+     "formula": "=IF({aplicacoes}<=0,0,{necessidade}/{aplicacoes})",
+     "fmt": "pct",
+     "desc": "Necessidade ÷ necessidade bruta."
+    }
+   ],
+   "interpretation": "=IF({folga}>=0,\"A necessidade líquida de capital de giro é R$ \"&ROUND({necessidade},2)&\" e o caixa disponível de R$ \"&ROUND({disponivel},2)&\" cobre essa necessidade, com folga de R$ \"&ROUND({folga},2)&\".\",\"A necessidade líquida é R$ \"&ROUND({necessidade},2)&\", mas o disponível é R$ \"&ROUND({disponivel},2)&\": déficit de R$ \"&ROUND(ABS({folga}),2)&\" a financiar.\")",
+   "example": "Recebíveis R$ 80.000, estoque R$ 60.000, caixa mínimo R$ 15.000, fornecedores R$ 40.000, obrigações R$ 25.000, outras R$ 10.000 e disponível R$ 20.000: necessidade R$ 80.000 e déficit de R$ 60.000.",
+   "warnings": [
+    "O caixa mínimo operacional é uma decisão de política financeira da empresa.",
+    "Necessidade de capital de giro não é o mesmo que capital de giro líquido contábil."
+   ]
+  },
+  {
+   "code": "F14",
+   "sheet": "F14_PONTO_EQUILIBRIO",
+   "title": "Ponto de equilíbrio",
+   "category": "Financeiras",
+   "objective": "Calcula o ponto de equilíbrio em unidades e em valor, além da margem de segurança em relação às vendas atuais.",
+   "inputs": [
+    {
+     "key": "custos_fixos",
+     "label": "Custos e despesas fixos",
+     "unit": "R$",
+     "default": 30000.0,
+     "fmt": "money",
+     "desc": "Custos fixos do período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "preco",
+     "label": "Preço de venda unitário",
+     "unit": "R$",
+     "default": 50.0,
+     "fmt": "money",
+     "desc": "Preço por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_var",
+     "label": "Custo e despesa variáveis unitários",
+     "unit": "R$",
+     "default": 30.0,
+     "fmt": "money",
+     "desc": "Custo variável por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "vendas_atuais",
+     "label": "Vendas atuais (unidades)",
+     "unit": "un",
+     "default": 2000.0,
+     "fmt": "qty",
+     "desc": "Volume atual de vendas.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "mc_unit",
+     "label": "Margem de contribuição unitária",
+     "unit": "R$",
+     "formula": "={preco}-{custo_var}",
+     "fmt": "money",
+     "desc": "Preço − custo variável.",
+     "formula_text": "MC unit. = Preço − Custo variável",
+     "bold": true
+    },
+    {
+     "key": "pe_un",
+     "label": "Ponto de equilíbrio (unidades)",
+     "unit": "un",
+     "formula": "=IF({mc_unit}<=0,\"\",ROUNDUP({custos_fixos}/{mc_unit},0))",
+     "fmt": "qty",
+     "desc": "Custos fixos ÷ MC unitária.",
+     "formula_text": "PE (un.) = Custos fixos ÷ MC unit.",
+     "bold": false
+    },
+    {
+     "key": "pe_valor",
+     "label": "Ponto de equilíbrio (R$)",
+     "unit": "R$",
+     "formula": "=IF(ISNUMBER({pe_un}),{pe_un}*{preco},\"\")",
+     "fmt": "money",
+     "desc": "PE em unidades × preço.",
+     "formula_text": "PE (R$) = PE (un.) × Preço",
+     "bold": false
+    },
+    {
+     "key": "margem_seguranca",
+     "label": "Margem de segurança",
+     "unit": "%",
+     "formula": "=IF(OR({vendas_atuais}<=0,NOT(ISNUMBER({pe_un}))),\"\",({vendas_atuais}-{pe_un})/{vendas_atuais})",
+     "fmt": "pct",
+     "desc": "(Vendas atuais − PE) ÷ vendas atuais.",
+     "formula_text": "Margem de segurança = (Vendas − PE) ÷ Vendas",
+     "bold": false
+    },
+    {
+     "key": "resultado_atual",
+     "label": "Resultado atual estimado",
+     "unit": "R$",
+     "formula": "=({preco}-{custo_var})*{vendas_atuais}-{custos_fixos}",
+     "fmt": "money",
+     "desc": "MC unitária × vendas − custos fixos.",
+     "formula_text": "Resultado = MC unit. × Vendas − Custos fixos",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_receita_atuais",
+     "label": "Receita atual",
+     "unit": "R$",
+     "formula": "={preco}*{vendas_atuais}",
+     "fmt": "money",
+     "desc": "Preço × vendas atuais."
+    },
+    {
+     "key": "m_mc_total",
+     "label": "Margem de contribuição total atual",
+     "unit": "R$",
+     "formula": "={mc_unit}*{vendas_atuais}",
+     "fmt": "money",
+     "desc": "MC unitária × vendas atuais."
+    }
+   ],
+   "interpretation": "=IF({mc_unit}<=0,\"A margem de contribuição é negativa ou nula: o ponto de equilíbrio não é alcançável.\",IF(ISNUMBER({pe_un}),\"Ponto de equilíbrio de \"&{pe_un}&\" unidades (R$ \"&ROUND({pe_valor},2)&\"). As vendas atuais superam o ponto de equilíbrio em \"&ROUND(IF(ISNUMBER({margem_seguranca}),{margem_seguranca}*100,0),2)&\"% (margem de segurança).\",\"\"))",
+   "example": "Custos fixos R$ 30.000,00, preço R$ 50,00, custo variável R$ 30,00 e vendas atuais de 2.000 unidades: ponto de equilíbrio de 1.500 unidades (R$ 75.000,00) e margem de segurança de 25%.",
+   "warnings": [
+    "O ponto de equilíbrio considera mix constante e custos fixos/unitários inalterados.",
+    "Se houver mais de um produto, use margem de contribuição média ponderada."
+   ]
+  },
+  {
+   "code": "F15",
+   "sheet": "F15_ORCAMENTO",
+   "title": "Acompanhamento orçamentário",
+   "category": "Financeiras",
+   "objective": "Compara o orçamento anual com o realizado até o mês, calcula o orçamento proporcional, a execução e a projeção anual.",
+   "inputs": [
+    {
+     "key": "orcamento",
+     "label": "Orçamento anual",
+     "unit": "R$",
+     "default": 1200000.0,
+     "fmt": "money",
+     "desc": "Valor previsto para o ano.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "realizado",
+     "label": "Realizado até o mês",
+     "unit": "R$",
+     "default": 620000.0,
+     "fmt": "money",
+     "desc": "Valor efetivamente realizado no período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "meses",
+     "label": "Meses decorridos",
+     "unit": "meses",
+     "default": 6.0,
+     "fmt": "int",
+     "desc": "Quantidade de meses já transcorridos.",
+     "min": 1,
+     "max": 12,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "orc_prop",
+     "label": "Orçamento proporcional ao período",
+     "unit": "R$",
+     "formula": "={orcamento}*{meses}/12",
+     "fmt": "money",
+     "desc": "Orçamento anual × meses ÷ 12.",
+     "formula_text": "Orçamento proporcional = Orçamento anual × Meses ÷ 12",
+     "bold": true
+    },
+    {
+     "key": "variacao",
+     "label": "Variação (realizado − proporcional)",
+     "unit": "R$",
+     "formula": "={realizado}-{orc_prop}",
+     "fmt": "money",
+     "desc": "Realizado − orçamento proporcional.",
+     "formula_text": "Variação = Realizado − Orçamento proporcional",
+     "bold": false
+    },
+    {
+     "key": "execucao",
+     "label": "Execução do orçamento proporcional",
+     "unit": "%",
+     "formula": "=IF({orc_prop}<=0,0,{realizado}/{orc_prop})",
+     "fmt": "pct",
+     "desc": "Realizado ÷ orçamento proporcional.",
+     "formula_text": "Execução = Realizado ÷ Orçamento proporcional",
+     "bold": false
+    },
+    {
+     "key": "restante",
+     "label": "Saldo do orçamento anual",
+     "unit": "R$",
+     "formula": "={orcamento}-{realizado}",
+     "fmt": "money",
+     "desc": "Orçamento anual − realizado.",
+     "formula_text": "Restante = Orçamento anual − Realizado",
+     "bold": false
+    },
+    {
+     "key": "projecao",
+     "label": "Projeção anual (linear)",
+     "unit": "R$",
+     "formula": "=IF({meses}<=0,0,{realizado}/{meses}*12)",
+     "fmt": "money",
+     "desc": "Realizado ÷ meses × 12.",
+     "formula_text": "Projeção = Realizado ÷ Meses × 12",
+     "bold": false
+    },
+    {
+     "key": "status",
+     "label": "Situação",
+     "unit": "texto",
+     "formula": "=IF({realizado}<={orc_prop},\"Dentro do orçamento proporcional\",\"Acima do orçamento proporcional\")",
+     "fmt": "text",
+     "desc": "Comparação com o orçamento proporcional.",
+     "formula_text": "Status = Realizado ≤ Orçamento proporcional",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_restante_meses",
+     "label": "Meses restantes",
+     "unit": "meses",
+     "formula": "=12-{meses}",
+     "fmt": "int",
+     "desc": "Meses até o fim do ano."
+    },
+    {
+     "key": "m_necessario_mes",
+     "label": "Realizado médio mensal necessário",
+     "unit": "R$",
+     "formula": "=IF({meses}>=12,0,({orcamento}-{realizado})/(12-{meses}))",
+     "fmt": "money",
+     "desc": "Saldo ÷ meses restantes."
+    }
+   ],
+   "interpretation": "=\"Execução de \"&ROUND({execucao}*100,2)&\"% do orçamento proporcional (\"&{status}&\"). Projeção anual linear: R$ \"&ROUND({projecao},2)&\".\"",
+   "example": "Orçamento anual R$ 1.200.000,00, realizado R$ 620.000,00 em 6 meses: orçamento proporcional R$ 600.000,00, variação +R$ 20.000,00, execução 103,33% e projeção anual R$ 1.240.000,00.",
+   "warnings": [
+    "A projeção linear ignora sazonalidade; substitua por projeção mensal quando houver dados suficientes.",
+    "O orçamento proporcional divide o ano em 12 partes iguais; orçamentos sazonais exigem comparação mensal detalhada (FIN_ORCAMENTO)."
+   ]
+  },
+  {
+   "code": "F16",
+   "sheet": "F16_CENARIOS",
+   "title": "Comparação de cenários",
+   "category": "Financeiras",
+   "objective": "Simula cenários pessimista, base e otimista variando receita e custo em sentidos opostos.",
+   "inputs": [
+    {
+     "key": "receita",
+     "label": "Receita do cenário base",
+     "unit": "R$",
+     "default": 100000.0,
+     "fmt": "money",
+     "desc": "Receita esperada no cenário base.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo",
+     "label": "Custo do cenário base",
+     "unit": "R$",
+     "default": 70000.0,
+     "fmt": "money",
+     "desc": "Custo esperado no cenário base.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "sens_receita",
+     "label": "Sensibilidade da receita",
+     "unit": "%",
+     "default": 0.1,
+     "fmt": "pct",
+     "desc": "Variação da receita: − no pessimista, + no otimista.",
+     "min": 0,
+     "max": 0.9,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "sens_custo",
+     "label": "Sensibilidade do custo",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Variação do custo: + no pessimista, − no otimista.",
+     "min": 0,
+     "max": 0.9,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "rec_pess",
+     "label": "Receita — pessimista",
+     "unit": "R$",
+     "formula": "={receita}*(1-{sens_receita})",
+     "fmt": "money",
+     "desc": "Receita × (1 − sensibilidade).",
+     "formula_text": "Receita pessimista = Receita × (1 − Sens. receita)",
+     "bold": false
+    },
+    {
+     "key": "custo_pess",
+     "label": "Custo — pessimista",
+     "unit": "R$",
+     "formula": "={custo}*(1+{sens_custo})",
+     "fmt": "money",
+     "desc": "Custo × (1 + sensibilidade).",
+     "formula_text": "Custo pessimista = Custo × (1 + Sens. custo)",
+     "bold": false
+    },
+    {
+     "key": "lucro_pess",
+     "label": "Lucro — pessimista",
+     "unit": "R$",
+     "formula": "={rec_pess}-{custo_pess}",
+     "fmt": "money",
+     "desc": "Receita − custo (pessimista).",
+     "formula_text": "Lucro pessimista = Receita − Custo",
+     "bold": true
+    },
+    {
+     "key": "lucro_base",
+     "label": "Lucro — base",
+     "unit": "R$",
+     "formula": "={receita}-{custo}",
+     "fmt": "money",
+     "desc": "Receita − custo (base).",
+     "formula_text": "Lucro base = Receita − Custo",
+     "bold": false
+    },
+    {
+     "key": "rec_otim",
+     "label": "Receita — otimista",
+     "unit": "R$",
+     "formula": "={receita}*(1+{sens_receita})",
+     "fmt": "money",
+     "desc": "Receita × (1 + sensibilidade).",
+     "formula_text": "Receita otimista = Receita × (1 + Sens. receita)",
+     "bold": false
+    },
+    {
+     "key": "custo_otim",
+     "label": "Custo — otimista",
+     "unit": "R$",
+     "formula": "={custo}*(1-{sens_custo})",
+     "fmt": "money",
+     "desc": "Custo × (1 − sensibilidade).",
+     "formula_text": "Custo otimista = Custo × (1 − Sens. custo)",
+     "bold": false
+    },
+    {
+     "key": "lucro_otim",
+     "label": "Lucro — otimista",
+     "unit": "R$",
+     "formula": "={rec_otim}-{custo_otim}",
+     "fmt": "money",
+     "desc": "Receita − custo (otimista).",
+     "formula_text": "Lucro otimista = Receita − Custo",
+     "bold": false
+    },
+    {
+     "key": "amplitude",
+     "label": "Amplitude do lucro (otimista − pessimista)",
+     "unit": "R$",
+     "formula": "={lucro_otim}-{lucro_pess}",
+     "fmt": "money",
+     "desc": "Diferença entre extremos.",
+     "formula_text": "Amplitude = Lucro otimista − Lucro pessimista",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_margem_pess",
+     "label": "Margem pessimista",
+     "unit": "%",
+     "formula": "=IF({rec_pess}<=0,0,{lucro_pess}/{rec_pess})",
+     "fmt": "pct",
+     "desc": "Lucro pessimista ÷ receita pessimista."
+    },
+    {
+     "key": "m_margem_otim",
+     "label": "Margem otimista",
+     "unit": "%",
+     "formula": "=IF({rec_otim}<=0,0,{lucro_otim}/{rec_otim})",
+     "fmt": "pct",
+     "desc": "Lucro otimista ÷ receita otimista."
+    }
+   ],
+   "interpretation": "=\"Lucro varia de R$ \"&ROUND({lucro_pess},2)&\" (pessimista) a R$ \"&ROUND({lucro_otim},2)&\" (otimista), contra R$ \"&ROUND({lucro_base},2)&\" no cenário base. Amplitude de R$ \"&ROUND({amplitude},2)&\".\"",
+   "example": "Receita R$ 100.000,00, custo R$ 70.000,00, sensibilidade de receita 10% e de custo 5%: lucro pessimista R$ 16.500,00, base R$ 30.000,00 e otimista R$ 43.500,00.",
+   "warnings": [
+    "Cenários são exercícios de sensibilidade, não previsões.",
+    "Ajuste as sensibilidades conforme histórico e riscos específicos do negócio."
+   ]
+  },
+  {
+   "code": "E01",
+   "sheet": "E01_CUSTO_MEDIO",
+   "title": "Custo médio ponderado",
+   "category": "Estoque",
+   "objective": "Calcula o custo médio ponderado unitário após a entrada de compras, a partir do saldo inicial e das compras.",
+   "inputs": [
+    {
+     "key": "qtd_ini",
+     "label": "Quantidade inicial em estoque",
+     "unit": "un",
+     "default": 100.0,
+     "fmt": "qty",
+     "desc": "Saldo inicial em unidades.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "valor_ini",
+     "label": "Valor do estoque inicial",
+     "unit": "R$",
+     "default": 1000.0,
+     "fmt": "money",
+     "desc": "Custo total do saldo inicial.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "qtd_compra",
+     "label": "Quantidade comprada",
+     "unit": "un",
+     "default": 50.0,
+     "fmt": "qty",
+     "desc": "Quantidade adquirida.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "valor_compra",
+     "label": "Valor total da compra",
+     "unit": "R$",
+     "default": 600.0,
+     "fmt": "money",
+     "desc": "Custo total da compra, incluindo frete e despesas.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "qtd_total",
+     "label": "Quantidade total",
+     "unit": "un",
+     "formula": "={qtd_ini}+{qtd_compra}",
+     "fmt": "qty",
+     "desc": "Saldo inicial + compras.",
+     "formula_text": "Qtd total = Qtd inicial + Qtd comprada",
+     "bold": false
+    },
+    {
+     "key": "valor_total",
+     "label": "Valor total do estoque",
+     "unit": "R$",
+     "formula": "={valor_ini}+{valor_compra}",
+     "fmt": "money",
+     "desc": "Valor inicial + valor da compra.",
+     "formula_text": "Valor total = Valor inicial + Valor da compra",
+     "bold": true
+    },
+    {
+     "key": "custo_medio",
+     "label": "Custo médio ponderado unitário",
+     "unit": "R$",
+     "formula": "=IF({qtd_total}<=0,\"\",{valor_total}/{qtd_total})",
+     "fmt": "money",
+     "desc": "Valor total ÷ quantidade total.",
+     "formula_text": "Custo médio = Valor total ÷ Qtd total",
+     "bold": false
+    },
+    {
+     "key": "valor_compra_unit",
+     "label": "Custo unitário da compra",
+     "unit": "R$",
+     "formula": "=IF({qtd_compra}<=0,\"\",{valor_compra}/{qtd_compra})",
+     "fmt": "money",
+     "desc": "Valor da compra ÷ quantidade comprada.",
+     "formula_text": "Custo unit. compra = Valor compra ÷ Qtd comprada",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_variacao",
+     "label": "Variação do custo unitário da compra vs. médio anterior",
+     "unit": "%",
+     "formula": "=IF(OR({qtd_ini}<=0,{qtd_compra}<=0),\"\",(({valor_compra}/{qtd_compra})-({valor_ini}/{qtd_ini}))/({valor_ini}/{qtd_ini}))",
+     "fmt": "pct",
+     "desc": "Compara o custo unitário da compra com o custo médio anterior."
+    }
+   ],
+   "interpretation": "=IF(NOT(ISNUMBER({custo_medio})),\"Quantidade total zero: não é possível calcular o custo médio.\",\"O custo médio ponderado é R$ \"&ROUND({custo_medio},4)&\" por unidade, para \"&ROUND({qtd_total},2)&\" unidades e valor total de R$ \"&ROUND({valor_total},2)&\".\")",
+   "example": "Saldo inicial de 100 unidades por R$ 1.000,00 e compra de 50 unidades por R$ 600,00: custo médio ponderado de R$ 10,6667 por unidade.",
+   "warnings": [
+    "Inclua frete e despesas acessórias no valor da compra, conforme critério contábil adotado.",
+    "O custo médio é recalculado a cada entrada; saídas não alteram o custo médio unitário."
+   ]
+  },
+  {
+   "code": "E02",
+   "sheet": "E02_GIRO_ESTOQUE",
+   "title": "Giro de estoque",
+   "category": "Estoque",
+   "objective": "Calcula o giro de estoque do período e os dias de estoque disponíveis (cobertura).",
+   "inputs": [
+    {
+     "key": "cmv",
+     "label": "Custo das vendas do período (CMV)",
+     "unit": "R$",
+     "default": 600000.0,
+     "fmt": "money",
+     "desc": "Custo dos produtos vendidos no período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "estoque_medio",
+     "label": "Estoque médio do período",
+     "unit": "R$",
+     "default": 100000.0,
+     "fmt": "money",
+     "desc": "Média do valor do estoque.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "dias",
+     "label": "Dias do período",
+     "unit": "dias",
+     "default": 365.0,
+     "fmt": "int",
+     "desc": "Dias considerados (365 para ano).",
+     "min": 1,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "giro",
+     "label": "Giro de estoque",
+     "unit": "vezes",
+     "formula": "=IF({estoque_medio}<=0,\"\",{cmv}/{estoque_medio})",
+     "fmt": "qty",
+     "desc": "CMV ÷ estoque médio.",
+     "formula_text": "Giro = CMV ÷ Estoque médio",
+     "bold": true
+    },
+    {
+     "key": "dias_estoque",
+     "label": "Dias de estoque (cobertura)",
+     "unit": "dias",
+     "formula": "=IF(OR(NOT(ISNUMBER({giro})),{giro}<=0),\"\",{dias}/{giro})",
+     "fmt": "qty",
+     "desc": "Dias do período ÷ giro.",
+     "formula_text": "Dias de estoque = Dias do período ÷ Giro",
+     "bold": false
+    },
+    {
+     "key": "giro_mes",
+     "label": "Giro médio mensal",
+     "unit": "vezes",
+     "formula": "=IF({dias}<=0,0,{giro}/({dias}/30))",
+     "fmt": "qty",
+     "desc": "Giro ajustado para 30 dias.",
+     "formula_text": "Giro mensal = Giro ÷ (Dias ÷ 30)",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_vendas_dia",
+     "label": "Custo das vendas por dia",
+     "unit": "R$",
+     "formula": "=IF({dias}>0,{cmv}/{dias},0)",
+     "fmt": "money",
+     "desc": "CMV ÷ dias."
+    }
+   ],
+   "interpretation": "=IF(NOT(ISNUMBER({giro})),\"Estoque médio inválido.\",\"O estoque gira \"&ROUND({giro},2)&\" vezes no período, o que corresponde a \"&ROUND({dias_estoque},1)&\" dias de cobertura.\")",
+   "example": "CMV de R$ 600.000,00, estoque médio de R$ 100.000,00 e 365 dias: giro de 6,0 vezes e cobertura de 60,8 dias.",
+   "warnings": [
+    "Giro alto nem sempre é melhor: pode indicar falta de estoque; giro baixo pode indicar excesso ou obsolescência.",
+    "Use o custo das vendas (não a receita) para manter consistência com o estoque avaliado a custo."
+   ]
+  },
+  {
+   "code": "E03",
+   "sheet": "E03_ESTOQUE_MINIMO",
+   "title": "Estoque mínimo",
+   "category": "Estoque",
+   "objective": "Calcula o estoque mínimo para cobrir a demanda média durante o prazo de reposição, mais o estoque de segurança.",
+   "inputs": [
+    {
+     "key": "venda_dia",
+     "label": "Venda média diária",
+     "unit": "un/dia",
+     "default": 20.0,
+     "fmt": "qty",
+     "desc": "Média de unidades vendidas por dia.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo de reposição (dias)",
+     "unit": "dias",
+     "default": 7.0,
+     "fmt": "int",
+     "desc": "Tempo entre o pedido e a entrega.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "seguranca",
+     "label": "Estoque de segurança",
+     "unit": "un",
+     "default": 50.0,
+     "fmt": "qty",
+     "desc": "Reserva mínima adicional.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "consumo_prazo",
+     "label": "Consumo durante o prazo de reposição",
+     "unit": "un",
+     "formula": "={venda_dia}*{prazo}",
+     "fmt": "qty",
+     "desc": "Venda média diária × prazo.",
+     "formula_text": "Consumo no prazo = Venda diária × Prazo",
+     "bold": false
+    },
+    {
+     "key": "estoque_min",
+     "label": "Estoque mínimo",
+     "unit": "un",
+     "formula": "={consumo_prazo}+{seguranca}",
+     "fmt": "qty",
+     "desc": "Consumo no prazo + estoque de segurança.",
+     "formula_text": "Estoque mínimo = Consumo no prazo + Segurança",
+     "bold": true
+    },
+    {
+     "key": "dias_cobertura_min",
+     "label": "Cobertura do estoque mínimo",
+     "unit": "dias",
+     "formula": "=IF({venda_dia}<=0,\"\",{estoque_min}/{venda_dia})",
+     "fmt": "qty",
+     "desc": "Estoque mínimo ÷ venda diária.",
+     "formula_text": "Cobertura = Estoque mínimo ÷ Venda diária",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_consumo",
+     "label": "Consumo no lead time",
+     "unit": "un",
+     "formula": "={consumo_prazo}",
+     "fmt": "qty",
+     "desc": "Demanda durante o prazo de entrega."
+    }
+   ],
+   "interpretation": "=\"Estoque mínimo de \"&ROUND({estoque_min},0)&\" unidades, cobrindo \"&ROUND({dias_cobertura_min},1)&\" dias de venda média.\"",
+   "example": "Venda média de 20 unidades/dia, prazo de reposição de 7 dias e estoque de segurança de 50 unidades: estoque mínimo de 190 unidades.",
+   "warnings": [
+    "O estoque mínimo não considera variação da demanda; para isso use também o estoque de segurança estatístico (E06).",
+    "Arredonde para cima na operação quando as unidades forem indivisíveis."
+   ]
+  },
+  {
+   "code": "E04",
+   "sheet": "E04_ESTOQUE_MAXIMO",
+   "title": "Estoque máximo",
+   "category": "Estoque",
+   "objective": "Calcula o estoque máximo considerando intervalo entre pedidos, prazo de entrega e estoque de segurança.",
+   "inputs": [
+    {
+     "key": "venda_dia",
+     "label": "Venda média diária",
+     "unit": "un/dia",
+     "default": 20.0,
+     "fmt": "qty",
+     "desc": "Média de vendas por dia.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "intervalo",
+     "label": "Intervalo entre pedidos (dias)",
+     "unit": "dias",
+     "default": 15.0,
+     "fmt": "int",
+     "desc": "Frequência de reposição.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo de entrega (dias)",
+     "unit": "dias",
+     "default": 7.0,
+     "fmt": "int",
+     "desc": "Lead time do fornecedor.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "seguranca",
+     "label": "Estoque de segurança",
+     "unit": "un",
+     "default": 50.0,
+     "fmt": "qty",
+     "desc": "Reserva mínima.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "estoque_max",
+     "label": "Estoque máximo",
+     "unit": "un",
+     "formula": "={venda_dia}*({intervalo}+{prazo})+{seguranca}",
+     "fmt": "qty",
+     "desc": "Venda diária × (intervalo + prazo) + segurança.",
+     "formula_text": "Máximo = Venda diária × (Intervalo + Prazo) + Segurança",
+     "bold": true
+    },
+    {
+     "key": "ponto_pedido",
+     "label": "Ponto de pedido",
+     "unit": "un",
+     "formula": "={venda_dia}*{prazo}+{seguranca}",
+     "fmt": "qty",
+     "desc": "Venda diária × prazo + segurança.",
+     "formula_text": "Ponto de pedido = Venda diária × Prazo + Segurança",
+     "bold": false
+    },
+    {
+     "key": "lote_compra",
+     "label": "Lote de compra sugerido",
+     "unit": "un",
+     "formula": "={estoque_max}-{ponto_pedido}",
+     "fmt": "qty",
+     "desc": "Máximo − ponto de pedido.",
+     "formula_text": "Lote sugerido = Máximo − Ponto de pedido",
+     "bold": false
+    },
+    {
+     "key": "cobertura_max",
+     "label": "Cobertura do estoque máximo",
+     "unit": "dias",
+     "formula": "=IF({venda_dia}<=0,\"\",{estoque_max}/{venda_dia})",
+     "fmt": "qty",
+     "desc": "Máximo ÷ venda diária.",
+     "formula_text": "Cobertura = Máximo ÷ Venda diária",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_ciclo",
+     "label": "Ciclo de reposição",
+     "unit": "dias",
+     "formula": "={intervalo}+{prazo}",
+     "fmt": "dias",
+     "desc": "Intervalo + prazo."
+    }
+   ],
+   "interpretation": "=\"Estoque máximo de \"&ROUND({estoque_max},0)&\" unidades, ponto de pedido de \"&ROUND({ponto_pedido},0)&\" e lote sugerido de \"&ROUND({lote_compra},0)&\" unidades.\"",
+   "example": "Venda diária de 20 unidades, intervalo de 15 dias, prazo de 7 dias e segurança de 50 unidades: estoque máximo de 490 unidades, ponto de pedido de 190 e lote de 300.",
+   "warnings": [
+    "O estoque máximo é referência de política de compras; capacidade física do armazém e lote mínimo do fornecedor devem ser considerados.",
+    "Produtos perecíveis ou com validade curta podem exigir máximos menores."
+   ]
+  },
+  {
+   "code": "E05",
+   "sheet": "E05_PONTO_REPOSICAO",
+   "title": "Ponto de reposição",
+   "category": "Estoque",
+   "objective": "Calcula o ponto de reposição e verifica se o estoque atual já acionou o alerta de compra.",
+   "inputs": [
+    {
+     "key": "venda_dia",
+     "label": "Venda média diária",
+     "unit": "un/dia",
+     "default": 20.0,
+     "fmt": "qty",
+     "desc": "Média de vendas por dia.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo de entrega (dias)",
+     "unit": "dias",
+     "default": 7.0,
+     "fmt": "int",
+     "desc": "Tempo até o recebimento.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "seguranca",
+     "label": "Estoque de segurança",
+     "unit": "un",
+     "default": 50.0,
+     "fmt": "qty",
+     "desc": "Reserva mínima.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "estoque_atual",
+     "label": "Estoque atual",
+     "unit": "un",
+     "default": 150.0,
+     "fmt": "qty",
+     "desc": "Saldo disponível hoje.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "ponto",
+     "label": "Ponto de reposição",
+     "unit": "un",
+     "formula": "={venda_dia}*{prazo}+{seguranca}",
+     "fmt": "qty",
+     "desc": "Venda diária × prazo + segurança.",
+     "formula_text": "Ponto de reposição = Venda diária × Prazo + Segurança",
+     "bold": true
+    },
+    {
+     "key": "dias_ate_ponto",
+     "label": "Dias até atingir o ponto",
+     "unit": "dias",
+     "formula": "=IF({venda_dia}<=0,\"\",({estoque_atual}-{ponto})/{venda_dia})",
+     "fmt": "qty",
+     "desc": "Diferença entre atual e ponto ÷ venda diária.",
+     "formula_text": "(Estoque atual − Ponto) ÷ Venda diária",
+     "bold": false
+    },
+    {
+     "key": "dias_cobertura",
+     "label": "Dias de cobertura atuais",
+     "unit": "dias",
+     "formula": "=IF({venda_dia}<=0,\"\",{estoque_atual}/{venda_dia})",
+     "fmt": "qty",
+     "desc": "Estoque atual ÷ venda diária.",
+     "formula_text": "Cobertura = Estoque atual ÷ Venda diária",
+     "bold": false
+    },
+    {
+     "key": "alerta",
+     "label": "Alerta de reposição",
+     "unit": "texto",
+     "formula": "=IF({estoque_atual}<={ponto},\"REPOR AGORA\",\"Monitorar\")",
+     "fmt": "text",
+     "desc": "Repor quando o estoque atual estiver no ponto ou abaixo.",
+     "formula_text": "Alerta = Estoque atual ≤ Ponto de reposição",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_demanda_prazo",
+     "label": "Demanda durante o prazo",
+     "unit": "un",
+     "formula": "={venda_dia}*{prazo}",
+     "fmt": "qty",
+     "desc": "Consumo no lead time."
+    }
+   ],
+   "interpretation": "=IF({estoque_atual}<={ponto},\"Estoque atual (\"&ROUND({estoque_atual},0)&\") está no ponto de reposição ou abaixo dele (\"&ROUND({ponto},0)&\"): REPOR AGORA.\",\"Estoque atual de \"&ROUND({estoque_atual},0)&\" unidades acima do ponto de reposição (\"&ROUND({ponto},0)&\"): restam aproximadamente \"&ROUND({dias_ate_ponto},1)&\" dias de venda até o ponto.\")",
+   "example": "Venda diária de 20, prazo de 7 dias, segurança de 50 e estoque atual de 150: ponto de reposição de 190 unidades → alerta REPOR AGORA.",
+   "warnings": [
+    "Ponto de reposição é o gatilho de compra; não confunda com estoque mínimo operacional.",
+    "Se o prazo de entrega variar, use o maior prazo provável."
+   ]
+  },
+  {
+   "code": "E06",
+   "sheet": "E06_ESTOQUE_SEGURANCA",
+   "title": "Estoque de segurança",
+   "category": "Estoque",
+   "objective": "Estima o estoque de segurança com base na variabilidade da demanda, no prazo de entrega e no nível de serviço desejado.",
+   "inputs": [
+    {
+     "key": "demanda_dia",
+     "label": "Demanda média diária",
+     "unit": "un/dia",
+     "default": 20.0,
+     "fmt": "qty",
+     "desc": "Média de vendas por dia.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "desvio",
+     "label": "Desvio-padrão da demanda diária",
+     "unit": "un/dia",
+     "default": 5.0,
+     "fmt": "qty",
+     "desc": "Medida de variabilidade da demanda.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "prazo",
+     "label": "Prazo de entrega (dias)",
+     "unit": "dias",
+     "default": 7.0,
+     "fmt": "int",
+     "desc": "Lead time do fornecedor.",
+     "min": 0,
+     "max": 365,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "z",
+     "label": "Fator de nível de serviço (z)",
+     "unit": "x",
+     "default": 1.65,
+     "fmt": "qty",
+     "desc": "1,28 ≈ 90%; 1,65 ≈ 95%; 2,33 ≈ 99%.",
+     "min": 0,
+     "max": 4,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "demanda_prazo",
+     "label": "Demanda média no prazo de entrega",
+     "unit": "un",
+     "formula": "={demanda_dia}*{prazo}",
+     "fmt": "qty",
+     "desc": "Demanda diária × prazo.",
+     "formula_text": "Demanda no prazo = Demanda diária × Prazo",
+     "bold": false
+    },
+    {
+     "key": "seguranca_un",
+     "label": "Estoque de segurança",
+     "unit": "un",
+     "formula": "=ROUNDUP({z}*{desvio}*SQRT({prazo}),0)",
+     "fmt": "qty",
+     "desc": "z × desvio × √prazo, arredondado para cima.",
+     "formula_text": "Segurança = z × Desvio × √Prazo",
+     "bold": true
+    },
+    {
+     "key": "ponto",
+     "label": "Ponto de reposição resultante",
+     "unit": "un",
+     "formula": "={demanda_prazo}+{seguranca_un}",
+     "fmt": "qty",
+     "desc": "Demanda no prazo + estoque de segurança.",
+     "formula_text": "Ponto = Demanda no prazo + Segurança",
+     "bold": false
+    },
+    {
+     "key": "cobertura_seg",
+     "label": "Cobertura adicional de segurança",
+     "unit": "dias",
+     "formula": "=IF({demanda_dia}<=0,\"\",{seguranca_un}/{demanda_dia})",
+     "fmt": "qty",
+     "desc": "Segurança ÷ demanda diária.",
+     "formula_text": "Cobertura = Segurança ÷ Demanda diária",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_raiz",
+     "label": "Raiz do prazo",
+     "unit": "x",
+     "formula": "=SQRT({prazo})",
+     "fmt": "qty",
+     "desc": "√prazo."
+    },
+    {
+     "key": "m_vol_prazo",
+     "label": "Desvio-padrão no prazo",
+     "unit": "un",
+     "formula": "={desvio}*SQRT({prazo})",
+     "fmt": "qty",
+     "desc": "Desvio diário × √prazo."
+    }
+   ],
+   "interpretation": "=\"Estoque de segurança de \"&{seguranca_un}&\" unidades (\"&ROUND({cobertura_seg},1)&\" dias de demanda média), resultando em ponto de reposição de \"&{ponto}&\" unidades.\"",
+   "example": "Demanda média de 20/dia, desvio-padrão de 5, prazo de 7 dias e z = 1,65: estoque de segurança de 22 unidades e ponto de reposição de 162 unidades.",
+   "warnings": [
+    "Fórmula simplificada: assume demanda normalmente distribuída e prazo constante. Se o prazo também variar, o cálculo deve incluir a variabilidade do lead time.",
+    "O fator z corresponde ao nível de serviço desejado; valores maiores aumentam o estoque e reduzem rupturas."
+   ]
+  },
+  {
+   "code": "E07",
+   "sheet": "E07_CLASSIFICACAO_ABC",
+   "title": "Classificação ABC (item)",
+   "category": "Estoque",
+   "objective": "Classifica um item em A, B ou C conforme sua participação e o percentual acumulado do valor do estoque.",
+   "inputs": [
+    {
+     "key": "valor_total",
+     "label": "Valor total do estoque",
+     "unit": "R$",
+     "default": 100000.0,
+     "fmt": "money",
+     "desc": "Soma do valor de todos os itens.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "valor_item",
+     "label": "Valor do item analisado",
+     "unit": "R$",
+     "default": 15000.0,
+     "fmt": "money",
+     "desc": "Valor imobilizado do item.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "acumulado_ant",
+     "label": "Valor acumulado anterior (itens maiores)",
+     "unit": "R$",
+     "default": 60000.0,
+     "fmt": "money",
+     "desc": "Soma dos itens com valor maior, já ordenados.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "lim_a",
+     "label": "Limite da classe A",
+     "unit": "%",
+     "default": 0.8,
+     "fmt": "pct",
+     "desc": "Percentual acumulado até o qual o item é A.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "lim_b",
+     "label": "Limite da classe B",
+     "unit": "%",
+     "default": 0.95,
+     "fmt": "pct",
+     "desc": "Percentual acumulado até o qual o item é B.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "participacao",
+     "label": "Participação do item",
+     "unit": "%",
+     "formula": "=IF({valor_total}<=0,0,{valor_item}/{valor_total})",
+     "fmt": "pct",
+     "desc": "Valor do item ÷ valor total.",
+     "formula_text": "Participação = Valor do item ÷ Valor total",
+     "bold": false
+    },
+    {
+     "key": "acumulado",
+     "label": "Percentual acumulado",
+     "unit": "%",
+     "formula": "=IF({valor_total}<=0,0,({acumulado_ant}+{valor_item})/{valor_total})",
+     "fmt": "pct",
+     "desc": "(Acumulado anterior + valor do item) ÷ valor total.",
+     "formula_text": "Acumulado = (Anterior + Item) ÷ Total",
+     "bold": true
+    },
+    {
+     "key": "classe",
+     "label": "Classe ABC",
+     "unit": "texto",
+     "formula": "=IF({valor_total}<=0,\"\",IF({acumulado_ant}/{valor_total}<CFG_ABC_A,\"A\",IF({acumulado_ant}/{valor_total}<CFG_ABC_B,\"B\",\"C\")))",
+     "fmt": "text",
+     "desc": "A se o acumulado anterior < limite A; B se < limite B; senão C (o item que cruza o limite fecha a classe).",
+     "formula_text": "Classe = A se Acumulado anterior < Limite A; B se < Limite B; senão C",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_lim_a",
+     "label": "Limite A vigente (config)",
+     "unit": "%",
+     "formula": "=CFG_ABC_A",
+     "fmt": "pct",
+     "desc": "Parâmetro CFG_ABC_A."
+    },
+    {
+     "key": "m_lim_b",
+     "label": "Limite B vigente (config)",
+     "unit": "%",
+     "formula": "=CFG_ABC_B",
+     "fmt": "pct",
+     "desc": "Parâmetro CFG_ABC_B."
+    },
+    {
+     "key": "m_falta",
+     "label": "Distância até o próximo limite",
+     "unit": "%",
+     "formula": "=IF({acumulado}<=CFG_ABC_A,CFG_ABC_A-{acumulado},IF({acumulado}<=CFG_ABC_B,CFG_ABC_B-{acumulado},0))",
+     "fmt": "pct",
+     "desc": "Quanto falta para atingir o limite seguinte."
+    }
+   ],
+   "interpretation": "=\"O item representa \"&ROUND({participacao}*100,2)&\"% do estoque e, acumulado, \"&ROUND({acumulado}*100,2)&\"%. Classe \"&{classe}&\" (limites vigentes: A até \"&ROUND(CFG_ABC_A*100,0)&\"%, B até \"&ROUND(CFG_ABC_B*100,0)&\"%).\"",
+   "example": "Valor total R$ 100.000,00, item R$ 15.000,00 e acumulado anterior R$ 60.000,00: participação 15%, acumulado 75% → classe A (limite A 80%).",
+   "warnings": [
+    "A classificação pressupõe que os itens estejam ordenados do maior para o menor valor; informe corretamente o acumulado anterior.",
+    "A classe ABC orienta prioridade de gestão, não é uma regra contábil."
+   ]
+  },
+  {
+   "code": "E08",
+   "sheet": "E08_COBERTURA_ESTOQUE",
+   "title": "Cobertura de estoque",
+   "category": "Estoque",
+   "objective": "Calcula quantos dias e meses o estoque atual cobre, considerando a demanda média diária, e classifica a cobertura.",
+   "inputs": [
+    {
+     "key": "estoque",
+     "label": "Estoque atual",
+     "unit": "un",
+     "default": 600.0,
+     "fmt": "qty",
+     "desc": "Saldo disponível.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "venda_dia",
+     "label": "Venda média diária",
+     "unit": "un/dia",
+     "default": 20.0,
+     "fmt": "qty",
+     "desc": "Média de vendas por dia.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "dias",
+     "label": "Dias de cobertura",
+     "unit": "dias",
+     "formula": "=IF({venda_dia}<=0,\"\",{estoque}/{venda_dia})",
+     "fmt": "qty",
+     "desc": "Estoque ÷ venda diária.",
+     "formula_text": "Cobertura (dias) = Estoque ÷ Venda diária",
+     "bold": true
+    },
+    {
+     "key": "meses",
+     "label": "Meses de cobertura",
+     "unit": "meses",
+     "formula": "=IF(ISNUMBER({dias}),{dias}/30,\"\")",
+     "fmt": "qty",
+     "desc": "Dias ÷ 30.",
+     "formula_text": "Cobertura (meses) = Dias ÷ 30",
+     "bold": false
+    },
+    {
+     "key": "status",
+     "label": "Status da cobertura",
+     "unit": "texto",
+     "formula": "=IF(NOT(ISNUMBER({dias})),\"\",IF({dias}<15,\"Baixa (risco de ruptura)\",IF({dias}>60,\"Alta (risco de excesso)\",\"Adequada\")))",
+     "fmt": "text",
+     "desc": "Baixa < 15 dias; Alta > 60 dias; caso contrário, Adequada.",
+     "formula_text": "Status = Baixa se <15; Alta se >60; senão Adequada",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_consumo_mes",
+     "label": "Consumo mensal estimado",
+     "unit": "un",
+     "formula": "={venda_dia}*30",
+     "fmt": "qty",
+     "desc": "Venda diária × 30."
+    }
+   ],
+   "interpretation": "=IF(NOT(ISNUMBER({dias})),\"Venda média diária inválida.\",\"O estoque cobre \"&ROUND({dias},1)&\" dias (\"&ROUND({meses},1)&\" meses). Status: \"&{status}&\".\")",
+   "example": "Estoque de 600 unidades e venda média de 20/dia: 30 dias de cobertura (1 mês), status Adequada.",
+   "warnings": [
+    "A cobertura usa a demanda média histórica; picos sazonais podem reduzir a cobertura real.",
+    "Os limites de 15 e 60 dias são referências; ajuste à realidade do negócio."
+   ]
+  },
+  {
+   "code": "E09",
+   "sheet": "E09_VALOR_IMOBILIZADO",
+   "title": "Valor imobilizado em estoque",
+   "category": "Estoque",
+   "objective": "Calcula o valor do estoque a custo, o valor potencial de venda e a margem potencial.",
+   "inputs": [
+    {
+     "key": "qtd",
+     "label": "Quantidade em estoque",
+     "unit": "un",
+     "default": 500.0,
+     "fmt": "qty",
+     "desc": "Unidades disponíveis.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_unit",
+     "label": "Custo médio unitário",
+     "unit": "R$",
+     "default": 12.0,
+     "fmt": "money",
+     "desc": "Custo médio por unidade.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "preco_venda",
+     "label": "Preço de venda unitário",
+     "unit": "R$",
+     "default": 20.0,
+     "fmt": "money",
+     "desc": "Preço de venda previsto.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "valor_custo",
+     "label": "Valor imobilizado a custo",
+     "unit": "R$",
+     "formula": "={qtd}*{custo_unit}",
+     "fmt": "money",
+     "desc": "Quantidade × custo médio.",
+     "formula_text": "Valor a custo = Quantidade × Custo médio",
+     "bold": true
+    },
+    {
+     "key": "valor_venda",
+     "label": "Valor potencial de venda",
+     "unit": "R$",
+     "formula": "={qtd}*{preco_venda}",
+     "fmt": "money",
+     "desc": "Quantidade × preço de venda.",
+     "formula_text": "Valor de venda = Quantidade × Preço",
+     "bold": false
+    },
+    {
+     "key": "margem_potencial",
+     "label": "Margem potencial bruta",
+     "unit": "R$",
+     "formula": "={valor_venda}-{valor_custo}",
+     "fmt": "money",
+     "desc": "Valor de venda − valor a custo.",
+     "formula_text": "Margem potencial = Valor de venda − Valor a custo",
+     "bold": false
+    },
+    {
+     "key": "margem_pct",
+     "label": "Margem potencial",
+     "unit": "%",
+     "formula": "=IF({valor_venda}<=0,0,{margem_potencial}/{valor_venda})",
+     "fmt": "pct",
+     "desc": "Margem potencial ÷ valor de venda.",
+     "formula_text": "Margem % = Margem potencial ÷ Valor de venda",
+     "bold": false
+    },
+    {
+     "key": "participacao",
+     "label": "Participação do item no estoque",
+     "unit": "%",
+     "formula": "=IF(SUM({rng:EST_SALDOS.VALOR_ESTOQUE})<=0,\"\",{valor_custo}/SUM({rng:EST_SALDOS.VALOR_ESTOQUE}))",
+     "fmt": "pct",
+     "desc": "Valor a custo ÷ valor total em EST_SALDOS.",
+     "formula_text": "Participação = Valor do item ÷ Valor total do estoque",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_lucro_unit",
+     "label": "Margem potencial por unidade",
+     "unit": "R$",
+     "formula": "={preco_venda}-{custo_unit}",
+     "fmt": "money",
+     "desc": "Preço − custo."
+    }
+   ],
+   "interpretation": "=\"O estoque de \"&ROUND({qtd},0)&\" unidades está imobilizado em R$ \"&ROUND({valor_custo},2)&\" e pode gerar R$ \"&ROUND({valor_venda},2)&\" em vendas, com margem potencial de R$ \"&ROUND({margem_potencial},2)&\" (\"&ROUND({margem_pct}*100,2)&\"%).\"",
+   "example": "500 unidades, custo médio de R$ 12,00 e preço de venda de R$ 20,00: valor imobilizado de R$ 6.000,00, valor potencial de R$ 10.000,00 e margem potencial de R$ 4.000,00 (40%).",
+   "warnings": [
+    "O valor potencial de venda não é garantia de realização; considere perdas, obsolescência e descontos.",
+    "A participação usa o total de valor imobilizado calculado em EST_SALDOS."
+   ]
+  },
+  {
+   "code": "E10",
+   "sheet": "E10_RENT_ESTOQUE",
+   "title": "Rentabilidade do estoque",
+   "category": "Estoque",
+   "objective": "Relaciona lucro bruto, custo das vendas e estoque médio para apurar giro, margem e retorno sobre o estoque.",
+   "inputs": [
+    {
+     "key": "lucro_bruto",
+     "label": "Lucro bruto do período",
+     "unit": "R$",
+     "default": 120000.0,
+     "fmt": "money",
+     "desc": "Receita − custo das vendas.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_vendas",
+     "label": "Custo das vendas do período",
+     "unit": "R$",
+     "default": 600000.0,
+     "fmt": "money",
+     "desc": "CMV do período.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "estoque_medio",
+     "label": "Estoque médio",
+     "unit": "R$",
+     "default": 100000.0,
+     "fmt": "money",
+     "desc": "Média do valor do estoque.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "giro",
+     "label": "Giro do estoque",
+     "unit": "vezes",
+     "formula": "=IF({estoque_medio}<=0,\"\",{custo_vendas}/{estoque_medio})",
+     "fmt": "qty",
+     "desc": "Custo das vendas ÷ estoque médio.",
+     "formula_text": "Giro = Custo das vendas ÷ Estoque médio",
+     "bold": true
+    },
+    {
+     "key": "margem",
+     "label": "Margem sobre o custo das vendas",
+     "unit": "%",
+     "formula": "=IF({custo_vendas}<=0,0,{lucro_bruto}/{custo_vendas})",
+     "fmt": "pct",
+     "desc": "Lucro bruto ÷ custo das vendas.",
+     "formula_text": "Margem = Lucro bruto ÷ Custo das vendas",
+     "bold": false
+    },
+    {
+     "key": "rent_estoque",
+     "label": "Rentabilidade sobre o estoque médio",
+     "unit": "%",
+     "formula": "=IF({estoque_medio}<=0,0,{lucro_bruto}/{estoque_medio})",
+     "fmt": "pct",
+     "desc": "Lucro bruto ÷ estoque médio.",
+     "formula_text": "Rentabilidade = Lucro bruto ÷ Estoque médio",
+     "bold": false
+    },
+    {
+     "key": "retorno_anual",
+     "label": "Retorno anualizado estimado",
+     "unit": "%",
+     "formula": "=IF({estoque_medio}<=0,0,({rent_estoque})*(365/365))",
+     "fmt": "pct",
+     "desc": "Rentabilidade do período (referência anual se o período for anual).",
+     "formula_text": "Retorno anualizado = Rentabilidade × (365 ÷ dias do período)",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_combinado",
+     "label": "Margem × giro",
+     "unit": "x",
+     "formula": "={margem}*{giro}",
+     "fmt": "qty",
+     "desc": "Relação entre margem e giro."
+    }
+   ],
+   "interpretation": "=\"O estoque gira \"&ROUND({giro},2)&\" vezes no período e gera rentabilidade de \"&ROUND({rent_estoque}*100,2)&\"% sobre o estoque médio (margem de \"&ROUND({margem}*100,2)&\"% sobre o custo das vendas).\"",
+   "example": "Lucro bruto R$ 120.000,00, custo das vendas R$ 600.000,00 e estoque médio R$ 100.000,00: giro de 6,0, margem de 20% e rentabilidade de 120% sobre o estoque médio.",
+   "warnings": [
+    "O período de referência deve ser consistente (mês, trimestre ou ano); o retorno anualizado só é válido se o lucro e o custo forem do mesmo período.",
+    "Estoque médio deve considerar sazonalidade para não distorcer o indicador."
+   ]
+  },
+  {
+   "code": "T01",
+   "sheet": "T01_SIMULACAO_TRIBUTOS",
+   "title": "Simulação de tributos configuráveis",
+   "category": "Tributárias e empresariais",
+   "objective": "Estima a carga tributária sobre o faturamento com alíquotas configuráveis e apura o lucro após tributos.",
+   "inputs": [
+    {
+     "key": "faturamento",
+     "label": "Faturamento mensal",
+     "unit": "R$",
+     "default": 100000.0,
+     "fmt": "money",
+     "desc": "Receita bruta mensal.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "aliquota_principal",
+     "label": "Alíquota principal estimada",
+     "unit": "%",
+     "default": 0.06,
+     "fmt": "pct",
+     "desc": "Alíquota configurável (ex.: Simples Nacional). Não é alíquota legal universal.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "outras_aliquotas",
+     "label": "Outras alíquotas estimadas",
+     "unit": "%",
+     "default": 0.0,
+     "fmt": "pct",
+     "desc": "Tributos adicionais incidentes sobre o faturamento.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "margem_operacional",
+     "label": "Margem operacional antes de tributos",
+     "unit": "%",
+     "default": 0.2,
+     "fmt": "pct",
+     "desc": "Lucro antes dos tributos sobre o faturamento.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "trib_principal",
+     "label": "Tributo principal estimado",
+     "unit": "R$",
+     "formula": "={faturamento}*{aliquota_principal}",
+     "fmt": "money",
+     "desc": "Faturamento × alíquota principal.",
+     "formula_text": "Tributo principal = Faturamento × Alíquota principal",
+     "bold": true
+    },
+    {
+     "key": "outros_trib",
+     "label": "Outros tributos estimados",
+     "unit": "R$",
+     "formula": "={faturamento}*{outras_aliquotas}",
+     "fmt": "money",
+     "desc": "Faturamento × outras alíquotas.",
+     "formula_text": "Outros tributos = Faturamento × Outras alíquotas",
+     "bold": false
+    },
+    {
+     "key": "total_trib",
+     "label": "Total de tributos estimados",
+     "unit": "R$",
+     "formula": "={trib_principal}+{outros_trib}",
+     "fmt": "money",
+     "desc": "Tributo principal + outros.",
+     "formula_text": "Total = Principal + Outros",
+     "bold": false
+    },
+    {
+     "key": "carga_pct",
+     "label": "Carga tributária efetiva",
+     "unit": "%",
+     "formula": "=IF({faturamento}<=0,0,{total_trib}/{faturamento})",
+     "fmt": "pct",
+     "desc": "Total de tributos ÷ faturamento.",
+     "formula_text": "Carga efetiva = Total ÷ Faturamento",
+     "bold": false
+    },
+    {
+     "key": "lucro_antes",
+     "label": "Lucro antes dos tributos",
+     "unit": "R$",
+     "formula": "={faturamento}*{margem_operacional}",
+     "fmt": "money",
+     "desc": "Faturamento × margem operacional.",
+     "formula_text": "Lucro antes = Faturamento × Margem",
+     "bold": false
+    },
+    {
+     "key": "lucro_depois",
+     "label": "Lucro após tributos estimados",
+     "unit": "R$",
+     "formula": "={lucro_antes}-{total_trib}",
+     "fmt": "money",
+     "desc": "Lucro antes − tributos.",
+     "formula_text": "Lucro depois = Lucro antes − Tributos",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_carga",
+     "label": "Carga sobre o lucro antes de tributos",
+     "unit": "%",
+     "formula": "=IF({lucro_antes}<=0,\"\",{total_trib}/{lucro_antes})",
+     "fmt": "pct",
+     "desc": "Total de tributos ÷ lucro antes."
+    }
+   ],
+   "interpretation": "=\"Carga tributária estimada de R$ \"&ROUND({total_trib},2)&\" (\"&ROUND({carga_pct}*100,2)&\"% do faturamento). O lucro após tributos é R$ \"&ROUND({lucro_depois},2)&\" (margem de \"&ROUND(IF({faturamento}>0,{lucro_depois}/{faturamento},0)*100,2)&\"%).\"",
+   "example": "Faturamento R$ 100.000,00, alíquota principal 6%, outras 0% e margem operacional 20%: tributos R$ 6.000,00, lucro antes R$ 20.000,00 e lucro após R$ 14.000,00.",
+   "warnings": [
+    "Simulação gerencial com alíquotas configuráveis. Não constitui cálculo fiscal oficial nem dispensa contador.",
+    "Regimes como Simples Nacional possuem faixas, anexos e fatores R; Lucro Presumido/Real têm bases próprias. Valide sempre com profissional habilitado."
+   ]
+  },
+  {
+   "code": "T02",
+   "sheet": "T02_CENARIOS_TRIBUTARIOS",
+   "title": "Comparação de cenários tributários",
+   "category": "Tributárias e empresariais",
+   "objective": "Compara três regimes tributários simplificados a partir de alíquotas efetivas configuráveis e aponta o de menor custo estimado.",
+   "inputs": [
+    {
+     "key": "faturamento",
+     "label": "Faturamento anual",
+     "unit": "R$",
+     "default": 1200000.0,
+     "fmt": "money",
+     "desc": "Receita bruta anual.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "aliquota_simples",
+     "label": "Alíquota efetiva — Simples Nacional",
+     "unit": "%",
+     "default": 0.06,
+     "fmt": "pct",
+     "desc": "Alíquota efetiva estimada configurável.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "aliquota_presumido",
+     "label": "Alíquota efetiva — Lucro Presumido",
+     "unit": "%",
+     "default": 0.133,
+     "fmt": "pct",
+     "desc": "Alíquota efetiva estimada configurável.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "aliquota_real",
+     "label": "Alíquota efetiva — Lucro Real",
+     "unit": "%",
+     "default": 0.24,
+     "fmt": "pct",
+     "desc": "Alíquota efetiva estimada configurável.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "trib_simples",
+     "label": "Tributos estimados — Simples Nacional",
+     "unit": "R$",
+     "formula": "={faturamento}*{aliquota_simples}",
+     "fmt": "money",
+     "desc": "Faturamento × alíquota.",
+     "formula_text": "Simples = Faturamento × Alíquota Simples",
+     "bold": false
+    },
+    {
+     "key": "trib_presumido",
+     "label": "Tributos estimados — Lucro Presumido",
+     "unit": "R$",
+     "formula": "={faturamento}*{aliquota_presumido}",
+     "fmt": "money",
+     "desc": "Faturamento × alíquota.",
+     "formula_text": "Presumido = Faturamento × Alíquota Presumido",
+     "bold": false
+    },
+    {
+     "key": "trib_real",
+     "label": "Tributos estimados — Lucro Real",
+     "unit": "R$",
+     "formula": "={faturamento}*{aliquota_real}",
+     "fmt": "money",
+     "desc": "Faturamento × alíquota.",
+     "formula_text": "Real = Faturamento × Alíquota Real",
+     "bold": false
+    },
+    {
+     "key": "menor",
+     "label": "Menor custo tributário estimado",
+     "unit": "R$",
+     "formula": "=MIN({trib_simples},{trib_presumido},{trib_real})",
+     "fmt": "money",
+     "desc": "Mínimo entre os três regimes.",
+     "formula_text": "Menor = MÍNIMO(Simples; Presumido; Real)",
+     "bold": true
+    },
+    {
+     "key": "melhor",
+     "label": "Regime com menor custo estimado",
+     "unit": "texto",
+     "formula": "=IF({trib_simples}={menor},\"Simples Nacional\",IF({trib_presumido}={menor},\"Lucro Presumido\",\"Lucro Real\"))",
+     "fmt": "text",
+     "desc": "Regime de menor tributo estimado.",
+     "formula_text": "Melhor = regime associado ao menor valor",
+     "bold": false
+    },
+    {
+     "key": "economia",
+     "label": "Economia vs. maior custo estimado",
+     "unit": "R$",
+     "formula": "=MAX({trib_simples},{trib_presumido},{trib_real})-{menor}",
+     "fmt": "money",
+     "desc": "Maior custo − menor custo.",
+     "formula_text": "Economia = MÁXIMO − MÍNIMO",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_dif_simples_pres",
+     "label": "Diferença Simples x Presumido",
+     "unit": "R$",
+     "formula": "={trib_simples}-{trib_presumido}",
+     "fmt": "money",
+     "desc": "Positivo indica Simples mais caro."
+    },
+    {
+     "key": "m_dif_pres_real",
+     "label": "Diferença Presumido x Real",
+     "unit": "R$",
+     "formula": "={trib_presumido}-{trib_real}",
+     "fmt": "money",
+     "desc": "Positivo indica Presumido mais caro."
+    }
+   ],
+   "interpretation": "=\"Pelo critério de menor custo estimado, o regime indicado é \"&{melhor}&\" (R$ \"&ROUND({menor},2)&\" de tributos anuais). A diferença para o regime mais caro é de R$ \"&ROUND({economia},2)&\" por ano.\"",
+   "example": "Faturamento R$ 1.200.000,00 e alíquotas efetivas de 6% (Simples), 13,3% (Presumido) e 24% (Real): tributos de R$ 72.000,00, R$ 159.600,00 e R$ 288.000,00 → Simples Nacional.",
+   "warnings": [
+    "Comparação simplificada por alíquota efetiva única: não considera faixas, créditos, substituição tributária, distribuição de lucros, folha ou obrigações acessórias.",
+    "As alíquotas são premissas do usuário. Decisão de regime tributário exige análise de contador."
+   ]
+  },
+  {
+   "code": "T03",
+   "sheet": "T03_SIMULACAO_CUSTOS",
+   "title": "Simulação de custos",
+   "category": "Tributárias e empresariais",
+   "objective": "Apura custo total, custo unitário e a composição entre custos fixos e variáveis.",
+   "inputs": [
+    {
+     "key": "custo_fixo",
+     "label": "Custo fixo mensal",
+     "unit": "R$",
+     "default": 20000.0,
+     "fmt": "money",
+     "desc": "Custos que não variam com a produção.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custo_var_unit",
+     "label": "Custo variável unitário",
+     "unit": "R$",
+     "default": 15.0,
+     "fmt": "money",
+     "desc": "Custo por unidade produzida.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "quantidade",
+     "label": "Quantidade produzida",
+     "unit": "un",
+     "default": 2000.0,
+     "fmt": "qty",
+     "desc": "Volume produzido no período.",
+     "min": 0.0001,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "custo_var_total",
+     "label": "Custo variável total",
+     "unit": "R$",
+     "formula": "={custo_var_unit}*{quantidade}",
+     "fmt": "money",
+     "desc": "Custo variável unitário × quantidade.",
+     "formula_text": "Custo variável total = Custo variável unit. × Quantidade",
+     "bold": false
+    },
+    {
+     "key": "custo_total",
+     "label": "Custo total",
+     "unit": "R$",
+     "formula": "={custo_fixo}+{custo_var_total}",
+     "fmt": "money",
+     "desc": "Custo fixo + custo variável total.",
+     "formula_text": "Custo total = Custo fixo + Custo variável total",
+     "bold": true
+    },
+    {
+     "key": "custo_unit_total",
+     "label": "Custo unitário total",
+     "unit": "R$",
+     "formula": "={custo_total}/{quantidade}",
+     "fmt": "money",
+     "desc": "Custo total ÷ quantidade.",
+     "formula_text": "Custo unit. total = Custo total ÷ Quantidade",
+     "bold": false
+    },
+    {
+     "key": "custo_fixo_unit",
+     "label": "Custo fixo por unidade",
+     "unit": "R$",
+     "formula": "={custo_fixo}/{quantidade}",
+     "fmt": "money",
+     "desc": "Custo fixo ÷ quantidade.",
+     "formula_text": "Custo fixo unit. = Custo fixo ÷ Quantidade",
+     "bold": false
+    },
+    {
+     "key": "participacao_fixo",
+     "label": "Participação do custo fixo",
+     "unit": "%",
+     "formula": "=IF({custo_total}<=0,0,{custo_fixo}/{custo_total})",
+     "fmt": "pct",
+     "desc": "Custo fixo ÷ custo total.",
+     "formula_text": "Participação = Custo fixo ÷ Custo total",
+     "bold": false
+    },
+    {
+     "key": "custo_marginal",
+     "label": "Custo marginal por unidade adicional",
+     "unit": "R$",
+     "formula": "={custo_var_unit}",
+     "fmt": "money",
+     "desc": "Custo variável unitário.",
+     "formula_text": "Custo marginal = Custo variável unitário",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_fixo_unit",
+     "label": "Custo fixo absorvido por unidade",
+     "unit": "R$",
+     "formula": "={custo_fixo_unit}",
+     "fmt": "money",
+     "desc": "Diluição do custo fixo."
+    },
+    {
+     "key": "m_escala",
+     "label": "Efeito de escala: +10% na quantidade",
+     "unit": "R$",
+     "formula": "=({custo_fixo}+{custo_var_unit}*{quantidade}*1.1)/({quantidade}*1.1)",
+     "fmt": "money",
+     "desc": "Custo unitário com 10% mais volume, mantendo o custo fixo."
+    }
+   ],
+   "interpretation": "=\"Custo total de R$ \"&ROUND({custo_total},2)&\" para \"&ROUND({quantidade},0)&\" unidades (custo unitário de R$ \"&ROUND({custo_unit_total},2)&\"). Os custos fixos representam \"&ROUND({participacao_fixo}*100,2)&\"% do total.\"",
+   "example": "Custo fixo R$ 20.000,00, custo variável unitário R$ 15,00 e 2.000 unidades: custo total R$ 50.000,00, custo unitário R$ 25,00 e custo fixo unitário R$ 10,00.",
+   "warnings": [
+    "Custo fixo unitário cai com o aumento de volume; o custo variável unitário é tratado como constante.",
+    "Simulação gerencial de curto prazo; não inclui depreciação, impostos ou custos financeiros se não informados."
+   ]
+  },
+  {
+   "code": "T04",
+   "sheet": "T04_SIMULACAO_DESPESAS",
+   "title": "Simulação de despesas",
+   "category": "Tributárias e empresariais",
+   "objective": "Projeta despesas fixas e variáveis sobre o faturamento e o resultado após despesas a partir do lucro bruto.",
+   "inputs": [
+    {
+     "key": "despesas_fixas",
+     "label": "Despesas fixas mensais",
+     "unit": "R$",
+     "default": 30000.0,
+     "fmt": "money",
+     "desc": "Despesas que não variam com o faturamento.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas_var_pct",
+     "label": "Despesas variáveis",
+     "unit": "%",
+     "default": 0.05,
+     "fmt": "pct",
+     "desc": "Percentual sobre o faturamento.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "faturamento",
+     "label": "Faturamento previsto",
+     "unit": "R$",
+     "default": 200000.0,
+     "fmt": "money",
+     "desc": "Receita mensal prevista.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "lucro_bruto",
+     "label": "Lucro bruto previsto",
+     "unit": "R$",
+     "default": 80000.0,
+     "fmt": "money",
+     "desc": "Receita líquida − custos.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "desp_var_valor",
+     "label": "Despesas variáveis (R$)",
+     "unit": "R$",
+     "formula": "={faturamento}*{despesas_var_pct}",
+     "fmt": "money",
+     "desc": "Faturamento × percentual.",
+     "formula_text": "Despesas variáveis = Faturamento × %",
+     "bold": false
+    },
+    {
+     "key": "despesas_total",
+     "label": "Despesas totais",
+     "unit": "R$",
+     "formula": "={despesas_fixas}+{desp_var_valor}",
+     "fmt": "money",
+     "desc": "Fixas + variáveis.",
+     "formula_text": "Despesas totais = Fixas + Variáveis",
+     "bold": true
+    },
+    {
+     "key": "desp_pct",
+     "label": "Despesas totais sobre o faturamento",
+     "unit": "%",
+     "formula": "=IF({faturamento}<=0,0,{despesas_total}/{faturamento})",
+     "fmt": "pct",
+     "desc": "Despesas totais ÷ faturamento.",
+     "formula_text": "Despesas % = Despesas totais ÷ Faturamento",
+     "bold": false
+    },
+    {
+     "key": "resultado",
+     "label": "Resultado antes de tributos sobre o lucro",
+     "unit": "R$",
+     "formula": "={lucro_bruto}-{despesas_total}",
+     "fmt": "money",
+     "desc": "Lucro bruto − despesas totais.",
+     "formula_text": "Resultado = Lucro bruto − Despesas totais",
+     "bold": false
+    },
+    {
+     "key": "margem_resultado",
+     "label": "Margem do resultado",
+     "unit": "%",
+     "formula": "=IF({faturamento}<=0,0,{resultado}/{faturamento})",
+     "fmt": "pct",
+     "desc": "Resultado ÷ faturamento.",
+     "formula_text": "Margem = Resultado ÷ Faturamento",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_ponto_desp",
+     "label": "Faturamento de cobertura das despesas fixas",
+     "unit": "R$",
+     "formula": "=IF({despesas_var_pct}>=1,\"\",{despesas_fixas}/(1-{despesas_var_pct}))",
+     "fmt": "money",
+     "desc": "Fixas ÷ (1 − % variável), antes de custos."
+    }
+   ],
+   "interpretation": "=IF({resultado}>=0,\"As despesas totais somam R$ \"&ROUND({despesas_total},2)&\" (\"&ROUND({desp_pct}*100,2)&\"% do faturamento) e o resultado antes de tributos sobre o lucro é R$ \"&ROUND({resultado},2)&\".\",\"As despesas totais de R$ \"&ROUND({despesas_total},2)&\" superam o lucro bruto: prejuízo de R$ \"&ROUND(ABS({resultado}),2)&\".\")",
+   "example": "Despesas fixas R$ 30.000, variáveis 5%, faturamento R$ 200.000 e lucro bruto R$ 80.000: despesas totais R$ 40.000, 20% do faturamento, resultado R$ 40.000 (20%).",
+   "warnings": [
+    "Resultado antes de tributos sobre o lucro; não inclui IRPJ/CSLL, depreciação ou resultado financeiro.",
+    "O lucro bruto deve ser coerente com o faturamento informado."
+   ]
+  },
+  {
+   "code": "T05",
+   "sheet": "T05_ORCAMENTO_EMPRESARIAL",
+   "title": "Formação de orçamento empresarial",
+   "category": "Tributárias e empresariais",
+   "objective": "Monta um orçamento anual simplificado com receita, custos variáveis, despesas fixas, tributos e investimentos, apurando resultado e fluxo após investimentos.",
+   "inputs": [
+    {
+     "key": "receita",
+     "label": "Receita anual prevista",
+     "unit": "R$",
+     "default": 1200000.0,
+     "fmt": "money",
+     "desc": "Faturamento anual previsto.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "custos_var_pct",
+     "label": "Custos variáveis (% da receita)",
+     "unit": "%",
+     "default": 0.4,
+     "fmt": "pct",
+     "desc": "CMV e custos variáveis.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "despesas_fixas_mes",
+     "label": "Despesas fixas mensais",
+     "unit": "R$",
+     "default": 25000.0,
+     "fmt": "money",
+     "desc": "Despesas fixas por mês.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "tributos_pct",
+     "label": "Tributos sobre a receita",
+     "unit": "%",
+     "default": 0.08,
+     "fmt": "pct",
+     "desc": "Alíquota estimada configurável.",
+     "min": 0,
+     "max": 1,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "investimentos",
+     "label": "Investimentos no ano",
+     "unit": "R$",
+     "default": 60000.0,
+     "fmt": "money",
+     "desc": "Aquisições de ativos e projetos.",
+     "min": 0,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "outputs": [
+    {
+     "key": "custos_var",
+     "label": "Custos variáveis anuais",
+     "unit": "R$",
+     "formula": "={receita}*{custos_var_pct}",
+     "fmt": "money",
+     "desc": "Receita × percentual.",
+     "formula_text": "Custos variáveis = Receita × %",
+     "bold": false
+    },
+    {
+     "key": "despesas_fixas_ano",
+     "label": "Despesas fixas anuais",
+     "unit": "R$",
+     "formula": "={despesas_fixas_mes}*12",
+     "fmt": "money",
+     "desc": "Despesas fixas mensais × 12.",
+     "formula_text": "Despesas fixas anuais = Mensal × 12",
+     "bold": false
+    },
+    {
+     "key": "tributos",
+     "label": "Tributos estimados",
+     "unit": "R$",
+     "formula": "={receita}*{tributos_pct}",
+     "fmt": "money",
+     "desc": "Receita × alíquota.",
+     "formula_text": "Tributos = Receita × %",
+     "bold": false
+    },
+    {
+     "key": "resultado",
+     "label": "Resultado operacional projetado",
+     "unit": "R$",
+     "formula": "={receita}-{custos_var}-{despesas_fixas_ano}-{tributos}",
+     "fmt": "money",
+     "desc": "Receita − custos − despesas − tributos.",
+     "formula_text": "Resultado = Receita − Custos variáveis − Despesas fixas − Tributos",
+     "bold": true
+    },
+    {
+     "key": "margem",
+     "label": "Margem operacional projetada",
+     "unit": "%",
+     "formula": "=IF({receita}<=0,0,{resultado}/{receita})",
+     "fmt": "pct",
+     "desc": "Resultado ÷ receita.",
+     "formula_text": "Margem = Resultado ÷ Receita",
+     "bold": false
+    },
+    {
+     "key": "fluxo_pos_invest",
+     "label": "Fluxo após investimentos",
+     "unit": "R$",
+     "formula": "={resultado}-{investimentos}",
+     "fmt": "money",
+     "desc": "Resultado − investimentos.",
+     "formula_text": "Fluxo após investimentos = Resultado − Investimentos",
+     "bold": false
+    }
+   ],
+   "memory": [
+    {
+     "key": "m_custo_total",
+     "label": "Total de custos, despesas e tributos",
+     "unit": "R$",
+     "formula": "={custos_var}+{despesas_fixas_ano}+{tributos}",
+     "fmt": "money",
+     "desc": "Somatório das saídas operacionais."
+    },
+    {
+     "key": "m_ponto_eq",
+     "label": "Receita de equilíbrio",
+     "unit": "R$",
+     "formula": "=IF((1-{custos_var_pct}-{tributos_pct})<=0,\"\",{despesas_fixas_ano}/(1-{custos_var_pct}-{tributos_pct}))",
+     "fmt": "money",
+     "desc": "Despesas fixas ÷ margem de contribuição percentual."
+    }
+   ],
+   "interpretation": "=\"Resultado operacional projetado de R$ \"&ROUND({resultado},2)&\" (margem de \"&ROUND({margem}*100,2)&\"%). Após R$ \"&ROUND({investimentos},2)&\" em investimentos, o fluxo projetado é R$ \"&ROUND({fluxo_pos_invest},2)&\".\"",
+   "example": "Receita R$ 1.200.000,00, custos variáveis 40%, despesas fixas R$ 25.000,00/mês, tributos 8% e investimentos R$ 60.000,00: resultado operacional R$ 324.000,00 (27%) e fluxo após investimentos R$ 264.000,00.",
+   "warnings": [
+    "Orçamento gerencial simplificado; não substitui o orçamento contábil-financeiro completo nem o planejamento tributário.",
+    "Tributos são estimativa configurável; valide com contador. Investimentos não são despesa operacional, por isso aparecem após o resultado."
+   ]
+  }
+ ]
+}

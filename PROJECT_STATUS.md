@@ -1,6 +1,6 @@
 # PROJECT STATUS — KORVETLIA SUITE
 
-**Data:** 2026-12-29 (atualizado após o Prompt Zero, pagamento único/licença vitalícia e atualizações vitalícias gratuitas)  
+**Data:** 2026-12-29 (atualizado após o Prompt Zero, condição comercial vigente e fundação do Dashboard 0.1.0)  
 **Versão do produto:** 1.0.0 (Dashboard em desenvolvimento no Prompt 2)  
 **Titularidade:** Korvetlia · **Contato:** jonathandebritolabs@gmail.com · **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
@@ -22,7 +22,7 @@
 | Website (repo separado) | **Implementado e validado; capturas reais inseridas; atualizado no Prompt Zero** | 19 páginas; `scripts/check_site.py` **17.508 verificações, 0 falhas** (inclui seção 12 de frase comercial, pagamento único/licença vitalícia, serviços, LGPD/registro); screenshots do workbook e License Manager |
 | Versão comercial v1.0.0 | **Congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` com `MANIFESTO.json` e `SHA256SUMS.txt` |
 | Repositórios remotos | **Visibilidade oficial aplicada: produto e website públicos; License Manager privado** | ver seção 5; auditoria de segredos antes da mudança; workflow de validação do website não iniciou por limite de billing da conta GitHub (não é falha de código) |
-| Dashboard desktop/mobile (Prompt 2) | **Em desenvolvimento** | acompanhar `docs/desktop-mobile/` e `FEATURE_PARITY_MATRIX.md`; não declarar paridade total sem evidência/teste |
+| Dashboard desktop/mobile (Prompt 2 — fundação 0.1.0) | **Fundação implementada e verificada; paridade parcial** | `apps/korvetlia-suite-dashboard/` (runtime local Rust + SQLite + UI React embutida; sem shell Tauri compilado/instaladores/mobile nesta build): 41 entidades CRUD, 45/45 calculadoras, 16 templates, 11 kits com execução, backup/restauração, CSV/JSON, licença UOL informativa e atualizador sem rede. Verificação independente: **37/37 testes Rust**, clippy `-D warnings` OK, fmt OK, `pnpm build` OK, **38/38 smoke API**, **16/16 telas** sem erros de console/overflow. Lacunas: `docs/desktop-mobile/PARITY_GAPS.md`; não alegar paridade total |
 
 ## 2. Testes — resultado da última execução completa
 
@@ -33,6 +33,8 @@
 - **Condição comercial oficial:** pagamento único + licença vitalícia sem prazo de expiração + **atualizações vitalícias e gratuitas do mesmo produto** (todas as atualizações e novas releases oficiais efetivamente desenvolvidas e disponibilizadas, sem pagamento adicional; sem obrigação de desenvolvimento/periodicidade; sem retirada unilateral); sem mensalidade/anuidade/renovação obrigatória/cobrança recorrente; nenhum plano/assinatura criado; preço definido individualmente com valor total exato na proposta e no contrato. Suporte personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos.
 - **Termo particular de licença vitalícia:** `TERMO-LICENCA-VITALICIA-KORVETLIA-SUITE.docx` e `.pdf` gerados na pasta privada local `.korvetlia-private/comercial/contratos/` (fora dos três repositórios Git, não versionar/publicar), classificados como **MINUTA PARA REVISÃO JURÍDICA**; PDF com 7 páginas e 43 verificações textuais aprovadas. Contém campos editáveis para LICENCIANTE/LICENCIADO (PF/PJ), pagamento único, licença vitalícia, preço negociado e atualizações vitalícias e gratuitas.
 - **Não executados (motivo):** Excel Desktop/Windows, OnlyOffice, WPS, apps móveis (indisponíveis no ambiente Linux); macros VBA/Basic em runtime; instaladores Windows/Tauri (sem Node/WebKitGTK/certificados); revisão jurídica profissional; teste de carga com 100% de ocupação simultânea de todas as tabelas.
+- **Dashboard 0.1.0 (verificação independente, 29/12/2026):** `cargo fmt --check` OK; `cargo clippy --locked --all-targets -- -D warnings` OK; `cargo test --locked` → **37 aprovados, 0 falhas** (8 suítes); `pnpm build` (tsc strict + Vite) OK; `scripts/smoke.sh` → **38/38 verificações de API OK** e **16/16 telas OK** (0 erros de console, 0 overflow horizontal; screenshots de verificação em diretório temporário, preservando as evidências versionadas em `docs/desktop-mobile/screenshots/`).
+- **Não executados no Dashboard:** build Tauri/WebKitGTK, instaladores Windows/macOS/Linux empacotados, builds Android/iOS, atualizador com rede/download/instalação, testes com agente UOL real, autenticação, testes E2E interativos de UI, `cargo audit`/`pnpm audit`.
 
 ## 3. Identidade visual
 
@@ -77,12 +79,13 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 8. **Sem teste de carga com 100% das capacidades simultâneas**; recomenda-se ampliar capacidade apenas com apoio técnico.
 9. **Sem macros obrigatórias** implica passos manuais (ex.: lançar ajuste de inventário em `EST_MOVIMENTOS`).
 10. **Saldo de estoque consolidado por produto** (não por depósito) nesta versão.
+11. **Dashboard 0.1.0 (paridade parcial):** sem geração automática de parcelas/estoque a partir de pedidos/compras; sem cotações, depósitos, inventário, produção, fiscal, pessoas (horas/ausências/reembolsos), transferências/orçamento financeiro, DRE completo, relatórios `REL_*` e dashboards `DASH_PRODUCAO`/`DASH_ADMINISTRATIVO`; sem XLSX/ODS/PDF; licença apenas informativa no app (não bloqueia; ativação pelo `uol-agent`); atualizador sem rede/download/rollback; sem autenticação na API local; sem criptografia em repouso; sem shell Tauri compilado, instaladores nativos ou app mobile. Lista completa em `docs/desktop-mobile/PARITY_GAPS.md`.
 
 ## 7. Próximos passos recomendados
 
 1. Homologação prática em Excel Desktop Windows e LibreOffice Calc Windows; corrigir eventuais diferenças de renderização/recálculo.
 2. Testar as macros adaptadoras em desktop real com UOL Agent/keyring e gerar chave pública de produção.
 3. Preencher dados cadastrais e submeter TODO o pacote jurídico/comercial/LGPD (`04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md`) à revisão de advogado; concluir pesquisa formal de marca no INPI. Definir, por proposta, o valor total, condições de pagamento único e itens de atualização/suporte/manutenção incluídos, sem criar planos/assinaturas.
-3-A. Concluir o Prompt 2 (Dashboard desktop/mobile com paridade funcional, builds/releases reais e documentação `docs/desktop-mobile/`).
+3-A. Ampliar a paridade do Dashboard 0.1.0 com a planilha (ver `docs/desktop-mobile/PARITY_GAPS.md`), implementar cliente de rede/instalação do atualizador, empacotamento Tauri e builds multiplataforma/mobile com assinatura e releases oficiais — sem alegar paridade total antes de testes reais.
 4. Definir domínio oficial e publicar o site somente com autorização expressa.
 5. Evoluir Roadmap v1.1.0/v1.2.0 (estoque por depósito, parcelas irregulares, relatórios adicionais, instaladores nativos).

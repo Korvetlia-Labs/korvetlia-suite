@@ -97,7 +97,7 @@
 | Encarregado (DPO) formal, prazos de retenção, verificação de identidade, base legal de prospecção, avaliação de DPA/pequeno porte e transferência internacional | Documentos de privacidade permanecem minutas | `privacidade/` e pendências |
 | Pesquisa formal de marca no INPI | Não usar ® nem afirmar registro; risco de conflito não avaliado | `propriedade_intelectual/RELATORIO-PESQUISA-DE-MARCA.md` |
 | Especificação UOL externa ausente | Implementação segue contrato consolidado; nenhuma conformidade com documento ausente alegada | `engenharia/PENDENCIAS-REFERENCIA.md`, `licenciamento/` |
-| Dashboard desktop/mobile (Prompt 2) | Em desenvolvimento; paridade total, builds multiplataforma, assinatura de código, releases e documentação `docs/desktop-mobile/` pendentes | `PROJECT_STATUS.md`, `docs/desktop-mobile/` (quando disponível) |
+| Dashboard desktop/mobile (Prompt 2) | Fundação 0.1.0 entregue e verificada (runtime local Rust + SQLite + React; paridade parcial); paridade total com as 121 abas, shell Tauri compilado, builds multiplataforma/mobile, instaladores, assinatura de código, releases e atualizador com rede permanecem pendentes | `PROJECT_STATUS.md`, `docs/desktop-mobile/`, `PARITY_GAPS.md` |
 | Dependências do Dashboard (Rust/npm) no SBOM | SBOM consolidado pendente de atualização após o app | `engenharia/SBOM-E-DEPENDENCIAS.md` |
 | Ambientes não testados (Excel Desktop, OnlyOffice, WPS, mobile, Windows/macOS/Android/iOS) | Matriz de compatibilidade declara limitações; não simular builds/testes | `compatibilidade/`, `PROJECT_STATUS.md` |
 | Domínio oficial, sitemap, canonical, revisão editorial final e autorização de deploy do site | Site não publicado; nenhum deploy realizado | `korvetlia-suite-website/docs/PLANEJAMENTO.md`, `ROADMAP.md` |

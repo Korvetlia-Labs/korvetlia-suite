@@ -28,6 +28,7 @@
 | **Versão comercial congelada** | `05_VERSOES_COMERCIAIS/v1.0.0/` — pacote imutável com hashes SHA-256 |
 | **License Manager (repo separado)** | `$HOME/Documentos/Projetos/Korvetlia Suite/korvetlia-suite-license-manager/` — aplicativo administrativo proprietário, UOL Core/Agent/Hardware/Protocol/Storage, SQLite, UI local |
 | **Website (repo separado)** | `$HOME/Documentos/Projetos/Korvetlia Suite/korvetlia-suite-website/` — site institucional estático em pt-BR |
+| **Aplicativo Dashboard (fundação 0.1.0)** | `apps/korvetlia-suite-dashboard/` — runtime desktop local em Rust (servidor HTTP em `127.0.0.1`) + SQLite + UI React/Vite embutida; 41 entidades com CRUD, 45 calculadoras, 16 templates, 11 kits com execução, backup/restauração, importação/exportação CSV/JSON, licença UOL informativa e fundação do atualizador. **Paridade parcial** documentada em `../docs/desktop-mobile/FEATURE_PARITY_MATRIX.md` e `PARITY_GAPS.md`; sem shell Tauri compilado, sem instaladores nativos/mobile e sem cliente de rede no atualizador nesta build |
 
 ---
 
@@ -47,6 +48,7 @@
 - **Calculadoras:** 45 calculadoras independentes em 4 categorias, cada uma com entradas, resultados, memória de cálculo, interpretação, exemplo, avisos e fórmulas documentadas.
 - **Intercâmbio e backup:** 14 modelos CSV UTF-8, importação com validação prévia e detecção de duplicidades, exportação CSV/JSON/XLSX/ODS/PDF, backup ZIP com manifesto e restauração verificada por SHA-256.
 - **Licenciamento UOL offline:** painel `LICENCA` integrado ao UOL Agent no desktop; ativação offline por `.uolreq` → `.uollic`; **licença comercial vitalícia, sem prazo de expiração, concedida mediante pagamento único**, com **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e disponibilizadas**, compartilhada entre as interfaces incluídas na contratação no Dispositivo licenciado; limites honestos em ambientes sem macros/agente.
+- **Aplicativo Dashboard (0.1.0, fundação):** dashboard executivo com KPIs/gráficos reais (ECharts), CRUD genérico schema-driven, 45 calculadoras portadas e testadas, biblioteca de templates com instalação/personalização/rebase, biblioteca e execução de kits com relatório, backup/restauração SQLite com SHA-256 e importação/exportação CSV/JSON. Paridade com as 121 abas é **parcial**: ver lacunas em `../docs/desktop-mobile/PARITY_GAPS.md`.
 
 Capacidades: 68 tabelas de dados/configuração (ex.: CRM_LEADS 1.000; CRM_CLIENTES 1.000; VEN_PEDIDOS 500; VEN_ITENS 1.500; COM_COMPRAS 500; EST_MOVIMENTOS 1.000; FIN_RECEBER e FIN_PAGAR 6.000 parcelas cada; FIN_RECEBIMENTOS/PAGAMENTOS 1.500), 11 dashboards, 4 relatórios, 3 demonstrativos financeiros customizados, 45 calculadoras, 7 abas institucionais/de interface = **121 abas**.
 
@@ -69,6 +71,17 @@ python3 03_TESTES/run_tests.py                                # executa a suíte
 python3 01_PRODUCAO/KORVETLIA_SUITE/interfaces/intercambio.py listar-modelos
 ```
 
+### Dashboard local (0.1.0 — fundação)
+
+```bash
+export PATH="/tmp/opencode/node/bin:/tmp/opencode/npm-global/bin:$PATH"   # Node 22 + pnpm locais neste ambiente
+cd apps/korvetlia-suite-dashboard/frontend && pnpm install --frozen-lockfile && pnpm build
+cd ../src-tauri && cargo build --locked --release
+./target/release/korvetlia-suite-dashboard --no-open --port 7878   # abra http://127.0.0.1:7878
+```
+
+Limites desta build: runtime local (sem shell Tauri compilado/instaladores nativos/mobile), paridade parcial com a planilha, licença apenas informativa no app (ativação pelo `uol-agent`), atualizador sem rede. Detalhes e evidências em `docs/desktop-mobile/`.
+
 ---
 
 ## 4. Estrutura do repositório
@@ -83,6 +96,10 @@ korvetlia-suite/
 ├── 03_TESTES/                 # suíte de testes, dataset sintético e resultados
 ├── 04_DOCUMENTACAO/           # engenharia, arquitetura, usuario, comercial, licenciamento, seguranca, compatibilidade,
 │                              # governanca, juridico, privacidade, propriedade_intelectual, fontes_normativas + indice central
+├── apps/korvetlia-suite-dashboard/  # Dashboard 0.1.0 (Rust+SQLite+React/Vite embutida; sem Tauri compilado nesta build)
+├── docs/desktop-mobile/       # paridade, arquitetura, modelo de dados, licenciamento, atualizador, backup, testes e lacunas
+├── shared/dashboard/          # metadados/catálogo (calculadoras, entidades, biblioteca) embutidos no app
+├── .github/workflows/         # CI somente leitura do Dashboard (sem release/deploy)
 ├── 05_VERSOES_COMERCIAIS/     # releases congeladas e imutáveis (v1.0.0)
 ├── 06_BACKUPS/                # backups gerados pelo usuário (não versionados)
 ├── README.md · CHANGELOG.md · ROADMAP.md · PROJECT_STATUS.md
@@ -97,6 +114,7 @@ Documentação detalhada:
 - [Segurança e privacidade](04_DOCUMENTACAO/seguranca/SEGURANCA-E-PRIVACIDADE.md) · [Licenciamento](04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md)
 - [Política comercial](04_DOCUMENTACAO/comercial/POLITICA-COMERCIAL.md) · [Termos de uso](04_DOCUMENTACAO/comercial/TERMOS-DE-USO.md) · [Suporte](04_DOCUMENTACAO/comercial/SUPORTE.md)
 - [Histórico de versões](04_DOCUMENTACAO/arquitetura/HISTORICO-DE-VERSOES.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · [Project Status](PROJECT_STATUS.md)
+- **Dashboard (Prompt 2 — fundação 0.1.0):** [README do app](apps/korvetlia-suite-dashboard/README.md) · [Arquitetura desktop/mobile](docs/desktop-mobile/ARCHITECTURE_DESKTOP_MOBILE.md) · [Matriz de paridade](docs/desktop-mobile/FEATURE_PARITY_MATRIX.md) · [Lacunas de paridade](docs/desktop-mobile/PARITY_GAPS.md) · [Licenciamento no Dashboard](docs/desktop-mobile/LICENSING.md) · [Testes do Dashboard](docs/desktop-mobile/TESTING.md) · [Modelo de dados](docs/desktop-mobile/DATA_MODEL.md) · [Interoperabilidade](docs/desktop-mobile/SPREADSHEET_INTEROP.md) · [Mobile](docs/desktop-mobile/MOBILE.md) · [Atualizador](docs/desktop-mobile/UPDATER.md) · [Engenharia de documentos do Dashboard](docs/desktop-mobile/)
 - **Governança (Prompt Zero):** [Índice central de documentos](04_DOCUMENTACAO/INDICE-DE-DOCUMENTOS.md) · [Auditoria geral](04_DOCUMENTACAO/governanca/AUDITORIA-GERAL.md) · [Pendências jurídicas e cadastrais](04_DOCUMENTACAO/governanca/PENDENCIAS-JURIDICAS-E-CADASTRAIS.md) · [Relatório de revisão jurídica](04_DOCUMENTACAO/governanca/RELATORIO-DE-REVISAO-JURIDICA.md) · [Matriz de consistência](04_DOCUMENTACAO/governanca/MATRIZ-DE-CONSISTENCIA.md) · [Relatório final do Prompt Zero](04_DOCUMENTACAO/governanca/RELATORIO-FINAL-PROMPT-ZERO.md)
 - **Jurídico e comercial:** [Contrato-base](04_DOCUMENTACAO/juridico/CONTRATO-BASE-DE-LICENCIAMENTO.md) · [Licença vitalícia, pagamento único e serviços](04_DOCUMENTACAO/juridico/LICENCA-VITALICIA-E-SERVICOS.md) · [Uso permitido](04_DOCUMENTACAO/juridico/USO-PERMITIDO.md) · [Redistribuição](04_DOCUMENTACAO/juridico/REDISTRIBUICAO.md) · [Engenharia reversa](04_DOCUMENTACAO/juridico/ENGENHARIA-REVERSA.md) · [Cópias e instalação](04_DOCUMENTACAO/juridico/COPIAS-E-INSTALACAO.md) · [Ativação e dispositivos](04_DOCUMENTACAO/juridico/ATIVACAO-E-DISPOSITIVOS.md) · [Atualizações e suporte](04_DOCUMENTACAO/juridico/ATUALIZACOES-E-SUPORTE.md) · [Encerramento e recuperação](04_DOCUMENTACAO/juridico/ENCERRAMENTO-E-RECUPERACAO.md) · [Condições gerais](04_DOCUMENTACAO/comercial/CONDICOES-GERAIS.md) · [Procedimento de negociação](04_DOCUMENTACAO/comercial/PROCEDIMENTO-DE-NEGOCIACAO.md) · [Modelos comerciais](04_DOCUMENTACAO/comercial/)
 - **Privacidade/LGPD:** [Política de Privacidade](04_DOCUMENTACAO/privacidade/POLITICA-DE-PRIVACIDADE.md) · [Aviso do site](04_DOCUMENTACAO/privacidade/AVISO-DE-PRIVACIDADE-SITE.md) · [Aviso de licenciamento](04_DOCUMENTACAO/privacidade/AVISO-DE-PRIVACIDADE-LICENCIAMENTO.md) · [Inventário de dados](04_DOCUMENTACAO/privacidade/INVENTARIO-DE-DADOS-PESSOAIS.md) · [ROPA](04_DOCUMENTACAO/privacidade/ROPA-REGISTRO-DE-OPERACOES.md) · [Cookies](04_DOCUMENTACAO/privacidade/POLITICA-DE-COOKIES.md) · [Retenção](04_DOCUMENTACAO/privacidade/POLITICA-DE-RETENCAO.md) · [Incidentes](04_DOCUMENTACAO/privacidade/PROCEDIMENTO-DE-INCIDENTES.md) · [Direitos do titular](04_DOCUMENTACAO/privacidade/ATENDIMENTO-A-DIREITOS-DOS-TITULARES.md) · [DPA](04_DOCUMENTACAO/privacidade/ANEXO-DE-TRATAMENTO-DE-DADOS-DPA.md)

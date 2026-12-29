@@ -3,6 +3,23 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-29 — Dashboard 0.1.0: fundação local em Rust + SQLite + React (paridade parcial)
+
+### Adicionado
+- **Aplicativo Dashboard** em `apps/korvetlia-suite-dashboard/` (runtime local: servidor HTTP `127.0.0.1` em Rust + SQLite embutido + UI React/Vite embutida no binário; **sem shell Tauri compilado**, sem instaladores nativos e sem app mobile nesta build), metadados em `shared/dashboard/` e CI somente leitura em `.github/workflows/dashboard-ci.yml`.
+- **Banco/migrações:** SQLite WAL, `foreign_keys=ON`, `busy_timeout`, 4 migrações versionadas, seed idempotente (44 tabelas, 71 índices), auditoria; 41 entidades em 13 módulos com CRUD genérico schema-driven, validação, IDs TEXT estáveis e dinheiro em centavos.
+- **Regras derivadas em Rust:** pedidos/itens, compras/fornecedores, estoque a partir de movimentos, financeiro com liquidações parciais/aging/inadimplência, saldo de contas, pipeline CRM, clientes, projetos/tarefas, campanhas (CPL/CAC/ROI/ROAS), documentos, prazos de OS; dashboard executivo com KPIs reais e gráficos ECharts.
+- **45/45 calculadoras** do `schema.json` com motor seguro, memória, interpretação e avisos; **16 templates** integrados com instalar/personalizar/duplicar/rebase/desinstalar; **11 kits** (72 componentes) + biblioteca de 63 componentes e execução ponta a ponta com checklist/evidências, formulários, progresso, atraso e relatório.
+- **Backup/restauração** SQLite (`VACUUM INTO` + ZIP + manifesto SHA-256 + `pre-restore` + `integrity_check`), importação/exportação CSV/JSON com simulação/confirmação/backup, licença UOL informativa via `uol-agent` (mesmo `product_id: korvetlia-suite`), fundação do atualizador (manifesto Ed25519/SHA-256, modos assistida/manual/desativada, sem rede).
+- **Documentação:** `docs/desktop-mobile/` (paridade, arquitetura, modelo de dados, interoperabilidade, mobile, licenciamento, atualizador, releases, rollback, backup, migrações, segurança, privacidade, compatibilidade, testes, build, troubleshooting, avisos de terceiros, changelog e lacunas) + 16 screenshots reais + `THIRD_PARTY_NOTICES.md` do app; SBOM consolidado em `04_DOCUMENTACAO/engenharia/SBOM-E-DEPENDENCIAS.md`.
+- **Verificação independente:** `cargo fmt --check` OK; `cargo clippy --locked --all-targets -- -D warnings` OK; `cargo test --locked` **37/37**; `pnpm build` OK; `scripts/smoke.sh` **38/38 API** e **16/16 telas** sem erros de console/overflow.
+
+### Pendente (não alegado como pronto — ver `docs/desktop-mobile/PARITY_GAPS.md`)
+- Paridade total com as 121 abas (geração automática de parcelas/estoque, cotações, depósitos, inventário, produção, fiscal, pessoas, transferências/orçamento, DRE completo, relatórios, dashboards produção/admin), XLSX/ODS/PDF e modelos CSV.
+- Shell Tauri compilado, instaladores Windows/macOS/Linux empacotados, apps Android/iOS, assinatura de código e releases oficiais.
+- Atualizador com rede/download/instalação/rollback e chave de produção; ativação/validação criptográfica de licença no app (permanece no `uol-agent`); autenticação local, criptografia em repouso e testes E2E interativos de UI.
+- Site ainda não anuncia o Dashboard como disponível; publicação/deploy depende de autorização expressa e builds oficiais.
+
 ## [Não lançado] — 2026-12-29 — Atualizações vitalícias e gratuitas do mesmo produto + Termo Particular (privado)
 
 ### Adicionado

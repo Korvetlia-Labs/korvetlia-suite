@@ -1,0 +1,36 @@
+# Changelog — Korvetlia Suite Dashboard
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico do app (não confundir com a versão 1.0.0 da planilha).
+
+## [0.1.0] — 2026-12-29
+
+> **Alinhamento de política comercial (29/12/2026):** documentação ajustada à condição oficial de **pagamento único + licença vitalícia (sem prazo de expiração)** e **atualizações vitalícias e gratuitas do mesmo produto** (correções/segurança, melhorias, novas funcionalidades, novas releases/versões principais, ODS/XLSX, Dashboard desktop/mobile e demais componentes oficiais, quando efetivamente desenvolvidos e oficialmente disponibilizados, sem pagamento adicional). O Dashboard é cliente do mesmo produto (`korvetlia-suite`) e compartilha a mesma licença/ativação; `expires_at`/`EXPIRED` permanecem por compatibilidade/legado/testes. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos.
+
+Primeira versão funcional (runtime desktop local: binário Rust + SQLite + UI React embutida; sem shell Tauri compilado, sem builds Windows/macOS/mobile).
+
+### Adicionado
+- **Banco local SQLite** com WAL, `foreign_keys=ON`, `busy_timeout`, 4 migrações versionadas e seed idempotente (44 tabelas, 71 índices).
+- **41 entidades** em 13 módulos (CRM, Vendas, Compras, Estoque, Financeiro, Serviços, Projetos, Equipe, Marketing, Documentos, Templates, Kits e Operações, Configuração) com CRUD genérico dirigido por metadados, validação de tipos/obrigatórios/opções/FKs, IDs TEXT estáveis e dinheiro em centavos.
+- **Regras derivadas em Rust**: totais de pedidos/itens (bruto, descontos, líquido, custo, lucro, margem, comissão), compras/fornecedores, saldo e custo médio de estoque a partir de movimentos, títulos financeiros com liquidações parciais/aging/inadimplência, saldo de contas, pipeline CRM ponderado, clientes, projetos/tarefas, campanhas (CPL/CAC/ROI/ROAS), documentos, prazos de OS.
+- **Dashboard** (`/api/dashboard` + página inicial) com KPIs, alertas, metas, séries de 6 meses, funil CRM, top produtos/serviços, despesas por grupo, contas e últimos pedidos; gráficos ECharts.
+- **45/45 calculadoras** do schema com motor seguro (sem eval), memória de cálculo, interpretação, exemplo e avisos; 45/45 com testes de referência.
+- **Biblioteca de templates**: 16 modelos integrados em 10+ segmentos, busca/filtros, preview, instalar, personalizar campos/seções, duplicar, atualizar versão preservando personalizações (rebase com relatório), ativar/desativar, desinstalar; modelos personalizados com CRUD e versionamento.
+- **Biblioteca de kits**: 11 kits integrados (72 componentes) + 63 componentes de biblioteca (10 formulários, 9 checklists com 51 itens, 10 POPs, 6 briefings, 9 mensagens, 6 jornadas, 6 planos de ação, 7 manuais); builder (criar em branco, derivar, adicionar/editar/reordenar/remover componentes, publicar nova versão).
+- **Execução de kits**: iniciar com snapshot, checklist subitem a subitem com evidência, formulário dinâmico validado, concluir/reabrir componentes, progresso, detecção de atraso por data de referência, conclusão bloqueada por obrigatórios e geração de relatório markdown.
+- **Backup/restauração**: snapshot `VACUUM INTO`, ZIP com manifesto e SHA-256, listagem/verificação, restauração com `integrity_check`, cópia `pre-restore-*.db` e confirmação explícita.
+- **Exportação/importação** CSV (UTF-8 BOM, `;`) e JSON por entidade + exportação total JSON; importação com simulação, confirmação e backup automático.
+- **Licença UOL**: `GET /api/license/status` via `uol-agent status --product korvetlia-suite --json` (env/PATH), modo compatibilidade honesto, página `/licenca`; testes com agente falso.
+- **Fundação do atualizador**: manifesto assinado Ed25519 + SHA-256, modos `assistida`/`manual`/`desativada`, `GET /api/updates/status`, `POST /api/updates/verify`, página `/atualizacoes`; sem rede.
+- **UI responsiva** pt-BR com design system próprio (tokens oficiais grafite/prata/cromo), sidebar colapsável, drawer e bottom-nav no mobile, toasts, modais, importação/exportação, auditoria.
+- **Segurança**: bind 127.0.0.1, CSP, cabeçalhos, limite de corpo, SQL parametrizado, sem shell, sem CORS, sem telemetria.
+- **Testes e CI**: 37 testes Rust, smoke de API (38 verificações) e visual (16 telas), workflow `dashboard-ci.yml` somente leitura.
+- **Documentação** em `docs/desktop-mobile/` e `README.md` do app, `THIRD_PARTY_NOTICES.md`, scripts de extração do schema/biblioteca.
+
+### Pendente (ver `PARITY_GAPS.md`)
+- Geração automática de parcelas/estoque a partir de pedidos/compras; cotações, depósitos, inventário, produção, fiscal, pessoas (horas/ausências/reembolsos), transferências/orçamento financeiro, DRE completo, relatórios.
+- Dashboards DASH_PRODUCAO e DASH_ADMINISTRATIVO; filtros avançados nos demais.
+- Exportação XLSX/ODS/PDF e modelos CSV da planilha.
+- Ativação/validação criptográfica de licença no app (permanece no `uol-agent`).
+- Atualizador com rede/download/instalação e chave de produção.
+- Shell Tauri compilado, instaladores Windows/macOS/Linux e apps mobile nativos/PWA.
+- Autenticação da API local, criptografia em repouso, testes E2E interativos de UI.

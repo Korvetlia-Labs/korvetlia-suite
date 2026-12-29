@@ -1,0 +1,100 @@
+name: Dashboard CI
+
+# CI somente leitura: não publica releases, não faz deploy, não altera o repositório.
+on:
+  push:
+    paths:
+      - "apps/korvetlia-suite-dashboard/**"
+      - "shared/dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+  pull_request:
+    paths:
+      - "apps/korvetlia-suite-dashboard/**"
+      - "shared/dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-and-frontend:
+    name: Frontend build + Rust fmt/clippy/test + smoke de API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/korvetlia-suite-dashboard
+    steps:
+      - name: Checkout (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Habilitar pnpm 9
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Instalar dependências do frontend (lockfile congelado)
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck + build do frontend (embutido no binário Rust)
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm build
+
+      - name: Configurar Rust estável (rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache do Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/korvetlia-suite-dashboard/src-tauri/target
+          key: ${{ runner.os }}-cargo-dashboard-${{ hashFiles('apps/korvetlia-suite-dashboard/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-dashboard-
+
+      - name: cargo fmt --check
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo fmt --check
+
+      - name: cargo clippy (sem warnings)
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: cargo test (37 testes)
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo test --locked
+
+      - name: cargo build (debug, binário local para o smoke)
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo build --locked
+
+      - name: Smoke de API (sem Chrome; o visual é opcional quando há navegador)
+        run: bash scripts/smoke.sh
+
+      - name: Conferir que não há artefatos proibidos versionados
+        working-directory: apps/korvetlia-suite-dashboard
+        run: |
+          test -f src-tauri/Cargo.lock
+          test -f frontend/pnpm-lock.yaml
+          test -f THIRD_PARTY_NOTICES.md
+          if git ls-files --error-unmatch frontend/node_modules >/dev/null 2>&1; then echo "node_modules versionado!"; exit 1; fi
+          if git ls-files --error-unmatch src-tauri/target >/dev/null 2>&1; then echo "target versionado!"; exit 1; fi
+          echo "Lockfiles presentes; sem node_modules/target no índice do git."

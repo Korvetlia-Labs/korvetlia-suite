@@ -1,0 +1,38 @@
+# Dependências e artefatos de build
+frontend/node_modules/
+frontend/dist/
+src-tauri/target/
+src-tauri/vendor/
+**/node_modules/
+**/.vite/
+
+# Dados locais, bancos e backups (nunca versionar)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.kvbackup
+*.zip
+!docs/**/*.zip
+backups/
+data/
+korvetlia-data/
+pre-restore-*.db
+
+# Segredos (nunca versionar)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*private*key*
+id_rsa*
+id_ed25519*
+
+# Temporários / logs
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

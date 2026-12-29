@@ -1,0 +1,254 @@
+{
+  "base": "http://127.0.0.1:45543",
+  "generatedAt": "2026-12-29T18:33:53.200Z",
+  "results": [
+    {
+      "shot": "01-dashboard-desktop.png",
+      "route": "/",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Visão executiva",
+        "Receita líquida",
+        "Funil comercial"
+      ],
+      "missing": [],
+      "textLength": 3016,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/01-dashboard-desktop.png"
+    },
+    {
+      "shot": "02-calculadora-c01-desktop.png",
+      "route": "/calculadoras/C01",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Markup",
+        "Resultados",
+        "R$ 140,00",
+        "Memória de cálculo"
+      ],
+      "missing": [],
+      "textLength": 3166,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/02-calculadora-c01-desktop.png"
+    },
+    {
+      "shot": "03-templates-desktop.png",
+      "route": "/templates",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Biblioteca de templates",
+        "Instalar"
+      ],
+      "missing": [],
+      "textLength": 4601,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/03-templates-desktop.png"
+    },
+    {
+      "shot": "04-kit-detalhe-desktop.png",
+      "route": "/kits/KIT-MEI-ABERTURA",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Abertura e organização de MEI",
+        "Componentes do kit",
+        "Iniciar execução"
+      ],
+      "missing": [],
+      "textLength": 1891,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/04-kit-detalhe-desktop.png"
+    },
+    {
+      "shot": "05-execucoes-desktop.png",
+      "route": "/execucoes",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Execuções de kits",
+        "EXE-0001"
+      ],
+      "missing": [],
+      "textLength": 1157,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/05-execucoes-desktop.png"
+    },
+    {
+      "shot": "06-execucao-detalhe-desktop.png",
+      "route": "/execucoes/EXE-0001",
+      "viewport": "1440x1100",
+      "rendered": true,
+      "expected": [
+        "Componentes da execução",
+        "Checklist",
+        "Salvar nova versão da resposta"
+      ],
+      "missing": [],
+      "textLength": 4614,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/06-execucao-detalhe-desktop.png"
+    },
+    {
+      "shot": "07-clientes-desktop.png",
+      "route": "/dados/clients",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Clientes",
+        "Papelaria Central",
+        "Novo"
+      ],
+      "missing": [],
+      "textLength": 1285,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/07-clientes-desktop.png"
+    },
+    {
+      "shot": "08-pedidos-desktop.png",
+      "route": "/dados/orders",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Pedidos de venda",
+        "PED-0001",
+        "Receita líquida"
+      ],
+      "missing": [],
+      "textLength": 1364,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/08-pedidos-desktop.png"
+    },
+    {
+      "shot": "09-licenca-desktop.png",
+      "route": "/licenca",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Licenciamento UOL",
+        "korvetlia-suite",
+        "Atualizar status"
+      ],
+      "missing": [],
+      "textLength": 3205,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/09-licenca-desktop.png"
+    },
+    {
+      "shot": "10-backup-desktop.png",
+      "route": "/backup",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Backup e restauração",
+        "Criar backup agora"
+      ],
+      "missing": [],
+      "textLength": 2288,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/10-backup-desktop.png"
+    },
+    {
+      "shot": "11-atualizacoes-desktop.png",
+      "route": "/atualizacoes",
+      "viewport": "1440x1000",
+      "rendered": true,
+      "expected": [
+        "Atualizações",
+        "ainda não habilitada nesta build"
+      ],
+      "missing": [],
+      "textLength": 2541,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/11-atualizacoes-desktop.png"
+    },
+    {
+      "shot": "12-dashboard-mobile.png",
+      "route": "/",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Visão executiva",
+        "Receita líquida"
+      ],
+      "missing": [],
+      "textLength": 3027,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/12-dashboard-mobile.png"
+    },
+    {
+      "shot": "13-clientes-mobile.png",
+      "route": "/dados/clients",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Clientes",
+        "Novo"
+      ],
+      "missing": [],
+      "textLength": 1296,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/13-clientes-mobile.png"
+    },
+    {
+      "shot": "14-calculadora-mobile.png",
+      "route": "/calculadoras/C06",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Preço mínimo",
+        "Resultados"
+      ],
+      "missing": [],
+      "textLength": 3742,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/14-calculadora-mobile.png"
+    },
+    {
+      "shot": "15-execucao-mobile.png",
+      "route": "/execucoes/EXE-0001",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "EXE-0001",
+        "Componentes da execução"
+      ],
+      "missing": [],
+      "textLength": 4625,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/15-execucao-mobile.png"
+    },
+    {
+      "shot": "16-kits-mobile.png",
+      "route": "/kits",
+      "viewport": "390x844",
+      "rendered": true,
+      "expected": [
+        "Kits operacionais",
+        "Novo kit"
+      ],
+      "missing": [],
+      "textLength": 3834,
+      "consoleErrors": [],
+      "horizontalOverflow": false,
+      "screenshot": "../../docs/desktop-mobile/screenshots/16-kits-mobile.png"
+    }
+  ]
+}

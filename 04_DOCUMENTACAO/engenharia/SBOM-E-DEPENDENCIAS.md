@@ -9,7 +9,7 @@ Este documento consolida os componentes de terceiros dos três repositórios ofi
 
 | Repositório | Visibilidade | Linguagem/stack | Componentes de terceiros distribuídos/embarcados | Observação |
 |---|---|---|---|---|
-| `korvetlia-suite` (produto) | Público | Python (gerador/CLI), XLSX/ODS, Rust/React (Dashboard em desenvolvimento) | openpyxl 3.1.5 (MIT), et_xmlfile 2.0.0 (MIT) no gerador/CLI; dependências do Dashboard a consolidar | Fonte: `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/licenses/` |
+| `korvetlia-suite` (produto) | Público | Python (gerador/CLI), XLSX/ODS, Rust/React (Dashboard 0.1.0) | openpyxl 3.1.5 (MIT), et_xmlfile 2.0.0 (MIT) no gerador/CLI; Dashboard: 115 crates Rust externos e dependências npm (React, React Router, TanStack Query, Zustand, ECharts, Lucide, Vite/TypeScript — todas permissivas; sem GPL/AGPL) | Fontes: `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/licenses/`, `apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`, `docs/desktop-mobile/THIRD_PARTY_NOTICES.md` |
 | `korvetlia-suite-license-manager` | Privado | Rust workspace (SQLite via rusqlite bundled, Ed25519, Argon2id, ChaCha20-Poly1305, tiny_http etc.) | 135 pacotes externos no grafo completo (`cargo metadata --all-features`); todas licenças permissivas (MIT, Apache-2.0, BSD-2/3, Unlicense/MIT, Unicode-3.0, Apache-2.0 WITH LLVM-exception) | Fonte: `THIRD_PARTY_NOTICES.md` do próprio repositório privado; sem GPL/AGPL/LGPL-only/MPL/SSPL |
 | `korvetlia-suite-website` | Público | HTML/CSS/JS estáticos (vanilla) | Nenhuma biblioteca/fonte/CDN de terceiros em runtime; logotipos, textos e capturas são ativos próprios do projeto | Validado por `scripts/check_site.py` |
 
@@ -24,9 +24,14 @@ Este documento consolida os componentes de terceiros dos três repositórios ofi
 
 **Ativos originais:** logotipos, símbolos, identidade visual, textos e documentação são de titularidade declarada Korvetlia (confirmar titularidade formal — ver pendências).
 
-## 3. Dashboard — a consolidar
+## 3. Dashboard 0.1.0 — consolidado
 
-O aplicativo Korvetlia Suite Dashboard (em desenvolvimento no Prompt 2) deve manter `apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md` com a lista completa de crates Rust (`Cargo.lock`) e pacotes npm do bundle, com licenças e avisos. **Pendente de consolidação aqui após a conclusão do app.**
+O aplicativo **Korvetlia Suite Dashboard** (`apps/korvetlia-suite-dashboard/`, fundação 0.1.0) mantém:
+
+- `apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md` — lista completa/versionada de crates Rust (`src-tauri/Cargo.lock`) e pacotes npm do frontend (`frontend/pnpm-lock.yaml`), com licenças e avisos.
+- `docs/desktop-mobile/THIRD_PARTY_NOTICES.md` — resumo por dependência direta.
+
+**Resumo:** 115 crates Rust de terceiros (MIT, Apache-2.0, BSD-2/3, ISC, Zlib, 0BSD, Unlicense e combinações permissivas; **nenhum GPL/AGPL**; um crate com opção LGPL-2.1-or-later em tripla licença é usado sob MIT/Apache-2.0) e dependências npm permissivas (React 18 MIT, React Router MIT, TanStack Query MIT, Zustand MIT, ECharts Apache-2.0, Lucide ISC, Vite MIT, TypeScript Apache-2.0). Lockfiles versionados; `node_modules` e `target` não versionados. Nenhum recurso/CDN externo em runtime.
 
 ## 4. Website — verificação
 
@@ -44,7 +49,7 @@ O aplicativo Korvetlia Suite Dashboard (em desenvolvimento no Prompt 2) deve man
 
 ## 6. Pendências
 
-- Consolidar dependências do Dashboard (Rust + npm) após conclusão do Prompt 2.
+- Revisar o SBOM do Dashboard a cada nova versão/dependência (a consolidação inicial 0.1.0 está feita).
 - Confirmar titularidade/autoria de ativos visuais e textos.
 - Revisar licenças em eventual distribuição de binários assinados (notices embarcados nos instaladores/pacotes).
 

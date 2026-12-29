@@ -1,0 +1,3985 @@
+{
+ "version": 1,
+ "note": "Catálogo embutido (seed) do Korvetlia Suite Dashboard. Conteúdo autoral e fictício.",
+ "forms": [
+  {
+   "id": "FRM-DIAGNOSTICO",
+   "codigo": "FRM-DIAGNOSTICO",
+   "titulo": "Diagnóstico empresarial inicial",
+   "descricao": "Levanta a situação atual do negócio do cliente em vendas, finanças, operação e gestão.",
+   "categoria": "Consultoria",
+   "schema_json": [
+    {
+     "key": "negocio",
+     "label": "Nome do negócio",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "segmento",
+     "label": "Segmento",
+     "type": "select",
+     "options": [
+      "Comércio",
+      "Serviços",
+      "Indústria",
+      "Alimentação",
+      "E-commerce",
+      "Outro"
+     ],
+     "required": true
+    },
+    {
+     "key": "tempo_operacao",
+     "label": "Tempo de operação",
+     "type": "text"
+    },
+    {
+     "key": "faturamento_mensal",
+     "label": "Faturamento mensal aproximado (R$)",
+     "type": "number"
+    },
+    {
+     "key": "principais_dores",
+     "label": "Principais dores e gargalos",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "controles_existentes",
+     "label": "Controles que já utiliza",
+     "type": "textarea"
+    },
+    {
+     "key": "prioridade_1",
+     "label": "Prioridade número 1",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-BRIEFING-CLIENTE",
+   "codigo": "FRM-BRIEFING-CLIENTE",
+   "titulo": "Briefing de cliente e projeto",
+   "descricao": "Coleta escopo, público, prazos e critérios de sucesso antes de iniciar um projeto.",
+   "categoria": "Projetos",
+   "schema_json": [
+    {
+     "key": "cliente",
+     "label": "Cliente",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "projeto",
+     "label": "Projeto / escopo",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "publico",
+     "label": "Público-alvo",
+     "type": "text"
+    },
+    {
+     "key": "objetivo",
+     "label": "Objetivo mensurável",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "prazo_desejado",
+     "label": "Prazo desejado",
+     "type": "date"
+    },
+    {
+     "key": "orcamento",
+     "label": "Orçamento disponível (R$)",
+     "type": "number"
+    },
+    {
+     "key": "restricoes",
+     "label": "Restrições e premissas",
+     "type": "textarea"
+    },
+    {
+     "key": "aprovador",
+     "label": "Quem aprova a entrega",
+     "type": "text"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-ONBOARDING-CLIENTE",
+   "codigo": "FRM-ONBOARDING-CLIENTE",
+   "titulo": "Formulário de onboarding de cliente",
+   "descricao": "Dados cadastrais, acessos e expectativas para iniciar o relacionamento.",
+   "categoria": "Relacionamento",
+   "schema_json": [
+    {
+     "key": "razao_social",
+     "label": "Razão social / nome",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "documento",
+     "label": "CPF/CNPJ",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "responsavel",
+     "label": "Pessoa de contato",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "email",
+     "label": "E-mail",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "telefone",
+     "label": "Telefone/WhatsApp",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "endereco",
+     "label": "Endereço",
+     "type": "text"
+    },
+    {
+     "key": "servicos_contratados",
+     "label": "Serviços/produtos contratados",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "expectativas",
+     "label": "Expectativas e metas do cliente",
+     "type": "textarea"
+    },
+    {
+     "key": "consentimento_dados",
+     "label": "Cliente ciente do tratamento local dos dados (LGPD)",
+     "type": "boolean",
+     "required": true
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-PESQUISA-SATISFACAO",
+   "codigo": "FRM-PESQUISA-SATISFACAO",
+   "titulo": "Pesquisa de satisfação (NPS)",
+   "descricao": "Mede a satisfação após entrega ou atendimento.",
+   "categoria": "Relacionamento",
+   "schema_json": [
+    {
+     "key": "cliente",
+     "label": "Cliente",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "referencia",
+     "label": "Pedido / OS / projeto",
+     "type": "text"
+    },
+    {
+     "key": "nota",
+     "label": "De 0 a 10, quanto indicaria nosso atendimento?",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "motivo",
+     "label": "Principal motivo da nota",
+     "type": "textarea"
+    },
+    {
+     "key": "melhoria",
+     "label": "O que podemos melhorar?",
+     "type": "textarea"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-CONTROLE-FINANCEIRO",
+   "codigo": "FRM-CONTROLE-FINANCEIRO",
+   "titulo": "Controle financeiro mensal",
+   "descricao": "Fecha o mês com receitas, despesas, resultado e pendências.",
+   "categoria": "Financeiro",
+   "schema_json": [
+    {
+     "key": "mes_referencia",
+     "label": "Mês de referência",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "receita_recebida",
+     "label": "Receita recebida (R$)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "receita_a_receber",
+     "label": "Receita a receber (R$)",
+     "type": "number"
+    },
+    {
+     "key": "despesas_pagas",
+     "label": "Despesas pagas (R$)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "despesas_a_pagar",
+     "label": "Despesas a pagar (R$)",
+     "type": "number"
+    },
+    {
+     "key": "resultado",
+     "label": "Resultado do mês (R$)",
+     "type": "number"
+    },
+    {
+     "key": "maior_despesa",
+     "label": "Maior despesa do mês",
+     "type": "text"
+    },
+    {
+     "key": "providencias",
+     "label": "Providências para o próximo mês",
+     "type": "textarea"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-FICHA-PRODUTO",
+   "codigo": "FRM-FICHA-PRODUTO",
+   "titulo": "Ficha cadastral de produto",
+   "descricao": "Padroniza o cadastro de produtos para estoque e precificação.",
+   "categoria": "Estoque",
+   "schema_json": [
+    {
+     "key": "descricao",
+     "label": "Descrição do produto",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "sku",
+     "label": "SKU / código interno",
+     "type": "text"
+    },
+    {
+     "key": "categoria",
+     "label": "Categoria",
+     "type": "text"
+    },
+    {
+     "key": "unidade",
+     "label": "Unidade",
+     "type": "select",
+     "options": [
+      "UN",
+      "KG",
+      "G",
+      "L",
+      "ML",
+      "CX",
+      "PCT",
+      "PAR"
+     ],
+     "required": true
+    },
+    {
+     "key": "custo_compra",
+     "label": "Custo de compra (R$)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "preco_venda",
+     "label": "Preço de venda (R$)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "estoque_minimo",
+     "label": "Estoque mínimo",
+     "type": "number"
+    },
+    {
+     "key": "fornecedor",
+     "label": "Fornecedor principal",
+     "type": "text"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-PLANEJAMENTO-MENSAL",
+   "codigo": "FRM-PLANEJAMENTO-MENSAL",
+   "titulo": "Planejamento mensal de marketing",
+   "descricao": "Define metas, canais, verba e calendário de conteúdo do mês.",
+   "categoria": "Marketing",
+   "schema_json": [
+    {
+     "key": "mes",
+     "label": "Mês",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "meta_leads",
+     "label": "Meta de leads",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "meta_vendas",
+     "label": "Meta de vendas (R$)",
+     "type": "number"
+    },
+    {
+     "key": "verba",
+     "label": "Verba de mídia (R$)",
+     "type": "number"
+    },
+    {
+     "key": "canais",
+     "label": "Canais prioritários",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "ofertas",
+     "label": "Ofertas e chamadas principais",
+     "type": "textarea"
+    },
+    {
+     "key": "calendario",
+     "label": "Calendário de publicações",
+     "type": "textarea"
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-AVALIACAO-FORNECEDOR",
+   "codigo": "FRM-AVALIACAO-FORNECEDOR",
+   "titulo": "Avaliação de fornecedor",
+   "descricao": "Registra desempenho de prazo, qualidade e preço de um fornecedor.",
+   "categoria": "Compras",
+   "schema_json": [
+    {
+     "key": "fornecedor",
+     "label": "Fornecedor",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "produto",
+     "label": "Produto/serviço avaliado",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "prazo",
+     "label": "Nota para prazo (1-5)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "qualidade",
+     "label": "Nota para qualidade (1-5)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "preco",
+     "label": "Nota para preço (1-5)",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "ocorrencias",
+     "label": "Ocorrências e tratativas",
+     "type": "textarea"
+    },
+    {
+     "key": "manter",
+     "label": "Recomenda manter o fornecedor?",
+     "type": "select",
+     "options": [
+      "Sim",
+      "Não",
+      "Com ressalvas"
+     ],
+     "required": true
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-QUALIFICACAO-LEAD",
+   "codigo": "FRM-QUALIFICACAO-LEAD",
+   "titulo": "Qualificação de lead (BANT simplificado)",
+   "descricao": "Padroniza a qualificação de oportunidades do funil comercial.",
+   "categoria": "Comercial",
+   "schema_json": [
+    {
+     "key": "lead",
+     "label": "Lead / empresa",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "necessidade",
+     "label": "Necessidade identificada",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "orcamento_previsto",
+     "label": "Orçamento previsto (R$)",
+     "type": "number"
+    },
+    {
+     "key": "prazo_decisao",
+     "label": "Prazo de decisão",
+     "type": "text"
+    },
+    {
+     "key": "decisor",
+     "label": "Quem decide a compra",
+     "type": "text"
+    },
+    {
+     "key": "proxima_acao",
+     "label": "Próxima ação combinada",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "probabilidade",
+     "label": "Probabilidade percebida",
+     "type": "select",
+     "options": [
+      "Baixa",
+      "Média",
+      "Alta"
+     ],
+     "required": true
+    }
+   ],
+   "ativo": 1
+  },
+  {
+   "id": "FRM-ABERTURA-MEI",
+   "codigo": "FRM-ABERTURA-MEI",
+   "titulo": "Formulário de abertura e organização de MEI",
+   "descricao": "Reúne as informações necessárias para formalizar e organizar um MEI.",
+   "categoria": "MEI",
+   "schema_json": [
+    {
+     "key": "nome_completo",
+     "label": "Nome completo",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "cpf",
+     "label": "CPF",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "atividade",
+     "label": "Atividade principal (CNAE ou descrição)",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "endereco",
+     "label": "Endereço de atuação",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "faturamento_previsto",
+     "label": "Faturamento mensal previsto (R$)",
+     "type": "number"
+    },
+    {
+     "key": "clientes_principais",
+     "label": "Principais clientes ou canais de venda",
+     "type": "textarea"
+    },
+    {
+     "key": "banco",
+     "label": "Banco / conta que usará para a atividade",
+     "type": "text"
+    },
+    {
+     "key": "aceite_termos",
+     "label": "Ciente das obrigações do MEI (DAS mensal e declaração anual)",
+     "type": "boolean",
+     "required": true
+    }
+   ],
+   "ativo": 1
+  }
+ ],
+ "checklists": [
+  {
+   "id": "CHK-ABERTURA-MEI",
+   "codigo": "CHK-ABERTURA-MEI",
+   "titulo": "Abertura e organização de MEI",
+   "descricao": "Passo a passo para formalizar o MEI e iniciar com o financeiro organizado.",
+   "categoria": "MEI",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-ABERTURA-MEI-01",
+     "ordem": 1,
+     "titulo": "Confirmar atividade permitida ao MEI",
+     "descricao": "Conferir CNAE na lista de ocupações permitidas e verificar se há exigência de licença local.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-MEI-02",
+     "ordem": 2,
+     "titulo": "Emitir o CNPJ (CCMEI)",
+     "descricao": "Solicitar o registro no portal do Empreendedor e guardar o CCMEI em PDF.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-MEI-03",
+     "ordem": 3,
+     "titulo": "Abrir conta bancária da atividade",
+     "descricao": "Separar o caixa pessoal do caixa do negócio.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-MEI-04",
+     "ordem": 4,
+     "titulo": "Cadastrar os controles no painel",
+     "descricao": "Cadastrar empresa, categorias, conta e títulos no módulo financeiro.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-MEI-05",
+     "ordem": 5,
+     "titulo": "Agendar o pagamento mensal do DAS",
+     "descricao": "Configurar lembrete de vencimento todo dia 20.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-MEI-06",
+     "ordem": 6,
+     "titulo": "Registrar o primeiro mês de faturamento",
+     "descricao": "Lançar receitas e despesas e conferir o limite anual do MEI.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-ONBOARDING-CLIENTE",
+   "codigo": "CHK-ONBOARDING-CLIENTE",
+   "titulo": "Onboarding de novo cliente",
+   "descricao": "Garante que todo cliente comece com contrato, dados e expectativas alinhados.",
+   "categoria": "Relacionamento",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-01",
+     "ordem": 1,
+     "titulo": "Enviar boas-vindas e formulário de onboarding",
+     "descricao": "Mensagem padronizada com prazo de retorno.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-02",
+     "ordem": 2,
+     "titulo": "Validar cadastro e documento",
+     "descricao": "Conferir CPF/CNPJ e dados de contato.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-03",
+     "ordem": 3,
+     "titulo": "Registrar escopo e expectativas",
+     "descricao": "Anexar o formulário respondido ao cadastro do cliente.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-04",
+     "ordem": 4,
+     "titulo": "Definir responsável e canal de atendimento",
+     "descricao": "Informar horários e canal oficial.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-05",
+     "ordem": 5,
+     "titulo": "Agendar primeira entrega ou reunião",
+     "descricao": "Marcar no calendário e criar atividade no CRM.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ONBOARDING-CLIENTE-06",
+     "ordem": 6,
+     "titulo": "Confirmar recebimento das orientações",
+     "descricao": "Checar se o cliente acessou os materiais enviados.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-COMERCIAL-SEMANAL",
+   "codigo": "CHK-COMERCIAL-SEMANAL",
+   "titulo": "Rotina comercial semanal",
+   "descricao": "Cadência mínima para manter o funil saudável.",
+   "categoria": "Comercial",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-COMERCIAL-SEMANAL-01",
+     "ordem": 1,
+     "titulo": "Atualizar estágio de todos os leads ativos",
+     "descricao": "Nenhum lead sem próximo passo definido.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-COMERCIAL-SEMANAL-02",
+     "ordem": 2,
+     "titulo": "Enviar follow-up a propostas em aberto",
+     "descricao": "Usar os scripts de follow-up.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-COMERCIAL-SEMANAL-03",
+     "ordem": 3,
+     "titulo": "Registrar atividades da semana",
+     "descricao": "Reuniões, ligações e mensagens relevantes.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-COMERCIAL-SEMANAL-04",
+     "ordem": 4,
+     "titulo": "Revisar meta x realizado",
+     "descricao": "Comparar pedidos fechados com a meta do mês.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-COMERCIAL-SEMANAL-05",
+     "ordem": 5,
+     "titulo": "Revisar campanha que mais gerou leads",
+     "descricao": "Ajustar investimento ou criativos.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-FECHAMENTO-MENSAL",
+   "codigo": "CHK-FECHAMENTO-MENSAL",
+   "titulo": "Fechamento financeiro mensal",
+   "descricao": "Roteiro para fechar o mês com números confiáveis.",
+   "categoria": "Financeiro",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-01",
+     "ordem": 1,
+     "titulo": "Conciliar recebimentos e pagamentos",
+     "descricao": "Conferir liquidações com extratos bancários.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-02",
+     "ordem": 2,
+     "titulo": "Emitir e revisar títulos vencidos",
+     "descricao": "Cobrar inadimplentes e renegociar quando necessário.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-03",
+     "ordem": 3,
+     "titulo": "Classificar despesas por categoria",
+     "descricao": "Garantir que todas as despesas tenham categoria e centro de custo.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-04",
+     "ordem": 4,
+     "titulo": "Apurar DRE gerencial do mês",
+     "descricao": "Conferir receita líquida, custos, despesas e resultado.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-05",
+     "ordem": 5,
+     "titulo": "Projetar o caixa dos próximos 30 dias",
+     "descricao": "Considerar títulos em aberto e compras previstas.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-FECHAMENTO-MENSAL-06",
+     "ordem": 6,
+     "titulo": "Arquivar comprovantes e documentos fiscais",
+     "descricao": "Guardar notas e comprovantes no módulo de documentos.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-ESTOQUE-MENSAL",
+   "codigo": "CHK-ESTOQUE-MENSAL",
+   "titulo": "Conferência mensal de estoque",
+   "descricao": "Evita ruptura e excesso de mercadoria.",
+   "categoria": "Estoque",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-ESTOQUE-MENSAL-01",
+     "ordem": 1,
+     "titulo": "Contar fisicamente os itens de maior valor",
+     "descricao": "Priorizar itens classe A.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ESTOQUE-MENSAL-02",
+     "ordem": 2,
+     "titulo": "Comparar contagem com o saldo do sistema",
+     "descricao": "Investigar divergências acima de 2%.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ESTOQUE-MENSAL-03",
+     "ordem": 3,
+     "titulo": "Registrar ajustes como movimentos",
+     "descricao": "Nunca editar o saldo diretamente.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ESTOQUE-MENSAL-04",
+     "ordem": 4,
+     "titulo": "Revisar estoque mínimo e ponto de reposição",
+     "descricao": "Atualizar produtos com giro alterado.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ESTOQUE-MENSAL-05",
+     "ordem": 5,
+     "titulo": "Listar itens sem movimentação há 90 dias",
+     "descricao": "Avaliar promoção ou devolução.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-ABERTURA-OS",
+   "codigo": "CHK-ABERTURA-OS",
+   "titulo": "Abertura e execução de ordem de serviço",
+   "descricao": "Padroniza a OS desde a solicitação até a entrega.",
+   "categoria": "Serviços",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-ABERTURA-OS-01",
+     "ordem": 1,
+     "titulo": "Registrar solicitação e dados do cliente",
+     "descricao": "Criar OS com descrição clara do problema.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-OS-02",
+     "ordem": 2,
+     "titulo": "Enviar orçamento e obter aprovação",
+     "descricao": "Registrar aprovação por escrito.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-OS-03",
+     "ordem": 3,
+     "titulo": "Separar materiais e ferramentas",
+     "descricao": "Conferir disponibilidade em estoque.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-OS-04",
+     "ordem": 4,
+     "titulo": "Executar o serviço e registrar horas",
+     "descricao": "Apontar início, pausas e conclusão.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-OS-05",
+     "ordem": 5,
+     "titulo": "Testar e entregar ao cliente",
+     "descricao": "Colher ciência da entrega e registrar no cadastro.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-ABERTURA-OS-06",
+     "ordem": 6,
+     "titulo": "Enviar pesquisa de satisfação e cobrar",
+     "descricao": "Emitir título a receber se ainda não pago.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-CAMPANHA",
+   "codigo": "CHK-CAMPANHA",
+   "titulo": "Planejamento e execução de campanha",
+   "descricao": "Da definição do objetivo à prestação de contas.",
+   "categoria": "Marketing",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-CAMPANHA-01",
+     "ordem": 1,
+     "titulo": "Definir objetivo, público e oferta",
+     "descricao": "Registrar metas mensuráveis.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-CAMPANHA-02",
+     "ordem": 2,
+     "titulo": "Aprovar verba e cronograma",
+     "descricao": "Registrar orçamento aprovado no cadastro da campanha.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-CAMPANHA-03",
+     "ordem": 3,
+     "titulo": "Produzir peças e mensagens",
+     "descricao": "Revisar chamada, link e formulário de destino.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-CAMPANHA-04",
+     "ordem": 4,
+     "titulo": "Publicar e impulsionar",
+     "descricao": "Conferir links e rastreamento de origem dos leads.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-CAMPANHA-05",
+     "ordem": 5,
+     "titulo": "Acompanhar leads e conversões semanalmente",
+     "descricao": "Atualizar origem dos leads no CRM.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-CAMPANHA-06",
+     "ordem": 6,
+     "titulo": "Apurar CPL, CAC, ROI e ROAS",
+     "descricao": "Registrar aprendizados no relatório final.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-PROJETO-ENTREGA",
+   "codigo": "CHK-PROJETO-ENTREGA",
+   "titulo": "Entrega de projeto",
+   "descricao": "Controle de qualidade antes de encerrar um projeto.",
+   "categoria": "Projetos",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-PROJETO-ENTREGA-01",
+     "ordem": 1,
+     "titulo": "Revisar escopo contra o briefing aprovado",
+     "descricao": "Listar entregas concluídas e pendências.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-PROJETO-ENTREGA-02",
+     "ordem": 2,
+     "titulo": "Validar entregáveis com o cliente",
+     "descricao": "Registrar aceite formal.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-PROJETO-ENTREGA-03",
+     "ordem": 3,
+     "titulo": "Conferir horas e custos realizados",
+     "descricao": "Comparar com o orçamento do projeto.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-PROJETO-ENTREGA-04",
+     "ordem": 4,
+     "titulo": "Emitir cobrança final",
+     "descricao": "Verificar títulos em aberto do cliente.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-PROJETO-ENTREGA-05",
+     "ordem": 5,
+     "titulo": "Realizar reunião de encerramento",
+     "descricao": "Documentar lições aprendidas.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-PROJETO-ENTREGA-06",
+     "ordem": 6,
+     "titulo": "Arquivar documentos do projeto",
+     "descricao": "Marcar documentos como arquivados.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  },
+  {
+   "id": "CHK-POS-VENDA",
+   "codigo": "CHK-POS-VENDA",
+   "titulo": "Rotina de pós-venda",
+   "descricao": "Mantém o relacionamento ativo após a entrega.",
+   "categoria": "Relacionamento",
+   "ativo": 1,
+   "itens": [
+    {
+     "id": "CHK-POS-VENDA-01",
+     "ordem": 1,
+     "titulo": "Confirmar entrega ou conclusão do serviço",
+     "descricao": "Mensagem de acompanhamento em até 2 dias.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-POS-VENDA-02",
+     "ordem": 2,
+     "titulo": "Enviar pesquisa de satisfação (NPS)",
+     "descricao": "Registrar a resposta do cliente.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-POS-VENDA-03",
+     "ordem": 3,
+     "titulo": "Tratar reclamações em até 48 horas",
+     "descricao": "Registrar tratativa e solução.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-POS-VENDA-04",
+     "ordem": 4,
+     "titulo": "Oferecer benefício de recompra",
+     "descricao": "Conforme calendário de relacionamento.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    },
+    {
+     "id": "CHK-POS-VENDA-05",
+     "ordem": 5,
+     "titulo": "Agendar contato de reativação",
+     "descricao": "Para clientes sem compra há mais de 90 dias.",
+     "obrigatorio": 1,
+     "prazo_dias": null
+    }
+   ]
+  }
+ ],
+ "procedures": [
+  {
+   "id": "POP-CADASTRO-CLIENTE",
+   "codigo": "POP-CADASTRO-CLIENTE",
+   "titulo": "Cadastro padronizado de clientes",
+   "objetivo": "Garantir cadastro completo, único e válido de clientes.",
+   "conteudo": "1. Solicite nome/razão social, CPF ou CNPJ, telefone e e-mail.\n2. Valide os dígitos do documento e evite duplicidades (busque por documento antes de salvar).\n3. Preencha tipo de pessoa, segmento, origem e classificação (A a D).\n4. Registre o endereço completo quando houver emissão de documento fiscal.\n5. Defina o responsável pelo relacionamento e registre observações relevantes.\n6. Salve e confirme os dados com o cliente por mensagem.",
+   "categoria": "CRM",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-EMISSAO-PEDIDO",
+   "codigo": "POP-EMISSAO-PEDIDO",
+   "titulo": "Emissão e faturamento de pedido de venda",
+   "objetivo": "Padronizar pedidos, itens, descontos e geração do contas a receber.",
+   "conteudo": "1. Confirme cliente e condições comerciais (pagamento, parcelas e vencimento).\n2. Inclua os itens informando produto/serviço, quantidade, preço e desconto.\n3. Confira os totais calculados: receita líquida, custo, lucro e comissão.\n4. Altere o status para 'Faturado' ou 'Entregue' somente após conferência.\n5. Gere as parcelas no contas a receber (uma por parcela) e envie o pedido ao cliente.\n6. Acompanhe o recebimento e registre cada liquidação.",
+   "categoria": "Vendas",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-RECEBIMENTO-COMPRA",
+   "codigo": "POP-RECEBIMENTO-COMPRA",
+   "titulo": "Recebimento de compras e entrada em estoque",
+   "objetivo": "Assegurar que compras recebidas atualizem custo e estoque.",
+   "conteudo": "1. Confira a nota fiscal e os itens recebidos contra o pedido de compra.\n2. Registre a data de recebimento e altere o status da compra para 'Recebida'.\n3. Lance a entrada em estoque (movimento tipo 'Entrada' ou 'Saldo inicial' quando for início de uso).\n4. Gere os títulos a pagar conforme parcelas e vencimentos negociados.\n5. Divergências de quantidade ou preço devem ser registradas nas observações antes de concluir.",
+   "categoria": "Compras",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-CONFERENCIA-ESTOQUE",
+   "codigo": "POP-CONFERENCIA-ESTOQUE",
+   "titulo": "Conferência e ajuste de estoque",
+   "objetivo": "Manter o saldo do sistema fiel à realidade física.",
+   "conteudo": "1. Gere a lista de saldos e selecione os itens de maior valor (classe A).\n2. Conte fisicamente e registre as quantidades encontradas.\n3. Compare com o saldo derivado dos movimentos.\n4. Registre a diferença como 'Ajuste positivo' ou 'Ajuste negativo' com justificativa.\n5. Investigue causas recorrentes: avarias, perdas, erros de baixa ou de recebimento.",
+   "categoria": "Estoque",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-ATENDIMENTO-WHATSAPP",
+   "codigo": "POP-ATENDIMENTO-WHATSAPP",
+   "titulo": "Atendimento e triagem pelo WhatsApp",
+   "objetivo": "Responder com agilidade e registrar oportunidades no CRM.",
+   "conteudo": "1. Responda em até 1 hora útil com saudação padronizada e nome do negócio.\n2. Identifique a necessidade e pergunte o essencial (o que precisa, prazo, cidade).\n3. Registre o contato como lead com origem WhatsApp, mesmo que não feche agora.\n4. Se houver potencial, proponha reunião ou orçamento e agende follow-up.\n5. Envie o orçamento por escrito e registre a atividade no CRM.",
+   "categoria": "Atendimento",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-FECHAMENTO-CAIXA",
+   "codigo": "POP-FECHAMENTO-CAIXA",
+   "titulo": "Abertura e fechamento de caixa",
+   "objetivo": "Controlar dinheiro, cartão e Pix com segurança.",
+   "conteudo": "1. Na abertura, confira o fundo de troco e registre o saldo inicial.\n2. Durante o dia, registre todas as vendas e recebimentos na conta correta.\n3. No fechamento, conte o dinheiro físico e compare com o saldo do sistema.\n4. Registre recebimentos de cartão e Pix conforme comprovantes.\n5. Havendo diferença, registre ajuste com justificativa e comunique o responsável.",
+   "categoria": "Financeiro",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-CONTAS-A-PAGAR",
+   "codigo": "POP-CONTAS-A-PAGAR",
+   "titulo": "Contas a pagar em dia",
+   "objetivo": "Evitar juros, multas e pagamentos duplicados.",
+   "conteudo": "1. Registre todo compromisso com data de emissão, vencimento, valor e categoria.\n2. Anexe boleto ou nota fiscal ao documento correspondente.\n3. Semanalmente, revise os títulos dos próximos 7 dias e programe os pagamentos.\n4. Ao pagar, registre a liquidação com data, conta e forma de pagamento.\n5. Títulos vencidos devem ser negociados e ter os juros/multa atualizados.",
+   "categoria": "Financeiro",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-ABERTURA-OS",
+   "codigo": "POP-ABERTURA-OS",
+   "titulo": "Abertura e encerramento de ordem de serviço",
+   "objetivo": "Registrar solicitação, aprovação, execução e entrega da OS.",
+   "conteudo": "1. Abra a OS com cliente, descrição do serviço, prioridade e prazo.\n2. Elabore o orçamento e obtenha aprovação do cliente.\n3. Separe materiais; registre a saída do estoque quando aplicável.\n4. Execute o serviço e anote horas e materiais utilizados.\n5. Ao concluir, registre data de conclusão, valor cobrado e peça o aceite do cliente.\n6. Gere a cobrança e envie a pesquisa de satisfação.",
+   "categoria": "Serviços",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-GESTAO-CAMPANHA",
+   "codigo": "POP-GESTAO-CAMPANHA",
+   "titulo": "Gestão de campanhas de marketing",
+   "objetivo": "Planejar, executar e medir campanhas com foco em retorno.",
+   "conteudo": "1. Defina objetivo, público, oferta e meta de leads/vendas.\n2. Cadastre a campanha com canal, investimento e orçamento aprovado.\n3. Produza as peças e configure o destino dos leads (WhatsApp, site ou formulário).\n4. Ao longo da campanha, vincule leads e pedidos à campanha.\n5. Semanalmente acompanhe CPL, CAC, ROI e ROAS e ajuste o investimento.\n6. Ao encerrar, registre aprendizados e resultados.",
+   "categoria": "Marketing",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "POP-CONTROLE-DOCUMENTOS",
+   "codigo": "POP-CONTROLE-DOCUMENTOS",
+   "titulo": "Controle de documentos e vencimentos",
+   "objetivo": "Nunca perder prazos de contratos, certidões e licenças.",
+   "conteudo": "1. Cadastre cada documento com categoria, número, emissão e validade.\n2. Guarde o arquivo local em pasta padronizada e informe o caminho no cadastro.\n3. Consulte semanalmente os documentos a vencer nos próximos 30 dias.\n4. Renove e atualize a validade; documentos vencidos devem ser tratados como prioridade.\n5. Ao encerrar a vigência, marque o documento como arquivado.",
+   "categoria": "Documentos",
+   "versao": "1.0.0",
+   "ativo": 1
+  }
+ ],
+ "briefings": [
+  {
+   "id": "BRF-ONBOARDING",
+   "codigo": "BRF-ONBOARDING",
+   "titulo": "Briefing de boas-vindas ao cliente",
+   "publico": "Novos clientes",
+   "objetivo": "Alinhar expectativas, canais e próximos passos nos primeiros dias.",
+   "conteudo": "O que será feito: apresentação do responsável, canais oficiais de atendimento, prazos de resposta e cronograma das primeiras entregas.\nO que o cliente precisa enviar: dados cadastrais, documentos e acessos necessários.\nCombinados: horário de atendimento, forma de cobrança e como pedir suporte.\nPróximo passo: confirmar a primeira reunião ou entrega.",
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "BRF-PROPOSTA-COMERCIAL",
+   "codigo": "BRF-PROPOSTA-COMERCIAL",
+   "titulo": "Briefing para proposta comercial",
+   "publico": "Equipe comercial",
+   "objetivo": "Padronizar propostas claras e fáceis de aprovar.",
+   "conteudo": "Contexto: dor ou objetivo do cliente em uma frase.\nSolução: o que será entregue, em etapas, com prazos.\nInvestimento: valor total, condições e validade da proposta.\nDiferenciais: por que esta proposta é a melhor escolha.\nPróximo passo: data de retorno e ação concreta pedida ao cliente.",
+   "categoria": "Comercial",
+   "ativo": 1
+  },
+  {
+   "id": "BRF-CAMPANHA",
+   "codigo": "BRF-CAMPANHA",
+   "titulo": "Briefing de campanha de marketing",
+   "publico": "Equipe de marketing e fornecedores",
+   "objetivo": "Alinhar objetivo, público, mensagem e verba antes da produção.",
+   "conteudo": "Objetivo: meta mensurável (leads, vendas ou reconhecimento).\nPúblico: quem queremos atingir e onde está.\nOferta: o que será comunicado e qual a chamada para ação.\nCanais e verba: onde será investido e por quanto tempo.\nMensuração: como os leads serão registrados e atribuídos à campanha.",
+   "categoria": "Marketing",
+   "ativo": 1
+  },
+  {
+   "id": "BRF-EVENTO",
+   "codigo": "BRF-EVENTO",
+   "titulo": "Briefing de participação em evento",
+   "publico": "Equipe de campo e comercial",
+   "objetivo": "Preparar a equipe para aproveitar ao máximo um evento ou feira.",
+   "conteudo": "Objetivo do evento: geração de leads, relacionamento ou lançamento.\nMateriais necessários: folders, cartões, brindes e lista de presença.\nAbordagem: script de abertura e perguntas de qualificação.\nRegistro: como cadastrar os leads no CRM no mesmo dia.\nMeta: quantidade de leads qualificados e reuniões agendadas.",
+   "categoria": "Comercial",
+   "ativo": 1
+  },
+  {
+   "id": "BRF-REUNIAO-RESULTADOS",
+   "codigo": "BRF-REUNIAO-RESULTADOS",
+   "titulo": "Briefing de reunião de resultados",
+   "publico": "Sócios e gestores",
+   "objetivo": "Conduzir a reunião mensal de resultados com foco em decisões.",
+   "conteudo": "1. Números do período: faturamento, margem, caixa e inadimplência.\n2. Comparação com metas e com o mês anterior.\n3. Principais desvios e causas prováveis.\n4. Decisões e responsáveis com prazo.\n5. Próxima reunião e indicadores de acompanhamento.",
+   "categoria": "Gestão",
+   "ativo": 1
+  },
+  {
+   "id": "BRF-ABERTURA-OS",
+   "codigo": "BRF-ABERTURA-OS",
+   "titulo": "Briefing técnico de ordem de serviço",
+   "publico": "Técnicos e responsáveis pela execução",
+   "objetivo": "Garantir que o técnico entenda o problema e o resultado esperado antes de executar.",
+   "conteudo": "Problema relatado pelo cliente (com palavras dele).\nResultado esperado e critérios de aceite.\nMateriais e ferramentas necessários.\nRiscos e cuidados (garantia, segurança, acesso ao local).\nPrazo e valor combinado.",
+   "categoria": "Serviços",
+   "ativo": 1
+  }
+ ],
+ "messages": [
+  {
+   "id": "MSG-BOAS-VINDAS",
+   "codigo": "MSG-BOAS-VINDAS",
+   "titulo": "Mensagem de boas-vindas ao cliente",
+   "canal": "WhatsApp",
+   "assunto": "Bem-vindo(a)!",
+   "corpo": "Olá, {cliente}! Seja bem-vindo(a) à {empresa}. Sou {responsavel} e vou acompanhar você por aqui. Nos próximos dias enviarei os próximos passos do nosso trabalho. Qualquer dúvida, é só chamar por esta mensagem.",
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-ORCAMENTO-ENVIADO",
+   "codigo": "MSG-ORCAMENTO-ENVIADO",
+   "titulo": "Envio de orçamento/proposta",
+   "canal": "WhatsApp",
+   "assunto": "Sua proposta está pronta",
+   "corpo": "Olá, {cliente}! Segue a proposta para {servico}, no valor de {valor}, com validade até {validade}. Se quiser, agendo uma conversa rápida de 15 minutos para explicar cada item.",
+   "categoria": "Comercial",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-FOLLOW-UP",
+   "codigo": "MSG-FOLLOW-UP",
+   "titulo": "Follow-up de proposta",
+   "canal": "WhatsApp",
+   "assunto": "Podemos avançar?",
+   "corpo": "Olá, {cliente}! Passando para saber se conseguiu avaliar a proposta enviada em {data}. Ficou alguma dúvida sobre escopo, prazo ou investimento? Posso ajustar algum ponto para fecharmos esta semana.",
+   "categoria": "Comercial",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-PEDIDO-CONFIRMADO",
+   "codigo": "MSG-PEDIDO-CONFIRMADO",
+   "titulo": "Confirmação de pedido",
+   "canal": "WhatsApp",
+   "assunto": "Pedido confirmado!",
+   "corpo": "Olá, {cliente}! Confirmamos o seu pedido {pedido} no valor de {valor}. A entrega/execução está prevista para {prazo}. Avisaremos assim que estiver pronto.",
+   "categoria": "Vendas",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-COBRANCA-LEMBRETE",
+   "codigo": "MSG-COBRANCA-LEMBRETE",
+   "titulo": "Lembrete de vencimento",
+   "canal": "WhatsApp",
+   "assunto": "Lembrete amigável",
+   "corpo": "Olá, {cliente}! Passando para lembrar que o título {documento}, no valor de {valor}, vence em {vencimento}. Se já pagou, desconsidere e nos envie o comprovante. Obrigado!",
+   "categoria": "Financeiro",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-COBRANCA-VENCIDA",
+   "codigo": "MSG-COBRANCA-VENCIDA",
+   "titulo": "Cobrança de título vencido",
+   "canal": "WhatsApp",
+   "assunto": "Regularização de pagamento",
+   "corpo": "Olá, {cliente}! Identificamos o título {documento}, vencido em {vencimento}, com saldo de {valor}. Podemos combinar a regularização hoje? Se preferir, envio o link ou os dados para pagamento.",
+   "categoria": "Financeiro",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-POS-VENDA",
+   "codigo": "MSG-POS-VENDA",
+   "titulo": "Acompanhamento pós-venda",
+   "canal": "WhatsApp",
+   "assunto": "Como foi sua experiência?",
+   "corpo": "Olá, {cliente}! Espero que esteja tudo bem com o seu pedido/serviço. Quero saber como foi a experiência: de 0 a 10, quanto nos indicaria? Sua opinião nos ajuda a melhorar.",
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-COLETA-AVALIACAO",
+   "codigo": "MSG-COLETA-AVALIACAO",
+   "titulo": "Pedido de avaliação pública",
+   "canal": "WhatsApp",
+   "assunto": "Sua opinião é importante",
+   "corpo": "Olá, {cliente}! Ficamos muito felizes com a sua confiança. Se puder deixar uma avaliação sobre o atendimento, nos ajuda muito a crescer. Obrigado pela preferência!",
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "MSG-REATIVACAO",
+   "codigo": "MSG-REATIVACAO",
+   "titulo": "Reativação de cliente inativo",
+   "canal": "WhatsApp",
+   "assunto": "Saudades de você!",
+   "corpo": "Olá, {cliente}! Faz um tempo que não conversamos. Preparamos uma condição especial para clientes como você neste mês. Podemos retomar o que ficou pendente?",
+   "categoria": "Relacionamento",
+   "ativo": 1
+  }
+ ],
+ "journeys": [
+  {
+   "id": "JRN-ONBOARDING-CLIENTE",
+   "codigo": "JRN-ONBOARDING-CLIENTE",
+   "nome": "Jornada de onboarding de cliente",
+   "descricao": "Do primeiro contato até a primeira entrega.",
+   "objetivo": "Encantar e organizar o início do relacionamento.",
+   "etapas_json": [
+    {
+     "nome": "Boas-vindas",
+     "prazo_dias": 0,
+     "descricao": "Enviar mensagem de boas-vindas e o formulário de onboarding.",
+     "canal": "WhatsApp"
+    },
+    {
+     "nome": "Cadastro e escopo",
+     "prazo_dias": 2,
+     "descricao": "Validar dados, documentos e expectativas.",
+     "canal": "E-mail"
+    },
+    {
+     "nome": "Alinhamento inicial",
+     "prazo_dias": 5,
+     "descricao": "Reunião ou ligação para confirmar cronograma.",
+     "canal": "Reunião"
+    },
+    {
+     "nome": "Primeira entrega",
+     "prazo_dias": 10,
+     "descricao": "Executar a primeira entrega combinada.",
+     "canal": "Operação"
+    },
+    {
+     "nome": "Check-in de satisfação",
+     "prazo_dias": 15,
+     "descricao": "Perguntar como foi a experiência inicial.",
+     "canal": "WhatsApp"
+    }
+   ],
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "JRN-QUALIFICACAO-LEAD",
+   "codigo": "JRN-QUALIFICACAO-LEAD",
+   "nome": "Jornada de qualificação de lead",
+   "descricao": "Da entrada do lead até a proposta.",
+   "objetivo": "Aumentar a conversão do funil comercial.",
+   "etapas_json": [
+    {
+     "nome": "Primeiro contato",
+     "prazo_dias": 0,
+     "descricao": "Responder em até 1 hora útil e registrar no CRM.",
+     "canal": "WhatsApp"
+    },
+    {
+     "nome": "Diagnóstico",
+     "prazo_dias": 2,
+     "descricao": "Entender necessidade, prazo e orçamento.",
+     "canal": "Ligação"
+    },
+    {
+     "nome": "Proposta",
+     "prazo_dias": 4,
+     "descricao": "Enviar proposta por escrito.",
+     "canal": "E-mail"
+    },
+    {
+     "nome": "Follow-up",
+     "prazo_dias": 7,
+     "descricao": "Retomar a proposta e agendar decisão.",
+     "canal": "WhatsApp"
+    }
+   ],
+   "categoria": "Comercial",
+   "ativo": 1
+  },
+  {
+   "id": "JRN-POS-VENDA",
+   "codigo": "JRN-POS-VENDA",
+   "nome": "Jornada de pós-venda",
+   "descricao": "Depois da entrega, manter o relacionamento vivo.",
+   "objetivo": "Gerar recompra e indicações.",
+   "etapas_json": [
+    {
+     "nome": "Confirmação de entrega",
+     "prazo_dias": 1,
+     "descricao": "Confirmar recebimento e uso.",
+     "canal": "WhatsApp"
+    },
+    {
+     "nome": "Pesquisa NPS",
+     "prazo_dias": 3,
+     "descricao": "Enviar pesquisa de satisfação.",
+     "canal": "WhatsApp"
+    },
+    {
+     "nome": "Tratativa de reclamação",
+     "prazo_dias": 5,
+     "descricao": "Resolver qualquer insatisfação.",
+     "canal": "Telefone"
+    },
+    {
+     "nome": "Oferta de recompra",
+     "prazo_dias": 30,
+     "descricao": "Apresentar novidade ou condição especial.",
+     "canal": "WhatsApp"
+    }
+   ],
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "JRN-REATIVACAO-CLIENTE",
+   "codigo": "JRN-REATIVACAO-CLIENTE",
+   "nome": "Jornada de reativação de clientes",
+   "descricao": "Recupera clientes sem compra há mais de 90 dias.",
+   "objetivo": "Reativar a base sem gastar com mídia.",
+   "etapas_json": [
+    {
+     "nome": "Seleção da base",
+     "prazo_dias": 0,
+     "descricao": "Listar clientes sem compra recente.",
+     "canal": "CRM"
+    },
+    {
+     "nome": "Mensagem de reativação",
+     "prazo_dias": 2,
+     "descricao": "Enviar abordagem personalizada.",
+     "canal": "WhatsApp"
+    },
+    {
+     "nome": "Oferta especial",
+     "prazo_dias": 7,
+     "descricao": "Apresentar condição limitada.",
+     "canal": "E-mail"
+    },
+    {
+     "nome": "Follow-up final",
+     "prazo_dias": 12,
+     "descricao": "Último contato e registro do motivo de inatividade.",
+     "canal": "Telefone"
+    }
+   ],
+   "categoria": "Relacionamento",
+   "ativo": 1
+  },
+  {
+   "id": "JRN-IMPLANTACAO-MEI",
+   "codigo": "JRN-IMPLANTACAO-MEI",
+   "nome": "Jornada de implantação de MEI",
+   "descricao": "Primeiros 30 dias do MEI formalizado.",
+   "objetivo": "Colocar o MEI em operação com obrigações em dia.",
+   "etapas_json": [
+    {
+     "nome": "Formalização",
+     "prazo_dias": 0,
+     "descricao": "Emitir CNPJ e obter CCMEI.",
+     "canal": "Portal do Empreendedor"
+    },
+    {
+     "nome": "Organização financeira",
+     "prazo_dias": 7,
+     "descricao": "Separar contas, cadastrar categorias e registrar o primeiro faturamento.",
+     "canal": "Painel"
+    },
+    {
+     "nome": "Primeiro DAS",
+     "prazo_dias": 20,
+     "descricao": "Pagar a guia mensal e guardar o comprovante.",
+     "canal": "Financeiro"
+    },
+    {
+     "nome": "Revisão do primeiro mês",
+     "prazo_dias": 30,
+     "descricao": "Conferir faturamento e limite anual.",
+     "canal": "Reunião"
+    }
+   ],
+   "categoria": "MEI",
+   "ativo": 1
+  },
+  {
+   "id": "JRN-ENTREGA-PROJETO",
+   "codigo": "JRN-ENTREGA-PROJETO",
+   "nome": "Jornada de entrega de projeto",
+   "descricao": "Do kickoff ao encerramento com aceite.",
+   "objetivo": "Entregar no prazo e com aceite formal.",
+   "etapas_json": [
+    {
+     "nome": "Kickoff",
+     "prazo_dias": 0,
+     "descricao": "Reunião de abertura e alinhamento de escopo.",
+     "canal": "Reunião"
+    },
+    {
+     "nome": "Execução",
+     "prazo_dias": 15,
+     "descricao": "Realizar as tarefas conforme cronograma.",
+     "canal": "Operação"
+    },
+    {
+     "nome": "Validação",
+     "prazo_dias": 25,
+     "descricao": "Apresentar entregáveis e coletar ajustes.",
+     "canal": "Reunião"
+    },
+    {
+     "nome": "Aceite e encerramento",
+     "prazo_dias": 30,
+     "descricao": "Registrar aceite, emitir cobrança final e arquivar documentos.",
+     "canal": "E-mail"
+    }
+   ],
+   "categoria": "Projetos",
+   "ativo": 1
+  }
+ ],
+ "action_plans": [
+  {
+   "id": "PLA-MEI-90D",
+   "codigo": "PLA-MEI-90D",
+   "nome": "Plano 90 dias — MEI organizado",
+   "descricao": "Organização inicial do MEI em três frentes: formalização, finanças e clientes.",
+   "objetivo": "Ter controles básicos funcionando e obrigações em dia.",
+   "horizonte": "90 dias",
+   "itens_json": [
+    {
+     "acao": "Separar conta bancária e cartão do negócio",
+     "responsavel": "Titular",
+     "prazo_dias": 7,
+     "indicador": "Conta aberta e primeiros lançamentos registrados"
+    },
+    {
+     "acao": "Registrar 100% das receitas e despesas do mês",
+     "responsavel": "Titular",
+     "prazo_dias": 30,
+     "indicador": "Fechamento mensal concluído"
+    },
+    {
+     "acao": "Cadastrar todos os clientes ativos no CRM",
+     "responsavel": "Titular",
+     "prazo_dias": 30,
+     "indicador": "Mínimo de 10 clientes cadastrados"
+    },
+    {
+     "acao": "Pagar o DAS em dia por 3 meses",
+     "responsavel": "Titular",
+     "prazo_dias": 90,
+     "indicador": "3 guias pagas e arquivadas"
+    },
+    {
+     "acao": "Definir meta de faturamento mensal",
+     "responsavel": "Titular",
+     "prazo_dias": 15,
+     "indicador": "Meta registrada e acompanhada"
+    }
+   ],
+   "categoria": "MEI",
+   "ativo": 1
+  },
+  {
+   "id": "PLA-ESTRUTURACAO-FINANCEIRA",
+   "codigo": "PLA-ESTRUTURACAO-FINANCEIRA",
+   "nome": "Plano de estruturação financeira",
+   "descricao": "Sai do vermelho e organiza caixa, títulos e reservas.",
+   "objetivo": "Conhecer o resultado real e manter o caixa positivo.",
+   "horizonte": "90 dias",
+   "itens_json": [
+    {
+     "acao": "Levantar todos os títulos a pagar e a receber",
+     "responsavel": "Financeiro",
+     "prazo_dias": 7,
+     "indicador": "100% dos títulos cadastrados"
+    },
+    {
+     "acao": "Classificar despesas por categoria e centro de custo",
+     "responsavel": "Financeiro",
+     "prazo_dias": 15,
+     "indicador": "Relatório de despesas por categoria"
+    },
+    {
+     "acao": "Implantar fechamento mensal",
+     "responsavel": "Financeiro",
+     "prazo_dias": 30,
+     "indicador": "DRE gerencial emitido por 3 meses"
+    },
+    {
+     "acao": "Negociar títulos vencidos",
+     "responsavel": "Sócio",
+     "prazo_dias": 30,
+     "indicador": "Inadimplência abaixo de 5%"
+    },
+    {
+     "acao": "Criar reserva de caixa de 1 mês de despesas",
+     "responsavel": "Sócio",
+     "prazo_dias": 90,
+     "indicador": "Reserva constituída"
+    }
+   ],
+   "categoria": "Financeiro",
+   "ativo": 1
+  },
+  {
+   "id": "PLA-MARKETING-90D",
+   "codigo": "PLA-MARKETING-90D",
+   "nome": "Plano de marketing 90 dias",
+   "descricao": "Estrutura campanhas, conteúdo e mensuração de resultados.",
+   "objetivo": "Gerar leads previsíveis com custo controlado.",
+   "horizonte": "90 dias",
+   "itens_json": [
+    {
+     "acao": "Definir persona e proposta de valor",
+     "responsavel": "Marketing",
+     "prazo_dias": 10,
+     "indicador": "Documento de posicionamento aprovado"
+    },
+    {
+     "acao": "Criar calendário de conteúdo mensal",
+     "responsavel": "Marketing",
+     "prazo_dias": 15,
+     "indicador": "Calendário publicado e em execução"
+    },
+    {
+     "acao": "Rodar primeira campanha paga com verba teste",
+     "responsavel": "Marketing",
+     "prazo_dias": 30,
+     "indicador": "CPL dentro da meta"
+    },
+    {
+     "acao": "Registrar origem de todos os leads",
+     "responsavel": "Comercial",
+     "prazo_dias": 30,
+     "indicador": "100% dos leads com origem preenchida"
+    },
+    {
+     "acao": "Revisar ROI e ROAS das campanhas",
+     "responsavel": "Gestor",
+     "prazo_dias": 90,
+     "indicador": "Relatório com decisão de escala ou corte"
+    }
+   ],
+   "categoria": "Marketing",
+   "ativo": 1
+  },
+  {
+   "id": "PLA-ORGANIZACAO-ESTOQUE",
+   "codigo": "PLA-ORGANIZACAO-ESTOQUE",
+   "nome": "Plano de organização de estoque",
+   "descricao": "Reduz rupturas e capital parado no comércio.",
+   "objetivo": "Equilibrar estoque entre demanda e capital de giro.",
+   "horizonte": "60 dias",
+   "itens_json": [
+    {
+     "acao": "Contar e conciliar todos os produtos",
+     "responsavel": "Estoque",
+     "prazo_dias": 7,
+     "indicador": "Inventário conferido"
+    },
+    {
+     "acao": "Definir estoque mínimo e ponto de reposição",
+     "responsavel": "Compras",
+     "prazo_dias": 15,
+     "indicador": "Todos os itens classe A com mínimo definido"
+    },
+    {
+     "acao": "Liquidar itens sem giro há 90 dias",
+     "responsavel": "Comercial",
+     "prazo_dias": 45,
+     "indicador": "Redução de 30% no estoque parado"
+    },
+    {
+     "acao": "Implantar conferência mensal",
+     "responsavel": "Estoque",
+     "prazo_dias": 30,
+     "indicador": "Duas conferências realizadas"
+    }
+   ],
+   "categoria": "Estoque",
+   "ativo": 1
+  },
+  {
+   "id": "PLA-PROJETO-IMPLANTACAO",
+   "codigo": "PLA-PROJETO-IMPLANTACAO",
+   "nome": "Plano de implantação de projeto",
+   "descricao": "Estrutura marcos, responsáveis e entregas de um projeto.",
+   "objetivo": "Entregar dentro do prazo e do orçamento.",
+   "horizonte": "45 dias",
+   "itens_json": [
+    {
+     "acao": "Realizar kickoff e registrar escopo",
+     "responsavel": "Gerente de projeto",
+     "prazo_dias": 3,
+     "indicador": "Ata de kickoff assinada"
+    },
+    {
+     "acao": "Detalhar cronograma e responsáveis",
+     "responsavel": "Gerente de projeto",
+     "prazo_dias": 7,
+     "indicador": "Todas as tarefas com prazo e responsável"
+    },
+    {
+     "acao": "Validar primeira entrega parcial",
+     "responsavel": "Cliente",
+     "prazo_dias": 20,
+     "indicador": "Aceite parcial registrado"
+    },
+    {
+     "acao": "Concluir entrega final e aceite",
+     "responsavel": "Cliente",
+     "prazo_dias": 40,
+     "indicador": "Termo de aceite assinado"
+    }
+   ],
+   "categoria": "Projetos",
+   "ativo": 1
+  },
+  {
+   "id": "PLA-CRESCIMENTO-VENDAS",
+   "codigo": "PLA-CRESCIMENTO-VENDAS",
+   "nome": "Plano de crescimento de vendas",
+   "descricao": "Ações comerciais de curto prazo para aumentar o faturamento.",
+   "objetivo": "Aumentar vendas com a base atual e novos leads.",
+   "horizonte": "90 dias",
+   "itens_json": [
+    {
+     "acao": "Revisar preços e margens dos 10 produtos mais vendidos",
+     "responsavel": "Sócio",
+     "prazo_dias": 14,
+     "indicador": "Margem média acima da meta"
+    },
+    {
+     "acao": "Criar oferta de recompra para clientes ativos",
+     "responsavel": "Comercial",
+     "prazo_dias": 21,
+     "indicador": "20% dos clientes acionados compraram"
+    },
+    {
+     "acao": "Implantar rotina semanal de follow-up",
+     "responsavel": "Comercial",
+     "prazo_dias": 7,
+     "indicador": "Checklist semanal concluído por 8 semanas"
+    },
+    {
+     "acao": "Pedir indicação a clientes satisfeitos",
+     "responsavel": "Atendimento",
+     "prazo_dias": 30,
+     "indicador": "10 indicações geradas"
+    }
+   ],
+   "categoria": "Comercial",
+   "ativo": 1
+  }
+ ],
+ "manuals": [
+  {
+   "id": "MAN-MEI-PRIMEIROS-PASSOS",
+   "codigo": "MAN-MEI-PRIMEIROS-PASSOS",
+   "titulo": "Manual do MEI — primeiros passos",
+   "descricao": "Guia prático para o microempreendedor individual organizar o negócio.",
+   "conteudo": "Capítulo 1 — Formalização\nConheça o CCMEI, guarde o documento e confira a atividade enquadrada.\n\nCapítulo 2 — Finanças pessoais x negócio\nUse conta ou caixa separado. Registre todo dinheiro que entra e sai, mesmo pequeno.\n\nCapítulo 3 — Obrigações\nPague o DAS todo mês e entregue a declaração anual de faturamento. Controle o limite de faturamento anual.\n\nCapítulo 4 — Clientes e vendas\nCadastre clientes, registre pedidos e acompanhe quem ainda não pagou.\n\nCapítulo 5 — Rotina mensal\nFeche o mês em 30 minutos: recebimentos, pagamentos, resultado e próximos passos.",
+   "categoria": "MEI",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-FINANCEIRO-BASICO",
+   "codigo": "MAN-FINANCEIRO-BASICO",
+   "titulo": "Manual de finanças para pequenos negócios",
+   "descricao": "Conceitos essenciais de caixa, resultado, margem e planejamento.",
+   "conteudo": "1. Caixa x resultado\nCaixa é o dinheiro disponível; resultado é o que sobra entre receitas e despesas do período.\n\n2. Receber x pagar\nOrganize os títulos por vencimento. Registre liquidações parciais.\n\n3. Margem e precificação\nMargem = lucro ÷ preço de venda. Markup = lucro ÷ custo.\n\n4. DRE gerencial\nReceita líquida − custos = lucro bruto; lucro bruto − despesas − tributos = resultado.\n\n5. Rotina\nFechamento mensal, conciliação bancária e projeção de 30 dias.",
+   "categoria": "Financeiro",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-ATENDIMENTO-CLIENTE",
+   "codigo": "MAN-ATENDIMENTO-CLIENTE",
+   "titulo": "Manual de excelência no atendimento",
+   "descricao": "Padrões de atendimento, comunicação e tratamento de reclamações.",
+   "conteudo": "Princípios: responda rápido, ouça antes de responder e cumpra o que prometeu.\n\nPadrão de resposta: saudação com nome, identificação do atendente e pergunta objetiva.\n\nReclamações: acolha, peça desculpas pela experiência, proponha solução e registre a tratativa.\n\nPós-atendimento: confirme a entrega e envie pesquisa de satisfação.\n\nLimites: nunca prometa prazo ou desconto sem confirmar internamente.",
+   "categoria": "Relacionamento",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-GESTAO-ESTOQUE",
+   "codigo": "MAN-GESTAO-ESTOQUE",
+   "titulo": "Manual de gestão de estoque",
+   "descricao": "Saldo, custo médio, giro, cobertura e classificação ABC na prática.",
+   "conteudo": "1. Saldo é derivado dos movimentos: entradas, saídas, ajustes, perdas e transferências.\n2. Nunca edite saldo: registre um movimento com justificativa.\n3. Estoque mínimo sinaliza reposição; excesso consome capital de giro.\n4. Giro = saídas ÷ estoque médio. Cobertura em dias = dias do período ÷ giro.\n5. Classificação ABC: itens A concentram até 80% do valor imobilizado e exigem contagem mais frequente.",
+   "categoria": "Estoque",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-MARKETING-DIGITAL",
+   "codigo": "MAN-MARKETING-DIGITAL",
+   "titulo": "Manual de marketing digital para pequenos negócios",
+   "descricao": "Fundamentos de conteúdo, tráfego, mensuração e relacionamento.",
+   "conteudo": "1. Posicionamento: para quem, o que resolve e por que confiar.\n2. Conteúdo: eduque, mostre bastidores, prove resultados e chame para a ação.\n3. Campanhas pagas: comece com verba de teste e meça custo por lead.\n4. Métricas: CPL, taxa de conversão, CAC, ROI e ROAS.\n5. Relacionamento: responder rápido, pós-venda e reativação da base são tão importantes quanto atrair novos leads.",
+   "categoria": "Marketing",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-GESTAO-PROJETOS",
+   "codigo": "MAN-GESTAO-PROJETOS",
+   "titulo": "Manual de gestão de projetos",
+   "descricao": "Escopo, cronograma, comunicação e encerramento.",
+   "conteudo": "1. Abertura: briefing assinado, objetivo mensurável e responsáveis.\n2. Planejamento: tarefas com prazo, responsável e percentual de conclusão.\n3. Execução: acompanhe tarefas atrasadas e horas realizadas.\n4. Comunicação: relatório semanal curto ao cliente (feito, próximo, riscos).\n5. Encerramento: aceite formal, lições aprendidas e arquivamento dos documentos.",
+   "categoria": "Projetos",
+   "versao": "1.0.0",
+   "ativo": 1
+  },
+  {
+   "id": "MAN-EQUIPE-E-ROTINAS",
+   "codigo": "MAN-EQUIPE-E-ROTINAS",
+   "titulo": "Manual de equipe e rotinas",
+   "descricao": "Organização de papéis, reuniões e rituais de gestão.",
+   "conteudo": "1. Papéis claros: quem decide, quem executa e quem é informado.\n2. Reunião semanal de 30 minutos: números, prioridades e impedimentos.\n3. Reunião mensal de resultados: DRE gerencial, metas e plano de ação.\n4. Documentação: POPs para tarefas repetitivas e treinamento na admissão.\n5. Delegação: toda tarefa tem responsável, prazo e critério de conclusão.",
+   "categoria": "Equipe",
+   "versao": "1.0.0",
+   "ativo": 1
+  }
+ ],
+ "kits": [
+  {
+   "id": "KIT-MEI-ABERTURA",
+   "codigo": "KIT-MEI-ABERTURA",
+   "nome": "Abertura e organização de MEI",
+   "categoria": "Formalização",
+   "segmento": "MEI",
+   "descricao": "Kit completo para formalizar o MEI e começar com controles financeiros e de clientes organizados.",
+   "objetivo": "Abrir o MEI com obrigações em dia e rotina financeira básica funcionando.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-MEI-ABERTURA-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-ABERTURA-MEI",
+     "titulo": "Formulário de abertura de MEI",
+     "obrigatorio": 1,
+     "prazo_dias": 1,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MEI-ABERTURA-C02",
+     "ordem": 2,
+     "tipo": "Checklist",
+     "id_componente": "CHK-ABERTURA-MEI",
+     "titulo": "Checklist de abertura e organização",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MEI-ABERTURA-C03",
+     "ordem": 3,
+     "tipo": "POP",
+     "id_componente": "POP-CADASTRO-CLIENTE",
+     "titulo": "POP de cadastro de clientes",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MEI-ABERTURA-C04",
+     "ordem": 4,
+     "tipo": "Manual",
+     "id_componente": "MAN-MEI-PRIMEIROS-PASSOS",
+     "titulo": "Manual do MEI — primeiros passos",
+     "obrigatorio": 1,
+     "prazo_dias": 20,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MEI-ABERTURA-C05",
+     "ordem": 5,
+     "tipo": "Jornada",
+     "id_componente": "JRN-IMPLANTACAO-MEI",
+     "titulo": "Jornada de implantação (30 dias)",
+     "obrigatorio": 0,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MEI-ABERTURA-C06",
+     "ordem": 6,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-MEI-90D",
+     "titulo": "Plano 90 dias — MEI organizado",
+     "obrigatorio": 1,
+     "prazo_dias": 90,
+     "instrucoes": "Definir as ações com o titular e revisar a cada 30 dias."
+    }
+   ]
+  },
+  {
+   "id": "KIT-ONBOARDING-CLIENTE",
+   "codigo": "KIT-ONBOARDING-CLIENTE",
+   "nome": "Onboarding de novos clientes",
+   "categoria": "Relacionamento",
+   "segmento": "Serviços",
+   "descricao": "Estrutura a entrada de clientes com cadastro, expectativas alinhadas e primeira entrega agendada.",
+   "objetivo": "Reduzir retrabalho e encantar o cliente nos primeiros 15 dias.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-ONBOARDING-CLIENTE",
+     "titulo": "Formulário de onboarding",
+     "obrigatorio": 1,
+     "prazo_dias": 2,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C02",
+     "ordem": 2,
+     "tipo": "Briefing",
+     "id_componente": "BRF-ONBOARDING",
+     "titulo": "Briefing de boas-vindas",
+     "obrigatorio": 1,
+     "prazo_dias": 2,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C03",
+     "ordem": 3,
+     "tipo": "Checklist",
+     "id_componente": "CHK-ONBOARDING-CLIENTE",
+     "titulo": "Checklist de onboarding",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C04",
+     "ordem": 4,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-BOAS-VINDAS",
+     "titulo": "Mensagem de boas-vindas",
+     "obrigatorio": 1,
+     "prazo_dias": 0,
+     "instrucoes": "Personalizar com nome do cliente, empresa e responsável."
+    },
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C05",
+     "ordem": 5,
+     "tipo": "POP",
+     "id_componente": "POP-CADASTRO-CLIENTE",
+     "titulo": "POP de cadastro de clientes",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ONBOARDING-CLIENTE-C06",
+     "ordem": 6,
+     "tipo": "Jornada",
+     "id_componente": "JRN-ONBOARDING-CLIENTE",
+     "titulo": "Jornada de onboarding",
+     "obrigatorio": 0,
+     "prazo_dias": 15,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-COMERCIAL-LEADS",
+   "codigo": "KIT-COMERCIAL-LEADS",
+   "nome": "Funil comercial: da prospecção ao fechamento",
+   "categoria": "Comercial",
+   "segmento": "Serviços",
+   "descricao": "Padroniza qualificação de leads, follow-up, propostas e emissão de pedidos.",
+   "objetivo": "Aumentar a taxa de conversão e manter o funil sempre atualizado.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-COMERCIAL-LEADS-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-QUALIFICACAO-LEAD",
+     "titulo": "Qualificação de lead",
+     "obrigatorio": 1,
+     "prazo_dias": 1,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C02",
+     "ordem": 2,
+     "tipo": "Briefing",
+     "id_componente": "BRF-PROPOSTA-COMERCIAL",
+     "titulo": "Briefing para proposta comercial",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C03",
+     "ordem": 3,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-ORCAMENTO-ENVIADO",
+     "titulo": "Envio de orçamento",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": "Anexar a proposta em PDF e ajustar valor e validade."
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C04",
+     "ordem": 4,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-FOLLOW-UP",
+     "titulo": "Follow-up de proposta",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C05",
+     "ordem": 5,
+     "tipo": "Checklist",
+     "id_componente": "CHK-COMERCIAL-SEMANAL",
+     "titulo": "Rotina comercial semanal",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C06",
+     "ordem": 6,
+     "tipo": "POP",
+     "id_componente": "POP-EMISSAO-PEDIDO",
+     "titulo": "POP de emissão de pedido",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-COMERCIAL-LEADS-C07",
+     "ordem": 7,
+     "tipo": "Jornada",
+     "id_componente": "JRN-QUALIFICACAO-LEAD",
+     "titulo": "Jornada de qualificação de lead",
+     "obrigatorio": 0,
+     "prazo_dias": 10,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-FINANCEIRO-MENSAL",
+   "codigo": "KIT-FINANCEIRO-MENSAL",
+   "nome": "Rotina financeira mensal",
+   "categoria": "Financeiro",
+   "segmento": "Todos os segmentos",
+   "descricao": "Fechamento mensal com conciliação, DRE gerencial, contas a pagar e plano de estruturação.",
+   "objetivo": "Fechar o mês com números confiáveis e decisões tomadas sobre o caixa.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-CONTROLE-FINANCEIRO",
+     "titulo": "Controle financeiro mensal",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C02",
+     "ordem": 2,
+     "tipo": "Checklist",
+     "id_componente": "CHK-FECHAMENTO-MENSAL",
+     "titulo": "Checklist de fechamento mensal",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C03",
+     "ordem": 3,
+     "tipo": "POP",
+     "id_componente": "POP-FECHAMENTO-CAIXA",
+     "titulo": "POP de abertura e fechamento de caixa",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C04",
+     "ordem": 4,
+     "tipo": "POP",
+     "id_componente": "POP-CONTAS-A-PAGAR",
+     "titulo": "POP de contas a pagar",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C05",
+     "ordem": 5,
+     "tipo": "Manual",
+     "id_componente": "MAN-FINANCEIRO-BASICO",
+     "titulo": "Manual de finanças básicas",
+     "obrigatorio": 0,
+     "prazo_dias": 10,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-FINANCEIRO-MENSAL-C06",
+     "ordem": 6,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-ESTRUTURACAO-FINANCEIRA",
+     "titulo": "Plano de estruturação financeira",
+     "obrigatorio": 1,
+     "prazo_dias": 90,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-ESTOQUE-COMERCIO",
+   "codigo": "KIT-ESTOQUE-COMERCIO",
+   "nome": "Controle de estoque para comércio",
+   "categoria": "Operação",
+   "segmento": "Comércio",
+   "descricao": "Kit para organizar fichas de produto, conferência de estoque e recebimento de compras.",
+   "objetivo": "Reduzir rupturas e excesso de mercadoria parada.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-FICHA-PRODUTO",
+     "titulo": "Ficha cadastral de produto",
+     "obrigatorio": 1,
+     "prazo_dias": 2,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C02",
+     "ordem": 2,
+     "tipo": "Checklist",
+     "id_componente": "CHK-ESTOQUE-MENSAL",
+     "titulo": "Conferência mensal de estoque",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C03",
+     "ordem": 3,
+     "tipo": "POP",
+     "id_componente": "POP-CONFERENCIA-ESTOQUE",
+     "titulo": "POP de conferência e ajuste",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C04",
+     "ordem": 4,
+     "tipo": "POP",
+     "id_componente": "POP-RECEBIMENTO-COMPRA",
+     "titulo": "POP de recebimento de compras",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C05",
+     "ordem": 5,
+     "tipo": "Manual",
+     "id_componente": "MAN-GESTAO-ESTOQUE",
+     "titulo": "Manual de gestão de estoque",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-ESTOQUE-COMERCIO-C06",
+     "ordem": 6,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-ORGANIZACAO-ESTOQUE",
+     "titulo": "Plano de organização de estoque",
+     "obrigatorio": 0,
+     "prazo_dias": 60,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-OS-OFICINA",
+   "codigo": "KIT-OS-OFICINA",
+   "nome": "Ordem de serviço e atendimento técnico",
+   "categoria": "Operação",
+   "segmento": "Oficina e Serviços",
+   "descricao": "Padroniza da abertura da OS ao pós-venda, com aprovação, checklist e pesquisa de satisfação.",
+   "objetivo": "Executar serviços com prazo, qualidade e cobrança em dia.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-OS-OFICINA-C01",
+     "ordem": 1,
+     "tipo": "Checklist",
+     "id_componente": "CHK-ABERTURA-OS",
+     "titulo": "Checklist de abertura e execução de OS",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-OS-OFICINA-C02",
+     "ordem": 2,
+     "tipo": "POP",
+     "id_componente": "POP-ABERTURA-OS",
+     "titulo": "POP de abertura e encerramento de OS",
+     "obrigatorio": 1,
+     "prazo_dias": 2,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-OS-OFICINA-C03",
+     "ordem": 3,
+     "tipo": "Briefing",
+     "id_componente": "BRF-ABERTURA-OS",
+     "titulo": "Briefing técnico da OS",
+     "obrigatorio": 1,
+     "prazo_dias": 1,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-OS-OFICINA-C04",
+     "ordem": 4,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-PEDIDO-CONFIRMADO",
+     "titulo": "Confirmação de pedido/OS",
+     "obrigatorio": 1,
+     "prazo_dias": 0,
+     "instrucoes": "Informar número da OS, valor e previsão."
+    },
+    {
+     "id": "KIT-OS-OFICINA-C05",
+     "ordem": 5,
+     "tipo": "Formulário",
+     "id_componente": "FRM-PESQUISA-SATISFACAO",
+     "titulo": "Pesquisa de satisfação (NPS)",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-OS-OFICINA-C06",
+     "ordem": 6,
+     "tipo": "Checklist",
+     "id_componente": "CHK-POS-VENDA",
+     "titulo": "Rotina de pós-venda",
+     "obrigatorio": 0,
+     "prazo_dias": 10,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-MARKETING-CAMPANHA",
+   "codigo": "KIT-MARKETING-CAMPANHA",
+   "nome": "Planejamento e execução de campanha",
+   "categoria": "Marketing",
+   "segmento": "Marketing",
+   "descricao": "Do plano mensal à apuração de CPL, CAC, ROI e ROAS, com scripts de relacionamento.",
+   "objetivo": "Executar campanhas com verba controlada e foco em retorno.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-PLANEJAMENTO-MENSAL",
+     "titulo": "Planejamento mensal de marketing",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C02",
+     "ordem": 2,
+     "tipo": "Briefing",
+     "id_componente": "BRF-CAMPANHA",
+     "titulo": "Briefing de campanha",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C03",
+     "ordem": 3,
+     "tipo": "Checklist",
+     "id_componente": "CHK-CAMPANHA",
+     "titulo": "Checklist de campanha",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C04",
+     "ordem": 4,
+     "tipo": "POP",
+     "id_componente": "POP-GESTAO-CAMPANHA",
+     "titulo": "POP de gestão de campanhas",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C05",
+     "ordem": 5,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-REATIVACAO",
+     "titulo": "Mensagem de reativação",
+     "obrigatorio": 0,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C06",
+     "ordem": 6,
+     "tipo": "Jornada",
+     "id_componente": "JRN-REATIVACAO-CLIENTE",
+     "titulo": "Jornada de reativação",
+     "obrigatorio": 0,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C07",
+     "ordem": 7,
+     "tipo": "Manual",
+     "id_componente": "MAN-MARKETING-DIGITAL",
+     "titulo": "Manual de marketing digital",
+     "obrigatorio": 1,
+     "prazo_dias": 20,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-MARKETING-CAMPANHA-C08",
+     "ordem": 8,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-MARKETING-90D",
+     "titulo": "Plano de marketing 90 dias",
+     "obrigatorio": 1,
+     "prazo_dias": 90,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-PROJETO-ENTREGA",
+   "codigo": "KIT-PROJETO-ENTREGA",
+   "nome": "Gestão de projeto e entrega",
+   "categoria": "Projetos",
+   "segmento": "Consultoria e Projetos",
+   "descricao": "Estruture briefing, execução, validação e aceite formal de projetos.",
+   "objetivo": "Entregar projetos no prazo, com aceite do cliente e margem controlada.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-PROJETO-ENTREGA-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-BRIEFING-CLIENTE",
+     "titulo": "Briefing de cliente e projeto",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C02",
+     "ordem": 2,
+     "tipo": "Checklist",
+     "id_componente": "CHK-PROJETO-ENTREGA",
+     "titulo": "Checklist de entrega de projeto",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C03",
+     "ordem": 3,
+     "tipo": "Jornada",
+     "id_componente": "JRN-ENTREGA-PROJETO",
+     "titulo": "Jornada de entrega de projeto",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C04",
+     "ordem": 4,
+     "tipo": "Briefing",
+     "id_componente": "BRF-REUNIAO-RESULTADOS",
+     "titulo": "Briefing de reunião de resultados",
+     "obrigatorio": 0,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C05",
+     "ordem": 5,
+     "tipo": "Manual",
+     "id_componente": "MAN-GESTAO-PROJETOS",
+     "titulo": "Manual de gestão de projetos",
+     "obrigatorio": 1,
+     "prazo_dias": 20,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C06",
+     "ordem": 6,
+     "tipo": "POP",
+     "id_componente": "POP-EMISSAO-PEDIDO",
+     "titulo": "POP de emissão de pedido",
+     "obrigatorio": 0,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-PROJETO-ENTREGA-C07",
+     "ordem": 7,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-PROJETO-IMPLANTACAO",
+     "titulo": "Plano de implantação de projeto",
+     "obrigatorio": 1,
+     "prazo_dias": 45,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-CONSULTORIA-DIAGNOSTICO",
+   "codigo": "KIT-CONSULTORIA-DIAGNOSTICO",
+   "nome": "Diagnóstico e proposta de consultoria",
+   "categoria": "Consultoria",
+   "segmento": "Consultoria",
+   "descricao": "Conduz diagnóstico inicial, proposta comercial e plano de crescimento de vendas.",
+   "objetivo": "Fechar diagnósticos com proposta clara e plano de ação acionável.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C01",
+     "ordem": 1,
+     "tipo": "Formulário",
+     "id_componente": "FRM-DIAGNOSTICO",
+     "titulo": "Diagnóstico empresarial inicial",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C02",
+     "ordem": 2,
+     "tipo": "Briefing",
+     "id_componente": "BRF-PROPOSTA-COMERCIAL",
+     "titulo": "Briefing para proposta comercial",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C03",
+     "ordem": 3,
+     "tipo": "Formulário",
+     "id_componente": "FRM-BRIEFING-CLIENTE",
+     "titulo": "Briefing de cliente e projeto",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C04",
+     "ordem": 4,
+     "tipo": "POP",
+     "id_componente": "POP-CADASTRO-CLIENTE",
+     "titulo": "POP de cadastro de clientes",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C05",
+     "ordem": 5,
+     "tipo": "Manual",
+     "id_componente": "MAN-ATENDIMENTO-CLIENTE",
+     "titulo": "Manual de atendimento ao cliente",
+     "obrigatorio": 0,
+     "prazo_dias": 10,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-CONSULTORIA-DIAGNOSTICO-C06",
+     "ordem": 6,
+     "tipo": "Plano de Ação",
+     "id_componente": "PLA-CRESCIMENTO-VENDAS",
+     "titulo": "Plano de crescimento de vendas",
+     "obrigatorio": 1,
+     "prazo_dias": 90,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-POS-VENDA",
+   "codigo": "KIT-POS-VENDA",
+   "nome": "Relacionamento e pós-venda",
+   "categoria": "Relacionamento",
+   "segmento": "Todos os segmentos",
+   "descricao": "Mantém a base ativa com mensagens, pesquisa de satisfação, reativação e plano de recompra.",
+   "objetivo": "Aumentar recompra, indicações e satisfação (NPS).",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-POS-VENDA-C01",
+     "ordem": 1,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-BOAS-VINDAS",
+     "titulo": "Boas-vindas",
+     "obrigatorio": 0,
+     "prazo_dias": 0,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C02",
+     "ordem": 2,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-POS-VENDA",
+     "titulo": "Acompanhamento pós-venda",
+     "obrigatorio": 1,
+     "prazo_dias": 1,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C03",
+     "ordem": 3,
+     "tipo": "Formulário",
+     "id_componente": "FRM-PESQUISA-SATISFACAO",
+     "titulo": "Pesquisa de satisfação (NPS)",
+     "obrigatorio": 1,
+     "prazo_dias": 3,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C04",
+     "ordem": 4,
+     "tipo": "Checklist",
+     "id_componente": "CHK-POS-VENDA",
+     "titulo": "Rotina de pós-venda",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C05",
+     "ordem": 5,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-COLETA-AVALIACAO",
+     "titulo": "Pedido de avaliação pública",
+     "obrigatorio": 0,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C06",
+     "ordem": 6,
+     "tipo": "Mensagem",
+     "id_componente": "MSG-REATIVACAO",
+     "titulo": "Reativação de cliente inativo",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C07",
+     "ordem": 7,
+     "tipo": "Jornada",
+     "id_componente": "JRN-POS-VENDA",
+     "titulo": "Jornada de pós-venda",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-POS-VENDA-C08",
+     "ordem": 8,
+     "tipo": "Jornada",
+     "id_componente": "JRN-REATIVACAO-CLIENTE",
+     "titulo": "Jornada de reativação",
+     "obrigatorio": 0,
+     "prazo_dias": 30,
+     "instrucoes": null
+    }
+   ]
+  },
+  {
+   "id": "KIT-EQUIPE-ROTINAS",
+   "codigo": "KIT-EQUIPE-ROTINAS",
+   "nome": "Organização de equipe e rotinas",
+   "categoria": "Gestão",
+   "segmento": "Serviços e Projetos",
+   "descricao": "Define rituais de gestão, POPs de atendimento e documentos, e planejamento mensal.",
+   "objetivo": "Criar ritmo de gestão com papéis claros e rotinas documentadas.",
+   "versao": "1.0.0",
+   "status": "Publicado",
+   "builtin": 1,
+   "changelog": "Versão inicial do kit integrado.",
+   "componentes": [
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C01",
+     "ordem": 1,
+     "tipo": "Manual",
+     "id_componente": "MAN-EQUIPE-E-ROTINAS",
+     "titulo": "Manual de equipe e rotinas",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C02",
+     "ordem": 2,
+     "tipo": "Formulário",
+     "id_componente": "FRM-PLANEJAMENTO-MENSAL",
+     "titulo": "Planejamento mensal",
+     "obrigatorio": 1,
+     "prazo_dias": 5,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C03",
+     "ordem": 3,
+     "tipo": "Checklist",
+     "id_componente": "CHK-COMERCIAL-SEMANAL",
+     "titulo": "Rotina comercial semanal",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C04",
+     "ordem": 4,
+     "tipo": "POP",
+     "id_componente": "POP-ATENDIMENTO-WHATSAPP",
+     "titulo": "POP de atendimento pelo WhatsApp",
+     "obrigatorio": 1,
+     "prazo_dias": 7,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C05",
+     "ordem": 5,
+     "tipo": "POP",
+     "id_componente": "POP-CONTROLE-DOCUMENTOS",
+     "titulo": "POP de controle de documentos",
+     "obrigatorio": 1,
+     "prazo_dias": 15,
+     "instrucoes": null
+    },
+    {
+     "id": "KIT-EQUIPE-ROTINAS-C06",
+     "ordem": 6,
+     "tipo": "Briefing",
+     "id_componente": "BRF-REUNIAO-RESULTADOS",
+     "titulo": "Briefing de reunião de resultados",
+     "obrigatorio": 1,
+     "prazo_dias": 30,
+     "instrucoes": null
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "id": "TPL-MEI-ABERTURA",
+   "codigo": "TPL-MEI-ABERTURA",
+   "nome": "Guia de abertura e organização de MEI",
+   "categoria": "Abertura e formalização",
+   "segmento": "MEI",
+   "descricao": "Roteiro para formalizar o MEI, organizar obrigações e iniciar os controles financeiros.",
+   "instrucoes": "Preencha os campos entre chaves com os dados do titular. Use como documento de trabalho e anexe o CCMEI.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Roteiro para formalizar o MEI, organizar obrigações e iniciar os controles financeiros.",
+    "secoes": [
+     {
+      "id": "identificacao",
+      "titulo": "Identificação do titular",
+      "conteudo": "Titular: {{titular}} | CPF: {{cpf}} | Atividade: {{atividade}} | Data de abertura: {{data_abertura}}",
+      "campos": [
+       {
+        "key": "titular",
+        "label": "Nome do titular",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "cpf",
+        "label": "CPF",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "atividade",
+        "label": "Atividade principal",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "data_abertura",
+        "label": "Data de abertura",
+        "tipo": "date"
+       }
+      ]
+     },
+     {
+      "id": "obrigacoes",
+      "titulo": "Obrigações mensais e anuais",
+      "conteudo": "1. Pagar o DAS até o dia 20 de cada mês.\n2. Entregar a declaração anual de faturamento.\n3. Controlar o limite de faturamento anual do MEI.\n4. Manter os documentos e notas organizados.",
+      "campos": []
+     },
+     {
+      "id": "organizacao",
+      "titulo": "Organização financeira inicial",
+      "conteudo": "Conta/caixa do negócio: {{banco}}.\nMeta de faturamento mensal: R$ {{meta}}.\nRegistrar 100% das receitas e despesas no painel.",
+      "campos": []
+     },
+     {
+      "id": "aceite",
+      "titulo": "Ciência do titular",
+      "conteudo": "Declaro ter recebido as orientações sobre as obrigações do MEI e sobre o uso do painel para controle gerencial.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Emitir CCMEI e arquivar em Documentos",
+     "Cadastrar empresa e conta no painel",
+     "Cadastrar categorias financeiras",
+     "Agendar DAS mensal",
+     "Realizar o primeiro fechamento mensal"
+    ]
+   },
+   "dependencias_json": [
+    "form:FRM-ABERTURA-MEI"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-MEI-COMPROVANTE",
+   "codigo": "TPL-MEI-COMPROVANTE",
+   "nome": "Controle mensal de faturamento e DAS — MEI",
+   "categoria": "Financeiro",
+   "segmento": "MEI",
+   "descricao": "Planilha de controle mensal (em formato de modelo) para faturamento, DAS e limite anual.",
+   "instrucoes": "Preencha uma linha por mês. Some os valores e compare com o limite anual do MEI.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Planilha de controle mensal (em formato de modelo) para faturamento, DAS e limite anual.",
+    "secoes": [
+     {
+      "id": "cabecalho",
+      "titulo": "Dados do MEI",
+      "conteudo": "MEI: {{titular}} | CNPJ: {{cnpj}} | Ano: {{ano}}",
+      "campos": []
+     },
+     {
+      "id": "controle",
+      "titulo": "Controle mensal",
+      "conteudo": "Mês | Faturamento (R$) | DAS pago (R$) | Observações\n01 | {{mes1}} | {{das1}} |\n02 | {{mes2}} | {{das2}} |\n03 | {{mes3}} | {{das3}} |",
+      "campos": [
+       {
+        "key": "ano",
+        "label": "Ano de referência",
+        "tipo": "text"
+       },
+       {
+        "key": "limite_anual",
+        "label": "Limite anual de faturamento (R$)",
+        "tipo": "number"
+       }
+      ]
+     },
+     {
+      "id": "alerta",
+      "titulo": "Alerta de limite",
+      "conteudo": "Faturamento acumulado: R$ {{acumulado}}. Se ultrapassar o limite anual, avalie o desenquadramento com um contador.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Registrar o ano e o limite anual",
+     "Preencher os meses conforme os relatórios",
+     "Conferir guias do DAS pagas",
+     "Guardar comprovantes no módulo de documentos"
+    ]
+   },
+   "dependencias_json": [
+    "kit:KIT-MEI-ABERTURA"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-AUTONOMO-PROPOSTA",
+   "codigo": "TPL-AUTONOMO-PROPOSTA",
+   "nome": "Proposta comercial para autônomos",
+   "categoria": "Comercial",
+   "segmento": "Autônomos",
+   "descricao": "Modelo de proposta simples e persuasiva para serviços autônomos.",
+   "instrucoes": "Adapte o escopo e o investimento. Envie em PDF e registre o follow-up no CRM.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Modelo de proposta simples e persuasiva para serviços autônomos.",
+    "secoes": [
+     {
+      "id": "cliente",
+      "titulo": "Cliente e demanda",
+      "conteudo": "Cliente: {{cliente}}\nDemanda: {{demanda}}\nPrazo desejado: {{prazo}}",
+      "campos": [
+       {
+        "key": "cliente",
+        "label": "Cliente",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "demanda",
+        "label": "Demanda principal",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "prazo",
+        "label": "Prazo de entrega",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "escopo",
+      "titulo": "Escopo do serviço",
+      "conteudo": "O que está incluído: {{incluido}}\nO que não está incluído: {{excluido}}\nEntregáveis: {{entregaveis}}",
+      "campos": [
+       {
+        "key": "incluido",
+        "label": "Incluído",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "excluido",
+        "label": "Não incluído",
+        "tipo": "textarea"
+       },
+       {
+        "key": "entregaveis",
+        "label": "Entregáveis",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "investimento",
+      "titulo": "Investimento e condições",
+      "conteudo": "Valor total: R$ {{valor}}\nForma de pagamento: {{pagamento}}\nValidade da proposta: {{validade}}",
+      "campos": [
+       {
+        "key": "valor",
+        "label": "Valor total (R$)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "pagamento",
+        "label": "Condições de pagamento",
+        "tipo": "text"
+       },
+       {
+        "key": "validade",
+        "label": "Validade da proposta",
+        "tipo": "date"
+       }
+      ]
+     },
+     {
+      "id": "aceite",
+      "titulo": "Aceite",
+      "conteudo": "Aceito a proposta e autorizo o início dos serviços conforme escopo e condições acima.\n\nAssinatura: ____________________  Data: ____/____/______",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Preencher os campos da proposta",
+     "Revisar escopo e prazos",
+     "Enviar ao cliente com validade",
+     "Agendar follow-up no CRM",
+     "Registrar aceite e gerar pedido"
+    ]
+   },
+   "dependencias_json": [
+    "message:MSG-ORCAMENTO-ENVIADO",
+    "message:MSG-FOLLOW-UP"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-AUTONOMO-CONTRATO",
+   "codigo": "TPL-AUTONOMO-CONTRATO",
+   "nome": "Contrato de prestação de serviços (autônomo)",
+   "categoria": "Jurídico e documentos",
+   "segmento": "Autônomos",
+   "descricao": "Contrato enxuto de prestação de serviços com escopo, pagamento, prazos e confidencialidade.",
+   "instrucoes": "Modelo gerencial; recomenda-se revisão jurídica antes de usar em contratos de maior valor.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Contrato enxuto de prestação de serviços com escopo, pagamento, prazos e confidencialidade.",
+    "secoes": [
+     {
+      "id": "partes",
+      "titulo": "Partes",
+      "conteudo": "CONTRATANTE: {{contratante}}, CPF/CNPJ {{doc_contratante}}.\nCONTRATADO(A): {{contratado}}, CPF/CNPJ {{doc_contratado}}.",
+      "campos": [
+       {
+        "key": "contratante",
+        "label": "Contratante",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "doc_contratante",
+        "label": "CPF/CNPJ do contratante",
+        "tipo": "text"
+       },
+       {
+        "key": "contratado",
+        "label": "Contratado(a)",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "doc_contratado",
+        "label": "CPF/CNPJ do contratado",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "objeto",
+      "titulo": "Objeto e escopo",
+      "conteudo": "O contratado prestará os serviços de {{servico}}, conforme escopo: {{escopo}}.",
+      "campos": [
+       {
+        "key": "servico",
+        "label": "Serviço",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "escopo",
+        "label": "Escopo detalhado",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "preco",
+      "titulo": "Preço e pagamento",
+      "conteudo": "Valor total: R$ {{valor}}. Pagamento: {{pagamento}}. Atraso implica multa de 2% e juros de 1% ao mês.",
+      "campos": [
+       {
+        "key": "valor",
+        "label": "Valor total (R$)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "pagamento",
+        "label": "Forma de pagamento",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "prazo",
+      "titulo": "Prazo e entrega",
+      "conteudo": "Início: {{inicio}}. Conclusão prevista: {{fim}}. Alterações de escopo serão formalizadas por aditivo.",
+      "campos": []
+     },
+     {
+      "id": "confidencialidade",
+      "titulo": "Confidencialidade e LGPD",
+      "conteudo": "As partes se comprometem a manter sigilo sobre informações acessadas em razão do contrato e a tratar dados pessoais apenas para a execução dos serviços.",
+      "campos": []
+     },
+     {
+      "id": "assinaturas",
+      "titulo": "Assinaturas",
+      "conteudo": "Local e data: ______________________\n\n_________________________  _________________________\nContratante                    Contratado(a)",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Preencher partes, escopo e valor",
+     "Revisar cláusulas com responsável jurídico",
+     "Coletar assinaturas",
+     "Arquivar cópia no módulo de documentos"
+    ]
+   },
+   "dependencias_json": [
+    "document:Contrato"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-COMERCIO-POLITICA-TROCAS",
+   "codigo": "TPL-COMERCIO-POLITICA-TROCAS",
+   "nome": "Política de trocas e devoluções do comércio",
+   "categoria": "Operação",
+   "segmento": "Comércio",
+   "descricao": "Política clara para vitrine e balcão, com prazos, condições e procedimentos.",
+   "instrucoes": "Afixe na loja e treine a equipe. Ajuste prazos conforme o Código de Defesa do Consumidor.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Política clara para vitrine e balcão, com prazos, condições e procedimentos.",
+    "secoes": [
+     {
+      "id": "regras",
+      "titulo": "Regras gerais",
+      "conteudo": "Prazo para troca: {{prazo}} dias mediante apresentação do comprovante.\nProduto: {{condicoes}}.\nItens não elegíveis: {{excecoes}}.",
+      "campos": [
+       {
+        "key": "prazo",
+        "label": "Prazo de troca (dias)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "condicoes",
+        "label": "Condições do produto",
+        "tipo": "textarea"
+       },
+       {
+        "key": "excecoes",
+        "label": "Exceções",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "procedimento",
+      "titulo": "Procedimento de troca",
+      "conteudo": "1. Receber o cliente e conferir comprovante.\n2. Avaliar o produto conforme condições.\n3. Registrar a troca ou devolução no sistema.\n4. Emitir vale-troca ou estorno conforme forma de pagamento.\n5. Registrar o motivo no controle interno.",
+      "campos": []
+     },
+     {
+      "id": "responsaveis",
+      "titulo": "Responsáveis",
+      "conteudo": "Atendimento: {{responsavel}}. Em caso de dúvida, consulte o responsável antes de recusar a solicitação.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Definir prazo e condições",
+     "Treinar a equipe",
+     "Afixar na loja e no site",
+     "Registrar trocas no controle de ocorrências"
+    ]
+   },
+   "dependencias_json": [
+    "pop:POP-FECHAMENTO-CAIXA"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-COMERCIO-CONTROLE-CAIXA",
+   "codigo": "TPL-COMERCIO-CONTROLE-CAIXA",
+   "nome": "Rotina de abertura e fechamento de caixa",
+   "categoria": "Financeiro",
+   "segmento": "Comércio",
+   "descricao": "Procedimento e formulário de conferência de caixa diário.",
+   "instrucoes": "Imprima ou use no celular. Registre as diferenças com justificativa.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Procedimento e formulário de conferência de caixa diário.",
+    "secoes": [
+     {
+      "id": "abertura",
+      "titulo": "Abertura",
+      "conteudo": "Fundo de troco: R$ {{fundo}}. Conferido por: {{responsavel}}. Hora: {{hora}}.",
+      "campos": [
+       {
+        "key": "fundo",
+        "label": "Fundo de troco (R$)",
+        "tipo": "number"
+       },
+       {
+        "key": "responsavel",
+        "label": "Responsável",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "movimento",
+      "titulo": "Movimento do dia",
+      "conteudo": "Dinheiro: R$ {{dinheiro}} | Cartão: R$ {{cartao}} | Pix: R$ {{pix}} | Outros: R$ {{outros}}.",
+      "campos": []
+     },
+     {
+      "id": "fechamento",
+      "titulo": "Fechamento",
+      "conteudo": "Dinheiro contado: R$ {{contado}}. Diferença: R$ {{diferenca}}. Justificativa: {{justificativa}}.",
+      "campos": []
+     },
+     {
+      "id": "conferencia",
+      "titulo": "Conferência",
+      "conteudo": "Vendas do dia x recebimentos registrados no painel: {{conferido}}.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Contar o fundo de troco",
+     "Registrar vendas por forma de pagamento",
+     "Conferir dinheiro físico",
+     "Registrar diferenças",
+     "Guardar o comprovante de fechamento"
+    ]
+   },
+   "dependencias_json": [
+    "pop:POP-FECHAMENTO-CAIXA",
+    "checklist:CHK-FECHAMENTO-MENSAL"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-SERVICOS-SLA",
+   "codigo": "TPL-SERVICOS-SLA",
+   "nome": "Acordo de nível de serviço (SLA) e atendimento",
+   "categoria": "Operação",
+   "segmento": "Serviços",
+   "descricao": "Define canais, horários, prazos de resposta e escalonamento do atendimento.",
+   "instrucoes": "Ajuste os prazos à capacidade da equipe e divulgue ao cliente.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Define canais, horários, prazos de resposta e escalonamento do atendimento.",
+    "secoes": [
+     {
+      "id": "canais",
+      "titulo": "Canais e horários",
+      "conteudo": "Canais oficiais: {{canais}}. Horário de atendimento: {{horario}}. Plantão/urgência: {{urgente}}.",
+      "campos": [
+       {
+        "key": "canais",
+        "label": "Canais oficiais",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "horario",
+        "label": "Horário de atendimento",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "urgente",
+        "label": "Procedimento de urgência",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "prazos",
+      "titulo": "Prazos de resposta",
+      "conteudo": "Primeira resposta: até {{primeira}} hora(s) útil(eis).\nResolução de chamado simples: até {{simples}} horas úteis.\nChamados críticos: até {{critico}} horas úteis.",
+      "campos": []
+     },
+     {
+      "id": "escalonamento",
+      "titulo": "Escalonamento",
+      "conteudo": "Nível 1: atendimento. Nível 2: responsável técnico ({{tecnico}}). Nível 3: sócio/gestor ({{gestor}}).",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Definir prazos por tipo de chamado",
+     "Divulgar canais oficiais",
+     "Treinar a equipe",
+     "Acompanhar chamados e registrar no CRM"
+    ]
+   },
+   "dependencias_json": [
+    "manual:MAN-ATENDIMENTO-CLIENTE"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-SERVICOS-ONBOARDING",
+   "codigo": "TPL-SERVICOS-ONBOARDING",
+   "nome": "Roteiro de onboarding de clientes",
+   "categoria": "Relacionamento",
+   "segmento": "Serviços",
+   "descricao": "Roteiro de boas-vindas, coleta de dados e alinhamento de expectativas.",
+   "instrucoes": "Use junto com o formulário de onboarding e a mensagem de boas-vindas.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Roteiro de boas-vindas, coleta de dados e alinhamento de expectativas.",
+    "secoes": [
+     {
+      "id": "dados",
+      "titulo": "Dados do cliente",
+      "conteudo": "Cliente: {{cliente}} | Responsável: {{responsavel}} | Início: {{inicio}} | Plano/serviço: {{servico}}.",
+      "campos": [
+       {
+        "key": "cliente",
+        "label": "Cliente",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "responsavel",
+        "label": "Responsável interno",
+        "tipo": "text"
+       },
+       {
+        "key": "inicio",
+        "label": "Data de início",
+        "tipo": "date"
+       }
+      ]
+     },
+     {
+      "id": "kickoff",
+      "titulo": "Roteiro da reunião de kickoff",
+      "conteudo": "1. Apresentação da equipe e canais oficiais.\n2. Revisão do escopo e cronograma.\n3. Acessos e documentos necessários.\n4. Combinados de comunicação e prazos.\n5. Próximos passos com responsáveis e datas.",
+      "campos": []
+     },
+     {
+      "id": "expectativas",
+      "titulo": "Expectativas e critérios de sucesso",
+      "conteudo": "Meta principal do cliente: {{meta}}. Critérios de sucesso: {{sucesso}}.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Enviar boas-vindas",
+     "Coletar formulário de onboarding",
+     "Realizar kickoff",
+     "Agendar primeira entrega",
+     "Enviar pesquisa inicial"
+    ]
+   },
+   "dependencias_json": [
+    "form:FRM-ONBOARDING-CLIENTE",
+    "message:MSG-BOAS-VINDAS",
+    "kit:KIT-ONBOARDING-CLIENTE"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-ECOMMERCE-ENVIOS",
+   "codigo": "TPL-ECOMMERCE-ENVIOS",
+   "nome": "Fluxo de expedição e entregas do e-commerce",
+   "categoria": "Logística",
+   "segmento": "E-commerce",
+   "descricao": "Padroniza separação, embalagem, postagem e rastreio de pedidos.",
+   "instrucoes": "Adapte os prazos conforme transportadoras e parceiros logísticos.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Padroniza separação, embalagem, postagem e rastreio de pedidos.",
+    "secoes": [
+     {
+      "id": "preparacao",
+      "titulo": "Preparação do pedido",
+      "conteudo": "Conferir pedido, pagamento e endereço. Separar itens e conferir código/SKU. Embalar com proteção adequada: {{embalagem}}.",
+      "campos": []
+     },
+     {
+      "id": "prazos",
+      "titulo": "Prazos e modalidades",
+      "conteudo": "Postagem em até {{postagem}} dia(s) útil(eis) após confirmação do pagamento. Modalidades: {{modalidades}}. Frete grátis acima de R$ {{frete_gratis}}.",
+      "campos": [
+       {
+        "key": "postagem",
+        "label": "Prazo de postagem (dias úteis)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "modalidades",
+        "label": "Modalidades de envio",
+        "tipo": "text"
+       },
+       {
+        "key": "frete_gratis",
+        "label": "Frete grátis a partir de (R$)",
+        "tipo": "number"
+       }
+      ]
+     },
+     {
+      "id": "rastreio",
+      "titulo": "Rastreio e comunicação",
+      "conteudo": "Enviar código de rastreio ao cliente em até 24h após a postagem. Avisar sobre atrasos proativamente.\nMensagem padrão: 'Olá, {cliente}! Seu pedido {pedido} foi enviado. Código de rastreio: {codigo}.'",
+      "campos": []
+     },
+     {
+      "id": "extravio",
+      "titulo": "Extravio e avaria",
+      "conteudo": "Abrir ocorrência com a transportadora em até 48h. Oferecer reenvio ou reembolso conforme política de trocas.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Definir embalagens e modalidades",
+     "Configurar mensagens de rastreio",
+     "Treinar a equipe de separação",
+     "Acompanhar ocorrências e prazos"
+    ]
+   },
+   "dependencias_json": [
+    "pop:POP-EMISSAO-PEDIDO"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-ECOMMERCE-POS-VENDA",
+   "codigo": "TPL-ECOMMERCE-POS-VENDA",
+   "nome": "Fluxo de pós-venda e trocas no e-commerce",
+   "categoria": "Relacionamento",
+   "segmento": "E-commerce",
+   "descricao": "Comunicação pós-compra, pesquisa de satisfação e tratamento de trocas e devoluções.",
+   "instrucoes": "Aplique após cada entrega confirmada e registre os contatos no CRM.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Comunicação pós-compra, pesquisa de satisfação e tratamento de trocas e devoluções.",
+    "secoes": [
+     {
+      "id": "sequencia",
+      "titulo": "Sequência de contatos",
+      "conteudo": "D+1: confirmação de entrega. D+3: pesquisa de satisfação. D+30: oferta de recompra. D+90: reativação se não comprar.",
+      "campos": []
+     },
+     {
+      "id": "trocas",
+      "titulo": "Trocas e devoluções",
+      "conteudo": "Prazo: {{prazo}} dias após o recebimento. Condição: produto sem uso e com embalagem original. Canal: {{canal}}. Prazo de análise: {{analise}} dias úteis.",
+      "campos": [
+       {
+        "key": "prazo",
+        "label": "Prazo para solicitar troca (dias)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "canal",
+        "label": "Canal de solicitação",
+        "tipo": "text"
+       },
+       {
+        "key": "analise",
+        "label": "Prazo de análise (dias úteis)",
+        "tipo": "number"
+       }
+      ]
+     },
+     {
+      "id": "mensagens",
+      "titulo": "Mensagens prontas",
+      "conteudo": "Pós-compra: 'Olá, {cliente}! Seu pedido chegou bem? Sua opinião é muito importante.'\nReativação: 'Olá, {cliente}! Temos novidades que combinam com você.'",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Definir prazos de troca",
+     "Configurar mensagens automáticas",
+     "Registrar solicitações no CRM",
+     "Acompanhar NPS mensalmente"
+    ]
+   },
+   "dependencias_json": [
+    "message:MSG-POS-VENDA",
+    "message:MSG-REATIVACAO",
+    "kit:KIT-POS-VENDA"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-ALIMENTACAO-BOAS-PRATICAS",
+   "codigo": "TPL-ALIMENTACAO-BOAS-PRATICAS",
+   "nome": "Manual de boas práticas e higiene — alimentação",
+   "categoria": "Operação",
+   "segmento": "Alimentação",
+   "descricao": "Checklist gerencial de higiene, armazenamento e segurança dos alimentos.",
+   "instrucoes": "Modelo gerencial de apoio; não substitui exigências sanitárias locais nem responsabilidade técnica.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Checklist gerencial de higiene, armazenamento e segurança dos alimentos.",
+    "secoes": [
+     {
+      "id": "higiene",
+      "titulo": "Higiene pessoal e do ambiente",
+      "conteudo": "1. Lavar as mãos antes de manipular alimentos e após cada troca de atividade.\n2. Usar uniforme limpo, cabelo protegido e unhas curtas.\n3. Higienizar bancadas e utensílios antes e após o uso.\n4. Não manipular alimentos com feridas abertas ou sintomas de doença.",
+      "campos": []
+     },
+     {
+      "id": "armazenamento",
+      "titulo": "Armazenamento e validade",
+      "conteudo": "Temperaturas de referência: {{temperaturas}}. Identificar produtos com data de abertura e validade. Separar crus de prontos. Seguir PEPS (primeiro que entra, primeiro que sai).",
+      "campos": [
+       {
+        "key": "temperaturas",
+        "label": "Temperaturas de referência",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "rotina",
+      "titulo": "Rotina diária",
+      "conteudo": "Abertura: {{abertura}}. Fechamento: {{fechamento}}. Responsável: {{responsavel}}.",
+      "campos": [
+       {
+        "key": "abertura",
+        "label": "Checklist de abertura",
+        "tipo": "textarea"
+       },
+       {
+        "key": "fechamento",
+        "label": "Checklist de fechamento",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "registros",
+      "titulo": "Registros",
+      "conteudo": "Manter planilha de temperaturas, higienização e ocorrências. Guardar comprovantes de fornecedores.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Adaptar rotinas ao espaço físico",
+     "Treinar a equipe",
+     "Imprimir checklists diários",
+     "Auditar registros semanalmente"
+    ]
+   },
+   "dependencias_json": [
+    "checklist:CHK-ESTOQUE-MENSAL",
+    "form:FRM-AVALIACAO-FORNECEDOR"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-ALIMENTACAO-FICHA-TECNICA",
+   "codigo": "TPL-ALIMENTACAO-FICHA-TECNICA",
+   "nome": "Ficha técnica de prato e precificação",
+   "categoria": "Financeiro",
+   "segmento": "Alimentação",
+   "descricao": "Estrutura de ficha técnica com ingredientes, rendimento, custo e preço de venda.",
+   "instrucoes": "Liste os ingredientes com quantidade e custo unitário; calcule o custo por porção e aplique o markup desejado.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Estrutura de ficha técnica com ingredientes, rendimento, custo e preço de venda.",
+    "secoes": [
+     {
+      "id": "prato",
+      "titulo": "Identificação do prato",
+      "conteudo": "Prato: {{prato}}. Rendimento: {{rendimento}} porções. Responsável: {{responsavel}}.",
+      "campos": [
+       {
+        "key": "prato",
+        "label": "Nome do prato",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "rendimento",
+        "label": "Rendimento (porções)",
+        "tipo": "number",
+        "obrigatorio": true
+       }
+      ]
+     },
+     {
+      "id": "ingredientes",
+      "titulo": "Ingredientes e custos",
+      "conteudo": "Ingrediente | Quantidade | Unidade | Custo unitário (R$) | Custo total (R$)\n{{ingredientes}}",
+      "campos": [
+       {
+        "key": "ingredientes",
+        "label": "Lista de ingredientes",
+        "tipo": "textarea",
+        "obrigatorio": true
+       }
+      ]
+     },
+     {
+      "id": "precificacao",
+      "titulo": "Precificação",
+      "conteudo": "Custo total da receita: R$ {{custo_total}}. Custo por porção: R$ {{custo_porcao}}. Markup desejado: {{markup}}%. Preço sugerido: R$ {{preco}}.",
+      "campos": [
+       {
+        "key": "markup",
+        "label": "Markup desejado (%)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "preco",
+        "label": "Preço de venda praticado (R$)",
+        "tipo": "number"
+       }
+      ]
+     },
+     {
+      "id": "ficha",
+      "titulo": "Modo de preparo e perdas",
+      "conteudo": "Modo de preparo: {{preparo}}. Perdas e rendimento real: {{perdas}}. Ficha de segurança e alergênicos: {{alergenicos}}.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Padronizar receitas e porções",
+     "Atualizar custos dos ingredientes mensalmente",
+     "Revisar preços com base na margem",
+     "Treinar a equipe na execução"
+    ]
+   },
+   "dependencias_json": [
+    "kit:KIT-ESTOQUE-COMERCIO"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-OFICINA-OS",
+   "codigo": "TPL-OFICINA-OS",
+   "nome": "Checklist e termo de abertura de ordem de serviço — oficina",
+   "categoria": "Operação",
+   "segmento": "Oficina",
+   "descricao": "Documento de abertura de OS com diagnóstico, orçamento, aprovação e termo de entrega.",
+   "instrucoes": "Preencha no ato da abertura, colha a aprovação do cliente e anexe ao histórico da OS.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Documento de abertura de OS com diagnóstico, orçamento, aprovação e termo de entrega.",
+    "secoes": [
+     {
+      "id": "veiculo",
+      "titulo": "Cliente e equipamento/veículo",
+      "conteudo": "Cliente: {{cliente}} | Contato: {{telefone}} | Equipamento/veículo: {{equipamento}} | Placa/série: {{identificacao}} | KM/horímetro: {{km}}.",
+      "campos": [
+       {
+        "key": "cliente",
+        "label": "Cliente",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "equipamento",
+        "label": "Equipamento/veículo",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "identificacao",
+        "label": "Placa/número de série",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "diagnostico",
+      "titulo": "Diagnóstico e escopo",
+      "conteudo": "Problema relatado: {{problema}}.\nDiagnóstico técnico: {{diagnostico}}.\nServiços e peças: {{servicos}}.",
+      "campos": [
+       {
+        "key": "problema",
+        "label": "Problema relatado",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "diagnostico",
+        "label": "Diagnóstico técnico",
+        "tipo": "textarea"
+       },
+       {
+        "key": "servicos",
+        "label": "Serviços e peças",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "orcamento",
+      "titulo": "Orçamento e aprovação",
+      "conteudo": "Valor total: R$ {{valor}}. Prazo: {{prazo}}. Aprovação do cliente: {{aprovacao}} (data: {{data_aprovacao}}).",
+      "campos": [
+       {
+        "key": "valor",
+        "label": "Valor do orçamento (R$)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "prazo",
+        "label": "Prazo de execução",
+        "tipo": "text"
+       },
+       {
+        "key": "aprovacao",
+        "label": "Aprovado por",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "entrega",
+      "titulo": "Termo de entrega",
+      "conteudo": "Declaro ter recebido o equipamento/veículo com os serviços acima executados e testados. Observações: {{obs_entrega}}. Assinatura: ____________________",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Abrir OS no painel",
+     "Registrar diagnóstico e fotos",
+     "Enviar orçamento e obter aprovação",
+     "Executar e testar",
+     "Colher assinatura de entrega e cobrar"
+    ]
+   },
+   "dependencias_json": [
+    "kit:KIT-OS-OFICINA",
+    "message:MSG-PEDIDO-CONFIRMADO"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-CONSULTORIA-DIAGNOSTICO",
+   "codigo": "TPL-CONSULTORIA-DIAGNOSTICO",
+   "nome": "Roteiro de diagnóstico empresarial — consultoria",
+   "categoria": "Consultoria",
+   "segmento": "Consultoria",
+   "descricao": "Roteiro estruturado de diagnóstico com perguntas, análise e plano de ação.",
+   "instrucoes": "Use em entrevistas e análise de dados. Entregue o diagnóstico junto com a proposta.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Roteiro estruturado de diagnóstico com perguntas, análise e plano de ação.",
+    "secoes": [
+     {
+      "id": "contexto",
+      "titulo": "Contexto do negócio",
+      "conteudo": "Empresa: {{empresa}} | Segmento: {{segmento}} | Tempo de operação: {{tempo}} | Entrevistados: {{entrevistados}}.",
+      "campos": [
+       {
+        "key": "empresa",
+        "label": "Empresa",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "segmento",
+        "label": "Segmento",
+        "tipo": "text"
+       },
+       {
+        "key": "tempo",
+        "label": "Tempo de operação",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "dimensoes",
+      "titulo": "Dimensões analisadas",
+      "conteudo": "1. Comercial: leads, conversão, ticket médio, meta x realizado.\n2. Financeiro: faturamento, margem, caixa, inadimplência.\n3. Operação: entrega, estoque, qualidade, prazos.\n4. Pessoas: papéis, sobrecarga, delegação.\n5. Gestão: indicadores, rotinas, documentação.",
+      "campos": []
+     },
+     {
+      "id": "achados",
+      "titulo": "Principais achados",
+      "conteudo": "Pontos fortes: {{fortes}}.\nGargalos: {{gargalos}}.\nOportunidades rápidas: {{quick_wins}}.",
+      "campos": [
+       {
+        "key": "fortes",
+        "label": "Pontos fortes",
+        "tipo": "textarea"
+       },
+       {
+        "key": "gargalos",
+        "label": "Gargalos",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "quick_wins",
+        "label": "Oportunidades rápidas",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "plano",
+      "titulo": "Plano de ação recomendado",
+      "conteudo": "Prioridade 1: {{p1}}. Prioridade 2: {{p2}}. Prioridade 3: {{p3}}. Indicadores de acompanhamento: {{kpis}}.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Agendar entrevistas e coletar dados",
+     "Preencher as cinco dimensões",
+     "Consolidar achados e quick wins",
+     "Apresentar diagnóstico e proposta",
+     "Registrar plano de ação"
+    ]
+   },
+   "dependencias_json": [
+    "form:FRM-DIAGNOSTICO",
+    "kit:KIT-CONSULTORIA-DIAGNOSTICO"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-MARKETING-PLANO",
+   "codigo": "TPL-MARKETING-PLANO",
+   "nome": "Plano de campanha e calendário de conteúdo — marketing",
+   "categoria": "Marketing",
+   "segmento": "Marketing",
+   "descricao": "Estrutura de plano de campanha com objetivo, público, canais, verba, calendário e métricas.",
+   "instrucoes": "Preencha mensalmente e acompanhe semanalmente os indicadores da campanha no painel.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Estrutura de plano de campanha com objetivo, público, canais, verba, calendário e métricas.",
+    "secoes": [
+     {
+      "id": "objetivo",
+      "titulo": "Objetivo e público",
+      "conteudo": "Campanha: {{campanha}}. Objetivo: {{objetivo}}. Público: {{publico}}. Oferta: {{oferta}}.",
+      "campos": [
+       {
+        "key": "campanha",
+        "label": "Nome da campanha",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "objetivo",
+        "label": "Objetivo mensurável",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "publico",
+        "label": "Público-alvo",
+        "tipo": "text"
+       },
+       {
+        "key": "oferta",
+        "label": "Oferta / chamada",
+        "tipo": "text"
+       }
+      ]
+     },
+     {
+      "id": "canais",
+      "titulo": "Canais e verba",
+      "conteudo": "Canais: {{canais}}. Verba total: R$ {{verba}}. Distribuição: {{distribuicao}}.",
+      "campos": [
+       {
+        "key": "canais",
+        "label": "Canais",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "verba",
+        "label": "Verba total (R$)",
+        "tipo": "number",
+        "obrigatorio": true
+       },
+       {
+        "key": "distribuicao",
+        "label": "Distribuição por canal",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "calendario",
+      "titulo": "Calendário de conteúdo",
+      "conteudo": "Semana 1: {{s1}}. Semana 2: {{s2}}. Semana 3: {{s3}}. Semana 4: {{s4}}.",
+      "campos": []
+     },
+     {
+      "id": "metricas",
+      "titulo": "Métricas de acompanhamento",
+      "conteudo": "Leads gerados, CPL, taxa de conversão, CAC, receita atribuída, ROI e ROAS.\nMetas: {{metas}}. Revisão semanal às {{dia_revisao}}.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Definir objetivo e oferta",
+     "Aprovar verba",
+     "Montar calendário de conteúdo",
+     "Cadastrar campanha no painel",
+     "Revisar métricas semanalmente"
+    ]
+   },
+   "dependencias_json": [
+    "kit:KIT-MARKETING-CAMPANHA",
+    "form:FRM-PLANEJAMENTO-MENSAL"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  },
+  {
+   "id": "TPL-PROJETOS-TERMO",
+   "codigo": "TPL-PROJETOS-TERMO",
+   "nome": "Termo de abertura de projeto e matriz de responsabilidades",
+   "categoria": "Projetos",
+   "segmento": "Projetos",
+   "descricao": "Documento de abertura com escopo, marcos, equipe, riscos e critérios de aceite.",
+   "instrucoes": "Use no kickoff. Atualize os marcos e riscos ao longo do projeto.",
+   "versao": "1.0.0",
+   "changelog": "Versão inicial.",
+   "conteudo_json": {
+    "escopo": "Documento de abertura com escopo, marcos, equipe, riscos e critérios de aceite.",
+    "secoes": [
+     {
+      "id": "identificacao",
+      "titulo": "Identificação do projeto",
+      "conteudo": "Projeto: {{projeto}}. Cliente: {{cliente}}. Gerente: {{gerente}}. Início: {{inicio}}. Término previsto: {{fim}}. Orçamento: R$ {{orcamento}}.",
+      "campos": [
+       {
+        "key": "projeto",
+        "label": "Nome do projeto",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "cliente",
+        "label": "Cliente",
+        "tipo": "text",
+        "obrigatorio": true
+       },
+       {
+        "key": "gerente",
+        "label": "Gerente do projeto",
+        "tipo": "text"
+       },
+       {
+        "key": "orcamento",
+        "label": "Orçamento (R$)",
+        "tipo": "number"
+       }
+      ]
+     },
+     {
+      "id": "escopo",
+      "titulo": "Escopo e entregáveis",
+      "conteudo": "Incluído: {{incluido}}.\nNão incluído: {{excluido}}.\nEntregáveis e critérios de aceite: {{entregaveis}}.",
+      "campos": [
+       {
+        "key": "incluido",
+        "label": "Escopo incluído",
+        "tipo": "textarea",
+        "obrigatorio": true
+       },
+       {
+        "key": "excluido",
+        "label": "Fora do escopo",
+        "tipo": "textarea"
+       },
+       {
+        "key": "entregaveis",
+        "label": "Entregáveis e aceite",
+        "tipo": "textarea"
+       }
+      ]
+     },
+     {
+      "id": "marcos",
+      "titulo": "Marcos e responsáveis (RACI simplificado)",
+      "conteudo": "Marco 1: {{m1}} — responsável {{r1}}.\nMarco 2: {{m2}} — responsável {{r2}}.\nMarco 3: {{m3}} — responsável {{r3}}.",
+      "campos": []
+     },
+     {
+      "id": "riscos",
+      "titulo": "Riscos e comunicação",
+      "conteudo": "Principais riscos: {{riscos}}. Reunião semanal de acompanhamento às {{reuniao}}. Relatório semanal: feito, próximo, riscos e decisões necessárias.",
+      "campos": []
+     }
+    ],
+    "checklist_implantacao": [
+     "Realizar kickoff e registrar escopo",
+     "Cadastrar projeto e tarefas no painel",
+     "Definir marcos e responsáveis",
+     "Acompanhar tarefas atrasadas semanalmente",
+     "Registrar aceite final"
+    ]
+   },
+   "dependencias_json": [
+    "kit:KIT-PROJETO-ENTREGA",
+    "form:FRM-BRIEFING-CLIENTE"
+   ],
+   "builtin": 1,
+   "ativo": 1
+  }
+ ]
+}
