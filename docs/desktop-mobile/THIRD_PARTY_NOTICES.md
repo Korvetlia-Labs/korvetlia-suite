@@ -2,9 +2,9 @@
 
 A lista completa e versionada está em [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md). Este arquivo resume o essencial.
 
-## Backend Rust (115 crates de terceiros, `src-tauri/Cargo.lock`)
+## Backend Rust (139 crates de terceiros, `src-tauri/Cargo.lock`)
 
-Todas as licenças são permissivas: MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, 0BSD, Unlicense ou combinações `MIT OR Apache-2.0` etc. **Nenhum crate GPL/AGPL.** Nenhum crate foi modificado.
+Todas as licenças declaradas são permissivas (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, 0BSD, Unlicense, Unicode-3.0 ou combinações; `r-efi` declara alternativa LGPL-2.1-or-later). **Nenhum crate GPL/AGPL como licença única.** A tabela completa por crate/versão/licença está em [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md).
 
 | Dependência direta | Uso | Licença |
 |---|---|---|
@@ -13,12 +13,12 @@ Todas as licenças são permissivas: MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib,
 | `rusqlite` 0.32 (bundled) + `libsqlite3-sys` 0.30 | SQLite embutido | MIT (SQLite: domínio público) |
 | `sha2` 0.10, `hex` 0.4 | SHA-256 | MIT OR Apache-2.0 |
 | `chrono` 0.4 | datas/horas | MIT OR Apache-2.0 |
-| `zip` 2.6 (deflate) | backups ZIP | MIT |
-| `ed25519-dalek` 2.2 | verificação de assinatura do updater | BSD-3-Clause |
+| `zip` 2.6 (deflate) | backups ZIP / template XLSX | MIT |
+| `ed25519-dalek` 2.2 | verificação do serial KVS1 e manifesto do updater | BSD-3-Clause |
+| `base64` 0.22 | serial base64url e upload de planilha | MIT OR Apache-2.0 |
+| `calamine` 0.41 (`dates`) | leitura de XLSX/ODS na importação | MIT |
 | `include_dir` 0.7 | embutir a UI no binário | MIT |
 | `tempfile` 3.27 (dev) | testes | MIT OR Apache-2.0 |
-
-Distribuição: 70 `MIT OR Apache-2.0`; 14 `Apache-2.0 OR MIT`; 10 `MIT`; 5 `MIT/Apache-2.0`; 3 `BSD-3-Clause`; 3 `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT`; 2 `BSD-2-Clause OR Apache-2.0 OR MIT`; 1 cada: `0BSD OR MIT OR Apache-2.0`, `MIT OR Apache-2.0 OR BSD-1-Clause`, `Zlib`, `Unlicense OR MIT`, `MIT OR Zlib OR Apache-2.0`, `MIT OR Apache-2.0 OR LGPL-2.1-or-later` (dupla licença — usada a opção MIT/Apache), `(MIT OR Apache-2.0) AND Unicode-3.0`, `Apache-2.0`.
 
 ## Frontend (`frontend/package.json` + `frontend/pnpm-lock.yaml`)
 

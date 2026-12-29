@@ -9,7 +9,7 @@ Este documento consolida os componentes de terceiros dos três repositórios ofi
 
 | Repositório | Visibilidade | Linguagem/stack | Componentes de terceiros distribuídos/embarcados | Observação |
 |---|---|---|---|---|
-| `korvetlia-suite` (produto) | Público | Python (gerador/CLI), XLSX/ODS, Rust/React (Dashboard 0.1.0) | openpyxl 3.1.5 (MIT), et_xmlfile 2.0.0 (MIT) no gerador/CLI; Dashboard: 115 crates Rust externos e dependências npm (React, React Router, TanStack Query, Zustand, ECharts, Lucide, Vite/TypeScript — todas permissivas; sem GPL/AGPL) | Fontes: `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/licenses/`, `apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`, `docs/desktop-mobile/THIRD_PARTY_NOTICES.md` |
+| `korvetlia-suite` (produto) | Público | Python (gerador/CLI), XLSX/ODS, Rust/React (Dashboard 0.3.0) | openpyxl 3.1.5 (MIT), et_xmlfile 2.0.0 (MIT) no gerador/CLI; Dashboard: 139 crates Rust externos e dependências npm (React, React Router, TanStack Query, Zustand, ECharts, Lucide, Vite/TypeScript — todas permissivas; sem GPL/AGPL) | Fontes: `01_PRODUCAO/KORVETLIA_SUITE/generators/_vendor/licenses/`, `apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`, `docs/desktop-mobile/THIRD_PARTY_NOTICES.md` |
 | `korvetlia-suite-license-manager` | Privado | Rust workspace (SQLite via rusqlite bundled, Ed25519, Argon2id, ChaCha20-Poly1305, tiny_http etc.) | 135 pacotes externos no grafo completo (`cargo metadata --all-features`); todas licenças permissivas (MIT, Apache-2.0, BSD-2/3, Unlicense/MIT, Unicode-3.0, Apache-2.0 WITH LLVM-exception) | Fonte: `THIRD_PARTY_NOTICES.md` do próprio repositório privado; sem GPL/AGPL/LGPL-only/MPL/SSPL |
 | `korvetlia-suite-website` | Público | HTML/CSS/JS estáticos (vanilla) | Nenhuma biblioteca/fonte/CDN de terceiros em runtime; logotipos, textos e capturas são ativos próprios do projeto | Validado por `scripts/check_site.py` |
 
@@ -24,7 +24,7 @@ Este documento consolida os componentes de terceiros dos três repositórios ofi
 
 **Ativos originais:** logotipos, símbolos, identidade visual, textos e documentação são de titularidade declarada Korvetlia (confirmar titularidade formal — ver pendências).
 
-## 3. Dashboard 0.1.0 — consolidado
+## 3. Dashboard 0.3.0 — consolidado
 
 O aplicativo **Korvetlia Suite Dashboard** (`apps/korvetlia-suite-dashboard/`, fundação 0.1.0) mantém:
 
