@@ -6,7 +6,7 @@
 |---|---|---|
 | **Exportar planilha completa Korvetlia Suite** em XLSX (OOXML nativo) com dados ou vazia | **Implementado** | `POST /api/export/workbook` `{format:"xlsx", data_mode:"with_data"|"empty"}`; página `/planilha/exportar` |
 | **Exportar planilha completa** em ODS (OpenDocument nativo via LibreOffice) com dados ou vazia | **Implementado** (requer `soffice` local; retorna 503 se ausente) | `POST /api/export/workbook` `{format:"ods", ...}`; mesma página |
-| Template completo com **137 abas** (121 oficiais + 16 de biblioteca/operações + aba BIBLIOTECA) | Implementado | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (gerado por `apps/korvetlia-suite-dashboard/scripts/build_export_template.py`) |
+| Template completo com **139 abas** (121 oficiais + 18 abas de biblioteca/operações/parâmetros/saldos exportados) | Implementado | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (gerado por `apps/korvetlia-suite-dashboard/scripts/build_export_template.py`) |
 | Preservação de fórmulas, gráficos (25), validações, estilos e formatação condicional | Implementado (injeção de células apenas nas colunas de entrada mapeadas) | `src-tauri/src/workbook.rs`; `tests/workbook.rs` |
 | **Importação controlada** de XLSX/ODS da planilha completa | Implementado | `POST /api/workbook/import/preview` e `POST /api/workbook/import/apply`; página `/planilha/importar` |
 | Gate de licença para exportar/importar | Implementado | exige `valid == true` no status de licença (ativação por serial local ou status ACTIVE legado); retorna 403 `LICENSE_REQUIRED` |
@@ -54,8 +54,9 @@ Exemplos: `CRM_CLIENTES` ← `clients`; `VEN_PEDIDOS`+`VEN_ITENS` ← `orders`+`
 
 ## 5. Limitações e paridade
 
-- Paridade **não é total**: 38 de 41 entidades exportam dados; 3 entidades do app não têm alvo de planilha (ver `PARITY_GAPS.md`). Dashboards do app não são escritos de volta na planilha (a planilha tem suas próprias fórmulas/dashboards).
+- Paridade **não é total**: 56 de 56 entidades exportam dados; 3 entidades do app não têm alvo de planilha (ver `PARITY_GAPS.md`). Dashboards do app não são escritos de volta na planilha (a planilha tem suas próprias fórmulas/dashboards).
 - Recursos exclusivos do Dashboard (ativação criptográfica por serial, atualização automática assinada, biblioteca interativa de execução) não são módulos da planilha; estão documentados como funções da aplicação.
 - A planilha oficial congelada `05_VERSOES_COMERCIAIS/v1.0.0/` não foi alterada; o template de exportação é derivado em `shared/dashboard/templates/` com 16 abas adicionais e painel `LICENCA` atualizado para o fluxo de serial.
 - `Excel Desktop`, `OnlyOffice`, `WPS` e aplicativos móveis **não foram homologados** nesta máquina; a homologação real foi feita com LibreOffice Calc 26.2 (Linux) e leitura/escrita via `calamine` (XLSX/ODS).
+- **Relatórios/PDF/modelos CSV:** relatórios gerenciais (`vendas`, `financeiro`, `estoque`, `clientes`) em JSON/CSV/PDF nativo e modelos CSV por entidade (`GET /api/models/csv`); não há PDF do workbook inteiro de 139 abas.
 - PDF e os 14 modelos CSV continuam pendentes.

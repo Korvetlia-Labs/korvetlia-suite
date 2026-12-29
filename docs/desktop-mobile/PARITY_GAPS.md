@@ -2,6 +2,17 @@
 
 Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e à planilha completa exportada (137 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo. Nada aqui deve ser interpretado como implementado.
 
+## 0. Atualização da continuação 0.3.0 (paridade ampliada)
+
+- **Novos módulos/entidades implementados com tabela, CRUD, validações e derivações:** `quotes` (cotações), `warehouses` (depósitos), `stock_counts` (inventário), `bom_items` (fichas técnicas), `production_orders` (ordens de produção com custo planejado/real, custo unitário, rendimento e variação), `production_consumptions`, `fiscal_documents` (tributos/alíquota), `fiscal_obligations` (situação/atraso), `timesheets` (custo/hora e custo total), `absences` (dias), `reimbursements`, `cash_movements` (efeito no caixa), `transfers` (validação de contas diferentes e efeito líquido), `budgets` (realizado/variação/atingimento), `service_time_entries` (horas/custo/resultado/margem da OS). `stock_movements` ganhou depósito/origem/destino/descrição/responsável.
+- **Efeitos automáticos idempotentes via API/UI:** pedido faturado/entregue gera parcelas em `finance_titles` (respeitando `parcelas`/`primeiro_vencimento`, distribuindo centavos) e saídas de estoque por item Produto; compra Aprovada/Enviada/Recebida gera títulos a pagar e compra Recebida gera entrada de estoque com custo final rateado (frete/outras despesas). Ações ficam auditadas e não duplicam em reexecuções.
+- **Mapeamento:** 56/56 entidades exportam dados (68 abas); `settings` → `CFG_DASHBOARD`, `stock_balances` → `EST_SALDOS_DASHBOARD`, `settlements` → `FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`; novos módulos mapeados para suas abas oficiais. Template com **139 abas**.
+- **Relatórios, PDF e modelos CSV:** `GET /api/reports`, `/api/reports/:code?format=json|csv|pdf` (4 relatórios, PDF 1.4 nativo) e `/api/models/csv[/:entity]` (55 modelos de entidades físicas). Página `/relatorios`.
+- **Dashboards:** `/api/dashboard` ganhou seções `producao` (ordens, rendimento, custos, BOMs, status) e `administrativo` (pessoas/folha/ausências/reembolsos, obrigações/documentos fiscais, orçamento previsto × realizado), exibidas na página inicial.
+- **Segurança:** API local exige token de sessão por processo (cookie HttpOnly/SameSite=Strict ou header `X-Korvetlia-Token`), valida Host/Origin locais (anti-DNS-rebinding/CSRF), banco/diretório/backups com permissões restritas (`0600`/`0700`).
+- **Licenciamento:** chave pública de produção `key_3b2af21d4909fc85` embutida; chave privada somente em `.korvetlia-private/lm-prod/`; backup de produção restaurado e emissão/ativação testadas.
+- **Desktop Tauri 2:** shell em `apps/korvetlia-suite-dashboard/desktop/` com runtime local embutido, ícones e workflow `.github/workflows/dashboard-desktop.yml` para Linux x86_64/ARM64, Windows x86_64/ARM64 e macOS Intel/Apple Silicon (builds de validação não assinados; ver seção de plataformas).
+
 ## 1. O que foi fechado na versão 0.3.0
 
 - **Ativação por serial textual** no Dashboard: gate de primeira execução, Computer ID copiável (`uol-hw-v1`), verificação Ed25519 offline, registro local `0600`, tela Minha Licença com modalidade vitalícia/sem expiração/pagamento único/atualizações vitalícias/componentes, recuperação de dispositivo via suporte.
@@ -29,8 +40,8 @@ Esta é a lista explícita e honesta do que **não** está pronto em relação (
 - Os demais dashboards existem como recortes em `/api/dashboard` + página inicial; faltam filtros por empresa/filial/centro de custo/responsável/período, comparativos anuais e gráficos diários/semanais.
 
 ### 2.3 Intercâmbio
-- **Exportação/importação da planilha completa:** implementada para 38 das 41 entidades. **Não mapeadas:** `settings` (parâmetros ficam na aba `00_CONFIG` do template), `settlements` (liquidações financeiras não são exportadas para `FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`) e `stock_balances` (entidade virtual derivada; saldos são calculados na planilha).
-- **Sem exportação PDF** e sem os 14 modelos CSV pré-formatados da planilha.
+- **Exportação/importação da planilha completa:** implementada para todas as 56 entidades (68 abas). `settings` e `stock_balances` usam abas próprias; as automações detalhadas da planilha (fórmulas auxiliares, rateios específicos de tributos, inventário gerando ajuste automático, baixa de produção) ainda não são equivalentes linha a linha — permanecem parciais.
+- **PDF:** implementado para os 4 relatórios gerenciais (`vendas`, `financeiro`, `estoque`, `clientes`); **não** há PDF do workbook completo de 139 abas. **Modelos CSV:** 55 modelos por entidade gerados dinamicamente (substituem os 14 modelos fixos com escopo maior).
 - **Sem importação de fórmulas/gráficos/validações:** a importação lê apenas dados das abas mapeadas; fórmulas são recalculadas pelo aplicativo de planilha.
 - **Sem exclusão/merge automático** na importação (decisão de segurança).
 - **ODS depende de LibreOffice local** (`soffice`); sem LibreOffice o endpoint retorna 503 e a UI orienta usar XLSX.
@@ -44,8 +55,8 @@ Esta é a lista explícita e honesta do que **não** está pronto em relação (
 - Sem PWA instalável com service worker/offline cache; sem bandeja do sistema, auto-start, assinatura de código ou empacotamento.
 
 ### 3.2 Licenciamento UOL
-- **Keyring de produção ausente:** apenas chave pública de desenvolvimento `key_f63ccea8790f87c6`; nenhuma chave privada está em repositórios públicos.
-- **Ativação por serial:** implementada e testada com serial dev vinculado a este dispositivo; falta gerar par de chaves de produção e distribuir keyring de produção no build.
+- **Chave de produção gerada e embutida:** `key_3b2af21d4909fc85` (pública em `shared/dashboard/uol-keyring.json`); chave privada e credenciais somente em `.korvetlia-private/lm-prod/` (`0600`, fora dos repositórios).
+- **Ativação por serial:** implementada e testada com a chave de produção em ambiente controlado (restauração de backup → emissão → serial → ativação no Dashboard).
 - **Recuperação/troca de dispositivo:** processo administrativo existe no License Manager (substituição/support cases), mas o fluxo de UI do cliente é "copiar código e contatar suporte"; sem autoatendimento.
 - **Limitação offline:** suspensão/revogação administrativa não chega automaticamente a dispositivo sem internet.
 - **Modo legado via `uol-agent`:** aceito como compatibilidade; não há timeout configurável na consulta ao agente.

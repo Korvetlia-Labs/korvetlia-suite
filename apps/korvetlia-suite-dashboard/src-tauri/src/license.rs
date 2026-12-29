@@ -303,7 +303,6 @@ fn write_activation(data_dir: &Path, serial_text: &str, v: &VerifiedSerial) -> A
     let bytes =
         serde_json::to_vec_pretty(&payload).map_err(|e| AppError::internal(e.to_string()))?;
     {
-        #[cfg(unix)]
         use std::io::Write;
         #[cfg(unix)]
         use std::os::unix::fs::OpenOptionsExt;

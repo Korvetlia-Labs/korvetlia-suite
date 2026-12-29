@@ -6,6 +6,14 @@ description = "Korvetlia Suite Dashboard — shell desktop Tauri 2 (runtime loca
 license = "LicenseRef-Proprietary"
 publish = false
 
+[lib]
+name = "korvetlia_suite_desktop_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "korvetlia-suite-desktop"
+path = "src/main.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

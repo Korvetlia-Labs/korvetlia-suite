@@ -33,8 +33,8 @@ KVS1.<base64url-sem-padding(payload_canônico)>.<base64url-sem-padding(assinatur
 
 ### 3.1 Keyring
 
-- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring-dev.json` (chave de **desenvolvimento** `key_f63ccea8790f87c6`, explicitamente rotulada como dev) ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`.
-- **Produção pendente:** ainda não existe chave pública UOL de produção; a chave dev serve para homologação local/testes. Antes de release comercial, gerar o par de produção no License Manager privado e substituir o keyring embutido.
+- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring.json` (chave pública de **produção** `key_3b2af21d4909fc85`, gerada no License Manager privado em `.korvetlia-private/lm-prod/`; somente a chave pública é versionada) ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`. A chave de desenvolvimento anterior não é mais embutida nem usada pelo Dashboard.
+- **Produção:** chave Ed25519 de produção `key_3b2af21d4909fc85` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais e backup `.uolbackup` em arquivos `0600` fora dos repositórios). A chave privada nunca sai desse diretório; o repositório público contém apenas a chave pública. Restauração do backup de produção em instalação limpa e emissão/ativação de serial com essa chave foram testadas em ambiente controlado.
 - Chaves `REVOKED` são rejeitadas; chaves `RETIRED` continuam aceitas para verificar licenças antigas.
 
 ## 4. Tela Minha Licença (`/licenca`)
@@ -69,8 +69,9 @@ Quando a licença não está válida, o Dashboard abre a tela **Ativar Korvetlia
 
 ## 8. Limitações desta build
 
-- Chave pública de produção ausente (somente keyring dev).
+- Chave pública de produção embutida; a chave privada permanece exclusivamente no License Manager privado.
 - ODS depende de LibreOffice instalado localmente; XLSX funciona sem dependências externas.
 - Instaladores Tauri/mobile ainda não publicados; o runtime local é um binário Rust + UI embutida.
 - Em modo legado via agente, alguns campos (ex.: `activated_at`) podem não estar disponíveis; a UI indica "Ativada anteriormente neste dispositivo".
 - O `uol-agent` legado não tem timeout configurável na consulta do Dashboard.
+- A autenticação da API local usa token de sessão por processo (cookie HttpOnly/SameSite=Strict e header `X-Korvetlia-Token`), além de validação de `Host`/`Origin` locais.

@@ -91,6 +91,7 @@ async function main() {
     { name: '19-documentos-desktop.png', route: '/documentos', width: 1440, height: 1000, mobile: false, expect: ['Documentos e manuais', 'Licenciamento e ativação por serial'] },
     { name: '20-ajuda-desktop.png', route: '/ajuda', width: 1440, height: 1000, mobile: false, expect: ['Ajuda e guia rápido', 'Ativar por serial textual'] },
     { name: '21-configuracoes-desktop.png', route: '/configuracoes', width: 1440, height: 1000, mobile: false, expect: ['Configurações', 'Computer ID'] },
+    { name: '25-relatorios-desktop.png', route: '/relatorios', width: 1440, height: 1000, mobile: false, expect: ['Relatórios e modelos CSV', 'Relatório de vendas', 'Modelos CSV por entidade'] },
     // Mobile
     { name: '12-dashboard-mobile.png', route: '/', width: 390, height: 844, mobile: true, expect: ['Visão executiva', 'Receita líquida'] },
     { name: '13-clientes-mobile.png', route: '/dados/clients', width: 390, height: 844, mobile: true, expect: ['Clientes', 'Novo'] },

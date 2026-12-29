@@ -115,7 +115,7 @@ fn backup_restore_roundtrip_with_pre_restore_copy() {
         data_dir.join("backups").join(&pre).exists(),
         "cópia pré-restauração deve existir"
     );
-    assert_eq!(res["schema_migrations"].as_array().unwrap().len(), 4);
+    assert_eq!(res["schema_migrations"].as_array().unwrap().len(), 5);
 
     // Conexão reaberta reflete o backup: CLI-0001 voltou, CLI-0002 desapareceu
     let today = ref_date_from_param(None).unwrap();
@@ -197,7 +197,7 @@ fn backup_manifest_fields_are_consistent() {
     let m = &b["manifest"];
     assert_eq!(m["version"], 1);
     assert_eq!(m["label"], "vazio");
-    assert_eq!(m["schema_version"], 4);
+    assert_eq!(m["schema_version"], 5);
     assert!(m["created_at"].as_str().unwrap().ends_with('Z'));
     assert_eq!(m["tables"]["templates"], 16);
     assert_eq!(m["tables"]["kits"], 11);
