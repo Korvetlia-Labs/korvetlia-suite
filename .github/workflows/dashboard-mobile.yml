@@ -168,43 +168,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            set -e
-            cd "$GITHUB_WORKSPACE"
-            pwd
-            ls -lh android-artifacts | head -20
-            APK=$(find "$GITHUB_WORKSPACE/android-artifacts" -maxdepth 3 -name "*x86_64*debug*.apk" | head -1 || true)
-            if [ -z "$APK" ]; then APK=$(find "$GITHUB_WORKSPACE/android-artifacts" -maxdepth 3 -name "*universal*debug*.apk" | head -1 || true); fi
-            echo "APK usado: $APK"
-            test -n "$APK"
-            adb install -r "$APK"
-            adb shell am start -W -n com.korvetlia.suite/.MainActivity
-            sleep 15
-            adb shell pidof com.korvetlia.suite
-            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -3 | tee android-activity.txt
-            adb exec-out screencap -p > android-emulator.png
-            adb logcat -d > android-logcat.txt
-            if grep -E "FATAL EXCEPTION|Process: com.korvetlia.suite.*crashed" android-logcat.txt; then
-              echo "CRASH DETECTADO"; exit 1
-            fi
-            SOCK=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | head -1 || true)
-            echo "devtools socket: ${SOCK:-nenhum}"
-            if [ -n "$SOCK" ]; then
-              adb forward tcp:9222 localabstract:$SOCK
-              sleep 1
-              curl -fsS http://127.0.0.1:9222/json > android-webview-devtools.json || true
-              head -c 1200 android-webview-devtools.json || true
-              PORT=$(python3 -c "import json,re; d=json.load(open('android-webview-devtools.json')); print(next((m.group(1) for x in d for m in [re.search('http://127[.]0[.]0[.]1:([0-9]+)', x.get('url',''))] if m), ''))" 2>/dev/null || true)
-              echo "porta local do backend: ${PORT:-desconhecida}"
-              if [ -n "$PORT" ]; then
-                adb shell "printf 'GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' | toybox nc 127.0.0.1 $PORT" > android-health.txt || true
-                cat android-health.txt | tail -5
-                grep -q '"status":"ok"' android-health.txt && echo "health=ok"
-              fi
-            fi
-            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
-            adb shell cat /sdcard/window.xml > android-window.xml 2>/dev/null || true
-            grep -o 'Korvetlia[^<"]*' android-window.xml | head -5 || true
+          script: bash .github/scripts/android-emulator-smoke.sh
 
       - name: Upload evidências do emulador
         if: always()
@@ -213,13 +177,7 @@ jobs:
           name: korvetlia-suite-android-emulator-evidence
           if-no-files-found: warn
           retention-days: 14
-          path: |
-            android-activity.txt
-            android-emulator.png
-            android-logcat.txt
-            android-webview-devtools.json
-            android-health.txt
-            android-window.xml
+          path: android-emulator-evidence/**
 
   ios-build:
     name: iOS build sem assinatura (simulador ARM64 + dispositivo ARM64)
