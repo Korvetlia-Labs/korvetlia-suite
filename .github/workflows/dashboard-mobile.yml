@@ -146,6 +146,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Checkout (script de smoke)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Baixar artefatos Android
         uses: actions/download-artifact@v4
         with:
@@ -225,37 +230,20 @@ jobs:
           tauri ios build --target aarch64-sim --debug --ci 2>&1 | tee /tmp/ios-sim.log
           find src-tauri/gen/apple -name "*.app" -type d | head -20
 
-      - name: Build iOS dispositivo ARM64 sem assinatura (archive/app)
+      - name: Build iOS dispositivo ARM64 sem assinatura (tentativa sem codesign)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
         run: |
           set -euo pipefail
-          mkdir -p /tmp/ios-device
           set +e
-          tauri ios build --target aarch64 --debug --ci > /tmp/ios-device-cli.log 2>&1
-          RC=$?
+          tauri ios build --target aarch64 --debug --ci -- CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > /tmp/ios-device-unsigned.log 2>&1
+          URC=$?
           set -e
-          echo "tauri ios build device exit=$RC"
-          tail -40 /tmp/ios-device-cli.log || true
-          PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -1)
-          echo "PROJ=$PROJ"
-          if [ -n "$PROJ" ]; then
-            xcodebuild -list -json -project "$PROJ" > /tmp/xcode-list.json 2>/tmp/xcode-list.err || true
-            cat /tmp/xcode-list.json || true
-            SCHEME=$(python3 -c "import json; d=json.load(open('/tmp/xcode-list.json')); s=d.get('project',{}).get('schemes',[]); print(s[0] if s else '')" 2>/dev/null || true)
-            echo "SCHEME=$SCHEME"
-            if [ -n "$SCHEME" ]; then
-              set +e
-              xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/ios-device/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/ios-device-xcode.log 2>&1
-              XRC=$?
-              set -e
-              echo "xcodebuild device unsigned exit=$XRC"
-              tail -30 /tmp/ios-device-xcode.log || true
-              echo "$XRC" > /tmp/ios-device-xcode-result.txt
-            fi
-          fi
-          find /tmp/ios-device src-tauri/gen/apple -name "*.app" -type d | head -20
+          echo "tauri ios build device unsigned exit=$URC"
+          tail -40 /tmp/ios-device-unsigned.log || true
+          echo "$URC" > /tmp/ios-device-result.txt
+          find src-tauri/gen/apple -name "*.app" -type d | head -20
 
       - name: Executar no simulador iOS e coletar evidências
         working-directory: apps/korvetlia-suite-dashboard/desktop
@@ -289,6 +277,8 @@ jobs:
           set -e
           mkdir -p ios-artifacts /tmp/ios-bundle
           cp /tmp/ios-sim.log ios-artifacts/ 2>/dev/null || true
+          cp /tmp/ios-device-unsigned.log ios-artifacts/ 2>/dev/null || true
+          cp /tmp/ios-device-result.txt ios-artifacts/ 2>/dev/null || true
           cp /tmp/ios-device-cli.log ios-artifacts/ 2>/dev/null || true
           cp /tmp/ios-device-xcode.log ios-artifacts/ 2>/dev/null || true
           cp -r /tmp/ios-evidence/. ios-artifacts/ 2>/dev/null || true
