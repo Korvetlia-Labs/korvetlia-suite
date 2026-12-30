@@ -1,17 +1,33 @@
-//! Fundação do atualizador: modelo de manifesto assinado (Ed25519) + SHA-256,
-//! verificação local e modos de operação. NÃO há cliente HTTP/rede nesta build:
-//! `desativada` não faz nenhuma chamada; `assistida`/`manual` apenas reportam que
-//! a verificação remota ainda não está habilitada.
+//! Atualizador: manifesto assinado (Ed25519) + SHA-256, keyring público de
+//! produção independente da UOL, consulta explícita de feed, download para
+//! staging com verificação, aplicação confirmada com backup, rollback de
+//! binário/banco e histórico local. `desativada` não faz nenhuma chamada de rede.
 
-use crate::db::{APP_VERSION, PRODUCT_ID};
+use crate::backup;
+use crate::db::{now_rfc3339, APP_VERSION, PRODUCT_ID};
+use crate::error::{AppError, AppResult};
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+use std::cmp::Ordering;
+use std::fs;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 
 pub const MANIFEST_FORMAT: &str = "korvetlia-update-manifest";
 pub const UPDATER_MODE_ENV: &str = "KORVETLIA_UPDATER_MODE";
 pub const UPDATER_PUBLIC_KEY_ENV: &str = "KORVETLIA_UPDATER_PUBLIC_KEY";
+pub const UPDATER_FEED_URL_ENV: &str = "KORVETLIA_UPDATER_FEED_URL";
+pub const UPDATER_INSTALL_TARGET_ENV: &str = "KORVETLIA_UPDATER_INSTALL_TARGET";
+pub const KEYRING_FORMAT: &str = "korvetlia-updater-keyring";
+pub const EMBEDDED_UPDATER_KEYRING: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../shared/updater-keyring.json"
+));
+const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
+const MAX_ARTIFACT_BYTES: u64 = 512 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -310,27 +326,110 @@ pub fn verify_artifact_hash(artifact: &Artifact, actual_sha256: &str) -> bool {
     artifact.sha256.eq_ignore_ascii_case(actual_sha256.trim())
 }
 
-// --------------------------------------------------------------------- modos / status
+// --------------------------------------------------------------------- keyring / modos / status
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
-#[serde(tag = "result", rename_all = "snake_case")]
-pub enum CheckOutcome {
-    Desativada { message: String },
-    SemRedeNestaBuild { mode: String, message: String },
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UpdaterKeyEntry {
+    pub key_id: String,
+    pub public_key: [u8; 32],
+    pub status: String,
 }
 
-/// Ponto único de entrada para "verificar atualizações". Nesta build não existe
-/// cliente de rede: `desativada` retorna imediatamente sem qualquer I/O.
-pub fn check_for_updates(mode: UpdateMode) -> CheckOutcome {
-    match mode {
-        UpdateMode::Desativada => CheckOutcome::Desativada {
-            message: "Atualizações desativadas. Nenhuma verificação local ou remota foi realizada.".to_string(),
-        },
-        other => CheckOutcome::SemRedeNestaBuild {
-            mode: other.as_str().to_string(),
-            message: "Verificação de atualizações ainda não habilitada nesta build: o cliente de rede e o download de artefatos estão pendentes.".to_string(),
-        },
+/// Carrega o keyring público embutido do atualizador (independente do keyring UOL).
+pub fn load_keyring() -> AppResult<(&'static str, Vec<UpdaterKeyEntry>)> {
+    let v: Value = serde_json::from_str(EMBEDDED_UPDATER_KEYRING)
+        .map_err(|e| AppError::internal(format!("Keyring do atualizador inválido: {e}")))?;
+    if v.get("format").and_then(|x| x.as_str()) != Some(KEYRING_FORMAT) {
+        return Err(AppError::internal(
+            "Keyring do atualizador com formato inválido.",
+        ));
     }
+    let arr = v
+        .get("keys")
+        .and_then(|x| x.as_array())
+        .ok_or_else(|| AppError::internal("Keyring do atualizador sem lista 'keys'."))?;
+    let mut out = Vec::new();
+    for k in arr {
+        let key_id = k
+            .get("key_id")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
+        let alg = k.get("alg").and_then(|x| x.as_str()).unwrap_or("");
+        let status = k
+            .get("status")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
+        let pub_b64 = k.get("public_key").and_then(|x| x.as_str()).unwrap_or("");
+        if alg != "Ed25519" || !key_id.starts_with("key_") {
+            return Err(AppError::internal(format!(
+                "Entrada de keyring do atualizador inválida ({key_id})."
+            )));
+        }
+        let raw = b64_decode(pub_b64).map_err(|e| {
+            AppError::internal(format!("Chave pública do atualizador inválida: {e}"))
+        })?;
+        if raw.len() != 32 {
+            return Err(AppError::internal(
+                "Chave pública do atualizador não tem 32 bytes.",
+            ));
+        }
+        let mut pk = [0u8; 32];
+        pk.copy_from_slice(&raw);
+        if key_id_for(&pk) != key_id {
+            return Err(AppError::internal(format!(
+                "key_id do atualizador não confere com a chave pública ({key_id})."
+            )));
+        }
+        out.push(UpdaterKeyEntry {
+            key_id,
+            public_key: pk,
+            status,
+        });
+    }
+    if out.is_empty() {
+        return Err(AppError::internal("Keyring do atualizador vazio."));
+    }
+    Ok(("keyring", out))
+}
+
+fn parse_public_key_env(raw: &str) -> Option<[u8; 32]> {
+    let t = raw.trim();
+    if t.is_empty() {
+        return None;
+    }
+    let bytes = if t.len() == 64 {
+        hex::decode(t).ok()?
+    } else {
+        b64_decode(t).ok()?
+    };
+    if bytes.len() != 32 {
+        return None;
+    }
+    let mut k = [0u8; 32];
+    k.copy_from_slice(&bytes);
+    Some(k)
+}
+
+/// Chave pública efetiva: `KORVETLIA_UPDATER_PUBLIC_KEY` (hex/base64, testes/CI)
+/// ou a chave pública de produção embutida em `shared/updater-keyring.json`.
+pub fn configured_public_key() -> ([u8; 32], &'static str) {
+    if let Ok(raw) = std::env::var(UPDATER_PUBLIC_KEY_ENV) {
+        if let Some(k) = parse_public_key_env(&raw) {
+            return (k, "env");
+        }
+    }
+    if let Ok((_, keys)) = load_keyring() {
+        if let Some(active) = keys.iter().find(|k| k.status == "ACTIVE") {
+            return (active.public_key, "keyring");
+        }
+    }
+    (dev_public_key(), "dev")
+}
+
+pub fn update_mode() -> (UpdateMode, &'static str) {
+    configured_mode()
 }
 
 pub fn configured_mode() -> (UpdateMode, &'static str) {
@@ -343,32 +442,71 @@ pub fn configured_mode() -> (UpdateMode, &'static str) {
     }
 }
 
+pub fn feed_url() -> Option<String> {
+    std::env::var(UPDATER_FEED_URL_ENV)
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+pub fn current_platform() -> &'static str {
+    std::env::consts::OS
+}
+
+pub fn current_arch() -> &'static str {
+    std::env::consts::ARCH
+}
+
+pub fn update_install_target() -> Option<PathBuf> {
+    std::env::var(UPDATER_INSTALL_TARGET_ENV)
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
 pub fn status_json() -> Value {
     let (mode, source) = configured_mode();
-    let (pubkey, key_source) = public_key_from_env_or_dev();
-    let outcome = check_for_updates(mode);
+    let feed = feed_url();
+    let (pubkey, key_source) = configured_public_key();
+    let network_enabled = mode != UpdateMode::Desativada && feed.is_some();
+    let message = match mode {
+        UpdateMode::Desativada => {
+            "Atualizações desativadas. Nenhuma verificação local ou remota foi realizada."
+        }
+        _ if feed.is_none() => {
+            "Nenhum feed de atualizações configurado (KORVETLIA_UPDATER_FEED_URL)."
+        }
+        _ => "Atualizador pronto: consulte o feed assinado para verificar atualizações.",
+    };
     json!({
         "current_version": APP_VERSION,
         "product_id": PRODUCT_ID,
         "mode": mode.as_str(),
         "mode_source": source,
         "supported_modes": ["assistida", "manual", "desativada"],
-        "network_enabled": false,
-        "update_check_enabled": false,
-        "message": "Verificação de atualizações ainda não habilitada nesta build.",
-        "check": outcome,
+        "feed_configured": feed.is_some(),
+        "network_enabled": network_enabled,
+        "update_check_enabled": network_enabled,
+        "message": message,
         "verification": {
             "sha256": true,
             "ed25519": true,
             "public_key_id": key_id_for(&pubkey),
             "public_key_source": key_source,
-            "note": if key_source == "dev" { "Chave pública de DESENVOLVIMENTO (testes). Não valida releases reais." } else { "Chave pública configurada via KORVETLIA_UPDATER_PUBLIC_KEY." },
+            "note": match key_source {
+                "env" => "Chave pública configurada via KORVETLIA_UPDATER_PUBLIC_KEY (testes/CI).",
+                "keyring" => "Chave pública de produção embutida (independente da chave UOL).",
+                _ => "Chave pública de DESENVOLVIMENTO (testes). Não valida releases reais.",
+            },
+        },
+        "target": {
+            "platform": current_platform(),
+            "arch": current_arch(),
         },
         "pending": [
-            "Cliente de rede para consultar GitHub Releases / servidor de atualizações",
-            "Download e instalação de artefatos por plataforma",
-            "Chave pública de produção e keyring de release",
-            "Assinatura e empacotamento dos instaladores Windows/macOS/Linux"
+            "Assinatura de código dos instaladores (Authenticode/Apple/Android) e publicação oficial",
+            "Feed de releases apontando para manifesto assinado com a chave privada do atualizador"
         ],
     })
 }
@@ -379,7 +517,7 @@ pub fn verify_json(manifest_json: &Value, artifact_sha256: Option<&str>) -> Valu
         Ok(m) => m,
         Err(e) => return json!({"valid": false, "errors": [format!("manifesto inválido: {e}")]}),
     };
-    let (pubkey, key_source) = public_key_from_env_or_dev();
+    let (pubkey, key_source) = configured_public_key();
     let outcome = verify_manifest(&manifest, &pubkey, PRODUCT_ID);
     let mut errors = outcome.errors.clone();
     if let Some(actual) = artifact_sha256.filter(|s| !s.trim().is_empty()) {
@@ -403,4 +541,852 @@ pub fn verify_json(manifest_json: &Value, artifact_sha256: Option<&str>) -> Valu
         "key_id": outcome.key_id,
         "public_key_source": key_source,
     })
+}
+
+// --------------------------------------------------------------------- cliente HTTP / staging
+
+fn validate_http_url(url: &str) -> AppResult<()> {
+    let u = url.trim();
+    if !(u.starts_with("https://") || u.starts_with("http://")) {
+        return Err(AppError::validation(
+            "URL do atualizador inválida: use http(s)://.",
+        ));
+    }
+    if u.len() > 2048 {
+        return Err(AppError::validation("URL do atualizador muito longa."));
+    }
+    Ok(())
+}
+
+fn http_agent() -> ureq::Agent {
+    ureq::AgentBuilder::new()
+        .timeout_connect(std::time::Duration::from_secs(10))
+        .timeout_read(std::time::Duration::from_secs(60))
+        .timeout_write(std::time::Duration::from_secs(30))
+        .build()
+}
+
+fn http_get_bytes(url: &str, max_bytes: u64) -> AppResult<Vec<u8>> {
+    validate_http_url(url)?;
+    let response = http_agent().get(url).call().map_err(|e| {
+        AppError::new(
+            502,
+            format!("Falha ao consultar o feed de atualizações: {e}"),
+        )
+    })?;
+    let mut buf = Vec::new();
+    response
+        .into_reader()
+        .take(max_bytes + 1)
+        .read_to_end(&mut buf)
+        .map_err(|e| AppError::new(502, format!("Falha ao ler resposta do feed: {e}")))?;
+    if buf.len() as u64 > max_bytes {
+        return Err(AppError::new(
+            502,
+            "Resposta do feed de atualizações excede o limite permitido.",
+        ));
+    }
+    Ok(buf)
+}
+
+fn parse_version(s: &str) -> (u64, u64, u64) {
+    let trimmed = s.trim().trim_start_matches(['v', 'V']);
+    let core = trimmed.split(['-', '+']).next().unwrap_or(trimmed);
+    let mut nums = core.split('.').map(|p| {
+        p.chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect::<String>()
+            .parse::<u64>()
+            .unwrap_or(0)
+    });
+    (
+        nums.next().unwrap_or(0),
+        nums.next().unwrap_or(0),
+        nums.next().unwrap_or(0),
+    )
+}
+
+fn version_cmp(a: &str, b: &str) -> Ordering {
+    parse_version(a).cmp(&parse_version(b))
+}
+
+fn same_platform(a: &str, b: &str) -> bool {
+    let norm = |s: &str| match s.trim().to_ascii_lowercase().as_str() {
+        "darwin" | "macos" | "mac" | "osx" => "macos".to_string(),
+        "win" | "win32" | "windows" => "windows".to_string(),
+        other => other.to_string(),
+    };
+    norm(a) == norm(b)
+}
+
+fn same_arch(a: &str, b: &str) -> bool {
+    let norm = |s: &str| match s.trim().to_ascii_lowercase().as_str() {
+        "arm64" | "aarch64" | "arm64e" => "aarch64".to_string(),
+        "amd64" | "x64" | "x86_64" => "x86_64".to_string(),
+        "armv7" | "armv7l" | "arm" | "armhf" => "arm".to_string(),
+        "i386" | "i686" | "x86" => "x86".to_string(),
+        other => other.to_string(),
+    };
+    norm(a) == norm(b)
+}
+
+pub fn select_artifact(manifest: &ManifestPayload) -> Option<&Artifact> {
+    manifest.artifacts.iter().find(|a| {
+        same_platform(&a.platform, current_platform()) && same_arch(&a.arch, current_arch())
+    })
+}
+
+fn parse_signed_manifest(bytes: &[u8]) -> AppResult<SignedManifest> {
+    serde_json::from_slice(bytes)
+        .map_err(|e| AppError::validation(format!("Manifesto de atualização inválido: {e}")))
+}
+
+fn verify_signed_manifest(manifest: &SignedManifest) -> AppResult<()> {
+    let (pubkey, source) = configured_public_key();
+    let outcome = verify_manifest(manifest, &pubkey, PRODUCT_ID);
+    if !outcome.valid {
+        return Err(AppError::validation(format!(
+            "Manifesto de atualização rejeitado ({}): {}",
+            source,
+            outcome.errors.join("; ")
+        )));
+    }
+    Ok(())
+}
+
+fn fetch_feed_manifest() -> AppResult<SignedManifest> {
+    let url = feed_url().ok_or_else(|| {
+        AppError::bad_request(
+            "Nenhum feed de atualizações configurado (KORVETLIA_UPDATER_FEED_URL).",
+        )
+    })?;
+    let bytes = http_get_bytes(&url, MAX_MANIFEST_BYTES)?;
+    parse_signed_manifest(&bytes)
+}
+
+fn updates_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join("updates")
+}
+
+fn history_path(data_dir: &Path) -> PathBuf {
+    updates_dir(data_dir).join("history.json")
+}
+
+fn rollback_state_path(data_dir: &Path) -> PathBuf {
+    updates_dir(data_dir).join("rollback-state.json")
+}
+
+fn restrict_permissions(path: &Path, mode: u32) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(path, fs::Permissions::from_mode(mode));
+    }
+    #[cfg(not(unix))]
+    let _ = (path, mode);
+}
+
+fn write_private_json(path: &Path, value: &Value) -> AppResult<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| AppError::internal(format!("Falha ao criar pasta do atualizador: {e}")))?;
+        restrict_permissions(parent, 0o700);
+    }
+    let tmp = path.with_extension(format!(
+        "{}.tmp-{}",
+        path.extension().and_then(|e| e.to_str()).unwrap_or("json"),
+        std::process::id()
+    ));
+    fs::write(&tmp, serde_json::to_vec_pretty(value).unwrap_or_default())
+        .map_err(|e| AppError::internal(format!("Falha ao gravar estado do atualizador: {e}")))?;
+    restrict_permissions(&tmp, 0o600);
+    fs::rename(&tmp, path).map_err(|e| {
+        AppError::internal(format!("Falha ao finalizar estado do atualizador: {e}"))
+    })?;
+    Ok(())
+}
+
+fn read_json_file(path: &Path) -> AppResult<Option<Value>> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    let text = fs::read_to_string(path)
+        .map_err(|e| AppError::internal(format!("Falha ao ler '{}': {e}", path.display())))?;
+    let v = serde_json::from_str(&text)
+        .map_err(|e| AppError::internal(format!("JSON inválido em '{}': {e}", path.display())))?;
+    Ok(Some(v))
+}
+
+fn append_history(data_dir: &Path, event: Value) -> AppResult<()> {
+    let path = history_path(data_dir);
+    let mut items = match read_json_file(&path)? {
+        Some(Value::Array(arr)) => arr,
+        Some(Value::Object(obj)) => obj
+            .get("items")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    let seq = items.len() as i64 + 1;
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut obj = match event {
+        Value::Object(m) => m,
+        other => {
+            let mut m = serde_json::Map::new();
+            m.insert("detail".into(), other);
+            m
+        }
+    };
+    obj.insert("id".into(), json!(format!("upd-{stamp:x}-{seq}")));
+    obj.insert("at".into(), json!(now_rfc3339()));
+    items.push(Value::Object(obj));
+    if items.len() > 200 {
+        let start = items.len() - 200;
+        items.drain(0..start);
+    }
+    write_private_json(
+        &path,
+        &json!({"format": "korvetlia-updater-history", "items": items}),
+    )
+}
+
+/// Histórico local de verificações, downloads, aplicações, rollbacks e inicializações.
+pub fn history_in(data_dir: &Path) -> AppResult<Value> {
+    let items = match read_json_file(&history_path(data_dir))? {
+        Some(v) => v.get("items").cloned().unwrap_or_else(|| json!([])),
+        None => json!([]),
+    };
+    Ok(json!({"items": items}))
+}
+
+fn safe_filename(raw: &str, fallback: &str) -> String {
+    let s: String = raw
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        .collect();
+    if s.is_empty() || s == "." || s == ".." {
+        fallback.to_string()
+    } else {
+        s
+    }
+}
+
+fn safe_version(version: &str) -> AppResult<String> {
+    let v = version.trim();
+    if v.is_empty()
+        || v.len() > 64
+        || !v
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        || v == "."
+        || v == ".."
+    {
+        return Err(AppError::validation("Versão de atualização inválida."));
+    }
+    Ok(v.to_string())
+}
+
+fn artifact_filename(artifact: &Artifact) -> String {
+    let raw = artifact
+        .url
+        .as_deref()
+        .unwrap_or("")
+        .split(['?', '#'])
+        .next()
+        .unwrap_or("")
+        .rsplit('/')
+        .next()
+        .unwrap_or("");
+    safe_filename(raw, "artifact.bin")
+}
+
+fn sha256_file(path: &Path) -> AppResult<(String, u64)> {
+    let mut file = fs::File::open(path)
+        .map_err(|e| AppError::internal(format!("Falha ao abrir artefato: {e}")))?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    let mut total = 0u64;
+    loop {
+        let n = file
+            .read(&mut buf)
+            .map_err(|e| AppError::internal(format!("Falha ao ler artefato: {e}")))?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+        total += n as u64;
+    }
+    Ok((hex::encode(hasher.finalize()), total))
+}
+
+/// Consulta o feed configurado, verifica assinatura Ed25519 e retorna se há
+/// atualização compatível com esta plataforma/arquitetura. Em modo `desativada`
+/// nenhuma chamada de rede é feita.
+pub fn check_remote_in(data_dir: &Path) -> AppResult<Value> {
+    let (mode, _) = configured_mode();
+    if mode == UpdateMode::Desativada {
+        return Ok(json!({
+            "result": "desativada",
+            "available": false,
+            "current_version": APP_VERSION,
+            "message": "Atualizações desativadas; nenhuma chamada de rede foi realizada.",
+        }));
+    }
+    let manifest = fetch_feed_manifest()?;
+    verify_signed_manifest(&manifest)?;
+    let latest = manifest.payload.version.clone();
+    let current = APP_VERSION;
+    let artifact = select_artifact(&manifest.payload).cloned();
+    let available = version_cmp(&latest, current) == Ordering::Greater && artifact.is_some();
+    let result = if artifact.is_none() {
+        "sem_artefato"
+    } else if available {
+        "disponivel"
+    } else {
+        "atualizado"
+    };
+    let (_, key_source) = configured_public_key();
+    let key_id = manifest.signature.key_id.clone();
+    let out = json!({
+        "result": result,
+        "available": available,
+        "current_version": current,
+        "latest_version": latest,
+        "channel": manifest.payload.channel,
+        "published_at": manifest.payload.published_at,
+        "notes": manifest.payload.notes,
+        "artifact": artifact.as_ref().map(|a| json!({
+            "platform": a.platform,
+            "arch": a.arch,
+            "url": a.url,
+            "sha256": a.sha256,
+            "size": a.size,
+        })),
+        "key_id": key_id,
+        "public_key_source": key_source,
+        "mode": mode.as_str(),
+        "manifest": serde_json::to_value(&manifest).unwrap_or(Value::Null),
+    });
+    let _ = append_history(
+        data_dir,
+        json!({
+            "event": "check",
+            "result": result,
+            "current_version": current,
+            "latest_version": latest,
+            "available": available,
+        }),
+    );
+    Ok(out)
+}
+
+/// Baixa o artefato para a área de staging, validando tamanho e SHA-256 contra o
+/// manifesto assinado. Não instala nada e não altera o binário em execução.
+/// `manifest` opcional permite usar o manifesto já retornado pela consulta;
+/// sem ele o feed é consultado novamente.
+pub fn download_update_in(data_dir: &Path, manifest: Option<&Value>) -> AppResult<Value> {
+    let (mode, _) = configured_mode();
+    match mode {
+        UpdateMode::Desativada => {
+            return Err(AppError::conflict(
+                "Atualizações desativadas: nenhum download será realizado.",
+            ))
+        }
+        UpdateMode::Manual => {
+            return Err(AppError::conflict(
+                "Modo manual: baixe o artefato pela URL oficial e aplique manualmente; download automático não é permitido.",
+            ))
+        }
+        UpdateMode::Assistida => {}
+    }
+    let signed = match manifest {
+        Some(v) => serde_json::from_value::<SignedManifest>(v.clone())
+            .map_err(|e| AppError::validation(format!("Manifesto de atualização inválido: {e}")))?,
+        None => fetch_feed_manifest()?,
+    };
+    verify_signed_manifest(&signed)?;
+    let version = safe_version(&signed.payload.version)?;
+    let artifact = select_artifact(&signed.payload).cloned().ok_or_else(|| {
+        AppError::not_found(format!(
+            "O manifesto não possui artefato para {} / {}.",
+            current_platform(),
+            current_arch()
+        ))
+    })?;
+    let url = artifact
+        .url
+        .as_deref()
+        .filter(|u| !u.trim().is_empty())
+        .ok_or_else(|| AppError::validation("Artefato do manifesto sem URL de download."))?;
+    validate_http_url(url)?;
+    if artifact.size == 0 {
+        return Err(AppError::validation(
+            "Artefato do manifesto com tamanho inválido (0 bytes).",
+        ));
+    }
+    if artifact.size > MAX_ARTIFACT_BYTES {
+        return Err(AppError::validation(
+            "Artefato do manifesto excede o limite permitido.",
+        ));
+    }
+    if artifact.sha256.len() != 64 || !artifact.sha256.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(AppError::validation(
+            "Hash SHA-256 do artefato no manifesto é inválido.",
+        ));
+    }
+    let filename = artifact_filename(&artifact);
+    let stage_dir = updates_dir(data_dir).join(&version);
+    fs::create_dir_all(&stage_dir)
+        .map_err(|e| AppError::internal(format!("Falha ao criar pasta de staging: {e}")))?;
+    restrict_permissions(&updates_dir(data_dir), 0o700);
+    restrict_permissions(&stage_dir, 0o700);
+    let final_path = stage_dir.join(&filename);
+    let part_path = stage_dir.join(format!(".{filename}.part"));
+    let _ = fs::remove_file(&part_path);
+    write_private_json(
+        &stage_dir.join("manifest.json"),
+        &serde_json::to_value(&signed).unwrap(),
+    )?;
+
+    let result = (|| -> AppResult<(String, u64)> {
+        let response = http_agent().get(url).call().map_err(|e| {
+            AppError::new(
+                502,
+                format!("Falha ao baixar o artefato de atualização: {e}"),
+            )
+        })?;
+        let mut reader = response.into_reader().take(MAX_ARTIFACT_BYTES + 1);
+        let mut file = fs::File::create(&part_path)
+            .map_err(|e| AppError::internal(format!("Falha ao criar arquivo temporário: {e}")))?;
+        restrict_permissions(&part_path, 0o600);
+        let mut hasher = Sha256::new();
+        let mut total = 0u64;
+        let mut buf = [0u8; 64 * 1024];
+        loop {
+            let n = reader
+                .read(&mut buf)
+                .map_err(|e| AppError::new(502, format!("Falha ao receber artefato: {e}")))?;
+            if n == 0 {
+                break;
+            }
+            total += n as u64;
+            if total > MAX_ARTIFACT_BYTES {
+                return Err(AppError::validation(
+                    "Artefato baixado excede o limite permitido.",
+                ));
+            }
+            hasher.update(&buf[..n]);
+            file.write_all(&buf[..n])
+                .map_err(|e| AppError::internal(format!("Falha ao gravar artefato: {e}")))?;
+        }
+        file.sync_all()
+            .map_err(|e| AppError::internal(format!("Falha ao sincronizar artefato: {e}")))?;
+        drop(file);
+        if total != artifact.size {
+            return Err(AppError::validation(format!(
+                "Tamanho do artefato divergente: esperado {}, recebido {total}.",
+                artifact.size
+            )));
+        }
+        let actual_sha = hex::encode(hasher.finalize());
+        if !verify_artifact_hash(&artifact, &actual_sha) {
+            return Err(AppError::validation(format!(
+                "Hash SHA-256 do artefato divergente: esperado {}, recebido {actual_sha}.",
+                artifact.sha256
+            )));
+        }
+        Ok((actual_sha, total))
+    })();
+    let (actual_sha, total) = match result {
+        Ok(v) => v,
+        Err(e) => {
+            let _ = fs::remove_file(&part_path);
+            return Err(e);
+        }
+    };
+    fs::rename(&part_path, &final_path)
+        .map_err(|e| AppError::internal(format!("Falha ao finalizar download do artefato: {e}")))?;
+    restrict_permissions(&final_path, 0o600);
+    let _ = append_history(
+        data_dir,
+        json!({
+            "event": "download",
+            "version": version,
+            "sha256": actual_sha,
+            "size": total,
+            "filename": filename,
+        }),
+    );
+    Ok(json!({
+        "result": "baixado",
+        "version": version,
+        "sha256": actual_sha,
+        "size": total,
+        "filename": filename,
+        "staged_path": final_path.to_string_lossy(),
+    }))
+}
+
+fn find_staged_manifest(
+    data_dir: &Path,
+    version: Option<&str>,
+) -> AppResult<(String, PathBuf, SignedManifest)> {
+    let root = updates_dir(data_dir);
+    if !root.is_dir() {
+        return Err(AppError::not_found(
+            "Nenhuma atualização baixada/encontrada para aplicar.",
+        ));
+    }
+    let mut dirs: Vec<(String, PathBuf)> = Vec::new();
+    for entry in fs::read_dir(&root)
+        .map_err(|e| AppError::internal(format!("Falha ao listar atualizações: {e}")))?
+    {
+        let entry = entry.map_err(|e| AppError::internal(format!("Falha ao ler pasta: {e}")))?;
+        let ft = entry
+            .file_type()
+            .map_err(|e| AppError::internal(format!("Falha ao inspecionar pasta: {e}")))?;
+        if !ft.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name == "rollback" {
+            continue;
+        }
+        if let Some(wanted) = version {
+            if name != wanted {
+                continue;
+            }
+        }
+        if entry.path().join("manifest.json").is_file() {
+            dirs.push((name, entry.path()));
+        }
+    }
+    if dirs.is_empty() {
+        return Err(AppError::not_found(match version {
+            Some(v) => format!("Nenhuma atualização baixada para a versão {v}."),
+            None => "Nenhuma atualização baixada/encontrada para aplicar.".to_string(),
+        }));
+    }
+    dirs.sort_by(|a, b| version_cmp(&a.0, &b.0));
+    let (ver, dir) = dirs.pop().unwrap();
+    let manifest_v = read_json_file(&dir.join("manifest.json"))?
+        .ok_or_else(|| AppError::not_found("Manifesto da atualização baixada não encontrado."))?;
+    let manifest: SignedManifest = serde_json::from_value(manifest_v)
+        .map_err(|e| AppError::validation(format!("Manifesto salvo inválido: {e}")))?;
+    Ok((ver, dir, manifest))
+}
+
+fn replace_file_atomic(target: &Path, new_file: &Path) -> AppResult<()> {
+    let parent = target
+        .parent()
+        .ok_or_else(|| AppError::internal("Destino de instalação sem diretório pai."))?;
+    fs::create_dir_all(parent).map_err(|e| {
+        AppError::internal(format!("Falha ao preparar diretório de instalação: {e}"))
+    })?;
+    let file_name = target.file_name().and_then(|n| n.to_str()).unwrap_or("app");
+    let tmp = parent.join(format!(".{file_name}.update-{}.tmp", std::process::id()));
+    let _ = fs::remove_file(&tmp);
+    fs::copy(new_file, &tmp)
+        .map_err(|e| AppError::internal(format!("Falha ao preparar novo binário: {e}")))?;
+    if let Ok(meta) = fs::metadata(target) {
+        let _ = fs::set_permissions(&tmp, meta.permissions());
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = fs::metadata(target) {
+            let mode = meta.permissions().mode();
+            let _ = fs::set_permissions(&tmp, fs::Permissions::from_mode(mode | 0o100));
+        }
+    }
+    if let Ok(f) = fs::File::open(&tmp) {
+        let _ = f.sync_all();
+    }
+    #[cfg(windows)]
+    {
+        match fs::rename(&tmp, target) {
+            Ok(()) => return Ok(()),
+            Err(_) => {
+                let old = parent.join(format!(".{file_name}.old-{}", std::process::id()));
+                let _ = fs::remove_file(&old);
+                fs::rename(target, &old).map_err(|e| {
+                    AppError::internal(format!("Falha ao preparar substituição: {e}"))
+                })?;
+                if let Err(e) = fs::rename(&tmp, target) {
+                    let _ = fs::rename(&old, target);
+                    return Err(AppError::internal(format!(
+                        "Falha ao substituir binário: {e}"
+                    )));
+                }
+                let _ = fs::remove_file(&old);
+                return Ok(());
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        fs::rename(&tmp, target)
+            .map_err(|e| AppError::internal(format!("Falha ao substituir binário: {e}")))
+    }
+}
+
+/// Aplica uma atualização previamente baixada: exige confirmação, cria backup do
+/// banco e do binário atual, substitui o alvo de forma atômica e registra estado
+/// para rollback. As migrações ocorrem na próxima inicialização do novo binário.
+pub fn apply_update_in(
+    conn: &Connection,
+    data_dir: &Path,
+    confirm: bool,
+    version: Option<&str>,
+) -> AppResult<Value> {
+    let (mode, _) = configured_mode();
+    if mode != UpdateMode::Assistida {
+        return Err(AppError::conflict(
+            "Aplicação automática exige modo 'assistida'. Em modo manual aplique o pacote oficial manualmente.",
+        ));
+    }
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        return Err(AppError::conflict(
+            "Em Android/iOS as atualizações são gerenciadas pela loja oficial (Google Play/App Store).",
+        ));
+    }
+    if !confirm {
+        return Err(AppError::validation(
+            "Aplicação de atualização exige confirmação explícita (confirm=true).",
+        ));
+    }
+    let wanted = match version {
+        Some(v) => Some(safe_version(v)?),
+        None => None,
+    };
+    let (ver, stage_dir, signed) = find_staged_manifest(data_dir, wanted.as_deref())?;
+    verify_signed_manifest(&signed)?;
+    if version_cmp(&ver, APP_VERSION) != Ordering::Greater {
+        return Err(AppError::validation(format!(
+            "A versão baixada ({ver}) não é mais nova que a instalada ({APP_VERSION})."
+        )));
+    }
+    let artifact = select_artifact(&signed.payload).cloned().ok_or_else(|| {
+        AppError::not_found("Manifesto sem artefato compatível com este dispositivo.")
+    })?;
+    let artifact_path = stage_dir.join(artifact_filename(&artifact));
+    if !artifact_path.is_file() {
+        return Err(AppError::not_found(
+            "Arquivo do artefato não encontrado no staging; baixe novamente.",
+        ));
+    }
+    let (sha, size) = sha256_file(&artifact_path)?;
+    if size != artifact.size || !verify_artifact_hash(&artifact, &sha) {
+        return Err(AppError::validation(
+            "Artefato em staging não confere mais com o manifesto assinado; download rejeitado.",
+        ));
+    }
+    let target = update_install_target()
+        .or_else(|| std::env::current_exe().ok())
+        .ok_or_else(|| {
+            AppError::internal("Não foi possível determinar o binário alvo da atualização.")
+        })?;
+    if !target.is_file() {
+        return Err(AppError::not_found(format!(
+            "Binário alvo da atualização não encontrado: {}",
+            target.display()
+        )));
+    }
+
+    // 1) Backup do binário atual (para rollback) e do banco (backup consistente).
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
+    let rb_dir = updates_dir(data_dir).join("rollback").join(&stamp);
+    fs::create_dir_all(&rb_dir)
+        .map_err(|e| AppError::internal(format!("Falha ao criar pasta de rollback: {e}")))?;
+    restrict_permissions(&updates_dir(data_dir), 0o700);
+    restrict_permissions(&updates_dir(data_dir).join("rollback"), 0o700);
+    restrict_permissions(&rb_dir, 0o700);
+    let target_backup = rb_dir.join("previous-target.bin");
+    fs::copy(&target, &target_backup)
+        .map_err(|e| AppError::internal(format!("Falha ao copiar binário anterior: {e}")))?;
+    let (previous_sha, _) = sha256_file(&target_backup)?;
+    let backup_res = backup::create_backup(conn, data_dir, Some(&format!("pre-update-{ver}")))?;
+    let backup_id = backup_res
+        .get("id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if backup_id.is_empty() {
+        return Err(AppError::internal(
+            "Backup pré-atualização não retornou identificador.",
+        ));
+    }
+
+    // 2) Grava estado ANTES de substituir: se a substituição falhar, o estado
+    // permanece recuperável e o backup do banco já existe.
+    let state = json!({
+        "status": "applied",
+        "version": ver,
+        "previous_version": APP_VERSION,
+        "backup_id": backup_id,
+        "target": target.to_string_lossy(),
+        "target_backup": target_backup.to_string_lossy(),
+        "previous_target_sha256": previous_sha,
+        "staged_sha256": sha,
+        "applied_at": now_rfc3339(),
+        "verified_at": Value::Null,
+    });
+    write_private_json(&rollback_state_path(data_dir), &state)?;
+
+    // 3) Substituição atômica do binário.
+    if let Err(e) = replace_file_atomic(&target, &artifact_path) {
+        let _ = fs::remove_file(rollback_state_path(data_dir));
+        return Err(e);
+    }
+
+    crate::db::audit(
+        conn,
+        "sistema",
+        "aplicar_atualizacao",
+        Some("updates"),
+        Some(&ver),
+        Some(&format!("backup_id={backup_id} sha256={sha}")),
+    );
+    let _ = append_history(
+        data_dir,
+        json!({
+            "event": "apply",
+            "version": ver,
+            "previous_version": APP_VERSION,
+            "sha256": sha,
+            "backup_id": backup_id,
+            "target": target.to_string_lossy(),
+        }),
+    );
+    Ok(json!({
+        "result": "aplicado",
+        "status": "applied",
+        "version": ver,
+        "previous_version": APP_VERSION,
+        "sha256": sha,
+        "backup_id": backup_id,
+        "rollback_available": true,
+        "restart_required": true,
+        "message": "Atualização aplicada. Reinicie o aplicativo para executar as migrações e concluir a verificação.",
+    }))
+}
+
+/// Reverte a última atualização aplicada: restaura o binário anterior e o backup
+/// do banco criado antes da atualização. Exige confirmação explícita.
+pub fn rollback_update_in(
+    conn: &mut Connection,
+    db_path: &Path,
+    data_dir: &Path,
+    confirm: bool,
+) -> AppResult<Value> {
+    if !confirm {
+        return Err(AppError::validation(
+            "Rollback exige confirmação explícita (confirm=true).",
+        ));
+    }
+    let state_path = rollback_state_path(data_dir);
+    let mut state = read_json_file(&state_path)?
+        .ok_or_else(|| AppError::not_found("Nenhuma atualização aplicada para reverter."))?;
+    let status = state
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if status == "rolled_back" {
+        return Err(AppError::conflict("A última atualização já foi revertida."));
+    }
+    let version = state
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let previous_version = state
+        .get("previous_version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let backup_id = state
+        .get("backup_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let target = PathBuf::from(state.get("target").and_then(|v| v.as_str()).unwrap_or(""));
+    let target_backup = PathBuf::from(
+        state
+            .get("target_backup")
+            .and_then(|v| v.as_str())
+            .unwrap_or(""),
+    );
+    if backup_id.is_empty() || target.as_os_str().is_empty() || !target_backup.is_file() {
+        return Err(AppError::validation(
+            "Estado de rollback incompleto: backup do binário ou identificador do backup ausente.",
+        ));
+    }
+    let expected_prev_sha = state
+        .get("previous_target_sha256")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let (actual_prev_sha, _) = sha256_file(&target_backup)?;
+    if !expected_prev_sha.is_empty() && actual_prev_sha != expected_prev_sha {
+        return Err(AppError::validation(
+            "Backup do binário anterior corrompido (SHA-256 divergente); rollback abortado.",
+        ));
+    }
+    replace_file_atomic(&target, &target_backup)?;
+    let restored = backup::restore_backup(conn, db_path, data_dir, &backup_id, true)?;
+    if let Some(obj) = state.as_object_mut() {
+        obj.insert("status".into(), json!("rolled_back"));
+        obj.insert("rolled_back_at".into(), json!(now_rfc3339()));
+        obj.insert("restore_backup".into(), restored);
+    }
+    write_private_json(&state_path, &state)?;
+    let _ = append_history(
+        data_dir,
+        json!({
+            "event": "rollback",
+            "from_version": version,
+            "restored_version": previous_version,
+            "backup_id": backup_id,
+        }),
+    );
+    Ok(json!({
+        "result": "revertido",
+        "status": "rolled_back",
+        "rolled_back_from": version,
+        "restored_version": previous_version,
+        "backup_id": backup_id,
+        "restart_required": true,
+    }))
+}
+
+/// Marca como verificada a atualização aplicada quando o novo binário inicia e
+/// abre o banco com sucesso (executa migrações antes desta chamada).
+pub fn mark_startup_success(data_dir: &Path) {
+    let path = rollback_state_path(data_dir);
+    let Ok(Some(mut state)) = read_json_file(&path) else {
+        return;
+    };
+    let status = state
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let version = state
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if status == "applied" && version == APP_VERSION {
+        if let Some(obj) = state.as_object_mut() {
+            obj.insert("status".into(), json!("verified"));
+            obj.insert("verified_at".into(), json!(now_rfc3339()));
+        }
+        let _ = write_private_json(&path, &state);
+        let _ = append_history(data_dir, json!({"event": "verified", "version": version}));
+    }
 }

@@ -1,0 +1,12 @@
+{
+  "format": "korvetlia-updater-keyring",
+  "keys": [
+    {
+      "key_id": "key_ef907f5edf4ed630",
+      "alg": "Ed25519",
+      "public_key": "vW3GofExA8hLp7twDmKmVNh/kj4pCgf+L2HX6WT4Qp0=",
+      "status": "ACTIVE",
+      "note": "Chave pública de producao do atualizador (independente da chave UOL). A chave privada correspondente permanece fora dos repositorios."
+    }
+  ]
+}

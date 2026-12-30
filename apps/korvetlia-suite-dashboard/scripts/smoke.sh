@@ -178,7 +178,7 @@ check("POST /api/workbook/import/preview (roundtrip vazio sem erros)", prev[0] =
 attrs = req("POST", "/api/workbook/import/apply", {"file_base64": base64.b64encode(xlsx_bytes).decode(), "confirm": False})
 check("POST /api/workbook/import/apply sem confirmação é recusado", attrs[0] == 422, f"status={attrs[0]}")
 st, up = req("GET", "/api/updates/status")
-check("GET /api/updates/status (sem rede, verificação pendente)", st == 200 and up["network_enabled"] is False and "ainda não habilitada" in up["message"])
+check("GET /api/updates/status (keyring de producao, sem rede por padrao)", st == 200 and up["network_enabled"] is False and up["verification"]["public_key_source"] == "keyring")
 st, ver_json = req("POST", "/api/updates/verify", {"manifest": {"format": "outro"}})
 check("POST /api/updates/verify rejeita manifesto inválido", st == 200 and ver_json["valid"] is False)
 

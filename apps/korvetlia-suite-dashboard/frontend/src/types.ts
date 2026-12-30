@@ -250,10 +250,23 @@ export interface ImportApplied {
 
 export interface UpdatesStatus {
   current_version: string; product_id: string; mode: string; mode_source: string; supported_modes: string[];
-  network_enabled: boolean; update_check_enabled: boolean; message: string;
-  check: { result: string; message?: string; mode?: string };
+  feed_configured: boolean; network_enabled: boolean; update_check_enabled: boolean; message: string;
   verification: { sha256: boolean; ed25519: boolean; public_key_id: string; public_key_source: string; note: string };
+  target?: { platform: string; arch: string };
   pending: string[];
+}
+
+export interface UpdateCheck {
+  result: string; available: boolean; current_version: string; latest_version?: string;
+  channel?: string; published_at?: string; notes?: string; message?: string;
+  artifact?: { platform: string; arch: string; url?: string | null; sha256: string; size: number } | null;
+  manifest?: unknown; key_id?: string; public_key_source?: string; mode?: string;
+}
+
+export interface UpdateHistoryItem {
+  id: string; at: string; event: string; version?: string; latest_version?: string; result?: string;
+  current_version?: string; available?: boolean; sha256?: string; size?: number; backup_id?: string;
+  filename?: string; previous_version?: string; restored_version?: string; from_version?: string;
 }
 
 export interface BackupItem {

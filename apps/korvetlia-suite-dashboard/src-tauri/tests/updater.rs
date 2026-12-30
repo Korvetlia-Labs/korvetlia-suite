@@ -2,10 +2,10 @@
 
 use ed25519_dalek::SigningKey;
 use korvetlia_dashboard::updater::{
-    b64_decode, b64_encode, canonical_payload_bytes, check_for_updates, configured_mode,
-    dev_public_key, key_id_for, payload_sha256_hex, sign_manifest, status_json,
-    verify_artifact_hash, verify_manifest, Artifact, CheckOutcome, ManifestPayload, UpdateMode,
-    UPDATER_MODE_ENV,
+    b64_decode, b64_encode, canonical_payload_bytes, configured_mode, dev_public_key, key_id_for,
+    payload_sha256_hex, sign_manifest, status_json, verify_artifact_hash, verify_manifest,
+    Artifact, ManifestPayload, UpdateMode, UPDATER_FEED_URL_ENV, UPDATER_MODE_ENV,
+    UPDATER_PUBLIC_KEY_ENV,
 };
 use std::sync::Mutex;
 
@@ -168,6 +168,14 @@ fn artifact_hash_mismatch_is_detected() {
     // Relatório de verificação via JSON também acusa hash de artefato divergente
     let signed = sign_manifest(&p, &signing_key());
     let v = serde_json::to_value(&signed).unwrap();
+    // A chave de produção embutida é independente da chave dev usada nos testes;
+    // para validar o manifesto de teste, injeta-se a chave dev via ambiente.
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let saved = std::env::var(UPDATER_PUBLIC_KEY_ENV).ok();
+    std::env::set_var(
+        UPDATER_PUBLIC_KEY_ENV,
+        hex::encode(signing_key().verifying_key().to_bytes()),
+    );
     let ok = korvetlia_dashboard::updater::verify_json(&v, Some(&"a".repeat(64)));
     assert_eq!(ok["valid"], true, "{}", ok);
     let bad = korvetlia_dashboard::updater::verify_json(&v, Some(&"c".repeat(64)));
@@ -175,6 +183,10 @@ fn artifact_hash_mismatch_is_detected() {
     assert!(bad["errors"]
         .to_string()
         .contains("hash SHA-256 do artefato"));
+    match saved {
+        Some(v) => std::env::set_var(UPDATER_PUBLIC_KEY_ENV, v),
+        None => std::env::remove_var(UPDATER_PUBLIC_KEY_ENV),
+    }
 }
 
 #[test]
@@ -188,45 +200,53 @@ fn modes_behave_honestly_and_disabled_does_no_work() {
     assert_eq!(UpdateMode::parse("outra"), None);
     assert_eq!(UpdateMode::Desativada.as_str(), "desativada");
 
-    match check_for_updates(UpdateMode::Desativada) {
-        CheckOutcome::Desativada { message } => assert!(message.contains("Nenhuma verificação")),
-        other => panic!("esperado Desativada, veio {other:?}"),
-    }
-    for mode in [UpdateMode::Assistida, UpdateMode::Manual] {
-        match check_for_updates(mode) {
-            CheckOutcome::SemRedeNestaBuild { mode: m, message } => {
-                assert_eq!(m, mode.as_str());
-                assert!(message.contains("ainda não habilitada nesta build"));
-            }
-            other => panic!("esperado SemRedeNestaBuild, veio {other:?}"),
-        }
-    }
-
     let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let saved = std::env::var(UPDATER_MODE_ENV).ok();
+    let saved_mode = std::env::var(UPDATER_MODE_ENV).ok();
+    let saved_feed = std::env::var(UPDATER_FEED_URL_ENV).ok();
     std::env::remove_var(UPDATER_MODE_ENV);
+    std::env::remove_var(UPDATER_FEED_URL_ENV);
+    std::env::remove_var(UPDATER_PUBLIC_KEY_ENV);
     assert_eq!(configured_mode().0, UpdateMode::Desativada);
     let st = status_json();
     assert_eq!(st["current_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(st["product_id"], "korvetlia-suite");
     assert_eq!(st["mode"], "desativada");
+    assert_eq!(st["feed_configured"], false);
     assert_eq!(st["network_enabled"], false);
     assert_eq!(st["update_check_enabled"], false);
     assert!(st["message"]
         .as_str()
         .unwrap()
-        .contains("ainda não habilitada nesta build"));
-    assert_eq!(st["check"]["result"], "desativada");
+        .contains("Atualizações desativadas"));
     assert_eq!(st["verification"]["ed25519"], true);
-    assert_eq!(st["verification"]["public_key_source"], "dev");
+    assert_eq!(st["verification"]["public_key_source"], "keyring");
+    assert_eq!(st["target"]["platform"], std::env::consts::OS);
+
+    // Modo assistido sem feed: não habilita rede nem verificação.
     std::env::set_var(UPDATER_MODE_ENV, "assistida");
     let st2 = status_json();
     assert_eq!(st2["mode"], "assistida");
     assert_eq!(st2["mode_source"], "env");
-    assert_eq!(st2["check"]["result"], "sem_rede_nesta_build");
+    assert_eq!(st2["feed_configured"], false);
     assert_eq!(st2["network_enabled"], false);
-    match saved {
+    assert!(st2["message"].as_str().unwrap().contains("Nenhum feed"));
+
+    // Com feed configurado, o modo assistido habilita a consulta explícita.
+    std::env::set_var(
+        UPDATER_FEED_URL_ENV,
+        "https://example.invalid/manifest.json",
+    );
+    let st3 = status_json();
+    assert_eq!(st3["feed_configured"], true);
+    assert_eq!(st3["network_enabled"], true);
+    assert_eq!(st3["update_check_enabled"], true);
+
+    match saved_mode {
         Some(v) => std::env::set_var(UPDATER_MODE_ENV, v),
         None => std::env::remove_var(UPDATER_MODE_ENV),
+    }
+    match saved_feed {
+        Some(v) => std::env::set_var(UPDATER_FEED_URL_ENV, v),
+        None => std::env::remove_var(UPDATER_FEED_URL_ENV),
     }
 }

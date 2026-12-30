@@ -863,6 +863,41 @@ pub fn route(
             }
         }
         ("GET", "updates") if seg(1) == "status" => Ok(ApiResponse::ok(&updater::status_json())),
+        ("GET", "updates") if seg(1) == "history" => {
+            Ok(ApiResponse::ok(&updater::history_in(&state.data_dir)?))
+        }
+        ("POST", "updates") if seg(1) == "check" => {
+            Ok(ApiResponse::ok(&updater::check_remote_in(&state.data_dir)?))
+        }
+        ("POST", "updates") if seg(1) == "download" => {
+            let p = obj_body(body)?;
+            let manifest = p.get("manifest");
+            Ok(ApiResponse::ok(&updater::download_update_in(
+                &state.data_dir,
+                manifest,
+            )?))
+        }
+        ("POST", "updates") if seg(1) == "apply" => {
+            let p = obj_body(body)?;
+            let confirm = p.get("confirm").and_then(|v| v.as_bool()).unwrap_or(false);
+            let version = p.get("version").and_then(|v| v.as_str());
+            Ok(ApiResponse::ok(&updater::apply_update_in(
+                conn,
+                &state.data_dir,
+                confirm,
+                version,
+            )?))
+        }
+        ("POST", "updates") if seg(1) == "rollback" => {
+            let p = obj_body(body)?;
+            let confirm = p.get("confirm").and_then(|v| v.as_bool()).unwrap_or(false);
+            Ok(ApiResponse::ok(&updater::rollback_update_in(
+                conn,
+                &state.db_path,
+                &state.data_dir,
+                confirm,
+            )?))
+        }
         ("POST", "updates") if seg(1) == "verify" => {
             let p = obj_body(body)?;
             let manifest = p.get("manifest").cloned().unwrap_or(Value::Null);

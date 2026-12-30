@@ -9,7 +9,7 @@ fn usage() -> String {
         "KORVETLIA SUITE DASHBOARD v{VERSION} — runtime desktop local (HTTP em 127.0.0.1 + SQLite)\n\n\
 Uso:\n  korvetlia-suite-dashboard [--port N] [--data-dir DIR] [--no-open]\n  korvetlia-suite-dashboard demo-data [--data-dir DIR]\n  korvetlia-suite-dashboard version\n\n\
 Opções:\n  --port N          Porta local (padrão {DEFAULT_PORT}; env KORVETLIA_PORT)\n  --data-dir DIR    Diretório de dados (padrão ~/.local/share/korvetlia-suite-dashboard; env KORVETLIA_DATA_DIR)\n  --no-open         Não tenta abrir o navegador (env KORVETLIA_NO_BROWSER=1)\n  --help            Esta ajuda\n\n\
-Variáveis de ambiente:\n  KORVETLIA_UOL_AGENT       Caminho do binário uol-agent (senão procura no PATH)\n  KORVETLIA_UPDATER_MODE    assistida | manual | desativada (padrão: desativada)\n  KORVETLIA_UPDATER_PUBLIC_KEY  Chave pública Ed25519 em hex (padrão: chave de desenvolvimento)\n"
+Variáveis de ambiente:\n  KORVETLIA_UOL_AGENT       Caminho do binário uol-agent (senão procura no PATH)\n  KORVETLIA_UPDATER_MODE    assistida | manual | desativada (padrão: desativada)\n  KORVETLIA_UPDATER_FEED_URL    URL do manifesto JSON assinado do atualizador\n  KORVETLIA_UPDATER_PUBLIC_KEY  Chave pública Ed25519 em hex/base64 (padrão: keyring de produção)\n"
     )
 }
 

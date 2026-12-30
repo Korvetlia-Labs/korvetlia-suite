@@ -685,3 +685,35 @@ fn entity_side_effects_reconcile_and_cleanup_via_api() {
         assert_eq!(n, 0);
     }
 }
+
+#[test]
+fn updater_routes_report_disabled_and_require_confirmation() {
+    let dir = tempfile::tempdir().unwrap();
+    let st = make_state(dir.path());
+    // Sem variáveis de ambiente o modo padrão é desativado.
+    let status = call(&st, "GET", "/api/updates/status", "", None);
+    assert_eq!(status.status, 200);
+    let sv = json_of(&status);
+    assert_eq!(sv["mode"], "desativada");
+    assert_eq!(sv["network_enabled"], false);
+    assert!(sv["verification"]["public_key_id"]
+        .as_str()
+        .unwrap()
+        .starts_with("key_"));
+    let check = call(&st, "POST", "/api/updates/check", "", None);
+    assert_eq!(check.status, 200);
+    assert_eq!(json_of(&check)["result"], "desativada");
+    let dl = call(&st, "POST", "/api/updates/download", "", Some(json!({})));
+    assert!(
+        dl.status >= 400,
+        "download deveria ser recusado: {}",
+        dl.status
+    );
+    let apply = call(&st, "POST", "/api/updates/apply", "", Some(json!({})));
+    assert!(apply.status >= 400);
+    let rb = call(&st, "POST", "/api/updates/rollback", "", Some(json!({})));
+    assert!(rb.status >= 400);
+    let hist = call(&st, "GET", "/api/updates/history", "", None);
+    assert_eq!(hist.status, 200);
+    assert!(json_of(&hist)["items"].is_array());
+}

@@ -33,5 +33,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub fn open_database(data_dir: &Path) -> AppResult<(Connection, PathBuf)> {
     let db_path = data_dir.join("korvetlia.db");
     let conn = db::open(&db_path)?;
+    // Se uma atualização foi aplicada antes do reinício, o banco abriu e as
+    // migrações rodaram com sucesso: registra a verificação no histórico.
+    updater::mark_startup_success(data_dir);
     Ok((conn, db_path))
 }
