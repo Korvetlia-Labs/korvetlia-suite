@@ -18,7 +18,7 @@
 | Segurança | Rate limiting `/api/*` 300 req/10 s (HTTP 429 + `Retry-After`); backups criptografados opcionais Argon2id+XChaCha20-Poly1305 com detecção de senha errada/adulteração; limites anti-ZIP-bomba; temp files 0600/0700 | `server.rs`, `backup.rs`, `tests/http_api.rs`, `tests/backup.rs` |
 | Dependências | `rusqlite` 0.44/`libsqlite3-sys` 0.41, `zip` 9.10.1, `echarts` 6.1.0, `react-router-dom` 7.18.8; `cargo audit` sem vulnerabilidades (aviso de manutenção do `chrono`), `pnpm audit --prod` 0 achados; job `security-audit` no CI | `Cargo.lock`, `pnpm-lock.yaml`, `dashboard-ci.yml` |
 | Android | Release signing com `ANDROID_KEYSTORE_*` via secrets; `keystore.properties`/keystore temporários `0600` removidos em `always()`; APK universal/por ABI e AAB assinados e verificados (`apksigner`/`jarsigner`), fail-closed | `gen/android/app/build.gradle.kts`, `dashboard-mobile.yml`, `validation-builds-0.4.0.md` |
-| Release | Workflow `dashboard-release.yml` fail-closed por tag `v*`: preflight de segredos/versão/`v1.0.0`, builds assinados, SBOM CycloneDX, hashes, manifesto do atualizador assinado, GitHub Release, Google Play e upload App Store Connect; scripts de prontidão/verificação | `.github/workflows/dashboard-release.yml`, `scripts/{check_release_readiness,verify_release_artifacts,build_update_manifest_payload}.py` |
+| Release | Workflow `dashboard-release.yml` fail-closed por tag `v*`: preflight de segredos/versão/`v1.0.0`, builds assinados, SBOM CycloneDX, hashes, notas oficiais em `RELEASE-NOTES-0.4.0.md`, manifesto do atualizador assinado e verificado por Ed25519, GitHub Release em ambiente protegido `release` (revisor obrigatório; tag policy `v*`), Google Play e upload App Store Connect; scripts de prontidão/verificação | `.github/workflows/dashboard-release.yml`, `docs/desktop-mobile/RELEASE-NOTES-0.4.0.md`, `scripts/{check_release_readiness,verify_release_artifacts,build_update_manifest_payload}.py`; corrigidos APK universal/coleta de layouts Android e instalação de `cryptography` no runner |
 | UI/UX | Backup com senha opcional; ODS/PDF habilitados em mobile; textos de licença/identidade alinhados à licença única do titular; screenshots atualizados | `frontend/src/pages/{BackupPage,WorkbookExportPage,HelpPage}.tsx`, `fingerprint.rs`, `docs/desktop-mobile/screenshots/` |
 | Documentação | Docs de homologação/segurança/paridade/compatibilidade/assinaturas/releases/atualizador/SBOM atualizados; 479 crates Rust únicos em `THIRD_PARTY_NOTICES.md` | `docs/desktop-mobile/`, `PROJECT_STATUS.md`, `CHANGELOG.md` |
 | Website | Correções jurídicas multidispositivo (removidos “um dispositivo/Computador autorizado/perpétua/temporária”) e estado real 0.4.0 (ODS/PDF nativos, Android release assinado sem publicação); `check_site.py` 19 páginas/17.523 verificações/0 falhas; deploy GitHub Pages OK | `korvetlia-suite-website` commit `725a0be`, run `52809329261` success, site público HTTP 200 |
@@ -105,7 +105,8 @@
 ## 7. Sequência para concluir o lançamento
 
 1. Cadastrar os segredos acima no repositório `Korvetlia-Labs/korvetlia-suite`
-   (ambiente protegido `release`) e confirmar
+   (os jobs de build leem secrets do repositório; o ambiente protegido `release`,
+   com revisor obrigatório e tag policy `v*`, controla a publicação) e confirmar
    `python3 apps/korvetlia-suite-dashboard/scripts/check_release_readiness.py` = 0.
 2. Homologar builds reais em cada SO/arquitetura/dispositivo físico; corrigir
    defeitos impeditivos e registrar evidências.

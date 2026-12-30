@@ -365,20 +365,37 @@ jobs:
           ]) + "\n", encoding="utf-8")
           os.chmod(p, 0o600)
           PY
-      - name: Build APK universal, APK por ABI e AAB assinados
+      - name: Android release APK universal (assinado)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
+        run: tauri android build --apk --ci
+
+      - name: Android release APKs por ABI (assinados)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --apk --split-per-abi --ci
+
+      - name: Android release AAB universal (assinado)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --aab --ci
+
+      - name: Coletar e verificar artefatos Android assinados
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
         run: |
           set -euo pipefail
-          tauri android build --apk --split-per-abi --ci
-          tauri android build --aab --ci
           V="${{ needs.preflight.outputs.version }}"
           OUT="../../../release-out"
           mkdir -p "$OUT"
           GEN="src-tauri/gen/android/app/build/outputs"
           APKSIGNER="${ANDROID_HOME}/build-tools/37.0.0/apksigner"
-          find "$GEN/apk/release" -name "*.apk" | while read -r f; do
+          # O Tauri/Gradle coloca o APK universal em apk/universal/release e os
+          # splits em apk/<abi>/release; o AAB em bundle/universalRelease.
+          find "$GEN/apk" -path "*/release/*.apk" -type f | sort | while IFS= read -r f; do
             base=$(basename "$f")
             "$APKSIGNER" verify --print-certs "$f" >/dev/null
             case "$base" in
@@ -389,7 +406,12 @@ jobs:
               *x86*) cp "$f" "$OUT/korvetlia-suite-${V}-android-x86.apk" ;;
             esac
           done
-          AAB=$(find "$GEN/bundle/release" -name "*.aab" | head -1)
+          test -f "$OUT/korvetlia-suite-${V}-android-universal.apk"
+          test -f "$OUT/korvetlia-suite-${V}-android-arm64.apk"
+          test -f "$OUT/korvetlia-suite-${V}-android-armv7.apk"
+          test -f "$OUT/korvetlia-suite-${V}-android-x86_64.apk"
+          test -f "$OUT/korvetlia-suite-${V}-android-x86.apk"
+          AAB=$(find "$GEN/bundle" -type f -name "*.aab" | head -1)
           test -n "$AAB"
           jarsigner -verify "$AAB" >/dev/null
           cp "$AAB" "$OUT/korvetlia-suite-${V}-android-universal.aab"
@@ -487,11 +509,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           path: downloaded
           pattern: release-*
           merge-multiple: true
+      - name: Instalar dependência Python de assinatura (venv temporário)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/release-venv"
+          "$RUNNER_TEMP/release-venv/bin/pip" install --quiet --disable-pip-version-check "cryptography>=42,<47"
+          echo "RELEASE_PYTHON=$RUNNER_TEMP/release-venv/bin/python" >> "$GITHUB_ENV"
       - name: Montar pasta final, SBOM, hashes, notas e manifesto do atualizador
         shell: bash
         env:
@@ -500,10 +530,13 @@ jobs:
           set -euo pipefail
           V="${{ needs.preflight.outputs.version }}"
           TAG="${{ needs.preflight.outputs.tag }}"
+          PY="${RELEASE_PYTHON:-python3}"
           mkdir -p dist-release
           cp downloaded/* dist-release/
-          python3 apps/korvetlia-suite-dashboard/scripts/generate_third_party_notices.py
+          # O THIRD_PARTY_NOTICES.md versionado é gerado/validado no CI principal
+          # (com versões resolvidas); não regenerar no runner de release.
           cp apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md dist-release/THIRD_PARTY_NOTICES.md
+          cp docs/desktop-mobile/RELEASE-NOTES-0.4.0.md dist-release/RELEASE-NOTES.md
           python3 - <<'PY'
           import json, subprocess, pathlib
           # SBOM CycloneDX mínimo com inventário Rust/npm/Gradle e hashes dos artefatos.
@@ -515,28 +548,24 @@ jobs:
                   "components": comps}
           pathlib.Path("dist-release/SBOM-korvetlia-suite-${{ needs.preflight.outputs.version }}.cdx.json").write_text(json.dumps(sbom, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
           PY
-          cat > dist-release/RELEASE-NOTES.md <<EOF
-          # Korvetlia Suite $V
-
-          Licença única do titular (vitalícia, pagamento único, todos os dispositivos e plataformas).
-          58 entidades / 15 módulos / 6 migrações; workbook 139 abas XLSX/ODS/PDF nativos; DRE competência+caixa; filiais e metas por vendedor/período; validações CPF/CNPJ/CEP; backups criptografados opcionais; rate limiting; atualizador com feed assinado.
-
-          Requer ativação por serial KVS1 (Ed25519 offline) emitido pelo License Manager privado.
-          Verifique SHA256SUMS.txt e o manifesto do atualizador antes de instalar.
-          EOF
           python3 apps/korvetlia-suite-dashboard/scripts/build_update_manifest_payload.py \
             --version "$V" --tag "$TAG" --dir dist-release --notes-file dist-release/RELEASE-NOTES.md \
             --out "$RUNNER_TEMP/update-payload.json"
           umask 077
           printf '%s' "$UPDATER_PRIVATE_KEY_PEM" > "$RUNNER_TEMP/updater-private.pem"
           chmod 600 "$RUNNER_TEMP/updater-private.pem"
-          python3 apps/korvetlia-suite-dashboard/scripts/sign_update_manifest.py \
+          "$PY" apps/korvetlia-suite-dashboard/scripts/sign_update_manifest.py \
             --payload "$RUNNER_TEMP/update-payload.json" \
             --private-key "$RUNNER_TEMP/updater-private.pem" \
             --out dist-release/update-manifest.json
           rm -f "$RUNNER_TEMP/updater-private.pem" "$RUNNER_TEMP/update-payload.json"
-          (cd dist-release && sha256sum * > SHA256SUMS.txt)
-          python3 apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "$V"
+          (cd dist-release && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt ! -name RELEASE-NOTES.md -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt)
+          {
+            printf '\n## Hashes SHA-256 dos artefatos publicados\n\n```text\n'
+            cat dist-release/SHA256SUMS.txt
+            printf '```\n'
+          } >> dist-release/RELEASE-NOTES.md
+          "$PY" apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "$V"
           ls -lh dist-release
       - uses: actions/upload-artifact@v4
         with:

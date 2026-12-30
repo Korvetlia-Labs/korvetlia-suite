@@ -79,21 +79,29 @@ Checklist antes de publicar:
 
 ## 4. Automação de release (`dashboard-release.yml`)
 
+> **Ambiente protegido:** o environment `release` foi criado em 30/12/2026 com revisor obrigatório (`JonaDeBritoLabs`), `prevent_self_review=false` e deployment branch policy somente para tags `v*`. Os segredos de build/assinatura permanecem no nível do repositório (os jobs de build não usam environment); o environment protege a publicação da GitHub Release.
+
 Disparado exclusivamente por tag `v*` (próxima versão definida: **v0.4.0**; a tag
 `v1.0.0` e a pasta congelada são proibidas/revalidadas por SHA-256). Jobs:
 
 1. **preflight:** valida tag × versão (`Cargo.toml`), integridade de `v1.0.0`,
    presença de TODOS os segredos (sem imprimir valores) e falha fechado.
 2. **build-linux / build-windows / build-macos / build-android / build-ios:**
-   compilação, assinatura e verificação por plataforma. Windows importa o PFX
+   compilação, assinatura e verificação por plataforma. O job Android gera
+   explicitamente APK universal (`outputs/apk/universal/release`), APKs por ABI
+   (`outputs/apk/<abi>/release`) e AAB (`outputs/bundle/universalRelease`) e
+   coleta os três layouts; o job de montagem usa o `THIRD_PARTY_NOTICES.md`
+   versionado (não regenera no runner). Windows importa o PFX
    temporariamente e usa `certificateThumbprint` + `signtool` via bundler Tauri,
    verificando `Get-AuthenticodeSignature`; macOS importa P12 em keychain
    temporário, assina, submete `notarytool --wait`, grampeia e valida `codesign`/
    `spctl`; Android usa keystore dos secrets; iOS importa certificado/profile.
-3. **assemble-release:** baixa artefatos, gera SBOM CycloneDX, notas, manifesto do
-   atualizador assinado, `SHA256SUMS.txt` e executa
-   `verify_release_artifacts.py` (rejeita `unsigned`/`debug`, exige todos os
-   formatos/plataformas e confere hashes).
+3. **assemble-release:** baixa artefatos, gera SBOM CycloneDX, usa
+   `docs/desktop-mobile/RELEASE-NOTES-0.4.0.md` (com hashes anexados ao final),
+   instala `cryptography` em venv temporário, assina o manifesto do atualizador,
+   gera `SHA256SUMS.txt` e executa `verify_release_artifacts.py` (rejeita
+   `unsigned`/`debug`, exige formatos/plataformas, confere hashes e verifica
+   Ed25519 do manifesto contra o keyring público).
 4. **publish-github-release:** cria a GitHub Release oficial (sem reutilizar tag) e
    anexa todos os artefatos.
 5. **publish-google-play:** envia o AAB assinado para a track de produção.

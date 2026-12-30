@@ -4,16 +4,22 @@
 - Exige todos os artefatos por SO/arquitetura e os documentos (SHA256SUMS, SBOM, manifesto).
 - Rejeita nomes que indiquem build de validação/não assinado (`unsigned`, `debug`).
 - Confere todos os arquivos listados em SHA256SUMS.txt e procura órfãos.
-- Uso: verificacao_release.py --dir dist-release --version 0.4.0 [--allow-missing-store]
+- Verifica criptograficamente a assinatura Ed25519 do update-manifest.json contra
+  o keyring público de produção (shared/updater-keyring.json).
+- Uso: verify_release_artifacts.py --dir dist-release --version 0.4.0
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_KEYRING = ROOT / "shared" / "updater-keyring.json"
 
 # padrões (regex) de arquivos obrigatórios; todos devem casar com ao menos um arquivo.
 REQUIRED_PATTERNS = {
@@ -35,6 +41,7 @@ REQUIRED_PATTERNS = {
     "sbom": r"SBOM.*\.json$|SBOM.*\.cdx\.json$",
     "third_party_notices": r"THIRD_PARTY_NOTICES\.md$",
     "update_manifest": r"update-manifest\.json$",
+    "release_notes": r"^RELEASE-NOTES\.md$",
 }
 FORBIDDEN_NAME = re.compile(r"(unsigned|nao[-_]assinad|debug|preview|validation|homologacao)", re.I)
 
@@ -47,10 +54,62 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def verify_manifest_signature(manifest: dict, keyring_path: Path) -> list[str]:
+    errors: list[str] = []
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except Exception as exc:  # pragma: no cover
+        return [f"dependência 'cryptography' indisponível para verificar assinatura: {exc}"]
+    try:
+        keyring = json.loads(keyring_path.read_text(encoding="utf-8"))
+        keys = {k["key_id"]: k for k in keyring.get("keys", [])}
+        sig = manifest.get("signature", {})
+        key_id = sig.get("key_id")
+        if sig.get("alg") != "Ed25519":
+            errors.append("update-manifest.json: algoritmo de assinatura diferente de Ed25519")
+            return errors
+        if key_id not in keys:
+            errors.append(f"update-manifest.json: key_id desconhecido no keyring público ({key_id})")
+            return errors
+        key = keys[key_id]
+        if key.get("status") != "ACTIVE":
+            errors.append(f"update-manifest.json: chave {key_id} não está ACTIVE no keyring")
+        pub = base64.b64decode(key["public_key"], validate=True)
+        if len(pub) != 32:
+            errors.append("keyring público: chave Ed25519 com tamanho inválido")
+            return errors
+        expected_kid = "key_" + hashlib.sha256(pub).hexdigest()[:16]
+        if expected_kid != key_id:
+            errors.append(f"keyring público: key_id {key_id} não confere com a chave ({expected_kid})")
+        payload = {
+            k: manifest[k]
+            for k in (
+                "format",
+                "manifest_version",
+                "product_id",
+                "version",
+                "channel",
+                "published_at",
+                "notes",
+                "artifacts",
+            )
+        }
+        canonical = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        signature = base64.b64decode(sig.get("value", ""), validate=True)
+        if len(signature) != 64:
+            errors.append("update-manifest.json: assinatura Ed25519 com tamanho inválido")
+            return errors
+        Ed25519PublicKey.from_public_bytes(pub).verify(signature, canonical)
+    except Exception as exc:
+        errors.append(f"update-manifest.json: assinatura Ed25519 inválida: {exc}")
+    return errors
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dir", required=True, type=Path)
     ap.add_argument("--version", required=True)
+    ap.add_argument("--keyring", type=Path, default=DEFAULT_KEYRING)
     args = ap.parse_args()
     root = args.dir
     if not root.is_dir():
@@ -91,7 +150,7 @@ def main() -> int:
             if actual != expected:
                 errors.append(f"SHA-256 divergente para {fname}: {actual} != {expected}")
         for name in names:
-            if name == "SHA256SUMS.txt" or name.startswith("SBOM"):
+            if name in {"SHA256SUMS.txt", "RELEASE-NOTES.md"} or name.startswith("SBOM"):
                 continue
             if name not in listed:
                 errors.append(f"arquivo não coberto por SHA256SUMS.txt: {name}")
@@ -109,6 +168,8 @@ def main() -> int:
                 errors.append(f"update-manifest.json: versão {m.get('version')} != {args.version}")
             if not m.get("signature", {}).get("value"):
                 errors.append("update-manifest.json: assinatura ausente")
+            else:
+                errors.extend(verify_manifest_signature(m, args.keyring))
         except Exception as exc:
             errors.append(f"update-manifest.json inválido: {exc}")
 

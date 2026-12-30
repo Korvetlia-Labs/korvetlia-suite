@@ -48,12 +48,14 @@ fail-closed:
    (NSIS/MSI) e ARM64 (NSIS) com Authenticode, macOS Intel/Apple Silicon
    (codesign+hardened runtime+notarytool+staple), Android (APK universal/por ABI +
    AAB assinados), iOS (IPA App Store Connect).
-3. **assemble-release:** SBOM CycloneDX, `THIRD_PARTY_NOTICES.md`, notas,
-   `build_update_manifest_payload.py` + `sign_update_manifest.py` (chave do
-   atualizador), `SHA256SUMS.txt` e `verify_release_artifacts.py` (rejeita nomes
-   `unsigned`/`debug` e exige todos os formatos/plataformas).
-4. **publish-github-release:** cria a GitHub Release oficial com todos os artefatos
-   (sem reutilizar tag).
+3. **assemble-release:** SBOM CycloneDX, `THIRD_PARTY_NOTICES.md` versionado, notas
+   de `docs/desktop-mobile/RELEASE-NOTES-0.4.0.md` (tabela de hashes anexada ao
+   final), venv com `cryptography`, `build_update_manifest_payload.py` +
+   `sign_update_manifest.py` (chave do atualizador), `SHA256SUMS.txt` e
+   `verify_release_artifacts.py` (rejeita nomes `unsigned`/`debug`, exige todos os
+   formatos/plataformas, confere hashes e verifica Ed25519 do manifesto contra o
+   keyring público).
+4. **publish-github-release:** roda no ambiente protegido `release` (criado em 30/12/2026 com revisor obrigatório `JonaDeBritoLabs`, `prevent_self_review=false` e política de deployment apenas para tags `v*`) e cria a GitHub Release oficial com todos os artefatos (sem reutilizar tag).
 5. **publish-google-play / publish-app-store:** envia AAB à track de produção e
    IPA ao App Store Connect/TestFlight (publicação final na App Store depende da
    aprovação da Apple).
