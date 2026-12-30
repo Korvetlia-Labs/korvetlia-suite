@@ -35,7 +35,9 @@ artifact completo tem retenção 14 dias). Builds sem assinatura.
   Silicon, Fedora/openSUSE/Arch/Mint e Windows ARM64 não homologadas; nenhum
   pacote assinado.
 
-## 2. Android — run `52793867159` (workflow `dashboard-mobile.yml`)
+## 2. Android — run final `52799451030` (workflow `dashboard-mobile.yml`)
+
+> O run `52793867159` (antes da atualização da licença única do titular) teve build+emulador aprovados com os mesmos 4 ABIs; os hashes abaixo são do run final com a política de licença única do titular.
 
 - Build: 4 ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`), SDK 37/build-tools
   37.0.0, NDK 29.0.14206865, Rust 1.101.0, Tauri CLI 2.13.1, `minSdk 24`,
@@ -44,17 +46,17 @@ artifact completo tem retenção 14 dias). Builds sem assinatura.
 
 | Arquivo | SHA-256 |
 |---|---|
-| `app-arm-debug.apk` (armeabi-v7a, ~177 MB) | `3fa522982c0474bc32cf61ad11e9ede293f834f60a78763fd572af51e19df6e7` |
-| `app-arm64-debug.apk` (arm64-v8a, ~202 MB) | `e5e0009324f8f8172b246bec5414af92aa35adde9818545c15d91537f47d72ec` |
-| `app-x86-debug.apk` (x86, ~190 MB) | `cc8540f9dc71073d13c4c96353e3417c4f7c78b267ce053462ce7e5a5110cce9` |
-| `app-x86_64-debug.apk` (x86_64, ~203 MB) | `eead95f87b0ece5123036e084fcfda3360fd47058817e4a43d50c49aa1c9b961` |
+| `app-arm-debug.apk` (armeabi-v7a, ~177 MB) | `ae6aff849b3184d6791d196d3bf7132fc84bde4f676d2e374c4aba567c2cdc01` |
+| `app-arm64-debug.apk` (arm64-v8a, ~202 MB) | `e35fa5bbca5380daf1f3a4d35714c03a864c5362679ba01cf9c4b30656efb548` |
+| `app-x86-debug.apk` (x86, ~190 MB) | `a4b1b568756e55493f14055ad52d2091521eec617cd7e437893b28742fd5c868` |
+| `app-x86_64-debug.apk` (x86_64, ~203 MB) | `6ca2c3d7ff1ccb56b5c1921e5994505eb39890d98cabb6419448a0d0918905dc` |
 
 - **Release NÃO ASSINADOS:**
 
 | Arquivo | SHA-256 |
 |---|---|
 | `app-universal-release-unsigned.apk` (~86 MB, 4 ABIs, assinatura ausente) | `9c1c22f3b18b39f3b9e1ae02d302c6164b15634c3415759294ebae0ed8fa755a` |
-| `app-universal-release.aab` (~38 MB, 4 ABIs, assinatura ausente) | `cec15834f31b5c9be0f117a180ca5ee13b2af818e0ce0447dfc1fc7bcc1148e9` |
+| `app-universal-release.aab` (~38 MB, 4 ABIs, assinatura ausente) | `a8f1902e38ce75bb5c815c8d414bb9732498f115a764902d795d7126f5858b38` |
 
 - **Emulador x86_64 API 35 (job success):** APK x86_64 instalado; app em primeiro
   plano (`topResumedActivity com.korvetlia.suite/.MainActivity`, PID 2276), URL
@@ -67,6 +69,8 @@ artifact completo tem retenção 14 dias). Builds sem assinatura.
   dedicada não implementada; APK/AAB release não são instaláveis/publicáveis.
 
 ## 3. iOS/iPadOS — run `52791724341` (workflow `dashboard-mobile.yml`)
+
+> No run final `52799451030` o job iOS ficou na fila de runner macOS e foi cancelado antes de iniciar (sem passo executado); a evidência real de build+execução em simulador permanece o run `52791724341`, com o mesmo shell/viewport mobile corrigido. A atualização posterior de licença única alterou apenas textos/regra de ativação (validada em Rust/CI).
 
 - Runner `macos-15` (Xcode 16.4; iPhoneOS/iPhoneSimulator 18.5).
 - **Simulador ARM64:** `tauri ios build --target aarch64-sim --debug --ci` gerou

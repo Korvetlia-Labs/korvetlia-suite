@@ -13,7 +13,9 @@
 | `52789146897` | Desktop Build | 6 alvos + testes macOS dentro dos builds; hashes no log; smoke `.deb` | Linux x64/ARM64, Windows x64/ARM64, macOS Intel e testes Linux ARM64/Windows x64/macOS Intel OK; macOS Apple reenfileirado após cancelamento de fila |
 | `52782879653` | Mobile Build | 1º build Android 4 ABIs + APK/AAB; 1ª execução iOS simulador (detectou viewport desktop incorreto) | Android build OK; iOS simulador executou; emulador falhou por path do APK; iOS device bloqueado por assinatura |
 | `52791724341` | Mobile Build | rebuild após correção de viewport e script; iOS simulador reexecutado | Android build e iOS OK; emulador falhou por falta de checkout do script |
-| `52793867159` | Mobile Build | run final: checkout do script no job do emulador + tentativa device iOS sem codesign | ver seção 3/4 |
+| `52793867159` | Mobile Build | Android build+emulador **success** (checkout do script corrigido); iOS device bloqueado por assinatura | Android OK; iOS device bloqueado |
+| `52799451030` | Mobile Build | run final após regra de licença única do titular: Android 4 ABIs + APK/AAB unsigned + emulador API 35 **success**; iOS ficou na fila e foi cancelado | Android OK; iOS usar evidência `52791724341` |
+| `52801836316` / `52802101583` | Website deploy | validação + publicação GitHub Pages (pós-correção) | **success**; https://korvetlia-labs.github.io/korvetlia-suite-website/ |
 
 ## 2. Desktop — evidências reais
 
@@ -71,16 +73,16 @@ Linux sem assinatura de pacote.
 | `app-universal-release-unsigned.apk` | arm64-v8a, armeabi-v7a, x86, x86_64 | ~86 MB | **AUSENTE (não assinado)** | não instalável como release |
 | `app-universal-release.aab` | 4 ABIs (libs nativas) | ~38 MB | **AUSENTE (não assinado)** | não enviado ao Google Play |
 
-SHA-256 (run final `52793867159`; `SHA256SUMS.txt` do artifact):
+SHA-256 (run final `52799451030`; `SHA256SUMS.txt` do artifact):
 
 | Arquivo | SHA-256 |
 |---|---|
-| `app-arm-debug.apk` | `3fa522982c0474bc32cf61ad11e9ede293f834f60a78763fd572af51e19df6e7` |
-| `app-arm64-debug.apk` | `e5e0009324f8f8172b246bec5414af92aa35adde9818545c15d91537f47d72ec` |
-| `app-x86-debug.apk` | `cc8540f9dc71073d13c4c96353e3417c4f7c78b267ce053462ce7e5a5110cce9` |
-| `app-x86_64-debug.apk` | `eead95f87b0ece5123036e084fcfda3360fd47058817e4a43d50c49aa1c9b961` |
-| `app-universal-release-unsigned.apk` | `9c1c22f3b18b39f3b9e1ae02d302c6164b15634c3415759294ebae0ed8fa755a` |
-| `app-universal-release.aab` | `cec15834f31b5c9be0f117a180ca5ee13b2af818e0ce0447dfc1fc7bcc1148e9` |
+| `app-arm-debug.apk` | `ae6aff849b3184d6791d196d3bf7132fc84bde4f676d2e374c4aba567c2cdc01` |
+| `app-arm64-debug.apk` | `e35fa5bbca5380daf1f3a4d35714c03a864c5362679ba01cf9c4b30656efb548` |
+| `app-x86-debug.apk` | `a4b1b568756e55493f14055ad52d2091521eec617cd7e437893b28742fd5c868` |
+| `app-x86_64-debug.apk` | `6ca2c3d7ff1ccb56b5c1921e5994505eb39890d98cabb6419448a0d0918905dc` |
+| `app-universal-release-unsigned.apk` | `ece972f84b18f54d3b3bfa670287124dd6703d538b680b7a485cb8dec272098c` |
+| `app-universal-release.aab` | `a8f1902e38ce75bb5c815c8d414bb9732498f115a764902d795d7126f5858b38` |
 
 - `package com.korvetlia.suite`, `versionName 0.3.0`, `versionCode 3000`,
   `minSdk 24`, `compileSdk/targetSdk 37`; permissões `INTERNET`,
@@ -98,9 +100,9 @@ SHA-256 (run final `52793867159`; `SHA256SUMS.txt` do artifact):
   coletados PID, atividade em primeiro plano, screenshot, `logcat`, socket
   DevTools/URL local do backend, `/api/health` via loopback do emulador e dump de
   UI. Ver `android-emulator-evidence/` no artifact do run final.
-- **Evidência real (run `52793867159`, job `Android emulator smoke` = success):**
+- **Evidência real (runs `52793867159` e `52799451030`, job `Android emulator smoke` = success):**
   - `adb install -r app-x86_64-debug.apk` concluiu; `am start` abriu `com.korvetlia.suite/.MainActivity`.
-  - PID capturado: `2276`; `topResumedActivity=ActivityRecord{... com.korvetlia.suite/.MainActivity}`.
+  - PID capturado: `2522` (run final; `2276` no run anterior); `topResumedActivity=ActivityRecord{... com.korvetlia.suite/.MainActivity}`.
   - WebView DevTools: título `Korvetlia Suite Dashboard`, URL `http://127.0.0.1:45161/` (servidor local em loopback no emulador).
   - `GET /api/health` via loopback (`toybox nc`): HTTP 200 com corpo
     `{"status":"ok","version":"0.3.0","product_id":"korvetlia-suite","database":"sqlite","serial_activation_supported":true,"schema_migrations":[1..5],...}`
