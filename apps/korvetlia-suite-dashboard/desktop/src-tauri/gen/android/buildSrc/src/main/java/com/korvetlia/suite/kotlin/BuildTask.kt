@@ -55,7 +55,19 @@ abstract class BuildTask : DefaultTask() {
         val rootDirRel = rootDirRel ?: throw GradleException("rootDirRel cannot be null")
         val target = target ?: throw GradleException("target cannot be null")
         val release = release ?: throw GradleException("release cannot be null")
-        val tauriCli = System.getenv("TAURI_CLI")?.takeIf { it.isNotBlank() } ?: "tauri"
+        // O CLI do Tauri pode estar instalado globalmente (CI) ou em node_modules (dev).
+        // O Gradle plugin executa `node <script>`; por isso precisamos do caminho
+        // absoluto do script JS, nunca apenas o nome "tauri" relativo ao projeto.
+        val tauriCli = System.getenv("TAURI_CLI")?.takeIf { it.isNotBlank() }
+            ?: System.getenv("PATH")
+                ?.split(File.pathSeparator)
+                ?.asSequence()
+                ?.map { File(it, "tauri") }
+                ?.firstOrNull { it.isFile }
+                ?.absolutePath
+            ?: throw GradleException(
+                "Tauri CLI não encontrado no PATH. Instale @tauri-apps/cli ou defina TAURI_CLI com o caminho absoluto de tauri.js."
+            )
         val args = listOf(tauriCli, "android", "android-studio-script");
 
         execOperations.exec {
