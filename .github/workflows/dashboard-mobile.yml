@@ -83,19 +83,60 @@ jobs:
             apps/korvetlia-suite-dashboard/desktop/src-tauri/target
           key: android-${{ runner.os }}-cargo-gradle-${{ hashFiles('apps/korvetlia-suite-dashboard/desktop/src-tauri/Cargo.lock', 'apps/korvetlia-suite-dashboard/desktop/Cargo.lock') }}
 
+      - name: Preparar assinatura Android de release (secrets protegidos)
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          GEN="apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android"
+          rm -f "$GEN/keystore.properties" "$RUNNER_TEMP/korvetlia-release.keystore"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            umask 077
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/korvetlia-release.keystore"
+            chmod 600 "$RUNNER_TEMP/korvetlia-release.keystore"
+            KEYSTORE_FILE="$RUNNER_TEMP/korvetlia-release.keystore" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          props = [
+              f"storeFile={os.environ['KEYSTORE_FILE']}",
+              f"storePassword={os.environ['ANDROID_KEYSTORE_PASSWORD']}",
+              f"keyAlias={os.environ['ANDROID_KEY_ALIAS']}",
+              f"keyPassword={os.environ['ANDROID_KEY_PASSWORD']}",
+          ]
+          p = Path("apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android/keystore.properties")
+          p.write_text("\n".join(props) + "\n", encoding="utf-8")
+          os.chmod(p, 0o600)
+          PY
+            echo "ANDROID_SIGNING=release" >> "$GITHUB_ENV"
+            echo "Keystore de release materializado em arquivo temporário 0600 (conteúdo não exibido)."
+          else
+            echo "ANDROID_SIGNING=unsigned" >> "$GITHUB_ENV"
+            echo "::warning::Secrets de release Android ausentes; artefatos release sairão NÃO ASSINADOS (somente validação)."
+          fi
+
       - name: Android debug APKs por ABI (assinados com debug keystore do runner)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
         run: tauri android build --debug --apk --split-per-abi --ci
 
-      - name: Android release APK universal (NÃO ASSINADO)
+      - name: Android release APK universal (assinado se secrets presentes)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
         run: tauri android build --apk --ci
 
-      - name: Android release AAB universal (NÃO ASSINADO)
+      - name: Android release APKs por ABI (assinados se secrets presentes)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --apk --split-per-abi --ci
+
+      - name: Android release AAB universal (assinado se secrets presentes)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
@@ -105,8 +146,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p android-artifacts
-          find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android/app/build/outputs -type f \( -name "*.apk" -o -name "*.aab" \) -exec cp {} android-artifacts/ \;
+          rm -rf android-artifacts && mkdir -p android-artifacts
+          # Copia cada saída com prefixo do diretório para não sobrescrever variantes.
+          while IFS= read -r -d '' f; do
+            base=$(basename "$f")
+            parent=$(basename "$(dirname "$f")")
+            cp "$f" "android-artifacts/${parent}_${base}"
+          done < <(find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android/app/build/outputs -type f \( -name "*.apk" -o -name "*.aab" \) -print0)
           ls -lh android-artifacts
           : > android-artifacts/BUILD_INFO.txt
           echo "Java: $(java -version 2>&1 | head -1)" >> android-artifacts/BUILD_INFO.txt
@@ -114,23 +160,43 @@ jobs:
           echo "Tauri CLI: $(tauri --version)" >> android-artifacts/BUILD_INFO.txt
           echo "Node: $(node --version) | pnpm: $(pnpm --version)" >> android-artifacts/BUILD_INFO.txt
           echo "Android SDK: ${ANDROID_HOME} | NDK: ${NDK_HOME}" >> android-artifacts/BUILD_INFO.txt
+          echo "Android signing mode: ${ANDROID_SIGNING:-unsigned}" >> android-artifacts/BUILD_INFO.txt
           AAPT="${ANDROID_HOME}/build-tools/37.0.0/aapt"
           APKSIGNER="${ANDROID_HOME}/build-tools/37.0.0/apksigner"
           for apk in android-artifacts/*.apk; do
             echo "--- $apk" | tee -a android-artifacts/BUILD_INFO.txt
             "$AAPT" dump badging "$apk" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:|^uses-permission:" | tee -a android-artifacts/BUILD_INFO.txt || true
             if "$APKSIGNER" verify --print-certs "$apk" >/dev/null 2>&1; then
-              echo "assinatura: presente (debug/validação)" | tee -a android-artifacts/BUILD_INFO.txt
-              "$APKSIGNER" verify --print-certs "$apk" | head -4 | tee -a android-artifacts/BUILD_INFO.txt || true
+              echo "assinatura: presente" | tee -a android-artifacts/BUILD_INFO.txt
+              "$APKSIGNER" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)" | head -2 | tee -a android-artifacts/BUILD_INFO.txt || true
             else
-              echo "assinatura: AUSENTE (release unsigned de validação)" | tee -a android-artifacts/BUILD_INFO.txt
+              echo "assinatura: AUSENTE" | tee -a android-artifacts/BUILD_INFO.txt
+              if [ "${ANDROID_SIGNING:-unsigned}" = "release" ] && [[ "$apk" == *release.apk ]]; then
+                echo "ERRO: APK de release sem assinatura com secrets configurados: $apk" >&2
+                exit 1
+              fi
             fi
           done
           for aab in android-artifacts/*.aab; do
             echo "--- $aab" | tee -a android-artifacts/BUILD_INFO.txt
             unzip -l "$aab" | grep -E "BundleConfig|base/manifest|base/lib/" | head -20 | tee -a android-artifacts/BUILD_INFO.txt || true
+            if jarsigner -verify "$aab" >/dev/null 2>&1; then
+              echo "assinatura AAB: presente" | tee -a android-artifacts/BUILD_INFO.txt
+            else
+              echo "assinatura AAB: AUSENTE" | tee -a android-artifacts/BUILD_INFO.txt
+              if [ "${ANDROID_SIGNING:-unsigned}" = "release" ]; then
+                echo "ERRO: AAB de release sem assinatura com secrets configurados: $aab" >&2
+                exit 1
+              fi
+            fi
           done
           (cd android-artifacts && sha256sum *.apk *.aab | tee SHA256SUMS.txt)
+
+      - name: Limpar material de assinatura Android
+        if: always()
+        shell: bash
+        run: |
+          rm -f apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/korvetlia-release.keystore"
 
       - name: Upload artefatos Android de validação
         uses: actions/upload-artifact@v4
