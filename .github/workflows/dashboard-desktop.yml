@@ -123,6 +123,11 @@ jobs:
         working-directory: apps/korvetlia-suite-dashboard/src-tauri
         run: cargo test --locked --lib --test serial_activation --test parity --test crud_domain --test http_api --test interchange
 
+      - name: Testes nativos do runtime (macOS Intel e Apple Silicon)
+        if: runner.os == 'macOS'
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo test --locked
+
       - name: Build Tauri (bundles não assinados de validação)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         shell: bash
@@ -189,9 +194,6 @@ jobs:
           - slug: windows-x86_64
             label: Windows x86_64
             os: windows-2022
-          - slug: macos-arm64
-            label: macOS Apple Silicon
-            os: macos-15
     steps:
       - name: Checkout (somente leitura)
         uses: actions/checkout@v4
