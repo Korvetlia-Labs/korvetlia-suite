@@ -1,0 +1,350 @@
+name: Dashboard Mobile Build (Android/iOS)
+
+# Builds de validação/homologação técnica mobile. Não publica releases, não usa
+# credenciais comerciais e não assina comercialmente: APK debug é assinado apenas
+# com a debug keystore do runner; APK/AAB release saem NÃO ASSINADOS; iOS sai sem
+# codesign/notarização. Assinatura e publicação ficam em workflow/job separados.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "apps/korvetlia-suite-dashboard/desktop/**"
+      - "apps/korvetlia-suite-dashboard/src-tauri/**"
+      - "apps/korvetlia-suite-dashboard/frontend/**"
+      - "shared/dashboard/**"
+      - ".github/workflows/dashboard-mobile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    name: Android build (ARM64/ARMv7/x86_64/x86)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      NDK_VERSION: "29.0.14206865"
+    steps:
+      - name: Checkout (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar plataforma, build-tools e NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          ls "${ANDROID_HOME}/ndk/${NDK_VERSION}" | head
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar pnpm e Tauri CLI
+        run: npm install -g pnpm@9 @tauri-apps/cli@^2
+
+      - name: Ferramentas Rust + alvos Android
+        uses: dtolnay/rust-toolchain@stable
+      - name: Adicionar alvos Rust Android
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+
+      - name: Instalar dependências do frontend
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build do frontend
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm build
+
+      - name: Cache Cargo e Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            apps/korvetlia-suite-dashboard/desktop/src-tauri/target
+          key: android-${{ runner.os }}-cargo-gradle-${{ hashFiles('apps/korvetlia-suite-dashboard/desktop/src-tauri/Cargo.lock', 'apps/korvetlia-suite-dashboard/desktop/Cargo.lock') }}
+
+      - name: Android debug APKs por ABI (assinados com debug keystore do runner)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --debug --apk --split-per-abi --ci
+
+      - name: Android release APK universal (NÃO ASSINADO)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --apk --ci
+
+      - name: Android release AAB universal (NÃO ASSINADO)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri android build --aab --ci
+
+      - name: Coletar e verificar artefatos Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android-artifacts
+          find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/android/app/build/outputs -type f \( -name "*.apk" -o -name "*.aab" \) -exec cp {} android-artifacts/ \;
+          ls -lh android-artifacts
+          : > android-artifacts/BUILD_INFO.txt
+          echo "Java: $(java -version 2>&1 | head -1)" >> android-artifacts/BUILD_INFO.txt
+          echo "Rust: $(rustc --version)" >> android-artifacts/BUILD_INFO.txt
+          echo "Tauri CLI: $(tauri --version)" >> android-artifacts/BUILD_INFO.txt
+          echo "Node: $(node --version) | pnpm: $(pnpm --version)" >> android-artifacts/BUILD_INFO.txt
+          echo "Android SDK: ${ANDROID_HOME} | NDK: ${NDK_HOME}" >> android-artifacts/BUILD_INFO.txt
+          AAPT="${ANDROID_HOME}/build-tools/37.0.0/aapt"
+          APKSIGNER="${ANDROID_HOME}/build-tools/37.0.0/apksigner"
+          for apk in android-artifacts/*.apk; do
+            echo "--- $apk" | tee -a android-artifacts/BUILD_INFO.txt
+            "$AAPT" dump badging "$apk" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:|^uses-permission:" | tee -a android-artifacts/BUILD_INFO.txt || true
+            if "$APKSIGNER" verify --print-certs "$apk" >/dev/null 2>&1; then
+              echo "assinatura: presente (debug/validação)" | tee -a android-artifacts/BUILD_INFO.txt
+              "$APKSIGNER" verify --print-certs "$apk" | head -4 | tee -a android-artifacts/BUILD_INFO.txt || true
+            else
+              echo "assinatura: AUSENTE (release unsigned de validação)" | tee -a android-artifacts/BUILD_INFO.txt
+            fi
+          done
+          for aab in android-artifacts/*.aab; do
+            echo "--- $aab" | tee -a android-artifacts/BUILD_INFO.txt
+            unzip -l "$aab" | grep -E "BundleConfig|base/manifest|base/lib/" | head -20 | tee -a android-artifacts/BUILD_INFO.txt || true
+          done
+          (cd android-artifacts && sha256sum *.apk *.aab | tee SHA256SUMS.txt)
+
+      - name: Upload artefatos Android de validação
+        uses: actions/upload-artifact@v4
+        with:
+          name: korvetlia-suite-android-validation
+          if-no-files-found: error
+          retention-days: 14
+          path: android-artifacts/**
+
+  android-emulator:
+    name: Android emulator smoke (x86_64 API 35)
+    needs: android-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Baixar artefatos Android
+        uses: actions/download-artifact@v4
+        with:
+          name: korvetlia-suite-android-validation
+          path: android-artifacts
+
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Executar app no emulador e coletar evidências
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -e
+            APK=$(ls android-artifacts/*x86_64*debug*.apk 2>/dev/null | head -1 || true)
+            if [ -z "$APK" ]; then APK=$(ls android-artifacts/*universal*debug*.apk | head -1); fi
+            echo "APK usado: $APK"
+            adb install -r "$APK"
+            adb shell am start -W -n com.korvetlia.suite/.MainActivity
+            sleep 15
+            adb shell pidof com.korvetlia.suite
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -3 | tee android-activity.txt
+            adb exec-out screencap -p > android-emulator.png
+            adb logcat -d > android-logcat.txt
+            if grep -E "FATAL EXCEPTION|Process: com.korvetlia.suite.*crashed" android-logcat.txt; then
+              echo "CRASH DETECTADO"; exit 1
+            fi
+            SOCK=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | head -1 || true)
+            echo "devtools socket: ${SOCK:-nenhum}"
+            if [ -n "$SOCK" ]; then
+              adb forward tcp:9222 localabstract:$SOCK
+              sleep 1
+              curl -fsS http://127.0.0.1:9222/json > android-webview-devtools.json || true
+              head -c 1200 android-webview-devtools.json || true
+              PORT=$(python3 - <<'PY'
+              import json,re
+              try:
+                  data=json.load(open('android-webview-devtools.json'))
+                  for item in data:
+                      m=re.search(r'http://127\.0\.0\.1:(\d+)', item.get('url',''))
+                      if m:
+                          print(m.group(1)); break
+              except Exception:
+                  pass
+              PY
+              )
+              echo "porta local do backend: ${PORT:-desconhecida}"
+              if [ -n "$PORT" ]; then
+                adb shell "printf 'GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' | toybox nc 127.0.0.1 $PORT" > android-health.txt || true
+                cat android-health.txt | tail -5
+                grep -q '"status":"ok"' android-health.txt && echo "health=ok"
+              fi
+            fi
+            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/window.xml > android-window.xml 2>/dev/null || true
+            grep -o 'Korvetlia[^<"]*' android-window.xml | head -5 || true
+
+      - name: Upload evidências do emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: korvetlia-suite-android-emulator-evidence
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            android-activity.txt
+            android-emulator.png
+            android-logcat.txt
+            android-webview-devtools.json
+            android-health.txt
+            android-window.xml
+
+  ios-build:
+    name: iOS build sem assinatura (simulador ARM64 + dispositivo ARM64)
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Checkout (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar pnpm e Tauri CLI
+        run: npm install -g pnpm@9 @tauri-apps/cli@^2
+
+      - name: Ferramentas Rust + alvos iOS
+        uses: dtolnay/rust-toolchain@stable
+      - name: Adicionar alvos Rust iOS
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+
+      - name: Instalar dependências do frontend
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build do frontend
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm build
+
+      - name: Inicializar projeto iOS (Tauri 2)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri ios init --ci --skip-targets-install
+
+      - name: Build iOS simulador ARM64 (sem codesign)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: |
+          set -o pipefail
+          tauri ios build --target aarch64-sim --debug --ci 2>&1 | tee /tmp/ios-sim.log
+          find src-tauri/gen/apple -name "*.app" -type d | head -20
+
+      - name: Build iOS dispositivo ARM64 sem assinatura (archive/app)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ios-device
+          set +e
+          tauri ios build --target aarch64 --debug --ci > /tmp/ios-device-cli.log 2>&1
+          RC=$?
+          set -e
+          echo "tauri ios build device exit=$RC"
+          tail -40 /tmp/ios-device-cli.log || true
+          PROJ=$(find src-tauri/gen/apple -maxdepth 1 -name "*.xcodeproj" | head -1)
+          echo "PROJ=$PROJ"
+          if [ -n "$PROJ" ]; then
+            xcodebuild -list -project "$PROJ" > /tmp/xcode-list.txt 2>&1 || true
+            cat /tmp/xcode-list.txt || true
+            SCHEME=$(grep -E "^\s{4}[A-Za-z0-9_-]+$" /tmp/xcode-list.txt | head -1 | tr -d ' ' || true)
+            echo "SCHEME=$SCHEME"
+            if [ -n "$SCHEME" ]; then
+              xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/ios-device/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee /tmp/ios-device-xcode.log | tail -30
+            fi
+          fi
+          find /tmp/ios-device src-tauri/gen/apple -name "*.app" -type d | head -20
+
+      - name: Executar no simulador iOS e coletar evidências
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        run: |
+          set -e
+          mkdir -p /tmp/ios-evidence
+          APP=$(find src-tauri/gen/apple target -name "*.app" -type d 2>/dev/null | grep -E "sim|Debug-iphonesimulator|iphonesimulator" | head -1 || true)
+          if [ -z "$APP" ]; then APP=$(find src-tauri/gen/apple target -name "*.app" -type d 2>/dev/null | head -1 || true); fi
+          echo "APP do simulador: ${APP:-nenhum}"
+          xcrun simctl list devices available | tee /tmp/ios-evidence/simulators.txt
+          if [ -n "$APP" ]; then
+            DEVICE=$(xcrun simctl list devices available | grep -E "iPhone (16|17|15)" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/' || true)
+            echo "DEVICE=$DEVICE"
+            if [ -n "$DEVICE" ]; then
+              xcrun simctl boot "$DEVICE" || true
+              xcrun simctl bootstatus "$DEVICE" -b
+              xcrun simctl install "$DEVICE" "$APP"
+              xcrun simctl launch "$DEVICE" com.korvetlia.suite | tee /tmp/ios-evidence/launch.txt
+              sleep 12
+              xcrun simctl io "$DEVICE" screenshot /tmp/ios-evidence/ios-simulator.png
+              xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "Korvetlia Suite"' > /tmp/ios-evidence/ios-simulator-log.txt 2>&1 || true
+              xcrun simctl shutdown "$DEVICE" || true
+            fi
+          fi
+          ls -la /tmp/ios-evidence
+
+      - name: Coletar artefatos iOS
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          mkdir -p ios-artifacts /tmp/ios-bundle
+          cp /tmp/ios-sim.log ios-artifacts/ 2>/dev/null || true
+          cp /tmp/ios-device-cli.log ios-artifacts/ 2>/dev/null || true
+          cp /tmp/ios-device-xcode.log ios-artifacts/ 2>/dev/null || true
+          cp -r /tmp/ios-evidence/. ios-artifacts/ 2>/dev/null || true
+          for app in $(find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/apple /tmp/ios-device -name "*.app" -type d 2>/dev/null | head -4); do
+            name=$(basename "$app" .app)
+            parent=$(dirname "$app")
+            tag=$(echo "$parent" | tr '/' '_')
+            (cd "$parent" && zip -qry "/tmp/ios-bundle/${name}-${tag}.zip" "$(basename "$app")" || true)
+          done
+          cp /tmp/ios-bundle/*.zip ios-artifacts/ 2>/dev/null || true
+          (cd ios-artifacts && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} \; | sort -k2 > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -lh ios-artifacts
+
+      - name: Upload artefatos iOS de validação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: korvetlia-suite-ios-validation-unsigned
+          if-no-files-found: warn
+          retention-days: 14
+          path: ios-artifacts/**

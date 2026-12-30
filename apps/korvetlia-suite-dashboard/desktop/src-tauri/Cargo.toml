@@ -9,6 +9,8 @@ publish = false
 [lib]
 name = "korvetlia_suite_desktop_lib"
 path = "src/lib.rs"
+# Necessário para Tauri 2 mobile: staticlib (iOS), cdylib (Android) e rlib (testes/desktop).
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
 name = "korvetlia-suite-desktop"
@@ -19,6 +21,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 korvetlia-dashboard = { package = "korvetlia-suite-dashboard", path = "../../src-tauri" }

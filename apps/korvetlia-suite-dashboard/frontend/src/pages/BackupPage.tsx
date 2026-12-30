@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, DatabaseBackup, Download, FileJson, HardDriveDownload, History, RotateCcw, ShieldCheck, Trash2, XCircle } from 'lucide-react';
-import { api, errorMessage } from '../api';
+import { api, downloadGet, errorMessage, isTauriRuntime } from '../api';
 import type { BackupItem } from '../types';
 import { bytesLabel, dateTimeBR } from '../lib/format';
 import { useUi } from '../store';
@@ -23,6 +23,15 @@ export function BackupPage() {
 
   const query = useQuery({ queryKey: ['backups'], queryFn: () => api<BackupList>('/backups') });
   const items = query.data?.items ?? [];
+
+  const nativeDownload = async (path: string, fallback: string) => {
+    try {
+      const res = await downloadGet(path, fallback);
+      toast('success', 'Download concluído', res.savedPath ? `${res.filename} salvo em ${res.savedPath}` : res.filename);
+    } catch (e) {
+      toast('error', 'Download não realizado', errorMessage(e));
+    }
+  };
 
   const createBackup = async () => {
     setCreating(true);
@@ -78,7 +87,7 @@ export function BackupPage() {
           <p>Backups consistentes do SQLite local (snapshot <code>VACUUM INTO</code>, incluindo dados do WAL) empacotados em ZIP com manifesto e SHA-256. A restauração valida o hash e o <code>integrity_check</code> antes de substituir o banco e sempre preserva uma cópia do estado anterior.</p>
         </div>
         <div className="page-intro-actions">
-          <a className="btn" href="/api/export/all" download><FileJson size={15} /> Exportar tudo (JSON)</a>
+          <a className="btn" href="/api/export/all" download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload('/api/export/all', 'korvetlia-suite-export-all.json'); } }}><FileJson size={15} /> Exportar tudo (JSON)</a>
         </div>
       </div>
 
@@ -142,7 +151,7 @@ export function BackupPage() {
                     {!b.valid && b.error && <p className="field-error">Falha de integridade: {b.error}</p>}
                   </div>
                   <div className="backup-actions">
-                    <a className="btn btn-sm" href={`/api/backups/${encodeURIComponent(b.id)}/download`} download><Download size={13} /> Baixar</a>
+                    <a className="btn btn-sm" href={`/api/backups/${encodeURIComponent(b.id)}/download`} download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(`/api/backups/${encodeURIComponent(b.id)}/download`, b.file || `${b.id}.zip`); } }}><Download size={13} /> Baixar</a>
                     <button type="button" className="btn btn-sm" onClick={() => verify(b)} disabled={checking === b.id}><ShieldCheck size={13} /> {checking === b.id ? 'Verificando…' : 'Verificar'}</button>
                     <button type="button" className="btn btn-sm btn-warn" onClick={() => { setRestoreTarget(b); setRestoreConfirm(false); }} disabled={!b.valid}><RotateCcw size={13} /> Restaurar</button>
                   </div>

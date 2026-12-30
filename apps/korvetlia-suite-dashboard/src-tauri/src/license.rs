@@ -323,7 +323,7 @@ fn write_activation(data_dir: &Path, serial_text: &str, v: &VerifiedSerial) -> A
 
 /// Ativa/registra localmente um serial textual válido. Não usa rede.
 pub fn activate_serial_in(data_dir: &Path, serial_text: &str) -> AppResult<Value> {
-    let fp = crate::fingerprint::current_fingerprint().map_err(|e| {
+    let fp = crate::fingerprint::current_fingerprint_in(Some(data_dir)).map_err(|e| {
         AppError::internal(format!(
             "Não foi possível calcular o código do dispositivo: {e}"
         ))
@@ -433,7 +433,7 @@ fn read_activation(data_dir: &Path, fp: &crate::fingerprint::FingerprintInfo) ->
 /// Status completo para o Dashboard: verifica a ativação por serial local; se não houver,
 /// cai para o modo legado do UOL Agent (compatibilidade com instalações anteriores).
 pub fn license_status_in(data_dir: &Path) -> Value {
-    let fp = crate::fingerprint::current_fingerprint().ok();
+    let fp = crate::fingerprint::current_fingerprint_in(Some(data_dir)).ok();
     if let Some(fp) = fp.as_ref() {
         if activation_path(data_dir).exists() {
             if let Some(v) = read_activation(data_dir, fp) {

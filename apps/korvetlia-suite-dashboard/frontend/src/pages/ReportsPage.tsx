@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Download, FileSpreadsheet, FileText, Table2 } from 'lucide-react';
-import { api, errorMessage } from '../api';
+import { api, downloadGet, errorMessage, isTauriRuntime } from '../api';
 import { useUi } from '../store';
 import { Badge, Card, ErrorBox, Spinner } from '../components/ui';
 
@@ -13,6 +13,15 @@ export function ReportsPage() {
   const toast = useUi((s) => s.toast);
   const reports = useQuery({ queryKey: ['reports'], queryFn: () => api<ReportsList>('/reports') });
   const models = useQuery({ queryKey: ['csv-models'], queryFn: () => api<CsvModels>('/models/csv') });
+
+  const nativeDownload = async (path: string, fallback: string, title: string) => {
+    try {
+      const res = await downloadGet(path, fallback);
+      toast('success', 'Download concluído', res.savedPath ? `${res.filename} salvo em ${res.savedPath}` : `${title}: ${res.filename}`);
+    } catch (e) {
+      toast('error', 'Download não realizado', errorMessage(e));
+    }
+  };
 
   return (
     <div className="page">
@@ -39,9 +48,9 @@ export function ReportsPage() {
                 </div>
                 <p>{r.description}</p>
                 <div className="quick-links">
-                  <a className="btn btn-sm" href={`/api/reports/${r.code}`} target="_blank" rel="noreferrer"><Table2 size={13} /> JSON</a>
-                  <a className="btn btn-sm" href={`/api/reports/${r.code}?format=csv`} download onClick={() => toast('info', 'Download iniciado', `${r.title} (CSV)`)}><Download size={13} /> CSV</a>
-                  <a className="btn btn-sm" href={`/api/reports/${r.code}?format=pdf`} download onClick={() => toast('info', 'Download iniciado', `${r.title} (PDF)`)}><FileText size={13} /> PDF</a>
+                  <a className="btn btn-sm" href={`/api/reports/${r.code}`} target="_blank" rel="noreferrer" onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(`/api/reports/${r.code}`, `relatorio-${r.code}.json`, r.title); } }}><Table2 size={13} /> JSON</a>
+                  <a className="btn btn-sm" href={`/api/reports/${r.code}?format=csv`} download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(`/api/reports/${r.code}?format=csv`, `relatorio-${r.code}.csv`, r.title); } else { toast('info', 'Download iniciado', `${r.title} (CSV)`); } }}><Download size={13} /> CSV</a>
+                  <a className="btn btn-sm" href={`/api/reports/${r.code}?format=pdf`} download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(`/api/reports/${r.code}?format=pdf`, `relatorio-${r.code}.pdf`, r.title); } else { toast('info', 'Download iniciado', `${r.title} (PDF)`); } }}><FileText size={13} /> PDF</a>
                 </div>
               </article>
             ))}
@@ -62,7 +71,7 @@ export function ReportsPage() {
                     <td className="mono">{m.entity}</td>
                     <td>{m.label}</td>
                     <td>{m.headers.length}</td>
-                    <td><a className="btn btn-sm" href={m.url} download><FileSpreadsheet size={13} /> modelo-{m.entity}.csv</a></td>
+                    <td><a className="btn btn-sm" href={m.url} download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(m.url, `modelo-${m.entity}.csv`, m.label); } }}><FileSpreadsheet size={13} /> modelo-{m.entity}.csv</a></td>
                   </tr>
                 ))}
               </tbody>

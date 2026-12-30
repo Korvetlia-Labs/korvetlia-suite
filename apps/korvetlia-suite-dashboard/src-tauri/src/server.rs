@@ -836,7 +836,7 @@ pub fn route(
         }
         ("GET", "license") if seg(1) == "device" => {
             drop(guard);
-            let fp = crate::fingerprint::current_fingerprint();
+            let fp = crate::fingerprint::current_fingerprint_in(Some(&state.data_dir));
             Ok(ApiResponse::ok(&match fp {
                 Ok(f) => json!({
                     "ok": true,

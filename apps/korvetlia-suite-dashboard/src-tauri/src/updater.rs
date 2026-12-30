@@ -1134,9 +1134,23 @@ fn replace_file_atomic(target: &Path, new_file: &Path) -> AppResult<()> {
     }
 }
 
+/// Em Android/iOS as atualizações são gerenciadas exclusivamente pelas lojas oficiais.
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub fn apply_update_in(
+    _conn: &Connection,
+    _data_dir: &Path,
+    _confirm: bool,
+    _version: Option<&str>,
+) -> AppResult<Value> {
+    Err(AppError::conflict(
+        "Em Android/iOS as atualizações são gerenciadas pela loja oficial (Google Play/App Store).",
+    ))
+}
+
 /// Aplica uma atualização previamente baixada: exige confirmação, cria backup do
 /// banco e do binário atual, substitui o alvo de forma atômica e registra estado
 /// para rollback. As migrações ocorrem na próxima inicialização do novo binário.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn apply_update_in(
     conn: &Connection,
     data_dir: &Path,
@@ -1147,12 +1161,6 @@ pub fn apply_update_in(
     if mode != UpdateMode::Assistida {
         return Err(AppError::conflict(
             "Aplicação automática exige modo 'assistida'. Em modo manual aplique o pacote oficial manualmente.",
-        ));
-    }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    {
-        return Err(AppError::conflict(
-            "Em Android/iOS as atualizações são gerenciadas pela loja oficial (Google Play/App Store).",
         ));
     }
     if !confirm {

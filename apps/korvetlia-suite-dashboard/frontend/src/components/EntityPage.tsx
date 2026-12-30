@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Download, FileJson, FileSpreadsheet, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
-import { api, errorMessage, exportUrl, qs } from '../api';
+import { api, downloadGet, errorMessage, exportUrl, isTauriRuntime, qs } from '../api';
 import { useMeta } from '../meta-context';
 import { useUi } from '../store';
 import type { FieldDef, ImportReport, ListResponse, Rec } from '../types';
@@ -285,6 +285,15 @@ export function EntityPage() {
   const sortedCol = sort.startsWith('id:') ? 'id' : sort.split(':')[0];
   const sortedDesc = sort.endsWith(':desc');
 
+  const nativeDownload = async (path: string, fallback: string) => {
+    try {
+      const res = await downloadGet(path, fallback);
+      toast('success', 'Download concluído', res.savedPath ? `${res.filename} salvo em ${res.savedPath}` : res.filename);
+    } catch (e) {
+      toast('error', 'Download não realizado', errorMessage(e));
+    }
+  };
+
   const toggleSort = (key: string) => {
     if (!canWrite && def.virtual) return;
     if (sortedCol === key) setSort(sortedDesc ? `${key}:asc` : `${key}:desc`);
@@ -303,10 +312,30 @@ export function EntityPage() {
             <Badge tone="info">Derivado · somente leitura</Badge>
           ) : (
             <>
-              <a className="btn" href={exportUrl(entity, 'csv')} download>
+              <a
+                className="btn"
+                href={exportUrl(entity, 'csv')}
+                download
+                onClick={(e) => {
+                  if (isTauriRuntime()) {
+                    e.preventDefault();
+                    void nativeDownload(exportUrl(entity, 'csv'), `${entity}.csv`);
+                  }
+                }}
+              >
                 <FileSpreadsheet size={15} /> CSV
               </a>
-              <a className="btn" href={exportUrl(entity, 'json')} download>
+              <a
+                className="btn"
+                href={exportUrl(entity, 'json')}
+                download
+                onClick={(e) => {
+                  if (isTauriRuntime()) {
+                    e.preventDefault();
+                    void nativeDownload(exportUrl(entity, 'json'), `${entity}.json`);
+                  }
+                }}
+              >
                 <FileJson size={15} /> JSON
               </a>
               <button type="button" className="btn" onClick={() => setImportOpen(true)}>

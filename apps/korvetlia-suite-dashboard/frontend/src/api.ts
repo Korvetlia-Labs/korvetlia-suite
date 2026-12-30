@@ -1,4 +1,7 @@
 // Cliente HTTP local: fala apenas com o backend embutido em /api (mesma origem).
+// Em builds Tauri (desktop/mobile), downloads usam os diálogos/FS nativos para
+// funcionar também em Android (content URI) e iOS (file:// URI) sem depender do
+// comportamento de download do WebView.
 export class ApiError extends Error {
   status: number;
   details?: unknown;
@@ -42,6 +45,11 @@ function localAuthHeaders(extra?: Record<string, string>): Record<string, string
   return Object.keys(headers).length > 0 ? headers : undefined;
 }
 
+/** Detecta o runtime Tauri (desktop ou mobile) sem exigir empacotamento adicional. */
+export function isTauriRuntime(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
 export async function api<T>(path: string, opts?: { method?: string; body?: unknown; signal?: AbortSignal }): Promise<T> {
   const method = opts?.method ?? (opts?.body !== undefined ? 'POST' : 'GET');
   const res = await fetch(`/api${path}`, {
@@ -81,28 +89,34 @@ export function exportUrl(entity: string, format: 'csv' | 'json'): string {
   return `/api/entities/${encodeURIComponent(entity)}/export?format=${format}`;
 }
 
-/** POST que baixa um arquivo binário (planilha XLSX/ODS) e dispara o download no navegador. */
-export async function downloadPost(path: string, body: unknown, fallbackFilename: string): Promise<{ filename: string; size: number }> {
-  const res = await fetch(`/api${path}`, {
-    method: 'POST',
-    headers: localAuthHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(body),
-    credentials: 'same-origin',
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    let data: unknown = null;
-    const text = await res.text();
-    if (text) {
-      try { data = JSON.parse(text); } catch { data = null; }
-    }
-    const obj = (data ?? {}) as { error?: string; details?: unknown };
-    throw new ApiError(obj.error || `Erro ${res.status}`, res.status, obj.details);
-  }
-  const disposition = res.headers.get('Content-Disposition') ?? '';
+function filenameFromDisposition(disposition: string, fallback: string): string {
   const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(disposition);
-  const filename = match ? decodeURIComponent(match[1].replace(/"/g, '').trim()) : fallbackFilename;
-  const blob = await res.blob();
+  return match ? decodeURIComponent(match[1].replace(/"/g, '').trim()) : fallback;
+}
+
+/** Salva bytes usando o diálogo nativo do Tauri (Android SAF, iOS Files, desktop). */
+async function saveBytesNative(filename: string, blob: Blob): Promise<string> {
+  const [{ save }, { writeFile }] = await Promise.all([
+    import('@tauri-apps/plugin-dialog'),
+    import('@tauri-apps/plugin-fs'),
+  ]);
+  const path = await save({ defaultPath: filename });
+  if (!path) throw new ApiError('Operação cancelada pelo usuário.', 499);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  await writeFile(path, bytes);
+  return path;
+}
+
+async function deliverBlob(filename: string, blob: Blob): Promise<{ filename: string; size: number; savedPath?: string }> {
+  if (isTauriRuntime()) {
+    try {
+      const savedPath = await saveBytesNative(filename, blob);
+      return { filename, size: blob.size, savedPath };
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(`Não foi possível salvar o arquivo pelo seletor nativo: ${e instanceof Error ? e.message : String(e)}`, 500);
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -112,6 +126,46 @@ export async function downloadPost(path: string, body: unknown, fallbackFilename
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
   return { filename, size: blob.size };
+}
+
+async function errorFromResponse(res: Response): Promise<ApiError> {
+  let data: unknown = null;
+  const text = await res.text();
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = null; }
+  }
+  const obj = (data ?? {}) as { error?: string; details?: unknown };
+  return new ApiError(obj.error || `Erro ${res.status}`, res.status, obj.details);
+}
+
+/** POST que baixa um arquivo binário (planilha XLSX/ODS/PDF etc.) e salva no dispositivo. */
+export async function downloadPost(path: string, body: unknown, fallbackFilename: string): Promise<{ filename: string; size: number; savedPath?: string }> {
+  const res = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: localAuthHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(body),
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await errorFromResponse(res);
+  const filename = filenameFromDisposition(res.headers.get('Content-Disposition') ?? '', fallbackFilename);
+  const blob = await res.blob();
+  return deliverBlob(filename, blob);
+}
+
+/** GET autenticado que baixa um arquivo e salva no dispositivo (nativo ou navegador). */
+export async function downloadGet(path: string, fallbackFilename: string): Promise<{ filename: string; size: number; savedPath?: string }> {
+  const normalized = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
+  const res = await fetch(normalized, {
+    method: 'GET',
+    headers: localAuthHeaders(),
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await errorFromResponse(res);
+  const filename = filenameFromDisposition(res.headers.get('Content-Disposition') ?? '', fallbackFilename);
+  const blob = await res.blob();
+  return deliverBlob(filename, blob);
 }
 
 export function fileToBase64(file: File): Promise<string> {
@@ -125,4 +179,35 @@ export function fileToBase64(file: File): Promise<string> {
     };
     reader.readAsDataURL(file);
   });
+}
+
+export function bytesToBase64(bytes: Uint8Array): string {
+  let out = '';
+  const chunk = 0x6000; // múltiplo de 3 para concatenar blocos base64 sem padding intermediário
+  for (let i = 0; i < bytes.length; i += chunk) {
+    let bin = '';
+    const end = Math.min(i + chunk, bytes.length);
+    for (let j = i; j < end; j++) bin += String.fromCharCode(bytes[j]);
+    out += btoa(bin);
+  }
+  return out;
+}
+
+/** Abre o seletor nativo (Android/iOS/desktop) e lê o arquivo via plugin FS. */
+export async function pickWorkbookNative(): Promise<{ name: string; size: number; base64: string } | null> {
+  const [{ open }, { readFile }] = await Promise.all([
+    import('@tauri-apps/plugin-dialog'),
+    import('@tauri-apps/plugin-fs'),
+  ]);
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: 'Planilha Korvetlia (XLSX/ODS)', extensions: ['xlsx', 'ods'] }],
+  });
+  if (!selected || Array.isArray(selected)) return null;
+  const bytes = await readFile(selected);
+  let name = selected.split(/[\\/]/).pop() || 'planilha';
+  try { name = decodeURIComponent(name); } catch { /* mantém nome bruto */ }
+  if (!/\.(xlsx|ods)$/i.test(name)) name = `${name}.xlsx`;
+  return { name, size: bytes.length, base64: bytesToBase64(bytes) };
 }

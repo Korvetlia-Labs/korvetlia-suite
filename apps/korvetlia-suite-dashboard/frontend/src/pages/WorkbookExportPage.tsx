@@ -14,7 +14,7 @@ export function WorkbookExportPage() {
   const [mode, setMode] = useState<'with_data' | 'empty'>('with_data');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [last, setLast] = useState<{ filename: string; size: number } | null>(null);
+  const [last, setLast] = useState<{ filename: string; size: number; savedPath?: string } | null>(null);
 
   const infoQuery = useQuery({ queryKey: ['workbook-info'], queryFn: () => api<WorkbookInfo>('/workbook/info'), staleTime: 60_000 });
   const licenseQuery = useQuery({ queryKey: ['license'], queryFn: () => api<LicenseStatus>('/license/status'), staleTime: 0, refetchOnMount: 'always' });
@@ -119,7 +119,7 @@ export function WorkbookExportPage() {
             {last && (
               <div className="success-box" role="status">
                 <CheckCircle2 size={16} />
-                <span>Arquivo gerado: <strong>{last.filename}</strong> ({bytesLabel(last.size)}). Verifique a pasta de downloads do navegador.</span>
+                <span>Arquivo gerado: <strong>{last.filename}</strong> ({bytesLabel(last.size)}). {last.savedPath ? <>Salvo em <code>{last.savedPath}</code>.</> : 'Verifique a pasta de downloads do navegador.'}</span>
               </div>
             )}
 

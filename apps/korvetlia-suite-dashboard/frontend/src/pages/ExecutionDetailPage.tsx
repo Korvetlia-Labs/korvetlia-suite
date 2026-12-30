@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle, ArrowLeft, Ban, CheckCircle2, ClipboardCheck, Download, FileText, RotateCcw, Save, Send,
 } from 'lucide-react';
-import { api, errorMessage } from '../api';
+import { api, downloadGet, errorMessage, isTauriRuntime } from '../api';
 import type { Execution, ExecutionItem } from '../types';
 import { dateBR, dateTimeBR, pct } from '../lib/format';
 import { useUi } from '../store';
@@ -257,6 +257,15 @@ export function ExecutionDetailPage() {
   const { id = '' } = useParams();
   const qc = useQueryClient();
   const toast = useUi((s) => s.toast);
+
+  const nativeDownload = async (path: string, fallback: string) => {
+    try {
+      const res = await downloadGet(path, fallback);
+      toast('success', 'Download concluído', res.savedPath ? `${res.filename} salvo em ${res.savedPath}` : res.filename);
+    } catch (e) {
+      toast('error', 'Download não realizado', errorMessage(e));
+    }
+  };
   const [finishing, setFinishing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -335,7 +344,7 @@ export function ExecutionDetailPage() {
                 </button>
               </>
             )}
-            <a className="btn" href={`/api/kit-executions/${encodeURIComponent(exec.id)}/report`} download><Download size={14} /> Baixar relatório (.md)</a>
+            <a className="btn" href={`/api/kit-executions/${encodeURIComponent(exec.id)}/report`} download onClick={(e) => { if (isTauriRuntime()) { e.preventDefault(); void nativeDownload(`/api/kit-executions/${encodeURIComponent(exec.id)}/report`, `relatorio-execucao-${exec.id}.md`); } }}><Download size={14} /> Baixar relatório (.md)</a>
           </div>
         </div>
         <div className="exec-summary-grid">

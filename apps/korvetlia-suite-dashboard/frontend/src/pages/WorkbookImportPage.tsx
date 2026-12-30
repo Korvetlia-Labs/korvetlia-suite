@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, DatabaseBackup, FileSpreadsheet, Info, Loader2, ShieldAlert, Upload } from 'lucide-react';
-import { api, errorMessage, fileToBase64 } from '../api';
+import { api, errorMessage, fileToBase64, isTauriRuntime, pickWorkbookNative } from '../api';
 import type { ImportApplied, ImportPreview, LicenseStatus } from '../types';
 import { useUi } from '../store';
 import { Badge, Card, ErrorBox, Spinner } from '../components/ui';
@@ -11,7 +11,8 @@ export function WorkbookImportPage() {
   const toast = useUi((s) => s.toast);
   const qc = useQueryClient();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<{ name: string; size: number; file?: File; base64?: string } | null>(null);
+  const [picking, setPicking] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [applied, setApplied] = useState<ImportApplied | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,12 +23,27 @@ export function WorkbookImportPage() {
   const licensed = licenseQuery.data?.valid === true;
   const hasChanges = !!preview && preview.totals.creates + preview.totals.updates > 0;
 
-  const pickFile = (f: File | null) => {
+  const pickSheet = (f: { name: string; size: number; file?: File; base64?: string } | null) => {
     setFile(f);
     setPreview(null);
     setApplied(null);
     setError(null);
     setConfirmed(false);
+  };
+  const pickFile = (f: File | null) => pickSheet(f ? { name: f.name, size: f.size, file: f } : null);
+  const pickNative = async () => {
+    setPicking(true);
+    setError(null);
+    try {
+      const picked = await pickWorkbookNative();
+      if (picked) pickSheet(picked);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(`Não foi possível abrir o seletor nativo: ${msg}`);
+      toast('error', 'Seleção de arquivo falhou', msg);
+    } finally {
+      setPicking(false);
+    }
   };
 
   const doPreview = async () => {
@@ -40,7 +56,7 @@ export function WorkbookImportPage() {
     setApplied(null);
     setConfirmed(false);
     try {
-      const base64 = await fileToBase64(file);
+      const base64 = file.base64 ?? await fileToBase64(file.file as File);
       const rep = await api<ImportPreview>('/workbook/import/preview', { method: 'POST', body: { file_base64: base64 } });
       setPreview(rep);
       toast(rep.ok ? 'success' : 'error', 'Pré-visualização concluída', `${rep.totals.creates} criação(ões), ${rep.totals.updates} atualização(ões), ${rep.totals.unchanged} sem alteração, ${rep.totals.errors} erro(s). Nada foi gravado.`);
@@ -58,7 +74,7 @@ export function WorkbookImportPage() {
     setBusy('apply');
     setError(null);
     try {
-      const base64 = await fileToBase64(file);
+      const base64 = file.base64 ?? await fileToBase64(file.file as File);
       const rep = await api<ImportApplied>('/workbook/import/apply', { method: 'POST', body: { file_base64: base64, confirm: true } });
       setApplied(rep);
       setPreview(null);
@@ -104,14 +120,20 @@ export function WorkbookImportPage() {
 
       <Card title="1. Selecionar planilha" subtitle="Arquivo .xlsx ou .ods exportado pelo Korvetlia Suite (com ou sem alterações)">
         <div className="import-picker">
-          <input
-            ref={inputRef}
-            id="workbook-file"
-            type="file"
-            accept=".xlsx,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet"
-            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-            disabled={!licensed || busy !== null}
-          />
+          {isTauriRuntime() ? (
+            <button type="button" className="btn" onClick={() => void pickNative()} disabled={!licensed || busy !== null || picking}>
+              {picking ? <Loader2 size={15} className="spin" /> : <Upload size={15} />} {picking ? 'Abrindo seletor…' : 'Selecionar planilha (seletor nativo)'}
+            </button>
+          ) : (
+            <input
+              ref={inputRef}
+              id="workbook-file"
+              type="file"
+              accept=".xlsx,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet"
+              onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+              disabled={!licensed || busy !== null}
+            />
+          )}
           <span className="hint">
             {file ? <>Arquivo selecionado: <strong>{file.name}</strong> ({Math.max(1, Math.round(file.size / 1024))} KiB)</> : 'Nenhum arquivo selecionado. O formato é identificado automaticamente; o esquema e o produto são validados antes de qualquer alteração.'}
           </span>
