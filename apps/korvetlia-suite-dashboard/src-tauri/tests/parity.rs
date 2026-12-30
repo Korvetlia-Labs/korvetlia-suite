@@ -434,3 +434,493 @@ fn order_and_purchase_sync_generate_installments_and_stock_idempotently() {
     assert_eq!(p2["titles_created"], 0);
     assert_eq!(p2["movements_created"], 0);
 }
+
+#[test]
+fn order_effects_reconcile_edits_reversals_and_settled_titles() {
+    use korvetlia_dashboard::domain::{clear_order_effects, sync_order_effects};
+    use korvetlia_dashboard::entities::{create_entity, update_entity};
+
+    let conn = mem();
+    let meta = meta();
+    let today = ref_date_from_param(None).unwrap();
+    client(&conn, &meta, "CLI-0201", "Cliente Recon");
+    product(&conn, &meta, "PRD-0201", "R1", 10.0, 30.0);
+    create(
+        &conn,
+        &meta,
+        "orders",
+        json!({"id": "PED-0201", "data": "2026-06-10", "id_cliente": "CLI-0201", "status": "Faturado", "parcelas": 3, "primeiro_vencimento": "2026-07-10"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "order_items",
+        json!({"id": "IT-0201", "id_pedido": "PED-0201", "tipo_item": "Produto", "id_produto": "PRD-0201", "quantidade": 10, "preco_unitario": 30.0, "custo_unitario": 10.0}),
+    );
+    let first = sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(first["titles_created"], 3);
+    assert_eq!(first["movements_created"], 1);
+
+    // Edição do pedido e do item reconcilia valores e remove parcelas excedentes.
+    update_entity(
+        &conn,
+        &meta,
+        "orders",
+        "PED-0201",
+        &json!({"parcelas": 2}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    update_entity(
+        &conn,
+        &meta,
+        "order_items",
+        "IT-0201",
+        &json!({"quantidade": 5}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let second = sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(second["titles_created"], 0);
+    assert_eq!(second["titles_updated"], 2);
+    assert_eq!(second["titles_deleted"], 1);
+    assert_eq!(second["movements_updated"], 1);
+    let titles: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = 'PED-0201'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(titles, 2);
+    let sum: i64 = conn
+        .query_row(
+            "SELECT SUM(valor_original) FROM finance_titles WHERE origem = 'Venda' AND id_origem = 'PED-0201'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(sum, 15000);
+    let qty: f64 = conn
+        .query_row(
+            "SELECT quantidade FROM stock_movements WHERE origem = 'Venda' AND id_origem = 'PED-0201'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!((qty - 5.0).abs() < 1e-9);
+
+    // Reexecução é idempotente.
+    let again = sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(again["titles_created"], 0);
+    assert_eq!(again["titles_updated"], 0);
+    assert_eq!(again["titles_deleted"], 0);
+    assert_eq!(again["movements_updated"], 0);
+    assert_eq!(again["idempotent"], true);
+
+    // Cancelamento remove efeitos não liquidados.
+    update_entity(
+        &conn,
+        &meta,
+        "orders",
+        "PED-0201",
+        &json!({"status": "Cancelado"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let cancelled = sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(cancelled["titles_deleted"], 2);
+    assert_eq!(cancelled["movements_deleted"], 1);
+    let left: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = 'PED-0201'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(left, 0);
+
+    // Título já liquidado não é apagado: é cancelado para preservar histórico.
+    let _ = update_entity(
+        &conn,
+        &meta,
+        "orders",
+        "PED-0201",
+        &json!({"status": "Faturado", "parcelas": 1}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    let title_id = "TIT-PED-0201-01";
+    create_entity(
+        &conn,
+        &meta,
+        "settlements",
+        &json!({"id": "LIQ-0201", "id_titulo": title_id, "data": "2026-07-01", "valor": 150.0}),
+        "teste",
+    )
+    .unwrap();
+    let _ = update_entity(
+        &conn,
+        &meta,
+        "orders",
+        "PED-0201",
+        &json!({"status": "Cancelado"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let settled = sync_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(settled["titles_cancelled"], 1);
+    let cancelled_flag: i64 = conn
+        .query_row(
+            "SELECT cancelado FROM finance_titles WHERE id = ?1",
+            [title_id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(cancelled_flag, 1);
+
+    // Limpeza explícita (usada ao excluir o pedido) remove o restante.
+    conn.execute("DELETE FROM order_items WHERE id_pedido = 'PED-0201'", [])
+        .unwrap();
+    conn.execute("DELETE FROM orders WHERE id = 'PED-0201'", [])
+        .unwrap();
+    let cleared = clear_order_effects(&conn, "PED-0201", "teste").unwrap();
+    assert_eq!(cleared["movements_deleted"], 0);
+    let movs: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Venda' AND id_origem = 'PED-0201'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(movs, 0);
+}
+
+#[test]
+fn purchase_effects_reconcile_edits_reversals_and_deletion() {
+    use korvetlia_dashboard::domain::{clear_purchase_effects, sync_purchase_effects};
+    use korvetlia_dashboard::entities::update_entity;
+
+    let conn = mem();
+    let meta = meta();
+    let today = ref_date_from_param(None).unwrap();
+    product(&conn, &meta, "PRD-0202", "R2", 15.0, 30.0);
+    create(
+        &conn,
+        &meta,
+        "suppliers",
+        json!({"id": "FOR-0202", "razao_social": "Fornecedor Recon", "situacao": "Ativo"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "purchases",
+        json!({"id": "CMP-0202", "data_pedido": "2026-06-01", "id_fornecedor": "FOR-0202", "id_produto": "PRD-0202", "quantidade": 20, "preco_unitario": 15.0, "frete": 50.0, "parcelas": 2, "primeiro_vencimento": "2026-07-01", "status": "Recebida", "data_recebimento": "2026-06-05"}),
+    );
+    let first = sync_purchase_effects(&conn, "CMP-0202", "teste").unwrap();
+    assert_eq!(first["titles_created"], 2);
+    assert_eq!(first["movements_created"], 1);
+
+    update_entity(
+        &conn,
+        &meta,
+        "purchases",
+        "CMP-0202",
+        &json!({"quantidade": 10, "frete": 0, "parcelas": 1}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let second = sync_purchase_effects(&conn, "CMP-0202", "teste").unwrap();
+    assert_eq!(second["titles_created"], 0);
+    assert_eq!(second["titles_updated"], 1);
+    assert_eq!(second["titles_deleted"], 1);
+    assert_eq!(second["movements_updated"], 1);
+    let sum: i64 = conn
+        .query_row(
+            "SELECT SUM(valor_original) FROM finance_titles WHERE origem = 'Compra' AND id_origem = 'CMP-0202'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(sum, 15000);
+    let (qty, cost): (f64, i64) = conn
+        .query_row(
+            "SELECT quantidade, custo_unitario FROM stock_movements WHERE origem = 'Compra' AND id_origem = 'CMP-0202'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert!((qty - 10.0).abs() < 1e-9);
+    assert_eq!(cost, 1500);
+
+    let again = sync_purchase_effects(&conn, "CMP-0202", "teste").unwrap();
+    assert_eq!(again["idempotent"], true);
+
+    // Cancelar compra remove efeitos não liquidados.
+    update_entity(
+        &conn,
+        &meta,
+        "purchases",
+        "CMP-0202",
+        &json!({"status": "Cancelada"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let cancelled = sync_purchase_effects(&conn, "CMP-0202", "teste").unwrap();
+    assert_eq!(cancelled["titles_deleted"], 1);
+    assert_eq!(cancelled["movements_deleted"], 1);
+    let remaining: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Compra' AND id_origem = 'CMP-0202'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(remaining, 0);
+
+    // Limpeza usada ao excluir a compra.
+    conn.execute("DELETE FROM purchases WHERE id = 'CMP-0202'", [])
+        .unwrap();
+    let cleared = clear_purchase_effects(&conn, "CMP-0202", "teste").unwrap();
+    assert_eq!(cleared["titles_deleted"], 0);
+    let titles: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Compra' AND id_origem = 'CMP-0202'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(titles, 0);
+}
+
+#[test]
+fn stock_count_adjustment_is_idempotent_and_reversible() {
+    use korvetlia_dashboard::domain::{clear_stock_count_effect, sync_stock_count_effect};
+    use korvetlia_dashboard::entities::update_entity;
+
+    let conn = mem();
+    let meta = meta();
+    let today = ref_date_from_param(None).unwrap();
+    product(&conn, &meta, "PRD-0203", "R3", 2.0, 5.0);
+    create(
+        &conn,
+        &meta,
+        "warehouses",
+        json!({"id": "DEP-0203", "nome": "Depósito Recon", "tipo": "Depósito", "situacao": "Ativo"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "stock_counts",
+        json!({"id": "INV-0203", "data": "2026-06-01", "id_deposito": "DEP-0203", "id_produto": "PRD-0203", "qtd_sistema": 10, "qtd_contada": 7, "custo_unitario": 2.0, "status": "Pendente"}),
+    );
+    let pending = sync_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(pending["movements_created"], 0);
+
+    update_entity(
+        &conn,
+        &meta,
+        "stock_counts",
+        "INV-0203",
+        &json!({"status": "Ajustado"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let adjusted = sync_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(adjusted["movements_created"], 1);
+    let (tipo, qty, dep): (String, f64, String) = conn
+        .query_row(
+            "SELECT tipo, quantidade, id_deposito FROM stock_movements WHERE id = 'MOV-INV-0203-AJ'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(tipo, "Ajuste negativo");
+    assert!((qty - 3.0).abs() < 1e-9);
+    assert_eq!(dep, "DEP-0203");
+
+    let again = sync_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(again["movements_created"], 0);
+    assert_eq!(again["movements_updated"], 0);
+    assert_eq!(again["idempotent"], true);
+
+    // Reabrir/cancelar remove o ajuste; reajustar recria sem duplicar.
+    update_entity(
+        &conn,
+        &meta,
+        "stock_counts",
+        "INV-0203",
+        &json!({"status": "Cancelado"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let cancelled = sync_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(cancelled["movements_deleted"], 1);
+    update_entity(
+        &conn,
+        &meta,
+        "stock_counts",
+        "INV-0203",
+        &json!({"status": "Ajustado", "qtd_contada": 12}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let readjusted = sync_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(readjusted["movements_created"], 1);
+    let (tipo2, qty2): (String, f64) = conn
+        .query_row(
+            "SELECT tipo, quantidade FROM stock_movements WHERE id = 'MOV-INV-0203-AJ'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(tipo2, "Ajuste positivo");
+    assert!((qty2 - 2.0).abs() < 1e-9);
+
+    let cleared = clear_stock_count_effect(&conn, "INV-0203", "teste").unwrap();
+    assert_eq!(cleared["movements_deleted"], 1);
+    let left: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM stock_movements WHERE id = 'MOV-INV-0203-AJ'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(left, 0);
+}
+
+#[test]
+fn production_completion_generates_consumption_and_output_movements() {
+    use korvetlia_dashboard::domain::{clear_production_effects, sync_production_effects};
+    use korvetlia_dashboard::entities::update_entity;
+
+    let conn = mem();
+    let meta = meta();
+    let today = ref_date_from_param(None).unwrap();
+    product(&conn, &meta, "PRD-0204", "MP", 5.0, 10.0);
+    product(&conn, &meta, "PRD-0205", "PA", 1.0, 20.0);
+    create(
+        &conn,
+        &meta,
+        "warehouses",
+        json!({"id": "DEP-0204", "nome": "Fábrica", "tipo": "Fábrica", "situacao": "Ativo"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "bom_items",
+        json!({"id": "FIC-0204", "id_produto": "PRD-0205", "id_componente": "PRD-0204", "quantidade_por_unidade": 2, "perda_percentual": 0.1, "unidade": "UN"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "production_orders",
+        json!({"id": "OP-0204", "data_abertura": "2026-06-01", "id_produto": "PRD-0205", "quantidade_planejada": 10, "quantidade_produzida": 5, "status": "Em produção", "id_deposito": "DEP-0204", "custo_mao_obra": 10.0, "custo_outros": 5.0}),
+    );
+    let before = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(before["movements_created"], 0);
+
+    update_entity(
+        &conn,
+        &meta,
+        "production_orders",
+        "OP-0204",
+        &json!({"status": "Concluída", "data_conclusao": "2026-06-10"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let first = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(first["movements_created"], 2);
+    let pf: (String, f64, i64, String) = conn
+        .query_row(
+            "SELECT tipo, quantidade, custo_unitario, id_produto FROM stock_movements WHERE id = 'MOV-OP-0204-PF'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .unwrap();
+    assert_eq!(pf.0, "Entrada");
+    assert!((pf.1 - 5.0).abs() < 1e-9);
+    assert_eq!(pf.2, 300, "custo total 15,00 / 5 unidades = 3,00");
+    assert_eq!(pf.3, "PRD-0205");
+    let mp: (String, f64, String) = conn
+        .query_row(
+            "SELECT tipo, quantidade, id_produto FROM stock_movements WHERE id = 'MOV-OP-0204-MP-01'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(mp.0, "Saída");
+    assert!((mp.1 - 11.0).abs() < 1e-9, "BOM 2 * 1,1 * 5 = 11");
+    assert_eq!(mp.2, "PRD-0204");
+
+    let again = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(again["movements_created"], 0);
+    assert_eq!(again["movements_updated"], 0);
+    assert_eq!(again["idempotent"], true);
+
+    // Consumo real registrado passa a determinar a baixa e o custo do acabado.
+    create(
+        &conn,
+        &meta,
+        "production_consumptions",
+        json!({"id": "CON-0204", "data": "2026-06-09", "id_ordem": "OP-0204", "id_componente": "PRD-0204", "quantidade": 8, "custo_unitario": 5.0}),
+    );
+    let with_consumption = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(with_consumption["movements_updated"], 2);
+    let mp_qty: f64 = conn
+        .query_row(
+            "SELECT quantidade FROM stock_movements WHERE id = 'MOV-OP-0204-MP-01'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!((mp_qty - 8.0).abs() < 1e-9);
+    let pf_cost: i64 = conn
+        .query_row(
+            "SELECT custo_unitario FROM stock_movements WHERE id = 'MOV-OP-0204-PF'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(pf_cost, 1100, "(8*5 + 15) / 5 = 11,00");
+
+    // Cancelar/concluir novamente recreia sem duplicar.
+    update_entity(
+        &conn,
+        &meta,
+        "production_orders",
+        "OP-0204",
+        &json!({"status": "Cancelada"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let cancelled = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(cancelled["movements_deleted"], 2);
+    update_entity(
+        &conn,
+        &meta,
+        "production_orders",
+        "OP-0204",
+        &json!({"status": "Concluída"}),
+        "teste",
+        today,
+    )
+    .unwrap();
+    let redo = sync_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(redo["movements_created"], 2);
+    let cleared = clear_production_effects(&conn, "OP-0204", "teste").unwrap();
+    assert_eq!(cleared["movements_deleted"], 2);
+}

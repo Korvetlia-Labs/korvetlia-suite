@@ -82,6 +82,22 @@ pub fn fetch_raw(
     }
 }
 
+/// Lê o registro bruto (sem campos derivados) para reconciliação de efeitos antes/depois de editar/excluir.
+pub fn get_raw_entity(
+    conn: &Connection,
+    meta: &Meta,
+    entity: &str,
+    id: &str,
+) -> AppResult<Option<Map<String, Value>>> {
+    let def = meta
+        .def(entity)
+        .ok_or_else(|| AppError::not_found(format!("Entidade '{entity}' não encontrada.")))?;
+    let Some(table) = def.table() else {
+        return Ok(None);
+    };
+    fetch_raw(conn, table, id)
+}
+
 pub fn query_maps(
     conn: &Connection,
     sql: &str,

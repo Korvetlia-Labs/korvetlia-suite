@@ -10,7 +10,7 @@ use chrono::{Datelike, NaiveDate};
 use rusqlite::types::Value as SqlValue;
 use rusqlite::{params, Connection};
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 // ------------------------------------------------------------------ small helpers
 
@@ -428,8 +428,285 @@ pub fn order_totals_for(conn: &Connection, order: &Map<String, Value>) -> AppRes
     Ok(t)
 }
 
-/// Gera, de forma idempotente, parcelas em `finance_titles` e saídas de estoque
-/// para um pedido faturado/entregue. Retorna contagens do que foi criado.
+struct AutoTitle<'a> {
+    id: String,
+    tipo: &'a str,
+    descricao: String,
+    id_cliente: Option<String>,
+    id_fornecedor: Option<String>,
+    id_categoria: Option<String>,
+    id_centro_custo: Option<String>,
+    documento: String,
+    data_emissao: String,
+    vencimento: String,
+    valor_original: i64,
+    origem: &'a str,
+    id_origem: &'a str,
+    parcela: i64,
+    total_parcelas: i64,
+}
+
+#[derive(Default)]
+struct AutoMovement {
+    id: String,
+    data: String,
+    tipo: String,
+    id_produto: String,
+    id_deposito: Option<String>,
+    quantidade: f64,
+    custo_unitario: Option<i64>,
+    origem: String,
+    id_origem: String,
+    descricao: String,
+}
+
+fn opt_text(rec: &Map<String, Value>, key: &str) -> Option<String> {
+    rec.get(key)
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .filter(|s| !s.is_empty())
+}
+
+fn same_opt(existing: &Map<String, Value>, key: &str, wanted: Option<&str>) -> bool {
+    existing.get(key).and_then(|v| v.as_str()) == wanted
+}
+
+fn same_opt_i64(existing: &Map<String, Value>, key: &str, wanted: Option<i64>) -> bool {
+    existing.get(key).and_then(|v| v.as_i64()) == wanted
+}
+
+fn upsert_auto_title(conn: &Connection, t: &AutoTitle<'_>) -> AppResult<&'static str> {
+    let existing = query_one(
+        conn,
+        "SELECT * FROM finance_titles WHERE id = ?1",
+        &[SqlValue::Text(t.id.clone())],
+    )?;
+    if let Some(e) = existing {
+        let same = s_of(&e, "tipo") == t.tipo
+            && s_of(&e, "descricao") == t.descricao
+            && same_opt(&e, "id_cliente", t.id_cliente.as_deref())
+            && same_opt(&e, "id_fornecedor", t.id_fornecedor.as_deref())
+            && same_opt(&e, "id_categoria", t.id_categoria.as_deref())
+            && same_opt(&e, "id_centro_custo", t.id_centro_custo.as_deref())
+            && s_of(&e, "documento") == t.documento
+            && s_of(&e, "data_emissao") == t.data_emissao
+            && s_of(&e, "vencimento") == t.vencimento
+            && e.get("valor_original").and_then(|v| v.as_i64()) == Some(t.valor_original)
+            && s_of(&e, "origem") == t.origem
+            && s_of(&e, "id_origem") == t.id_origem
+            && e.get("parcela").and_then(|v| v.as_i64()) == Some(t.parcela)
+            && e.get("total_parcelas").and_then(|v| v.as_i64()) == Some(t.total_parcelas)
+            && e.get("cancelado").and_then(|v| v.as_i64()).unwrap_or(0) == 0;
+        if same {
+            return Ok("unchanged");
+        }
+        conn.execute(
+            "UPDATE finance_titles SET tipo=?2, descricao=?3, id_cliente=?4, id_fornecedor=?5,
+             id_categoria=?6, id_centro_custo=?7, documento=?8, data_emissao=?9, vencimento=?10,
+             valor_original=?11, cancelado=0, origem=?12, id_origem=?13, parcela=?14, total_parcelas=?15
+             WHERE id=?1",
+            params![
+                t.id,
+                t.tipo,
+                t.descricao,
+                t.id_cliente,
+                t.id_fornecedor,
+                t.id_categoria,
+                t.id_centro_custo,
+                t.documento,
+                t.data_emissao,
+                t.vencimento,
+                t.valor_original,
+                t.origem,
+                t.id_origem,
+                t.parcela,
+                t.total_parcelas,
+            ],
+        )?;
+        return Ok("updated");
+    }
+    conn.execute(
+        "INSERT INTO finance_titles
+         (id, tipo, descricao, id_cliente, id_fornecedor, id_categoria, id_centro_custo, documento,
+          data_emissao, vencimento, valor_original, desconto, juros, multa, cancelado, origem,
+          id_origem, parcela, total_parcelas)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, 0, 0, 0, ?12, ?13, ?14, ?15)",
+        params![
+            t.id,
+            t.tipo,
+            t.descricao,
+            t.id_cliente,
+            t.id_fornecedor,
+            t.id_categoria,
+            t.id_centro_custo,
+            t.documento,
+            t.data_emissao,
+            t.vencimento,
+            t.valor_original,
+            t.origem,
+            t.id_origem,
+            t.parcela,
+            t.total_parcelas,
+        ],
+    )?;
+    Ok("created")
+}
+
+/// Remove títulos automáticos que não são mais desejados; títulos já liquidados
+/// são preservados e marcados como cancelados para manter o histórico contábil.
+fn clean_auto_titles(
+    conn: &Connection,
+    origem: &str,
+    id_origem: &str,
+    desired: &HashSet<String>,
+) -> AppResult<(i64, i64)> {
+    let rows = query_maps(
+        conn,
+        "SELECT id FROM finance_titles WHERE origem = ?1 AND id_origem = ?2",
+        &[
+            SqlValue::Text(origem.to_string()),
+            SqlValue::Text(id_origem.to_string()),
+        ],
+    )?;
+    let mut deleted = 0i64;
+    let mut cancelled = 0i64;
+    for r in rows {
+        let id = s_of(&r, "id").to_string();
+        if desired.contains(&id) {
+            continue;
+        }
+        let has_settlement: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM settlements WHERE id_titulo = ?1",
+            params![id],
+            |row| row.get(0),
+        )?;
+        if has_settlement > 0 {
+            let changed = conn.execute(
+                "UPDATE finance_titles SET cancelado = 1 WHERE id = ?1 AND cancelado = 0",
+                params![id],
+            )?;
+            if changed > 0 {
+                cancelled += 1;
+            }
+        } else {
+            deleted +=
+                conn.execute("DELETE FROM finance_titles WHERE id = ?1", params![id])? as i64;
+        }
+    }
+    Ok((deleted, cancelled))
+}
+
+fn upsert_auto_movement(conn: &Connection, m: &AutoMovement) -> AppResult<&'static str> {
+    let existing = query_one(
+        conn,
+        "SELECT * FROM stock_movements WHERE id = ?1",
+        &[SqlValue::Text(m.id.clone())],
+    )?;
+    if let Some(e) = existing {
+        let qty_same = (e
+            .get("quantidade")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(f64::NAN)
+            - m.quantidade)
+            .abs()
+            < 1e-9;
+        let same = s_of(&e, "data") == m.data
+            && s_of(&e, "tipo") == m.tipo
+            && s_of(&e, "id_produto") == m.id_produto
+            && same_opt(&e, "id_deposito", m.id_deposito.as_deref())
+            && qty_same
+            && same_opt_i64(&e, "custo_unitario", m.custo_unitario)
+            && s_of(&e, "origem") == m.origem
+            && s_of(&e, "id_origem") == m.id_origem
+            && s_of(&e, "descricao") == m.descricao;
+        if same {
+            return Ok("unchanged");
+        }
+        conn.execute(
+            "UPDATE stock_movements SET data=?2, tipo=?3, id_produto=?4, id_deposito=?5,
+             quantidade=?6, custo_unitario=?7, origem=?8, id_origem=?9, descricao=?10 WHERE id=?1",
+            params![
+                m.id,
+                m.data,
+                m.tipo,
+                m.id_produto,
+                m.id_deposito,
+                m.quantidade,
+                m.custo_unitario,
+                m.origem,
+                m.id_origem,
+                m.descricao,
+            ],
+        )?;
+        return Ok("updated");
+    }
+    conn.execute(
+        "INSERT INTO stock_movements
+         (id, data, tipo, id_produto, id_deposito, quantidade, custo_unitario, origem, id_origem, descricao)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        params![
+            m.id,
+            m.data,
+            m.tipo,
+            m.id_produto,
+            m.id_deposito,
+            m.quantidade,
+            m.custo_unitario,
+            m.origem,
+            m.id_origem,
+            m.descricao,
+        ],
+    )?;
+    Ok("created")
+}
+
+fn delete_unwanted_movements(
+    conn: &Connection,
+    origem: &str,
+    id_origem: &str,
+    desired: &HashSet<String>,
+    id_prefix: Option<&str>,
+) -> AppResult<i64> {
+    let rows = query_maps(
+        conn,
+        "SELECT id FROM stock_movements WHERE origem = ?1 AND id_origem = ?2",
+        &[
+            SqlValue::Text(origem.to_string()),
+            SqlValue::Text(id_origem.to_string()),
+        ],
+    )?;
+    let mut deleted = 0i64;
+    for r in rows {
+        let id = s_of(&r, "id").to_string();
+        if desired.contains(&id) {
+            continue;
+        }
+        if let Some(prefix) = id_prefix {
+            if !id.starts_with(prefix) {
+                continue;
+            }
+        }
+        deleted += conn.execute("DELETE FROM stock_movements WHERE id = ?1", params![id])? as i64;
+    }
+    Ok(deleted)
+}
+
+fn effects_changed(
+    t_created: i64,
+    t_updated: i64,
+    t_deleted: i64,
+    t_cancelled: i64,
+    m_created: i64,
+    m_updated: i64,
+    m_deleted: i64,
+) -> bool {
+    t_created + t_updated + t_deleted + t_cancelled + m_created + m_updated + m_deleted > 0
+}
+
+/// Reconcilia, de forma idempotente, parcelas em `finance_titles` e saídas de
+/// estoque para um pedido faturado/entregue. Edições atualizam os efeitos;
+/// status sem receita remove efeitos não liquidados (títulos liquidados são
+/// cancelados, nunca apagados).
 pub fn sync_order_effects(conn: &Connection, order_id: &str, actor: &str) -> AppResult<Value> {
     let Some(order) = query_one(
         conn,
@@ -441,69 +718,63 @@ pub fn sync_order_effects(conn: &Connection, order_id: &str, actor: &str) -> App
             "Pedido '{order_id}' não encontrado."
         )));
     };
-    if !is_revenue_status(s_of(&order, "status")) {
-        return Ok(
-            json!({"order_id": order_id, "titles_created": 0, "movements_created": 0, "skipped": "status não reconhece receita"}),
-        );
-    }
-    let totals = order_totals_for(conn, &order)?;
-    let exist_titles: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = ?1",
-        params![order_id],
-        |r| r.get(0),
-    )?;
-    let mut titles_created = 0i64;
-    if exist_titles == 0 && totals.receita_liquida > 0 {
-        let parcelas = order
-            .get("parcelas")
-            .and_then(|v| v.as_i64())
-            .unwrap_or(1)
-            .clamp(1, 12);
-        let base_date = order
-            .get("data")
-            .and_then(|v| v.as_str())
-            .and_then(parse_date)
-            .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).unwrap());
-        let first_due = order
-            .get("primeiro_vencimento")
-            .and_then(|v| v.as_str())
-            .and_then(parse_date)
-            .unwrap_or(base_date);
-        let base = totals.receita_liquida / parcelas;
-        let remainder = totals.receita_liquida - base * parcelas;
-        for p in 1..=parcelas {
-            let valor = base + if p == parcelas { remainder } else { 0 };
-            let venc = add_months_date(first_due, (p - 1) as i32);
-            let tid = format!("TIT-{order_id}-{p:02}");
-            let desc = format!("Parcela {p}/{parcelas} — Pedido {order_id}");
-            let n = conn.execute(
-                "INSERT OR IGNORE INTO finance_titles
-                 (id, tipo, descricao, id_cliente, id_categoria, id_centro_custo, documento, data_emissao, vencimento, valor_original, desconto, juros, multa, cancelado, origem, id_origem, parcela, total_parcelas)
-                 VALUES (?1, 'Receber', ?2, ?3, NULL, ?4, ?5, ?6, ?7, ?8, 0, 0, 0, 0, 'Venda', ?9, ?10, ?11)",
-                params![
-                    tid,
-                    desc,
-                    order.get("id_cliente").and_then(|v| v.as_str()),
-                    order.get("id_centro_custo").and_then(|v| v.as_str()),
-                    format!("{order_id}-{p:02}"),
-                    base_date.format("%Y-%m-%d").to_string(),
-                    venc.format("%Y-%m-%d").to_string(),
-                    valor,
-                    order_id,
-                    p,
-                    parcelas,
-                ],
-            )?;
-            titles_created += n as i64;
+    let mut t_created = 0i64;
+    let mut t_updated = 0i64;
+    let mut t_deleted = 0i64;
+    let mut t_cancelled = 0i64;
+    let mut m_created = 0i64;
+    let mut m_updated = 0i64;
+    let mut desired_titles: HashSet<String> = HashSet::new();
+    let mut desired_movs: HashSet<String> = HashSet::new();
+
+    if is_revenue_status(s_of(&order, "status")) {
+        let totals = order_totals_for(conn, &order)?;
+        if totals.receita_liquida > 0 {
+            let parcelas = order
+                .get("parcelas")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(1)
+                .clamp(1, 12);
+            let base_date = order
+                .get("data")
+                .and_then(|v| v.as_str())
+                .and_then(parse_date)
+                .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).unwrap());
+            let first_due = order
+                .get("primeiro_vencimento")
+                .and_then(|v| v.as_str())
+                .and_then(parse_date)
+                .unwrap_or(base_date);
+            let base = totals.receita_liquida / parcelas;
+            let remainder = totals.receita_liquida - base * parcelas;
+            for p in 1..=parcelas {
+                let valor = base + if p == parcelas { remainder } else { 0 };
+                let venc = add_months_date(first_due, (p - 1) as i32);
+                let title = AutoTitle {
+                    id: format!("TIT-{order_id}-{p:02}"),
+                    tipo: "Receber",
+                    descricao: format!("Parcela {p}/{parcelas} — Pedido {order_id}"),
+                    id_cliente: opt_text(&order, "id_cliente"),
+                    id_fornecedor: None,
+                    id_categoria: None,
+                    id_centro_custo: opt_text(&order, "id_centro_custo"),
+                    documento: format!("{order_id}-{p:02}"),
+                    data_emissao: base_date.format("%Y-%m-%d").to_string(),
+                    vencimento: venc.format("%Y-%m-%d").to_string(),
+                    valor_original: valor,
+                    origem: "Venda",
+                    id_origem: order_id,
+                    parcela: p,
+                    total_parcelas: parcelas,
+                };
+                match upsert_auto_title(conn, &title)? {
+                    "created" => t_created += 1,
+                    "updated" => t_updated += 1,
+                    _ => {}
+                }
+                desired_titles.insert(title.id);
+            }
         }
-    }
-    let exist_mov: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Venda' AND id_origem = ?1",
-        params![order_id],
-        |r| r.get(0),
-    )?;
-    let mut movements_created = 0i64;
-    if exist_mov == 0 {
         let items = query_maps(
             conn,
             "SELECT * FROM order_items WHERE id_pedido = ?1 ORDER BY id",
@@ -531,26 +802,40 @@ pub fn sync_order_effects(conn: &Connection, order_id: &str, actor: &str) -> App
                 continue;
             }
             seq += 1;
-            let mov_id = format!("MOV-{order_id}-{seq:02}");
-            let custo = it.get("custo_unitario").and_then(|v| v.as_i64());
-            let n = conn.execute(
-                "INSERT OR IGNORE INTO stock_movements
-                 (id, data, tipo, id_produto, quantidade, custo_unitario, origem, id_origem, descricao)
-                 VALUES (?1, ?2, 'Saída', ?3, ?4, ?5, 'Venda', ?6, ?7)",
-                params![
-                    mov_id,
-                    data,
-                    pid,
-                    qty,
-                    custo,
-                    order_id,
-                    format!("Saída automática — Pedido {order_id}")
-                ],
-            )?;
-            movements_created += n as i64;
+            let mov = AutoMovement {
+                id: format!("MOV-{order_id}-{seq:02}"),
+                data: data.clone(),
+                tipo: "Saída".to_string(),
+                id_produto: pid.to_string(),
+                id_deposito: None,
+                quantidade: qty,
+                custo_unitario: it.get("custo_unitario").and_then(|v| v.as_i64()),
+                origem: "Venda".to_string(),
+                id_origem: order_id.to_string(),
+                descricao: format!("Saída automática — Pedido {order_id}"),
+            };
+            match upsert_auto_movement(conn, &mov)? {
+                "created" => m_created += 1,
+                "updated" => m_updated += 1,
+                _ => {}
+            }
+            desired_movs.insert(mov.id);
         }
     }
-    if titles_created > 0 || movements_created > 0 {
+    let (d, c) = clean_auto_titles(conn, "Venda", order_id, &desired_titles)?;
+    t_deleted += d;
+    t_cancelled += c;
+    let md = delete_unwanted_movements(conn, "Venda", order_id, &desired_movs, None)?;
+    let changed = effects_changed(
+        t_created,
+        t_updated,
+        t_deleted,
+        t_cancelled,
+        m_created,
+        m_updated,
+        md,
+    );
+    if changed {
         crate::db::audit(
             conn,
             actor,
@@ -558,19 +843,50 @@ pub fn sync_order_effects(conn: &Connection, order_id: &str, actor: &str) -> App
             Some("orders"),
             Some(order_id),
             Some(&format!(
-                "titles_created={titles_created} movements_created={movements_created}"
+                "titles_created={t_created} titles_updated={t_updated} titles_deleted={t_deleted} titles_cancelled={t_cancelled} movements_created={m_created} movements_updated={m_updated} movements_deleted={md}"
             )),
         );
     }
     Ok(json!({
         "order_id": order_id,
-        "titles_created": titles_created,
-        "movements_created": movements_created,
-        "idempotent": titles_created == 0 && movements_created == 0,
+        "titles_created": t_created,
+        "titles_updated": t_updated,
+        "titles_deleted": t_deleted,
+        "titles_cancelled": t_cancelled,
+        "movements_created": m_created,
+        "movements_updated": m_updated,
+        "movements_deleted": md,
+        "idempotent": !changed,
     }))
 }
 
-/// Gera, de forma idempotente, títulos a pagar (status Aprovada/Enviada/Recebida)
+/// Remove todos os efeitos automáticos de um pedido (usado antes/depois de excluir o pedido).
+pub fn clear_order_effects(conn: &Connection, order_id: &str, actor: &str) -> AppResult<Value> {
+    let empty = HashSet::new();
+    let (mut deleted, cancelled) = clean_auto_titles(conn, "Venda", order_id, &empty)?;
+    let movements_deleted = delete_unwanted_movements(conn, "Venda", order_id, &empty, None)?;
+    if deleted + cancelled + movements_deleted > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "limpar_efeitos_pedido",
+            Some("orders"),
+            Some(order_id),
+            Some(&format!(
+                "titles_deleted={deleted} titles_cancelled={cancelled} movements_deleted={movements_deleted}"
+            )),
+        );
+        deleted += 0;
+    }
+    Ok(json!({
+        "order_id": order_id,
+        "titles_deleted": deleted,
+        "titles_cancelled": cancelled,
+        "movements_deleted": movements_deleted,
+    }))
+}
+
+/// Reconcilia, de forma idempotente, títulos a pagar (status Aprovada/Enviada/Recebida)
 /// e entrada de estoque (status Recebida) para uma compra.
 pub fn sync_purchase_effects(
     conn: &Connection,
@@ -600,13 +916,16 @@ pub fn sync_purchase_effects(
         .and_then(|v| v.as_i64())
         .unwrap_or(0);
     let total = (qty * unit as f64).round() as i64 + frete + outras;
-    let mut titles_created = 0i64;
-    let exist_titles: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Compra' AND id_origem = ?1",
-        params![purchase_id],
-        |r| r.get(0),
-    )?;
-    if payable_statuses && exist_titles == 0 && total > 0 {
+    let mut t_created = 0i64;
+    let mut t_updated = 0i64;
+    let mut t_deleted = 0i64;
+    let mut t_cancelled = 0i64;
+    let mut m_created = 0i64;
+    let mut m_updated = 0i64;
+    let mut desired_titles: HashSet<String> = HashSet::new();
+    let mut desired_movs: HashSet<String> = HashSet::new();
+
+    if payable_statuses && total > 0 {
         let parcelas = p
             .get("parcelas")
             .and_then(|v| v.as_i64())
@@ -627,75 +946,77 @@ pub fn sync_purchase_effects(
         for i in 1..=parcelas {
             let valor = base + if i == parcelas { remainder } else { 0 };
             let venc = add_months_date(first_due, (i - 1) as i32);
-            let tid = format!("TIT-{purchase_id}-{i:02}");
-            let desc = format!("Parcela {i}/{parcelas} — Compra {purchase_id}");
-            let n = conn.execute(
-                "INSERT OR IGNORE INTO finance_titles
-                 (id, tipo, descricao, id_fornecedor, id_categoria, id_centro_custo, documento, data_emissao, vencimento, valor_original, desconto, juros, multa, cancelado, origem, id_origem, parcela, total_parcelas)
-                 VALUES (?1, 'Pagar', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, 0, 0, 0, 'Compra', ?10, ?11, ?12)",
-                params![
-                    tid,
-                    desc,
-                    p.get("id_fornecedor").and_then(|v| v.as_str()),
-                    p.get("id_categoria").and_then(|v| v.as_str()),
-                    p.get("id_centro_custo").and_then(|v| v.as_str()),
-                    format!("{purchase_id}-{i:02}"),
-                    base_date.format("%Y-%m-%d").to_string(),
-                    venc.format("%Y-%m-%d").to_string(),
-                    valor,
-                    purchase_id,
-                    i,
-                    parcelas,
-                ],
-            )?;
-            titles_created += n as i64;
-        }
-    }
-    let mut movements_created = 0i64;
-    if status == "Recebida" {
-        let exist_mov: i64 = conn.query_row(
-            "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Compra' AND id_origem = ?1",
-            params![purchase_id],
-            |r| r.get(0),
-        )?;
-        if exist_mov == 0 {
-            if let Some(pid) = p
-                .get("id_produto")
-                .and_then(|v| v.as_str())
-                .filter(|s| !s.is_empty())
-            {
-                if qty > 0.0 {
-                    let data = p
-                        .get("data_recebimento")
-                        .and_then(|v| v.as_str())
-                        .or_else(|| p.get("data_pedido").and_then(|v| v.as_str()))
-                        .unwrap_or("");
-                    let unit_final = if qty > 0.0 {
-                        ((total as f64) / qty).round() as i64
-                    } else {
-                        unit
-                    };
-                    let mov_id = format!("MOV-{purchase_id}-01");
-                    let n = conn.execute(
-                        "INSERT OR IGNORE INTO stock_movements
-                         (id, data, tipo, id_produto, quantidade, custo_unitario, origem, id_origem, descricao)
-                         VALUES (?1, ?2, 'Entrada', ?3, ?4, ?5, 'Compra', ?6, ?7)",
-                        params![
-                            mov_id,
-                            data,
-                            pid,
-                            qty,
-                            unit_final,
-                            purchase_id,
-                            format!("Entrada automática — Compra {purchase_id}")
-                        ],
-                    )?;
-                    movements_created += n as i64;
-                }
+            let title = AutoTitle {
+                id: format!("TIT-{purchase_id}-{i:02}"),
+                tipo: "Pagar",
+                descricao: format!("Parcela {i}/{parcelas} — Compra {purchase_id}"),
+                id_cliente: None,
+                id_fornecedor: opt_text(&p, "id_fornecedor"),
+                id_categoria: opt_text(&p, "id_categoria"),
+                id_centro_custo: opt_text(&p, "id_centro_custo"),
+                documento: format!("{purchase_id}-{i:02}"),
+                data_emissao: base_date.format("%Y-%m-%d").to_string(),
+                vencimento: venc.format("%Y-%m-%d").to_string(),
+                valor_original: valor,
+                origem: "Compra",
+                id_origem: purchase_id,
+                parcela: i,
+                total_parcelas: parcelas,
+            };
+            match upsert_auto_title(conn, &title)? {
+                "created" => t_created += 1,
+                "updated" => t_updated += 1,
+                _ => {}
             }
+            desired_titles.insert(title.id);
         }
     }
-    if titles_created > 0 || movements_created > 0 {
+    if status == "Recebida" && qty > 0.0 {
+        if let Some(pid) = p
+            .get("id_produto")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
+            let data = p
+                .get("data_recebimento")
+                .and_then(|v| v.as_str())
+                .or_else(|| p.get("data_pedido").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            let unit_final = ((total as f64) / qty).round() as i64;
+            let mov = AutoMovement {
+                id: format!("MOV-{purchase_id}-01"),
+                data: data.to_string(),
+                tipo: "Entrada".to_string(),
+                id_produto: pid.to_string(),
+                id_deposito: None,
+                quantidade: qty,
+                custo_unitario: Some(unit_final),
+                origem: "Compra".to_string(),
+                id_origem: purchase_id.to_string(),
+                descricao: format!("Entrada automática — Compra {purchase_id}"),
+            };
+            match upsert_auto_movement(conn, &mov)? {
+                "created" => m_created += 1,
+                "updated" => m_updated += 1,
+                _ => {}
+            }
+            desired_movs.insert(mov.id);
+        }
+    }
+    let (d, c) = clean_auto_titles(conn, "Compra", purchase_id, &desired_titles)?;
+    t_deleted += d;
+    t_cancelled += c;
+    let md = delete_unwanted_movements(conn, "Compra", purchase_id, &desired_movs, None)?;
+    let changed = effects_changed(
+        t_created,
+        t_updated,
+        t_deleted,
+        t_cancelled,
+        m_created,
+        m_updated,
+        md,
+    );
+    if changed {
         crate::db::audit(
             conn,
             actor,
@@ -703,15 +1024,335 @@ pub fn sync_purchase_effects(
             Some("purchases"),
             Some(purchase_id),
             Some(&format!(
-                "titles_created={titles_created} movements_created={movements_created}"
+                "titles_created={t_created} titles_updated={t_updated} titles_deleted={t_deleted} titles_cancelled={t_cancelled} movements_created={m_created} movements_updated={m_updated} movements_deleted={md}"
             )),
         );
     }
     Ok(json!({
         "purchase_id": purchase_id,
-        "titles_created": titles_created,
-        "movements_created": movements_created,
-        "idempotent": titles_created == 0 && movements_created == 0,
+        "titles_created": t_created,
+        "titles_updated": t_updated,
+        "titles_deleted": t_deleted,
+        "titles_cancelled": t_cancelled,
+        "movements_created": m_created,
+        "movements_updated": m_updated,
+        "movements_deleted": md,
+        "idempotent": !changed,
+    }))
+}
+
+/// Remove todos os efeitos automáticos de uma compra (usado antes/depois de excluir a compra).
+pub fn clear_purchase_effects(
+    conn: &Connection,
+    purchase_id: &str,
+    actor: &str,
+) -> AppResult<Value> {
+    let empty = HashSet::new();
+    let (titles_deleted, titles_cancelled) =
+        clean_auto_titles(conn, "Compra", purchase_id, &empty)?;
+    let movements_deleted = delete_unwanted_movements(conn, "Compra", purchase_id, &empty, None)?;
+    if titles_deleted + titles_cancelled + movements_deleted > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "limpar_efeitos_compra",
+            Some("purchases"),
+            Some(purchase_id),
+            Some(&format!(
+                "titles_deleted={titles_deleted} titles_cancelled={titles_cancelled} movements_deleted={movements_deleted}"
+            )),
+        );
+    }
+    Ok(json!({
+        "purchase_id": purchase_id,
+        "titles_deleted": titles_deleted,
+        "titles_cancelled": titles_cancelled,
+        "movements_deleted": movements_deleted,
+    }))
+}
+
+/// Ajuste automático de inventário: somente status `Ajustado` gera movimento,
+/// com ID determinístico para nunca duplicar; reabrir/cancelar remove o ajuste.
+pub fn sync_stock_count_effect(conn: &Connection, count_id: &str, actor: &str) -> AppResult<Value> {
+    let Some(c) = query_one(
+        conn,
+        "SELECT * FROM stock_counts WHERE id = ?1",
+        &[SqlValue::Text(count_id.to_string())],
+    )?
+    else {
+        return Err(AppError::not_found(format!(
+            "Inventário '{count_id}' não encontrado."
+        )));
+    };
+    let mov_id = format!("MOV-{count_id}-AJ");
+    let status = s_of(&c, "status");
+    let sis = c.get("qtd_sistema").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let cnt = c.get("qtd_contada").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let diff = cnt - sis;
+    let pid = opt_text(&c, "id_produto");
+    let mut created = 0i64;
+    let mut updated = 0i64;
+    let mut deleted = 0i64;
+    let mut desired: Option<AutoMovement> = None;
+    if status == "Ajustado" && diff.abs() > 1e-9 {
+        if let Some(pid) = pid {
+            desired = Some(AutoMovement {
+                id: mov_id.clone(),
+                data: opt_text(&c, "data").unwrap_or_default(),
+                tipo: if diff > 0.0 {
+                    "Ajuste positivo".to_string()
+                } else {
+                    "Ajuste negativo".to_string()
+                },
+                id_produto: pid,
+                id_deposito: opt_text(&c, "id_deposito"),
+                quantidade: diff.abs(),
+                custo_unitario: c.get("custo_unitario").and_then(|v| v.as_i64()),
+                origem: "Outro".to_string(),
+                id_origem: count_id.to_string(),
+                descricao: format!("Ajuste automático de inventário — {count_id}"),
+            });
+        }
+    }
+    if let Some(m) = desired {
+        match upsert_auto_movement(conn, &m)? {
+            "created" => created = 1,
+            "updated" => updated = 1,
+            _ => {}
+        }
+    } else {
+        deleted = conn.execute(
+            "DELETE FROM stock_movements WHERE id = ?1 AND origem = 'Outro' AND id_origem = ?2",
+            params![mov_id, count_id],
+        )? as i64;
+    }
+    let changed = created + updated + deleted > 0;
+    if changed {
+        crate::db::audit(
+            conn,
+            actor,
+            "ajustar_inventario",
+            Some("stock_counts"),
+            Some(count_id),
+            Some(&format!(
+                "movements_created={created} movements_updated={updated} movements_deleted={deleted}"
+            )),
+        );
+    }
+    Ok(json!({
+        "stock_count_id": count_id,
+        "movements_created": created,
+        "movements_updated": updated,
+        "movements_deleted": deleted,
+        "movement_id": if created + updated > 0 { json!(mov_id) } else { Value::Null },
+        "idempotent": !changed,
+    }))
+}
+
+pub fn clear_stock_count_effect(
+    conn: &Connection,
+    count_id: &str,
+    actor: &str,
+) -> AppResult<Value> {
+    let mov_id = format!("MOV-{count_id}-AJ");
+    let deleted = conn.execute(
+        "DELETE FROM stock_movements WHERE id = ?1 AND origem = 'Outro' AND id_origem = ?2",
+        params![mov_id, count_id],
+    )? as i64;
+    if deleted > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "limpar_ajuste_inventario",
+            Some("stock_counts"),
+            Some(count_id),
+            Some(&format!("movements_deleted={deleted}")),
+        );
+    }
+    Ok(json!({
+        "stock_count_id": count_id,
+        "movements_deleted": deleted,
+    }))
+}
+
+/// Consolida a conclusão de uma ordem de produção: baixa os componentes
+/// (consumos reais registrados ou, na ausência, BOM × quantidade produzida com
+/// perdas) e dá entrada do produto acabado com custo unitário real. Idempotente.
+pub fn sync_production_effects(conn: &Connection, order_id: &str, actor: &str) -> AppResult<Value> {
+    let Some(op) = query_one(
+        conn,
+        "SELECT * FROM production_orders WHERE id = ?1",
+        &[SqlValue::Text(order_id.to_string())],
+    )?
+    else {
+        return Err(AppError::not_found(format!(
+            "Ordem de produção '{order_id}' não encontrada."
+        )));
+    };
+    let status = s_of(&op, "status");
+    let mut created = 0i64;
+    let mut updated = 0i64;
+    let mut desired: Vec<AutoMovement> = Vec::new();
+    let mut desired_ids: HashSet<String> = HashSet::new();
+
+    if status == "Concluída" {
+        let produzida = op
+            .get("quantidade_produzida")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        let data = op
+            .get("data_conclusao")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+            .or_else(|| op.get("data_abertura").and_then(|v| v.as_str()))
+            .unwrap_or("")
+            .to_string();
+        let deposito = opt_text(&op, "id_deposito");
+        let real_material_f: f64 = conn.query_row(
+            "SELECT COALESCE(SUM(quantidade * COALESCE(custo_unitario, 0)), 0) FROM production_consumptions WHERE id_ordem = ?1",
+            params![order_id],
+            |r| r.get(0),
+        )?;
+        let real_material = real_material_f.round() as i64;
+        let mo = op
+            .get("custo_mao_obra")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
+        let outros = op.get("custo_outros").and_then(|v| v.as_i64()).unwrap_or(0);
+        let total = real_material + mo + outros;
+
+        if produzida > 0.0 {
+            if let Some(pid) = opt_text(&op, "id_produto") {
+                let mov = AutoMovement {
+                    id: format!("MOV-{order_id}-PF"),
+                    data: data.clone(),
+                    tipo: "Entrada".to_string(),
+                    id_produto: pid,
+                    id_deposito: deposito.clone(),
+                    quantidade: produzida,
+                    custo_unitario: Some(((total as f64) / produzida).round() as i64),
+                    origem: "Outro".to_string(),
+                    id_origem: order_id.to_string(),
+                    descricao: format!("Entrada de produto acabado — OP {order_id}"),
+                };
+                desired_ids.insert(mov.id.clone());
+                desired.push(mov);
+            }
+        }
+
+        // Consumos reais têm prioridade; sem eles, usa a ficha técnica (BOM).
+        let consumos = query_maps(
+            conn,
+            "SELECT * FROM production_consumptions WHERE id_ordem = ?1 ORDER BY id",
+            &[SqlValue::Text(order_id.to_string())],
+        )?;
+        let mut componentes: BTreeMap<String, f64> = BTreeMap::new();
+        if !consumos.is_empty() {
+            for c in &consumos {
+                if let Some(cid) = opt_text(c, "id_componente") {
+                    let q = c.get("quantidade").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                    if q > 0.0 {
+                        *componentes.entry(cid).or_insert(0.0) += q;
+                    }
+                }
+            }
+        } else if produzida > 0.0 {
+            if let Some(pid) = opt_text(&op, "id_produto") {
+                let boms = query_maps(
+                    conn,
+                    "SELECT * FROM bom_items WHERE id_produto = ?1 ORDER BY id",
+                    &[SqlValue::Text(pid)],
+                )?;
+                for b in &boms {
+                    if let Some(cid) = opt_text(b, "id_componente") {
+                        let qpu = b
+                            .get("quantidade_por_unidade")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or(0.0);
+                        let perda = b
+                            .get("perda_percentual")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or(0.0);
+                        let q = qpu * (1.0 + perda) * produzida;
+                        if q > 0.0 {
+                            *componentes.entry(cid).or_insert(0.0) += q;
+                        }
+                    }
+                }
+            }
+        }
+        for (i, (cid, q)) in componentes.into_iter().enumerate() {
+            let mov = AutoMovement {
+                id: format!("MOV-{order_id}-MP-{:02}", i + 1),
+                data: data.clone(),
+                tipo: "Saída".to_string(),
+                id_produto: cid,
+                id_deposito: deposito.clone(),
+                quantidade: q,
+                custo_unitario: None,
+                origem: "Outro".to_string(),
+                id_origem: order_id.to_string(),
+                descricao: format!("Consumo automático de produção — OP {order_id}"),
+            };
+            desired_ids.insert(mov.id.clone());
+            desired.push(mov);
+        }
+    }
+
+    for m in &desired {
+        match upsert_auto_movement(conn, m)? {
+            "created" => created += 1,
+            "updated" => updated += 1,
+            _ => {}
+        }
+    }
+    let prefix = format!("MOV-{order_id}-");
+    let deleted =
+        delete_unwanted_movements(conn, "Outro", order_id, &desired_ids, Some(prefix.as_str()))?;
+    let changed = created + updated + deleted > 0;
+    if changed {
+        crate::db::audit(
+            conn,
+            actor,
+            "gerar_efeitos_producao",
+            Some("production_orders"),
+            Some(order_id),
+            Some(&format!(
+                "movements_created={created} movements_updated={updated} movements_deleted={deleted}"
+            )),
+        );
+    }
+    Ok(json!({
+        "production_order_id": order_id,
+        "movements_created": created,
+        "movements_updated": updated,
+        "movements_deleted": deleted,
+        "idempotent": !changed,
+    }))
+}
+
+pub fn clear_production_effects(
+    conn: &Connection,
+    order_id: &str,
+    actor: &str,
+) -> AppResult<Value> {
+    let empty = HashSet::new();
+    let prefix = format!("MOV-{order_id}-");
+    let deleted =
+        delete_unwanted_movements(conn, "Outro", order_id, &empty, Some(prefix.as_str()))?;
+    if deleted > 0 {
+        crate::db::audit(
+            conn,
+            actor,
+            "limpar_efeitos_producao",
+            Some("production_orders"),
+            Some(order_id),
+            Some(&format!("movements_deleted={deleted}")),
+        );
+    }
+    Ok(json!({
+        "production_order_id": order_id,
+        "movements_deleted": deleted,
     }))
 }
 

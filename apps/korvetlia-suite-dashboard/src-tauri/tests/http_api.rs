@@ -538,3 +538,150 @@ fn demo_seed_populates_a_consistent_dashboard() {
 fn common_mem() -> rusqlite::Connection {
     korvetlia_dashboard::db::open_in_memory().unwrap()
 }
+
+#[test]
+fn entity_side_effects_reconcile_and_cleanup_via_api() {
+    let dir = tempfile::tempdir().unwrap();
+    let st = make_state(dir.path());
+    let c = call(
+        &st,
+        "POST",
+        "/api/entities/clients",
+        "",
+        Some(
+            json!({"tipo_pessoa": "Pessoa Física", "nome": "Cliente API Sync", "data_cadastro": "2026-05-01", "situacao": "Ativo"}),
+        ),
+    );
+    assert_eq!(c.status, 201);
+    let p = call(
+        &st,
+        "POST",
+        "/api/entities/products",
+        "",
+        Some(
+            json!({"codigo": "PS1", "descricao": "Produto API Sync", "unidade": "UN", "preco_custo": 10.0, "preco_venda": 30.0, "situacao": "Ativo"}),
+        ),
+    );
+    assert_eq!(p.status, 201);
+    let pid = json_of(&p)["id"].as_str().unwrap().to_string();
+    let o = call(
+        &st,
+        "POST",
+        "/api/entities/orders",
+        "",
+        Some(
+            json!({"data": "2026-06-10", "id_cliente": "CLI-0001", "status": "Faturado", "parcelas": 1, "primeiro_vencimento": "2026-07-10"}),
+        ),
+    );
+    assert_eq!(o.status, 201);
+    let oid = json_of(&o)["id"].as_str().unwrap().to_string();
+    let it = call(
+        &st,
+        "POST",
+        "/api/entities/order_items",
+        "",
+        Some(
+            json!({"id_pedido": oid, "tipo_item": "Produto", "id_produto": pid, "quantidade": 2, "preco_unitario": 30.0, "custo_unitario": 10.0}),
+        ),
+    );
+    assert_eq!(it.status, 201);
+    let iid = json_of(&it)["id"].as_str().unwrap().to_string();
+    {
+        let conn = st.db.lock().unwrap();
+        let titles: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = ?1",
+                [&oid],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let movs: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Venda' AND id_origem = ?1",
+                [&oid],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(titles, 1);
+        assert_eq!(movs, 1);
+    }
+    // Excluir o item reconcilia o pedido e remove os efeitos automáticos.
+    let del = call(
+        &st,
+        "DELETE",
+        &format!("/api/entities/order_items/{iid}"),
+        "",
+        None,
+    );
+    assert_eq!(del.status, 200);
+    {
+        let conn = st.db.lock().unwrap();
+        let titles: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM finance_titles WHERE origem = 'Venda' AND id_origem = ?1",
+                [&oid],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let movs: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM stock_movements WHERE origem = 'Venda' AND id_origem = ?1",
+                [&oid],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(titles, 0);
+        assert_eq!(movs, 0);
+    }
+    // Excluir o pedido também limpa efeitos sem erro de FK/órfãos.
+    let del_order = call(
+        &st,
+        "DELETE",
+        &format!("/api/entities/orders/{oid}"),
+        "",
+        None,
+    );
+    assert_eq!(del_order.status, 200);
+    // Inventário via API: status Ajustado cria ajuste; excluir remove.
+    let inv = call(
+        &st,
+        "POST",
+        "/api/entities/stock_counts",
+        "",
+        Some(
+            json!({"data": "2026-06-01", "id_produto": pid, "qtd_sistema": 10, "qtd_contada": 8, "custo_unitario": 2.0, "status": "Ajustado"}),
+        ),
+    );
+    assert_eq!(inv.status, 201);
+    let iid2 = json_of(&inv)["id"].as_str().unwrap().to_string();
+    {
+        let conn = st.db.lock().unwrap();
+        let n: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM stock_movements WHERE id = ?1",
+                [format!("MOV-{iid2}-AJ")],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(n, 1);
+    }
+    let del_inv = call(
+        &st,
+        "DELETE",
+        &format!("/api/entities/stock_counts/{iid2}"),
+        "",
+        None,
+    );
+    assert_eq!(del_inv.status, 200);
+    {
+        let conn = st.db.lock().unwrap();
+        let n: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM stock_movements WHERE id = ?1",
+                [format!("MOV-{iid2}-AJ")],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(n, 0);
+    }
+}

@@ -333,6 +333,59 @@ fn apply_entity_side_effects(
                 domain::sync_purchase_effects(conn, id, ACTOR)?;
             }
         }
+        "stock_counts" => {
+            if let Some(id) = rec.get("id").and_then(|v| v.as_str()) {
+                domain::sync_stock_count_effect(conn, id, ACTOR)?;
+            }
+        }
+        "production_orders" => {
+            if let Some(id) = rec.get("id").and_then(|v| v.as_str()) {
+                domain::sync_production_effects(conn, id, ACTOR)?;
+            }
+        }
+        "production_consumptions" => {
+            if let Some(oid) = rec.get("id_ordem").and_then(|v| v.as_str()) {
+                domain::sync_production_effects(conn, oid, ACTOR)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Limpa efeitos automáticos após excluir um registro (ou reconcilia o pai).
+fn cleanup_entity_side_effects(
+    conn: &Connection,
+    entity: &str,
+    id: &str,
+    old: Option<&Map<String, Value>>,
+) -> AppResult<()> {
+    match entity {
+        "orders" => {
+            domain::clear_order_effects(conn, id, ACTOR)?;
+        }
+        "order_items" => {
+            if let Some(pid) = old
+                .and_then(|r| r.get("id_pedido"))
+                .and_then(|v| v.as_str())
+            {
+                domain::sync_order_effects(conn, pid, ACTOR)?;
+            }
+        }
+        "purchases" => {
+            domain::clear_purchase_effects(conn, id, ACTOR)?;
+        }
+        "stock_counts" => {
+            domain::clear_stock_count_effect(conn, id, ACTOR)?;
+        }
+        "production_orders" => {
+            domain::clear_production_effects(conn, id, ACTOR)?;
+        }
+        "production_consumptions" => {
+            if let Some(oid) = old.and_then(|r| r.get("id_ordem")).and_then(|v| v.as_str()) {
+                domain::sync_production_effects(conn, oid, ACTOR)?;
+            }
+        }
         _ => {}
     }
     Ok(())
@@ -512,14 +565,29 @@ pub fn route(
             let id = seg(2);
             let payload = parse_json_body(body)?;
             let ref_date = ref_date_from_param(qget(query, "date"))?;
+            let old = entities::get_raw_entity(conn, meta, entity, id)?;
             let rec = entities::update_entity(conn, meta, entity, id, &payload, ACTOR, ref_date)?;
             apply_entity_side_effects(conn, entity, &rec)?;
+            // Se o item mudou de pai, reconcilia também o pai anterior.
+            if matches!(entity, "order_items" | "production_consumptions") {
+                if let Some(prev) = old.as_ref() {
+                    let same_parent = match entity {
+                        "order_items" => prev.get("id_pedido") == rec.get("id_pedido"),
+                        _ => prev.get("id_ordem") == rec.get("id_ordem"),
+                    };
+                    if !same_parent {
+                        apply_entity_side_effects(conn, entity, prev)?;
+                    }
+                }
+            }
             Ok(ApiResponse::ok(&Value::Object(rec)))
         }
         ("DELETE", "entities") if rest.len() == 3 => {
             let entity = seg(1);
             let id = seg(2);
+            let old = entities::get_raw_entity(conn, meta, entity, id)?;
             entities::delete_entity(conn, meta, entity, id, ACTOR)?;
+            cleanup_entity_side_effects(conn, entity, id, old.as_ref())?;
             Ok(ApiResponse::ok(
                 &json!({"deleted": true, "id": id, "entity": entity}),
             ))
