@@ -1,10 +1,10 @@
-# Testes e evidências — Korvetlia Suite Dashboard 0.3.0 (30/12/2026)
+# Testes e evidências — Korvetlia Suite Dashboard 0.4.0 (30/12/2026)
 
 > Evidências separadas por ambiente. Um build compilado não substitui teste de
 > execução; um teste em emulador/simulador não substitui dispositivo físico; nada
 > aqui é release comercial assinada/publicada.
 
-## 1. Núcleo Rust — 69 testes (8 unitários + 61 integração)
+## 1. Núcleo Rust — 77 testes (9 unitários + 68 integração)
 
 ```bash
 cd apps/korvetlia-suite-dashboard/frontend && pnpm install --frozen-lockfile && pnpm build
@@ -16,23 +16,22 @@ cargo test --locked
 
 | Suíte | Testes | Cobertura |
 |---|---|---|
-| unitários (`lib`) | 8 | fingerprint `uol-hw-v1` (vetor fixo/componentes), serial/helpers, planilha |
-| `tests/backup.rs` | 3 | backup/restauração, manifesto/SHA-256, cópia pré-restauração |
+| unitários (`lib`) | 9 | fingerprint `uol-hw-v1`, serial/helpers, planilha, rate limiter (janela/Retry-After) |
+| `tests/backup.rs` | 5 | backup/restauração, manifesto/SHA-256, cópia pré-restauração; backup criptografado (senha errada/adulteração); ZIP gigante malicioso |
 | `tests/calculators.rs` | 6 | 45/45 calculadoras, casos-limite, memória/interpretação/avisos |
-| `tests/crud_domain.rs` | 9 | migrações/seed, CRUD/validações, dinheiro, totais, estoque, CRM, financeiro, dashboard |
-| `tests/http_api.rs` | 4 | rotas API, CRUD, export/import, efeitos colaterais/limpeza via API, rotas do atualizador |
+| `tests/crud_domain.rs` | 12 | migrações/seed, CRUD/validações, CPF/CNPJ/CEP, filiais/metas, DRE competência+caixa, dinheiro, totais, estoque, CRM, financeiro, dashboard |
+| `tests/http_api.rs` | 5 | rotas API, CRUD, export/import, efeitos colaterais/limpeza via API, rotas do atualizador, HTTP 429 + Retry-After |
 | `tests/interchange.rs` | 3 | CSV/JSON dry-run/confirmação/backup/upsert/exportação |
 | `tests/library.rs` | 5 | 16 templates, 11 kits, builder, execução e atraso |
 | `tests/license.rs` | 4 (`cfg(unix)`) | compatibilidade sem agente; agente falso ACTIVE/NOT_ACTIVATED/saída inválida (shell) |
 | `tests/mobile_identity.rs` | 2 | identidade Android/iOS persistente, `0600`, escopo de plataforma, regeneração segura |
-| `tests/parity.rs` | 8 | novos módulos/derivações, relatórios/DRE/PDF/CSV, 139 abas, reconciliação de efeitos de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), liquidação preservada |
+| `tests/parity.rs` | 8 | novos módulos/derivações, relatórios/DRE/PDF/CSV (57 modelos), 139 abas, reconciliação de efeitos de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), liquidação preservada |
 | `tests/serial_activation.rs` | 3 | keyring público, ativação KVS1 ponta a ponta/campos de Minha Licença, mesmo serial aceito em outro Computer ID e serial titular `*`/`uol-any-device-v1`, rejeições de assinatura/produto/modalidade/status |
 | `tests/updater.rs` | 5 | base64/key_id, manifesto válido/adulterado, hash de artefato, modos e keyring |
 | `tests/updater_flow.rs` | 4 | check→download→apply→rollback com HTTP local, backup banco+binário, rejeição de adulteração/hash, modos, keyring independente, verificação pós-reinício |
-| `tests/workbook.rs` | 5 | 139 abas/vazio, dados, ODS nativo (LibreOffice), roundtrip import/preview/apply/backup, duplicidades |
+| `tests/workbook.rs` | 6 | 139 abas/vazio, dados, ODS nativo e PDF nativo sem LibreOffice em mobile/desktop, reabertura ODS no LibreOffice, roundtrip import/preview/apply/backup, duplicidades |
 
-Resultados locais: `cargo fmt --check` OK; `cargo clippy --all-targets -- -D warnings`
-OK; `cargo test --locked` — todas as suítes `ok` (workbook ODS ~100 s).
+Resultados locais: `cargo fmt --check` OK; `cargo clippy --locked --all-targets -- -D warnings` OK; `cargo test --locked` — 77/77 `ok`; `cargo audit` (núcleo e shell) sem vulnerabilidades (só aviso de manutenção do `chrono`); `pnpm audit --prod` sem achados.
 
 ## 2. Testes nativos em CI por sistema
 
@@ -62,11 +61,13 @@ Workflow `Dashboard Desktop Build (Tauri 2)` / `Dashboard Mobile Build`:
 ## 4. Planilha
 
 - Exportação XLSX (139 abas, fórmulas/gráficos/estilos) validada por `calamine` e
-  estrutura; modo vazio sem dados de negócio; com dados de todas as 56 entidades.
-- ODS nativo convertido/reaberto no LibreOffice Calc 26.2 (Linux) no teste
-  `ods_export_is_native_odf_when_libreoffice_available`.
-- PDF do workbook completo: requisição HTTP 200, `%PDF-1.7`, **17.322.007 bytes**,
-  **72,2 s** (modo vazio, com `soffice`; 139 abas) — lento/grande por natureza.
+  estrutura; modo vazio sem dados de negócio; com dados de todas as 58 entidades.
+- **ODS nativo** gerado sem LibreOffice (template embutido + injeção em `content.xml`),
+  lido diretamente por `calamine` e reaberto/convertido no LibreOffice Calc 26.2
+  (Linux) no teste `ods_export_is_native_odf_when_libreoffice_available`.
+- **PDF do workbook completo nativo** (139 abas, sem LibreOffice): `%PDF-`, contém
+  rótulos/dados das abas; tamanho/desempenho medidos no teste (não recarrega
+  fórmulas/gráficos). Relatórios PDF calculados continuam disponíveis.
 - Importação XLSX/ODS: preview/apply/backup/transação/idempotência/duplicidades.
 - **Não homologado:** Excel Desktop, OnlyOffice, WPS, Google Sheets, Numbers,
   Excel Mobile e aparelhos de baixa memória.
@@ -86,12 +87,15 @@ Workflow `Dashboard Desktop Build (Tauri 2)` / `Dashboard Mobile Build`:
 
 ## 6. O que NÃO foi testado / permanece bloqueado
 
-- Assinaturas comerciais e verificação em instalação limpa de pacotes assinados.
+- Assinaturas comerciais desktop/iOS e verificação em instalação limpa de pacotes
+  assinados; Android release é assinado no CI, mas ainda sem dispositivo físico/Play.
 - Instalação/execução/atualização/desinstalação GUI completas em Windows 10/11,
   macOS Intel/Apple Silicon, Fedora/openSUSE/Arch/Mint e dispositivos físicos
   Android/iOS/tablets.
 - Atualização pelo feed HTTPS real + rollback em instalação empacotada (o fluxo
   foi testado com servidor local e alvo de binário no teste Rust).
 - Testes de energia/interrupção, memória baixa, armazenamento cheio, teclado
-  virtual, rotação, acessibilidade com leitor de tela e pentest/fuzzing/cargo audit.
+  virtual, rotação, acessibilidade com leitor de tela, pentest e fuzzing externo.
+  (Auditoria de dependências `cargo audit`/`pnpm audit` e testes de entradas
+  malformadas/limites já são executados.)
 - Excel/OnlyOffice/WPS/mobile e carga com ocupação simultânea de 100% das tabelas.

@@ -6,6 +6,10 @@ use crate::db::{
 };
 use crate::error::{AppError, AppResult};
 use crate::meta::Meta;
+use argon2::{Algorithm, Argon2, Params, Version};
+use base64::Engine as _;
+use chacha20poly1305::aead::{Aead, KeyInit, Payload};
+use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use rusqlite::params;
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -15,6 +19,13 @@ use std::io::{Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
+
+const ENCRYPTION_AAD: &[u8] = b"korvetlia-backup-v1";
+const ENCRYPTION_ALG: &str = "xchacha20poly1305";
+const ENCRYPTION_KDF: &str = "argon2id";
+const ENCRYPTION_M_COST_KIB: u32 = 19_456;
+const ENCRYPTION_T_COST: u32 = 2;
+const ENCRYPTION_P_COST: u32 = 1;
 
 fn restrict_permissions(path: &Path, mode: u32) {
     #[cfg(unix)]
@@ -71,19 +82,143 @@ pub fn backup_path(data_dir: &Path, id: &str) -> AppResult<PathBuf> {
     Ok(backups_dir(data_dir).join(format!("{stem}.zip")))
 }
 
-fn build_backup_bytes(conn: &Connection, label: Option<&str>) -> AppResult<(Vec<u8>, Value)> {
+fn derive_key(
+    password: &str,
+    salt: &[u8],
+    m_cost: u32,
+    t_cost: u32,
+    p_cost: u32,
+) -> Result<[u8; 32], String> {
+    let params = Params::new(m_cost, t_cost, p_cost, Some(32))
+        .map_err(|e| format!("parâmetros de criptografia inválidos: {e}"))?;
+    let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
+    let mut key = [0u8; 32];
+    argon
+        .hash_password_into(password.as_bytes(), salt, &mut key)
+        .map_err(|e| format!("falha ao derivar chave do backup: {e}"))?;
+    Ok(key)
+}
+
+fn encrypt_db(db_bytes: &[u8], password: &str) -> Result<(Vec<u8>, Value), String> {
+    let mut salt = [0u8; 16];
+    let mut nonce = [0u8; 24];
+    getrandom::getrandom(&mut salt).map_err(|e| format!("falha ao gerar salt: {e}"))?;
+    getrandom::getrandom(&mut nonce).map_err(|e| format!("falha ao gerar nonce: {e}"))?;
+    let key = derive_key(
+        password,
+        &salt,
+        ENCRYPTION_M_COST_KIB,
+        ENCRYPTION_T_COST,
+        ENCRYPTION_P_COST,
+    )?;
+    let cipher = XChaCha20Poly1305::new_from_slice(&key)
+        .map_err(|_| "falha ao inicializar cifra do backup".to_string())?;
+    let ciphertext = cipher
+        .encrypt(
+            XNonce::from_slice(&nonce),
+            Payload {
+                msg: db_bytes,
+                aad: ENCRYPTION_AAD,
+            },
+        )
+        .map_err(|_| "falha ao criptografar backup".to_string())?;
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let meta = json!({
+        "alg": ENCRYPTION_ALG,
+        "kdf": ENCRYPTION_KDF,
+        "salt_b64": b64.encode(salt),
+        "nonce_b64": b64.encode(nonce),
+        "m_cost_kib": ENCRYPTION_M_COST_KIB,
+        "t_cost": ENCRYPTION_T_COST,
+        "p_cost": ENCRYPTION_P_COST,
+    });
+    Ok((ciphertext, meta))
+}
+
+fn validate_encryption_metadata(manifest: &Value) -> Result<(), String> {
+    let enc = manifest
+        .get("encryption")
+        .ok_or_else(|| "metadados de criptografia ausentes".to_string())?;
+    if enc.get("alg").and_then(|v| v.as_str()) != Some(ENCRYPTION_ALG)
+        || enc.get("kdf").and_then(|v| v.as_str()) != Some(ENCRYPTION_KDF)
+    {
+        return Err("algoritmo de criptografia não suportado".to_string());
+    }
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let salt = b64
+        .decode(enc.get("salt_b64").and_then(|v| v.as_str()).unwrap_or(""))
+        .map_err(|_| "salt de criptografia inválido".to_string())?;
+    let nonce = b64
+        .decode(enc.get("nonce_b64").and_then(|v| v.as_str()).unwrap_or(""))
+        .map_err(|_| "nonce de criptografia inválido".to_string())?;
+    if salt.len() != 16 || nonce.len() != 24 {
+        return Err("parâmetros de criptografia inválidos".to_string());
+    }
+    Ok(())
+}
+
+fn decrypt_db(manifest: &Value, ciphertext: &[u8], password: &str) -> Result<Vec<u8>, String> {
+    validate_encryption_metadata(manifest)?;
+    let enc = &manifest["encryption"];
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let salt = b64
+        .decode(enc["salt_b64"].as_str().unwrap_or(""))
+        .map_err(|_| "salt de criptografia inválido".to_string())?;
+    let nonce = b64
+        .decode(enc["nonce_b64"].as_str().unwrap_or(""))
+        .map_err(|_| "nonce de criptografia inválido".to_string())?;
+    let m_cost = enc
+        .get("m_cost_kib")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(ENCRYPTION_M_COST_KIB as u64) as u32;
+    let t_cost = enc
+        .get("t_cost")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(ENCRYPTION_T_COST as u64) as u32;
+    let p_cost = enc
+        .get("p_cost")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(ENCRYPTION_P_COST as u64) as u32;
+    let key = derive_key(password, &salt, m_cost, t_cost, p_cost)?;
+    let cipher = XChaCha20Poly1305::new_from_slice(&key)
+        .map_err(|_| "falha ao inicializar cifra do backup".to_string())?;
+    let plaintext = cipher
+        .decrypt(
+            XNonce::from_slice(&nonce),
+            Payload {
+                msg: ciphertext,
+                aad: ENCRYPTION_AAD,
+            },
+        )
+        .map_err(|_| "senha incorreta ou backup criptografado adulterado".to_string())?;
+    verify_manifest_and_bytes(manifest, &plaintext)?;
+    Ok(plaintext)
+}
+
+fn build_backup_bytes(
+    conn: &Connection,
+    data_dir: &Path,
+    label: Option<&str>,
+    password: Option<&str>,
+) -> AppResult<(Vec<u8>, Value)> {
+    let dir = backups_dir(data_dir);
+    fs::create_dir_all(&dir)
+        .map_err(|e| AppError::internal(format!("Não foi possível criar pasta de backups: {e}")))?;
+    restrict_permissions(&dir, 0o700);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let tmp = std::env::temp_dir().join(format!("kv-backup-{}-{}.db", std::process::id(), nanos));
+    let tmp = dir.join(format!(".kv-backup-{}-{}.db", std::process::id(), nanos));
     let tmp_s = tmp.to_string_lossy().to_string();
+    let _ = fs::remove_file(&tmp);
     // VACUUM INTO gera um snapshot consistente (inclui dados ainda no WAL) em um único arquivo.
-    let _ = fs::remove_file(&tmp);
     conn.execute("VACUUM INTO ?1", params![tmp_s])?;
-    let bytes = fs::read(&tmp)
-        .map_err(|e| AppError::internal(format!("Falha ao ler snapshot temporário: {e}")))?;
+    restrict_permissions(&tmp, 0o600);
+    let read_result = fs::read(&tmp);
     let _ = fs::remove_file(&tmp);
+    let bytes = read_result
+        .map_err(|e| AppError::internal(format!("Falha ao ler snapshot temporário: {e}")))?;
     let db_sha256 = sha256_hex(&bytes);
 
     let mut tables = serde_json::Map::new();
@@ -96,7 +231,7 @@ fn build_backup_bytes(conn: &Connection, label: Option<&str>) -> AppResult<(Vec<
         [],
         |r| r.get(0),
     )?;
-    let manifest = json!({
+    let mut manifest = json!({
         "format": BACKUP_FORMAT,
         "version": BACKUP_VERSION,
         "product_id": PRODUCT_ID,
@@ -109,6 +244,17 @@ fn build_backup_bytes(conn: &Connection, label: Option<&str>) -> AppResult<(Vec<
         "schema_version": schema_version,
         "tables": tables,
     });
+    let (entry_name, payload) = match password.filter(|p| !p.trim().is_empty()) {
+        Some(pw) => {
+            let (cipher, enc_meta) = encrypt_db(&bytes, pw)
+                .map_err(|e| AppError::internal(format!("Falha ao criptografar backup: {e}")))?;
+            manifest["version"] = json!(2);
+            manifest["db_file"] = json!("korvetlia.db.enc");
+            manifest["encryption"] = enc_meta;
+            ("korvetlia.db.enc", cipher)
+        }
+        None => ("korvetlia.db", bytes),
+    };
 
     let mut cursor = Cursor::new(Vec::<u8>::new());
     {
@@ -118,9 +264,9 @@ fn build_backup_bytes(conn: &Connection, label: Option<&str>) -> AppResult<(Vec<
             .map_err(|e| AppError::internal(format!("Falha ao criar ZIP: {e}")))?;
         zipw.write_all(serde_json::to_string_pretty(&manifest)?.as_bytes())
             .map_err(|e| AppError::internal(format!("Falha ao gravar manifesto: {e}")))?;
-        zipw.start_file("korvetlia.db", opts)
+        zipw.start_file(entry_name, opts)
             .map_err(|e| AppError::internal(format!("Falha ao criar ZIP: {e}")))?;
-        zipw.write_all(&bytes)
+        zipw.write_all(&payload)
             .map_err(|e| AppError::internal(format!("Falha ao gravar banco no ZIP: {e}")))?;
         zipw.finish()
             .map_err(|e| AppError::internal(format!("Falha ao finalizar ZIP: {e}")))?;
@@ -129,11 +275,20 @@ fn build_backup_bytes(conn: &Connection, label: Option<&str>) -> AppResult<(Vec<
 }
 
 pub fn create_backup(conn: &Connection, data_dir: &Path, label: Option<&str>) -> AppResult<Value> {
+    create_backup_with_password(conn, data_dir, label, None)
+}
+
+pub fn create_backup_with_password(
+    conn: &Connection,
+    data_dir: &Path,
+    label: Option<&str>,
+    password: Option<&str>,
+) -> AppResult<Value> {
     let dir = backups_dir(data_dir);
     fs::create_dir_all(&dir)
         .map_err(|e| AppError::internal(format!("Não foi possível criar pasta de backups: {e}")))?;
     restrict_permissions(&dir, 0o700);
-    let (zip_bytes, manifest) = build_backup_bytes(conn, label)?;
+    let (zip_bytes, manifest) = build_backup_bytes(conn, data_dir, label, password)?;
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -164,32 +319,65 @@ pub fn create_backup(conn: &Connection, data_dir: &Path, label: Option<&str>) ->
         "id": id,
         "file": format!("{id}.zip"),
         "created": true,
+        "encrypted": password.map(|p| !p.trim().is_empty()).unwrap_or(false),
         "manifest": manifest,
         "verified": true,
     }))
 }
 
+const BACKUP_MANIFEST_LIMIT: u64 = 1024 * 1024;
+const BACKUP_DB_LIMIT: u64 = 1024 * 1024 * 1024;
+
 fn read_backup_zip(path: &Path) -> Result<(Value, Vec<u8>), String> {
+    let meta = fs::metadata(path).map_err(|e| format!("falha ao ler arquivo: {e}"))?;
+    if meta.len() > BACKUP_DB_LIMIT + BACKUP_MANIFEST_LIMIT + 1024 * 1024 {
+        return Err("backup excede o limite de tamanho permitido".to_string());
+    }
     let data = fs::read(path).map_err(|e| format!("falha ao ler arquivo: {e}"))?;
     let mut archive =
         ZipArchive::new(Cursor::new(data)).map_err(|e| format!("ZIP inválido: {e}"))?;
     let mut manifest_str = String::new();
     {
-        let mut mf = archive
+        let mf = archive
             .by_name("manifest.json")
             .map_err(|_| "manifest.json ausente no backup".to_string())?;
-        mf.read_to_string(&mut manifest_str)
+        if mf.size() > BACKUP_MANIFEST_LIMIT {
+            return Err(format!(
+                "manifest.json excede o limite de {} bytes",
+                BACKUP_MANIFEST_LIMIT
+            ));
+        }
+        mf.take(BACKUP_MANIFEST_LIMIT + 1)
+            .read_to_string(&mut manifest_str)
             .map_err(|e| format!("falha ao ler manifesto: {e}"))?;
+        if manifest_str.len() as u64 > BACKUP_MANIFEST_LIMIT {
+            return Err("manifest.json excede o limite permitido".to_string());
+        }
     }
     let manifest: Value =
         serde_json::from_str(&manifest_str).map_err(|e| format!("manifesto inválido: {e}"))?;
+    let entry = if manifest.get("encryption").is_some() {
+        "korvetlia.db.enc"
+    } else {
+        "korvetlia.db"
+    };
     let mut db_bytes = Vec::new();
     {
-        let mut db = archive
-            .by_name("korvetlia.db")
-            .map_err(|_| "korvetlia.db ausente no backup".to_string())?;
-        db.read_to_end(&mut db_bytes)
+        let db = archive
+            .by_name(entry)
+            .map_err(|_| format!("{entry} ausente no backup"))?;
+        if db.size() > BACKUP_DB_LIMIT {
+            return Err(format!(
+                "conteúdo do backup excede o limite de {} bytes",
+                BACKUP_DB_LIMIT
+            ));
+        }
+        db.take(BACKUP_DB_LIMIT + 1)
+            .read_to_end(&mut db_bytes)
             .map_err(|e| format!("falha ao ler banco do backup: {e}"))?;
+        if db_bytes.len() as u64 > BACKUP_DB_LIMIT {
+            return Err("conteúdo do backup excede o limite permitido".to_string());
+        }
     }
     Ok((manifest, db_bytes))
 }
@@ -219,7 +407,31 @@ fn verify_manifest_and_bytes(manifest: &Value, db_bytes: &[u8]) -> Result<(), St
     Ok(())
 }
 
+fn verify_backup_payload(
+    manifest: &Value,
+    payload: &[u8],
+    encrypted: bool,
+    password: Option<&str>,
+) -> Result<(), String> {
+    if !encrypted {
+        return verify_manifest_and_bytes(manifest, payload);
+    }
+    validate_encryption_metadata(manifest)?;
+    let Some(pw) = password.filter(|p| !p.trim().is_empty()) else {
+        return Err("backup criptografado: informe a senha para verificar".to_string());
+    };
+    decrypt_db(manifest, payload, pw).map(|_| ())
+}
+
 pub fn verify_backup(data_dir: &Path, id: &str) -> AppResult<Value> {
+    verify_backup_with_password(data_dir, id, None)
+}
+
+pub fn verify_backup_with_password(
+    data_dir: &Path,
+    id: &str,
+    password: Option<&str>,
+) -> AppResult<Value> {
     let path = backup_path(data_dir, id)?;
     if !path.exists() {
         return Err(AppError::not_found(format!(
@@ -227,11 +439,20 @@ pub fn verify_backup(data_dir: &Path, id: &str) -> AppResult<Value> {
         )));
     }
     match read_backup_zip(&path) {
-        Ok((manifest, db_bytes)) => match verify_manifest_and_bytes(&manifest, &db_bytes) {
-            Ok(()) => Ok(json!({"id": id, "valid": true, "manifest": manifest})),
-            Err(e) => Ok(json!({"id": id, "valid": false, "error": e, "manifest": manifest})),
-        },
-        Err(e) => Ok(json!({"id": id, "valid": false, "error": e, "manifest": Value::Null})),
+        Ok((manifest, payload)) => {
+            let encrypted = manifest.get("encryption").is_some();
+            match verify_backup_payload(&manifest, &payload, encrypted, password) {
+                Ok(()) => Ok(
+                    json!({"id": id, "valid": true, "encrypted": encrypted, "manifest": manifest}),
+                ),
+                Err(e) => Ok(
+                    json!({"id": id, "valid": false, "encrypted": encrypted, "error": e, "manifest": manifest}),
+                ),
+            }
+        }
+        Err(e) => Ok(
+            json!({"id": id, "valid": false, "encrypted": false, "error": e, "manifest": Value::Null}),
+        ),
     }
 }
 
@@ -255,17 +476,24 @@ pub fn list_backups(data_dir: &Path) -> AppResult<Value> {
             let size = fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
             match read_backup_zip(&p) {
                 Ok((manifest, db_bytes)) => {
-                    let check = verify_manifest_and_bytes(&manifest, &db_bytes);
+                    let encrypted = manifest.get("encryption").is_some();
+                    let check = if encrypted {
+                        validate_encryption_metadata(&manifest)
+                    } else {
+                        verify_manifest_and_bytes(&manifest, &db_bytes)
+                    };
                     items.push(json!({
                         "id": id,
                         "file": format!("{id}.zip"),
                         "size_bytes": size,
                         "valid": check.is_ok(),
+                        "encrypted": encrypted,
+                        "integrity_checked": !encrypted,
                         "error": check.err(),
                         "manifest": manifest,
                     }));
                 }
-                Err(e) => items.push(json!({"id": id, "file": format!("{id}.zip"), "size_bytes": size, "valid": false, "error": e, "manifest": Value::Null})),
+                Err(e) => items.push(json!({"id": id, "file": format!("{id}.zip"), "size_bytes": size, "valid": false, "encrypted": false, "integrity_checked": false, "error": e, "manifest": Value::Null})),
             }
         }
     }
@@ -281,6 +509,17 @@ pub fn restore_backup(
     id: &str,
     confirm: bool,
 ) -> AppResult<Value> {
+    restore_backup_with_password(conn, db_path, data_dir, id, confirm, None)
+}
+
+pub fn restore_backup_with_password(
+    conn: &mut Connection,
+    db_path: &Path,
+    data_dir: &Path,
+    id: &str,
+    confirm: bool,
+    password: Option<&str>,
+) -> AppResult<Value> {
     if !confirm {
         return Err(AppError::validation("Restauração exige confirmação explícita (confirm=true). Um backup de segurança será criado antes."));
     }
@@ -290,14 +529,32 @@ pub fn restore_backup(
             "Backup '{id}' não encontrado."
         )));
     }
-    let (manifest, db_bytes) = read_backup_zip(&path)
+    let (manifest, payload) = read_backup_zip(&path)
         .map_err(|e| AppError::validation(format!("Backup inválido: {e}")))?;
-    verify_manifest_and_bytes(&manifest, &db_bytes)
-        .map_err(|e| AppError::validation(format!("Backup inválido: {e}")))?;
+    let encrypted = manifest.get("encryption").is_some();
+    let db_bytes = if encrypted {
+        validate_encryption_metadata(&manifest)
+            .map_err(|e| AppError::validation(format!("Backup inválido: {e}")))?;
+        let Some(pw) = password.filter(|p| !p.trim().is_empty()) else {
+            return Err(AppError::validation(
+                "Backup criptografado: informe a senha para restaurar.",
+            ));
+        };
+        decrypt_db(&manifest, &payload, pw)
+            .map_err(|e| AppError::validation(format!("Backup inválido: {e}")))?
+    } else {
+        verify_manifest_and_bytes(&manifest, &payload)
+            .map_err(|e| AppError::validation(format!("Backup inválido: {e}")))?;
+        payload
+    };
 
-    // Valida o arquivo restaurado em um local temporário antes de tocar no banco ativo.
-    let tmp = std::env::temp_dir().join(format!(
-        "kv-restore-{}-{}.db",
+    // Valida o arquivo restaurado em um local temporário 0600 antes de tocar no banco ativo.
+    let tmp_dir = backups_dir(data_dir);
+    fs::create_dir_all(&tmp_dir)
+        .map_err(|e| AppError::internal(format!("Falha ao preparar pasta de dados: {e}")))?;
+    restrict_permissions(&tmp_dir, 0o700);
+    let tmp = tmp_dir.join(format!(
+        ".kv-restore-{}-{}.db",
         std::process::id(),
         chrono::Local::now().timestamp_nanos_opt().unwrap_or(0)
     ));

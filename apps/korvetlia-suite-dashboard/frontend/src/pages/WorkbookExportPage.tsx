@@ -20,9 +20,6 @@ export function WorkbookExportPage() {
   const licenseQuery = useQuery({ queryKey: ['license'], queryFn: () => api<LicenseStatus>('/license/status'), staleTime: 0, refetchOnMount: 'always' });
   const info = infoQuery.data;
   const licensed = licenseQuery.data?.valid === true;
-  // Em Android/iOS não há LibreOffice local: XLSX é o formato nativo completo
-  // (139 abas/fórmulas/gráficos); ODS/PDF do workbook ficam para desktop.
-  const mobileRuntime = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   const doExport = async () => {
     setBusy(true);
@@ -85,22 +82,19 @@ export function WorkbookExportPage() {
                     <span className="choice-title"><FileSpreadsheet size={16} /> XLSX</span>
                     <small>Excel / LibreOffice Calc / OnlyOffice. Formato nativo OOXML.</small>
                   </label>
-                  <label className={`choice-card ${format === 'ods' ? 'selected' : ''}`} style={mobileRuntime ? { opacity: 0.5 } : undefined}>
-                    <input type="radio" name="format" value="ods" checked={format === 'ods'} disabled={mobileRuntime} onChange={() => setFormat('ods')} />
+                  <label className={`choice-card ${format === 'ods' ? 'selected' : ''}`}>
+                    <input type="radio" name="format" value="ods" checked={format === 'ods'} onChange={() => setFormat('ods')} />
                     <span className="choice-title"><FileSpreadsheet size={16} /> ODS</span>
-                    <small>{mobileRuntime ? 'Indisponível no celular/tablet (requer LibreOffice em desktop). Exporte XLSX.' : 'OpenDocument nativo (LibreOffice Calc). Convertido via LibreOffice local, não é renomeação.'}</small>
+                    <small>OpenDocument nativo (LibreOffice Calc/Excel). Gerado localmente no aparelho, sem LibreOffice instalado.</small>
                   </label>
-                  <label className={`choice-card ${format === 'pdf' ? 'selected' : ''}`} style={mobileRuntime ? { opacity: 0.5 } : undefined}>
-                    <input type="radio" name="format" value="pdf" checked={format === 'pdf'} disabled={mobileRuntime} onChange={() => setFormat('pdf')} />
+                  <label className={`choice-card ${format === 'pdf' ? 'selected' : ''}`}>
+                    <input type="radio" name="format" value="pdf" checked={format === 'pdf'} onChange={() => setFormat('pdf')} />
                     <span className="choice-title"><FileText size={16} /> PDF completo</span>
-                    <small>{mobileRuntime ? 'Indisponível no celular/tablet (requer LibreOffice em desktop). Use XLSX ou os relatórios em PDF nativo.' : 'PDF do workbook completo (139 abas) via LibreOffice local; pode demorar e ser grande.'}</small>
+                    <small>PDF nativo do workbook completo (139 abas) gerado no aparelho, sem LibreOffice. Para DRE/indicadores calculados, use também os relatórios PDF.</small>
                   </label>
                 </div>
-                {(format === 'ods' || format === 'pdf') && !mobileRuntime && (
-                  <p className="hint"><Info size={13} /> ODS/PDF requerem o LibreOffice (<code>soffice</code>) instalado localmente para conversão nativa. {info.ods_requires}</p>
-                )}
-                {mobileRuntime && (
-                  <p className="hint"><Info size={13} /> Neste dispositivo móvel, o XLSX nativo contém as mesmas 139 abas, fórmulas e gráficos. ODS e PDF do workbook completo exigem LibreOffice em desktop; os relatórios gerenciais em PDF, CSV e backup funcionam no aparelho.</p>
+                {(format === 'ods' || format === 'pdf') && (
+                  <p className="hint"><Info size={13} /> Exportação local e offline em desktop e mobile. {info.ods_requires}. No PDF nativo, fórmulas/gráficos são recalculados ao abrir o XLSX/ODS; o PDF traz rótulos e dados preenchidos por aba.</p>
                 )}
               </div>
 

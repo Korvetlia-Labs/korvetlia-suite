@@ -292,7 +292,7 @@ fn reports_csv_pdf_and_csv_models_are_valid() {
         }
     }
     let models = reports::csv_models(&meta);
-    assert_eq!(models["total"].as_u64().unwrap(), 55);
+    assert_eq!(models["total"].as_u64().unwrap(), 57);
     let (fname, csv) = reports::csv_model(&meta, "clients").unwrap();
     assert_eq!(fname, "modelo-clients.csv");
     assert!(csv.starts_with('\u{FEFF}'));

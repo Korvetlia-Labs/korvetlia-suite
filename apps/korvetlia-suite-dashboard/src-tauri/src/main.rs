@@ -148,6 +148,7 @@ fn run() -> AppResult<()> {
         started_at: db::now_string(),
         port,
         api_token: server::generate_token(),
+        rate_limiter: server::RateLimiter::default_local(),
     });
     let url = format!("http://127.0.0.1:{port}");
     println!("KORVETLIA SUITE DASHBOARD v{VERSION}");

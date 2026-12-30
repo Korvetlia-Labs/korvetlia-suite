@@ -60,7 +60,7 @@ def main() -> int:
     lines += [
         "# THIRD PARTY NOTICES — Korvetlia Suite Dashboard",
         "",
-        "Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.3.0** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.",
+        "Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.4.0** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.",
         "",
         f"## 1. Rust — núcleo + shell Tauri 2 ({len(merged)} crates únicos de terceiros)",
         "",
@@ -70,7 +70,7 @@ def main() -> int:
         "",
         "Licenças declaradas: todas as dependências são de licenças permissivas ou fracamente copyleft (MPL-2.0, arquivos não modificados de dependências do ecossistema Tauri), sem GPL/AGPL como licença única. `r-efi` declara alternativa LGPL-2.1-or-later; `cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext` e `selectors` declaram MPL-2.0 (usados sem modificação; código-fonte disponível nos respectivos pacotes do crates.io).",
         "",
-        "Dependências diretas do núcleo: `tiny_http`, `serde`, `serde_json`, `rusqlite` (SQLite embutido via `libsqlite3-sys`), `sha2`, `hex`, `chrono`, `zip`, `ed25519-dalek`, `base64`, `calamine` (feature `dates`), `include_dir`, `ureq` (TLS rustls), `getrandom`; desenvolvimento: `tempfile`.",
+        "Dependências diretas do núcleo: `tiny_http`, `serde`, `serde_json`, `rusqlite` (SQLite embutido via `libsqlite3-sys`), `sha2`, `hex`, `chrono`, `zip`, `ed25519-dalek`, `base64`, `calamine` (feature `dates`), `include_dir`, `ureq` (TLS rustls), `getrandom`, `argon2`, `chacha20poly1305` (criptografia autenticada de backups); desenvolvimento: `tempfile`.",
         "",
         "Dependências diretas do shell: `tauri` 2, `tauri-plugin-dialog` 2, `tauri-plugin-fs` 2, `serde`, `serde_json`, `tauri-build`; o núcleo Rust acima.",
         "",

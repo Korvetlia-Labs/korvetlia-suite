@@ -1,7 +1,7 @@
 # PROJECT STATUS — KORVETLIA SUITE
 
-**Data:** 2026-12-30 (atualizado após reconciliação de efeitos, atualizador completo, builds Android/iOS de validação e CI de homologação)
-**Versão do produto:** planilha comercial 1.0.0 congelada; Dashboard 0.3.0 em desenvolvimento (não publicado como release)
+**Data:** 2026-12-30 (atualizado após finalização 0.4.0: ODS/PDF nativos, validações, filiais/metas, DRE competência+caixa, backups criptografados, rate limit, auditoria de dependências e pipeline de release fail-closed)
+**Versão do produto:** planilha comercial 1.0.0 congelada; Dashboard **0.4.0 candidato a release** (não publicado como release)
 **Titularidade:** Korvetlia · **Contato:** jonathandebritolabs@gmail.com · **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 
 
@@ -105,3 +105,15 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 - **Website:** atualizado para 139 abas/estado real de builds/updater; `check_site.py` 19 páginas/17.530 verificações/0 falhas; sem deploy.
 - **SBOM/THIRD_PARTY:** 473 crates Rust únicos (núcleo + shell Tauri/plugins), npm e Gradle documentados; script gerador versionado.
 - **Bloqueios mantidos:** assinaturas comerciais (Authenticode, Apple codesign/notarização, Android release keystore/Google Play, iOS provisioning/App Store), homologação em dispositivos físicos/GUI completa/distros Linux, feed HTTPS oficial, release/tag/deploy (somente com autorização expressa). Nada não assinado foi publicado como release estável.
+
+## 9. Atualização 30/12/2026 — finalização 0.4.0 (candidato; não publicado)
+
+- **Versão:** app elevado para `0.4.0` (Cargo/package/tauri/Android versionName 0.4.0/versionCode 4000); próxima tag comercial definida como `v0.4.0`; `v1.0.0` congelada e verificada (`sha256sum -c` OK); nenhuma tag/release/loja publicada.
+- **Paridade:** 58 entidades / 15 módulos / 6 migrações; `branches` (`00_FILIAIS`) e `sales_goals` (`VEN_METAS`) com metas por vendedor/ano/mês; `id_empresa`/`id_filial` em pedidos/compras; **DRE competência + caixa**; validações backend de CPF/CNPJ/CEP; 57 modelos CSV; mapper 58/58 entidades → 68 abas.
+- **Planilha:** `KORVETLIA-SUITE-COMPLETO.ods` embutido; **ODS nativo** (injeção XML, sem LibreOffice) e **PDF nativo do workbook (139 abas, sem LibreOffice)** em desktop e mobile; XLSX nativo mantido; reabertura ODS no LibreOffice validada.
+- **Segurança:** rate limiting 300 req/10 s (HTTP 429 + `Retry-After`); backups criptografados opcionais (Argon2id + XChaCha20-Poly1305), limites anti-ZIP-bomba; `rusqlite` 0.44/`libsqlite3-sys` 0.41, `zip` 9.10.1, `echarts` 6.1.0, `react-router-dom` 7.18.8; `cargo audit` (núcleo/shell) sem vulnerabilidades (aviso de manutenção do `chrono`), `pnpm audit --prod` sem achados; banco SQLite ativo permanece sem criptografia de página (decisão documentada).
+- **Android:** keystore de release presente nos secrets; workflow materializa `keystore.properties` temporário `0600`, assina APK universal/por ABI e AAB e verifica com `apksigner`/`jarsigner` (fail-closed).
+- **Release:** `.github/workflows/dashboard-release.yml` fail-closed por tag `v*` com preflight de segredos, build/assinatura por SO, SBOM, hashes, manifesto do atualizador assinado, GitHub Release, Google Play e upload App Store Connect; scripts `check_release_readiness.py`, `verify_release_artifacts.py`, `build_update_manifest_payload.py`.
+- **Credenciais:** Android PRONTO; **ausentes** Windows Authenticode, Apple (certificado/time/provisioning/notarização), `UPDATER_PRIVATE_KEY_PEM` no CI, Google Play service account e App Store Connect API. O preflight do release falha fechado enquanto faltarem.
+- **Testes locais:** `cargo fmt --check` OK; `cargo clippy --locked --all-targets -- -D warnings` OK; **77 testes Rust (9 unitários + 68 integração) OK**; `pnpm build` OK; `pnpm audit --prod` 0 achados; `cargo audit` 0 vulnerabilidades; smoke/CI registrados em `HOMOLOGATION.md` e `FINALIZACAO-0.4.0.md`.
+- **Pendências externas:** assinaturas/contas/lojas, homologação física/GUI/distros completas, feed HTTPS oficial do atualizador, pentest/fuzzing externo, banco SQLite criptografado em repouso, rateios fiscais finos/inscrição estadual/CNPJ alfanumérico.

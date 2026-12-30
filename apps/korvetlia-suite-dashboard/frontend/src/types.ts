@@ -270,11 +270,12 @@ export interface UpdateHistoryItem {
 }
 
 export interface BackupItem {
-  id: string; file: string; size_bytes: number; valid: boolean; error?: string | null;
+  id: string; file: string; size_bytes: number; valid: boolean; encrypted?: boolean; integrity_checked?: boolean; error?: string | null;
   manifest?: {
     format?: string; version?: number; created_at?: string; label?: string | null; db_sha256?: string;
     size_bytes?: number; schema_version?: number; app_version?: string;
     tables?: Record<string, number>;
+    encryption?: { alg?: string; kdf?: string; salt_b64?: string; nonce_b64?: string; m_cost_kib?: number; t_cost?: number; p_cost?: number } | null;
   } | null;
 }
 

@@ -22,9 +22,9 @@ fn migrations_are_versioned_and_seeded() {
         .iter()
         .map(|m| m["version"].as_i64().unwrap())
         .collect();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6]);
     let meta = meta();
-    assert_eq!(meta.entity_names().len(), 56);
+    assert_eq!(meta.entity_names().len(), 58);
     assert_eq!(meta.modules.len(), 15);
     // Config e pipeline semeados
     let cfg = load_config(&conn).unwrap();
@@ -46,7 +46,7 @@ fn migrations_are_versioned_and_seeded() {
     // Reabrir migrações é idempotente
     let mut conn2 = mem();
     korvetlia_dashboard::db::migrate(&mut conn2, &meta).unwrap();
-    assert_eq!(applied_migrations(&conn2).unwrap().len(), 5);
+    assert_eq!(applied_migrations(&conn2).unwrap().len(), 6);
 }
 
 #[test]
@@ -1055,4 +1055,321 @@ fn invalid_order_inputs_surface_structured_errors() {
         fields.contains(&"id_projeto".to_string())
             || err.message.contains("Referência inexistente")
     );
+}
+
+#[test]
+fn brazilian_documents_and_cep_are_validated_backend_side() {
+    let conn = mem();
+    let meta = meta();
+    // CPF e CNPJ válidos, com e sem pontuação, são aceitos em clientes.
+    let cpf = create_entity(
+        &conn,
+        &meta,
+        "clients",
+        &json!({"tipo_pessoa":"Pessoa Física","nome":"CPF Válido","documento":"529.982.247-25","cep":"01310-100","data_cadastro":"2026-01-01"}),
+        "t",
+    )
+    .expect("CPF válido com máscara deve ser aceito");
+    assert_eq!(cpf["documento"], "529.982.247-25");
+    let cnpj = create_entity(
+        &conn,
+        &meta,
+        "clients",
+        &json!({"tipo_pessoa":"Pessoa Jurídica","nome":"CNPJ Válido","documento":"11.222.333/0001-81","cep":"01310100","data_cadastro":"2026-01-01"}),
+        "t",
+    )
+    .expect("CNPJ válido com máscara deve ser aceito");
+    assert_eq!(cnpj["documento"], "11.222.333/0001-81");
+
+    // Documento inválido/repetido é rejeitado com erro estruturado no campo.
+    for bad in [
+        "123.456.789-00",
+        "111.111.111-11",
+        "11.222.333/0001-82",
+        "123",
+    ] {
+        let err = create_entity(
+            &conn,
+            &meta,
+            "clients",
+            &json!({"tipo_pessoa":"Pessoa Física","nome":"Inválido","documento": bad,"data_cadastro":"2026-01-01"}),
+            "t",
+        )
+        .unwrap_err();
+        assert_eq!(err.status, 422, "documento {bad} deveria falhar");
+        assert!(err.details.unwrap().to_string().contains("documento"));
+    }
+    // CEP inválido é rejeitado; vazio continua opcional.
+    let err = create_entity(
+        &conn,
+        &meta,
+        "clients",
+        &json!({"tipo_pessoa":"Pessoa Física","nome":"CEP ruim","cep":"0131-10","data_cadastro":"2026-01-01"}),
+        "t",
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    assert!(err.details.unwrap().to_string().contains("cep"));
+    let no_doc = create_entity(
+        &conn,
+        &meta,
+        "clients",
+        &json!({"tipo_pessoa":"Pessoa Física","nome":"Sem documento","data_cadastro":"2026-01-01"}),
+        "t",
+    )
+    .unwrap();
+    assert!(no_doc["documento"].is_null());
+
+    // Empresas exigem CNPJ válido quando informado; fornecedores aceitam CNPJ ou CPF.
+    let err = create_entity(
+        &conn,
+        &meta,
+        "companies",
+        &json!({"razao_social":"Empresa Inválida","cnpj":"12.345.678/0001-99","situacao":"Ativo"}),
+        "t",
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    let company = create_entity(
+        &conn,
+        &meta,
+        "companies",
+        &json!({"razao_social":"Empresa Válida","cnpj":"12.345.678/0001-95","situacao":"Ativo"}),
+        "t",
+    )
+    .unwrap();
+    assert_eq!(company["cnpj"], "12.345.678/0001-95");
+    let supplier_cpf = create_entity(
+        &conn,
+        &meta,
+        "suppliers",
+        &json!({"razao_social":"Fornecedor PF","cnpj":"52998224725","situacao":"Ativo"}),
+        "t",
+    )
+    .unwrap();
+    assert_eq!(supplier_cpf["cnpj"], "52998224725");
+    // Update parcial valida o campo alterado e aceita limpar documento opcional.
+    let err = update_entity(
+        &conn,
+        &meta,
+        "clients",
+        "CLI-0001",
+        &json!({"documento":"111.111.111-11"}),
+        "t",
+        d("2026-06-15"),
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    let cleared = update_entity(
+        &conn,
+        &meta,
+        "clients",
+        "CLI-0001",
+        &json!({"documento": null, "cep": null}),
+        "t",
+        d("2026-06-15"),
+    )
+    .unwrap();
+    assert!(cleared["documento"].is_null());
+    assert!(cleared["cep"].is_null());
+}
+
+#[test]
+fn branches_goals_and_goal_attainment_by_seller_and_month() {
+    let conn = mem();
+    let meta = meta();
+    // Filial vinculada à empresa, com CNPJ validado no backend.
+    create(
+        &conn,
+        &meta,
+        "companies",
+        json!({"id": "EMP-1", "razao_social": "Matriz Válida", "cnpj": "12.345.678/0001-95", "situacao": "Ativo"}),
+    );
+    let err = create_entity(
+        &conn,
+        &meta,
+        "branches",
+        &json!({"id": "FIL-0", "id_empresa": "EMP-1", "nome": "Filial inválida", "cnpj": "11.111.111/1111-11", "situacao": "Ativo"}),
+        "t",
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    let fil = create(
+        &conn,
+        &meta,
+        "branches",
+        json!({"id": "FIL-1", "id_empresa": "EMP-1", "nome": "Filial Recife", "cnpj": "22.333.444/0001-81", "municipio": "Recife", "uf": "PE", "responsavel": "Ana", "situacao": "Ativo"}),
+    );
+    assert_eq!(fil["id"], "FIL-1");
+    assert_eq!(fil["nome"], "Filial Recife");
+
+    client(&conn, &meta, "CLI-0001", "Cliente Meta");
+    product(&conn, &meta, "P1", "SKU1", 40.0, 100.0);
+    let order = create(
+        &conn,
+        &meta,
+        "orders",
+        json!({"id": "PED-0001", "data": "2026-06-10", "id_cliente": "CLI-0001", "id_empresa": "EMP-1", "id_filial": "FIL-1", "vendedor": "Ana", "status": "Faturado"}),
+    );
+    assert_eq!(order["id_filial"], "FIL-1");
+    // FK inválida para filial é rejeitada.
+    let err = create_entity(
+        &conn,
+        &meta,
+        "orders",
+        &json!({"id": "PED-0002", "data": "2026-06-11", "id_cliente": "CLI-0001", "id_filial": "FIL-999", "status": "Orçamento"}),
+        "t",
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    create(
+        &conn,
+        &meta,
+        "order_items",
+        json!({"id": "IT-0001", "id_pedido": "PED-0001", "tipo_item": "Produto", "id_produto": "P1", "quantidade": 2, "preco_unitario": 100}),
+    );
+    // Pedido em outro mês/vendedor não entra na meta.
+    create(
+        &conn,
+        &meta,
+        "orders",
+        json!({"id": "PED-0003", "data": "2026-07-10", "id_cliente": "CLI-0001", "vendedor": "Ana", "status": "Faturado"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "order_items",
+        json!({"id": "IT-0003", "id_pedido": "PED-0003", "tipo_item": "Produto", "id_produto": "P1", "quantidade": 1, "preco_unitario": 100}),
+    );
+    create(
+        &conn,
+        &meta,
+        "orders",
+        json!({"id": "PED-0004", "data": "2026-06-12", "id_cliente": "CLI-0001", "vendedor": "Bruno", "status": "Faturado"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "order_items",
+        json!({"id": "IT-0004", "id_pedido": "PED-0004", "tipo_item": "Produto", "id_produto": "P1", "quantidade": 1, "preco_unitario": 100}),
+    );
+
+    create(
+        &conn,
+        &meta,
+        "sales_goals",
+        json!({"id": "META-1", "ano": 2026, "mes": 6, "vendedor": "Ana", "meta_faturamento": 500}),
+    );
+    let goal = get(&conn, &meta, "sales_goals", "META-1");
+    assert_eq!(goal["realizado"], 200.0);
+    assert_eq!(goal["atingimento"], 0.4);
+    assert_eq!(goal["falta"], 300.0);
+    // Mês/ano fora do intervalo e vendedor obrigatório são rejeitados.
+    let err = create_entity(
+        &conn,
+        &meta,
+        "sales_goals",
+        &json!({"ano": 2026, "mes": 13, "vendedor": "Ana", "meta_faturamento": 100}),
+        "t",
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 422);
+    // Meta atingida zera a falta.
+    create(
+        &conn,
+        &meta,
+        "sales_goals",
+        json!({"id": "META-2", "ano": 2026, "mes": 6, "vendedor": "Bruno", "meta_faturamento": 50}),
+    );
+    let goal2 = get(&conn, &meta, "sales_goals", "META-2");
+    assert_eq!(goal2["realizado"], 100.0);
+    assert_eq!(goal2["falta"], 0.0);
+    assert_eq!(goal2["atingimento"], 2.0);
+}
+
+#[test]
+fn dre_reports_competence_and_cash_with_consistent_totals() {
+    let conn = mem();
+    let meta = meta();
+    client(&conn, &meta, "CLI-0001", "Cliente DRE");
+    product(&conn, &meta, "P1", "SKU1", 60.0, 100.0);
+    create(
+        &conn,
+        &meta,
+        "finance_categories",
+        json!({"id": "CAT-1", "nome": "Despesa operacional", "grupo": "Despesa", "situacao": "Ativo"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "orders",
+        json!({"id": "PED-0001", "data": "2026-06-15", "id_cliente": "CLI-0001", "status": "Faturado", "parcelas": 1, "primeiro_vencimento": "2026-07-15"}),
+    );
+    create(
+        &conn,
+        &meta,
+        "order_items",
+        json!({"id": "IT-0001", "id_pedido": "PED-0001", "tipo_item": "Produto", "id_produto": "P1", "quantidade": 2, "preco_unitario": 100}),
+    );
+    // Título a receber gerado na competência junho, vencimento julho; liquidação em julho (caixa).
+    create(
+        &conn,
+        &meta,
+        "finance_titles",
+        json!({"id": "TIT-R1", "tipo": "Receber", "descricao": "Venda", "id_cliente": "CLI-0001", "id_categoria": "CAT-1", "data_emissao": "2026-06-15", "vencimento": "2026-07-15", "valor_original": 200}),
+    );
+    create(
+        &conn,
+        &meta,
+        "settlements",
+        json!({"id": "LIQ-R1", "id_titulo": "TIT-R1", "data": "2026-07-16", "valor": 200}),
+    );
+    // Despesa operacional de competência junho paga em julho.
+    create(
+        &conn,
+        &meta,
+        "finance_titles",
+        json!({"id": "TIT-P1", "tipo": "Pagar", "descricao": "Aluguel", "id_categoria": "CAT-1", "data_emissao": "2026-06-20", "vencimento": "2026-07-10", "valor_original": 50}),
+    );
+    create(
+        &conn,
+        &meta,
+        "settlements",
+        json!({"id": "LIQ-P1", "id_titulo": "TIT-P1", "data": "2026-07-11", "valor": 50}),
+    );
+    let report =
+        korvetlia_dashboard::reports::build_report(&conn, &meta, "dre", d("2026-07-20")).unwrap();
+    let rows = report["rows"].as_array().unwrap();
+    let jun = rows
+        .iter()
+        .find(|r| r["mes"] == "2026-06")
+        .expect("linha junho");
+    // Competência: receita 200, custo 120, lucro bruto 80, despesa 50, resultado 30.
+    assert_eq!(jun["receita_liquida"], 200.0);
+    assert_eq!(jun["custos"], 120.0);
+    assert_eq!(jun["lucro_bruto"], 80.0);
+    assert_eq!(jun["despesas"], 50.0);
+    assert_eq!(jun["resultado"], 30.0);
+    // Caixa: em junho nada foi liquidado; em julho entrou 200 e saiu 50.
+    assert_eq!(jun["receita_caixa"], 0.0);
+    assert_eq!(jun["despesas_caixa"], 0.0);
+    let jul = rows
+        .iter()
+        .find(|r| r["mes"] == "2026-07")
+        .expect("linha julho");
+    assert_eq!(jul["receita_caixa"], 200.0);
+    assert_eq!(jul["despesas_caixa"], 50.0);
+    assert_eq!(jul["resultado_caixa"], 150.0);
+    // Consistência aritmética das margens.
+    assert!((jun["margem_bruta"].as_f64().unwrap() - 0.4).abs() < 1e-9);
+    assert!((jun["margem_liquida"].as_f64().unwrap() - 0.15).abs() < 1e-9);
+    // Colunas documentam os dois regimes.
+    let labels: Vec<String> = report["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["label"].as_str().unwrap_or("").to_string())
+        .collect();
+    assert!(labels.iter().any(|l| l.contains("Caixa")));
+    assert!(labels.iter().any(|l| l.contains("Competência")) || labels.iter().any(|l| l == "Mês"));
 }

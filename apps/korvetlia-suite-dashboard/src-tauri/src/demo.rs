@@ -92,11 +92,11 @@ pub fn seed_demo(conn: &mut Connection) -> AppResult<Value> {
         // Fornecedores e catálogo
         mk(
             "suppliers",
-            json!({"id":"FOR-001","razao_social":"Distribuidora Alfa Ltda","nome_fantasia":"Alfa","cnpj":"22333444000155","email":"vendas@alfa.demo","telefone":"(11) 3000-1000","cidade":"São Paulo","uf":"SP","prazo_pagto_dias":30,"avaliacao":4,"situacao":"Ativo"}),
+            json!({"id":"FOR-001","razao_social":"Distribuidora Alfa Ltda","nome_fantasia":"Alfa","cnpj":"22333444000181","email":"vendas@alfa.demo","telefone":"(11) 3000-1000","cidade":"São Paulo","uf":"SP","prazo_pagto_dias":30,"avaliacao":4,"situacao":"Ativo"}),
         )?;
         mk(
             "suppliers",
-            json!({"id":"FOR-002","razao_social":"Embalagens Beta ME","cnpj":"33444555000166","cidade":"Campinas","uf":"SP","prazo_pagto_dias":15,"avaliacao":5,"situacao":"Ativo"}),
+            json!({"id":"FOR-002","razao_social":"Embalagens Beta ME","cnpj":"33444555000181","cidade":"Campinas","uf":"SP","prazo_pagto_dias":15,"avaliacao":5,"situacao":"Ativo"}),
         )?;
 
         mk(
@@ -128,19 +128,19 @@ pub fn seed_demo(conn: &mut Connection) -> AppResult<Value> {
         // Clientes e CRM
         mk(
             "clients",
-            json!({"id":"CLI-001","tipo_pessoa":"Pessoa Jurídica","nome":"Papelaria Central Ltda","nome_fantasia":"Papelaria Central","documento":"12345678000199","email":"compras@central.demo","telefone":"(11) 98888-1001","cidade":"São Paulo","uf":"SP","segmento":"Comércio","classificacao":"A","origem":"Indicação","responsavel":"Bruno Lima","data_cadastro":d(-95),"situacao":"Ativo"}),
+            json!({"id":"CLI-001","tipo_pessoa":"Pessoa Jurídica","nome":"Papelaria Central Ltda","nome_fantasia":"Papelaria Central","documento":"12345678000195","email":"compras@central.demo","telefone":"(11) 98888-1001","cidade":"São Paulo","uf":"SP","segmento":"Comércio","classificacao":"A","origem":"Indicação","responsavel":"Bruno Lima","data_cadastro":d(-95),"situacao":"Ativo"}),
         )?;
         mk(
             "clients",
-            json!({"id":"CLI-002","tipo_pessoa":"Pessoa Jurídica","nome":"Studio Bela Imagem ME","documento":"23456789000188","email":"contato@studiobela.demo","telefone":"(11) 97777-2002","cidade":"Santo André","uf":"SP","segmento":"Serviços","classificacao":"B","origem":"Instagram","responsavel":"Bruno Lima","data_cadastro":d(-60),"situacao":"Ativo"}),
+            json!({"id":"CLI-002","tipo_pessoa":"Pessoa Jurídica","nome":"Studio Bela Imagem ME","documento":"23456789000195","email":"contato@studiobela.demo","telefone":"(11) 97777-2002","cidade":"Santo André","uf":"SP","segmento":"Serviços","classificacao":"B","origem":"Instagram","responsavel":"Bruno Lima","data_cadastro":d(-60),"situacao":"Ativo"}),
         )?;
         mk(
             "clients",
-            json!({"id":"CLI-003","tipo_pessoa":"Pessoa Física","nome":"Carla Mendes","documento":"12345678909","email":"carla@demo.local","telefone":"(11) 96666-3003","cidade":"São Paulo","uf":"SP","segmento":"Serviços","classificacao":"C","origem":"Site","data_cadastro":d(-30),"situacao":"Ativo"}),
+            json!({"id":"CLI-003","tipo_pessoa":"Pessoa Física","nome":"Carla Mendes","documento":"52998224725","email":"carla@demo.local","telefone":"(11) 96666-3003","cidade":"São Paulo","uf":"SP","segmento":"Serviços","classificacao":"C","origem":"Site","data_cadastro":d(-30),"situacao":"Ativo"}),
         )?;
         mk(
             "clients",
-            json!({"id":"CLI-004","tipo_pessoa":"Pessoa Jurídica","nome":"Mercado Bom Preço Ltda","documento":"34567890000177","email":"financeiro@bompreco.demo","cidade":"Osasco","uf":"SP","segmento":"Comércio","classificacao":"B","origem":"Prospecção ativa","data_cadastro":d(-20),"situacao":"Ativo"}),
+            json!({"id":"CLI-004","tipo_pessoa":"Pessoa Jurídica","nome":"Mercado Bom Preço Ltda","documento":"34567890000130","email":"financeiro@bompreco.demo","cidade":"Osasco","uf":"SP","segmento":"Comércio","classificacao":"B","origem":"Prospecção ativa","data_cadastro":d(-20),"situacao":"Ativo"}),
         )?;
 
         mk(

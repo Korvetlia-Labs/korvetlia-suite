@@ -7,13 +7,13 @@ como não homologado deve ser anunciado como suportado comercialmente.
 
 | Ambiente | O que foi realmente executado |
 |---|---|
-| Linux x86_64 (Ubuntu 24.04, CI e máquina local) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, suíte Rust completa (unitários + integração), `pnpm build`, smoke API/UI em Chrome headless, exportação XLSX e ODS/PDF via LibreOffice 26.2, `.deb` instalado/executado 25 s sob Xvfb com banco criado e removido (CI) |
+| Linux x86_64 (Ubuntu 24.04, CI e máquina local) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, suíte Rust completa, `pnpm build`, smoke API/UI em Chrome headless, exportação XLSX/ODS/PDF nativos (sem LibreOffice; ODS também reaberto no LibreOffice 26.2), backup criptografado, `cargo audit`/`pnpm audit`, `.deb` instalado/executado 25 s sob Xvfb com banco criado e removido (CI) |
 | Linux ARM64 (runner `ubuntu-24.04-arm`) | Testes nativos Rust (`cargo test --locked`) aprovados em CI; build Tauri `.deb`/`.rpm`/`.AppImage` de validação (não assinado) |
 | Windows x86_64 (runner `windows-2022`) | Testes nativos Rust (`cargo test --locked`) aprovados em CI; NSIS `.exe` e `.msi` compilados/empacotados (sem Authenticode); execução GUI real não homologada |
 | Windows 11 ARM64 (runner `windows-11-arm`) | NSIS `.exe` compilado/empacotado (sem Authenticode); execução GUI real não homologada |
 | macOS Apple Silicon (runner `macos-15`) | Build `.app`/`.dmg` de validação; testes nativos Rust em CI; codesign/notarização/Gatekeeper não executados |
-| macOS Intel (runner `macos-15-intel`) | Build `.app`/`.dmg` de validação; codesign/notarização/Gatekeeper não executados |
-| Android (Ubuntu + SDK 37/build-tools 37.0.0/NDK 29) | APK debug por ABI, APK/AAB release **não assinados**, execução em emulador x86_64 API 35 com evidências (ver `HOMOLOGATION.md`) |
+| macOS Intel (runner `macos-15-intel`) | Build `.app`/`.dmg` de validação; testes nativos Rust em CI; codesign/notarização/Gatekeeper não executados |
+| Android (Ubuntu + SDK 37/build-tools 37.0.0/NDK 29) | APK debug por ABI; **APK universal/por ABI e AAB de release assinados** com keystore de release via secrets e verificados por `apksigner`/`jarsigner`; execução em emulador x86_64 API 35 com evidências (ver `HOMOLOGATION.md`) |
 | iOS/iPadOS (runner macOS + Xcode) | Build de simulador/dispositivo **sem assinatura** e execução em simulador quando disponível; dispositivo físico/TestFlight não executados |
 | LibreOffice Calc 26.2 (Linux) + `calamine` | Homologação da planilha completa (139 abas) e do roundtrip de importação/exportação |
 | Chrome/Chromium headless | Smoke visual desktop/mobile e fluxo de ativação/exportação em viewport 390×844 |
@@ -22,50 +22,53 @@ como não homologado deve ser anunciado como suportado comercialmente.
 
 | Alvo | Versão mínima/referência | Estado | Observação |
 |---|---|---|---|
-| Windows 10 x86_64 | WebView2 Evergreen | Compilado/empacotado; testes Rust OK | Instalação, execução, atualização e desinstalação GUI não homologadas |
+| Windows 10 x86_64 | WebView2 Evergreen | Compilado/empacotado; testes Rust OK | Instalação, execução, atualização e desinstalação GUI não homologadas; sem Authenticode |
 | Windows 11 x86_64 | WebView2 Evergreen | Compilado/empacotado; testes Rust OK | idem |
-| Windows 11 ARM64 | WebView2 ARM64 | Compilado/empacotado | sem execução em dispositivo/VM |
-| Linux x86_64 | Debian/Ubuntu/Mint/Fedora/openSUSE/Arch (WebKitGTK 4.1) | `.deb` instalado/executado headless em Ubuntu 24.04; `.rpm`/`.AppImage` gerados | outras distros não testadas; assinatura ausente |
+| Windows 11 ARM64 | WebView2 ARM64 | Compilado/empacotado | sem execução em dispositivo/VM; sem Authenticode |
+| Linux x86_64 | Debian/Ubuntu/Mint/Fedora/openSUSE/Arch (WebKitGTK 4.1) | `.deb` instalado/executado headless em Ubuntu 24.04; `.rpm`/`.AppImage` gerados | outras distros não testadas; pacotes não assinados |
 | Linux ARM64 | WebKitGTK 4.1 | Compilado/empacotado; testes Rust OK | não executado em VM/dispositivo ARM64 |
 | macOS Intel x86_64 | macOS 11+ (referência runner macOS 15) | `.app`/`.dmg` compilados | sem codesign/notarização/Gatekeeper |
 | macOS Apple Silicon | macOS 11+ | `.app`/`.dmg` compilados; testes Rust OK | sem codesign/notarização/Gatekeeper |
-| Android | API 24+ (compilado/target 37) | APK debug/AAB/APK release unsigned gerados; emulador API 35 executado | sem assinatura de release/Play Store; ARMv7/ARM64 físicos não testados |
-| iOS/iPadOS | iOS 15+ (padrão Tauri atual; validar no runner) | build sem assinatura em CI | IPA/Archive assinado, dispositivo físico e App Store bloqueados |
+| Android | API 24+ (compilado/target 37) | APK universal/por ABI + AAB **assinados** quando secrets presentes; emulador API 35 executado | sem conta Google Play; ARMv7/ARM64 físicos não testados |
+| iOS/iPadOS | iOS 15+ | build sem assinatura em CI | IPA/Archive assinado, dispositivo físico e App Store bloqueados |
 
 ## 3. Formatos e idioma
 
 - Interface em **pt-BR**, moeda **BRL**, datas exibidas `DD/MM/AAAA` (entrada
   `AAAA-MM-DD`), armazenamento ISO.
-- XLSX: OOXML nativo gerado em Rust com as 139 abas, fórmulas, gráficos,
-  validações e estilos do template; funciona em desktop e mobile.
-- ODS e PDF do workbook completo: gerados via LibreOffice local **em desktop**;
-  em mobile ficam indisponíveis (sem `soffice`) e a UI orienta usar XLSX ou os
-  relatórios PDF nativos. ODS não é renomeação de XLSX.
-- CSV: UTF-8 com BOM e separador `;`; modelos por entidade e exportação por
-  entidade. JSON para intercâmbio e exportação total.
-- PDF de relatórios (vendas, financeiro, estoque, clientes, DRE): nativo em Rust
-  (sem LibreOffice), disponível em desktop e mobile.
+- XLSX: OOXML nativo com 139 abas, fórmulas, gráficos, validações e estilos;
+  desktop e mobile.
+- ODS: OpenDocument nativo gerado no aparelho a partir do template embutido
+  (injeção em `content.xml`), **sem LibreOffice**, desktop e mobile; preserva
+  fórmulas/gráficos/validações do template.
+- PDF do workbook completo: nativo em Rust (**sem LibreOffice**), desktop e
+  mobile; contém rótulos/dados por aba; fórmulas/gráficos não são recalculados
+  nele. Relatórios PDF (vendas, financeiro, estoque, clientes, DRE) trazem
+  indicadores calculados.
+- CSV: UTF-8 com BOM e separador `;`; 57 modelos por entidade. JSON para
+  intercâmbio e exportação total.
 
 ## 4. Compatibilidade de planilha
 
 - **Homologado:** LibreOffice Calc 26.2 (Linux) abrindo/convertendo o ODS e
   `calamine` lendo XLSX/ODS na importação; estrutura de 139 abas, 25 gráficos e
-  mapeamento 56/56 entidades.
+  mapeamento 58/58 entidades.
 - **Não homologado:** Excel Desktop (Windows/macOS), OnlyOffice, WPS, Google
   Sheets, Excel Mobile, Numbers e visualizadores mobile; arquivos grandes em
   aparelhos de baixa memória; macros (o template não depende de macros).
-- A planilha exportada é proprietária (`PROPRIETARY SOFTWARE — ALL RIGHTS
-  RESERVED.`), funciona offline e não exige segunda ativação.
+- A planilha exportada é proprietária, funciona offline e não exige segunda
+  ativação.
 
-## 5. Dados e migrações
+## 5. Dados, migrações e backup
 
-- Banco SQLite criado/migrado automaticamente (5 migrações); restauração de backup
-  aplica migrações pendentes e valida `integrity_check`.
-- Backup formato `korvetlia-backup` v1; manifesto de atualização
-  `korvetlia-update-manifest` v1.
-- Criptografia em repouso do SQLite: **não implementada** (texto claro no
-  sandbox/permissões do SO; backups ZIP não criptografados). Decisão e riscos em
-  `SECURITY.md`.
+- Banco SQLite criado/migrado automaticamente (**6 migrações**); restauração de
+  backup aplica migrações pendentes e valida `integrity_check`.
+- Backup formato `korvetlia-backup`: v1 sem senha (ZIP + manifesto/SHA-256) e
+  v2 com criptografia opcional **Argon2id + XChaCha20-Poly1305** (senha não
+  armazenada; perda da senha = backup irrecuperável).
+- Manifesto de atualização `korvetlia-update-manifest` v1.
+- **Criptografia em repouso do SQLite ativo:** não implementada (texto claro no
+  sandbox/permissões do SO); decisão e riscos em `SECURITY.md`.
 
 ## 6. Limites conhecidos de mobile
 
@@ -73,5 +76,5 @@ como não homologado deve ser anunciado como suportado comercialmente.
   entre dispositivos.
 - Sem folha de compartilhamento dedicada; salvar via seletor nativo do sistema.
 - Atualizações somente pelas lojas oficiais; sem sideload automático.
-- Identidade de dispositivo por instalação (reinstalação gera novo dispositivo;
-  recuperação via suporte).
+- Identidade de dispositivo por instalação (reinstalação gera novo ID; o mesmo
+  serial do titular continua válido sem novo pagamento).

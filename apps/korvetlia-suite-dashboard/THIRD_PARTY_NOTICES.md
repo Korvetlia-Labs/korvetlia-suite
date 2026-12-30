@@ -1,24 +1,24 @@
 # THIRD PARTY NOTICES — Korvetlia Suite Dashboard
 
-Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.3.0** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.
+Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.4.0** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.
 
-## 1. Rust — núcleo + shell Tauri 2 (473 crates únicos de terceiros)
+## 1. Rust — núcleo + shell Tauri 2 (479 crates únicos de terceiros)
 
-- Núcleo (`src-tauri/Cargo.lock`): **185** crates de terceiros.
-- Shell desktop/mobile (`desktop/src-tauri/Cargo.lock`, inclui Tauri 2, plugins dialog/fs e o núcleo): **469** crates de terceiros.
-- União única por nome+versão: **473** crates.
+- Núcleo (`src-tauri/Cargo.lock`): **190** crates de terceiros.
+- Shell desktop/mobile (`desktop/src-tauri/Cargo.lock`, inclui Tauri 2, plugins dialog/fs e o núcleo): **475** crates de terceiros.
+- União única por nome+versão: **479** crates.
 
 Licenças declaradas: todas as dependências são de licenças permissivas ou fracamente copyleft (MPL-2.0, arquivos não modificados de dependências do ecossistema Tauri), sem GPL/AGPL como licença única. `r-efi` declara alternativa LGPL-2.1-or-later; `cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext` e `selectors` declaram MPL-2.0 (usados sem modificação; código-fonte disponível nos respectivos pacotes do crates.io).
 
-Dependências diretas do núcleo: `tiny_http`, `serde`, `serde_json`, `rusqlite` (SQLite embutido via `libsqlite3-sys`), `sha2`, `hex`, `chrono`, `zip`, `ed25519-dalek`, `base64`, `calamine` (feature `dates`), `include_dir`, `ureq` (TLS rustls), `getrandom`; desenvolvimento: `tempfile`.
+Dependências diretas do núcleo: `tiny_http`, `serde`, `serde_json`, `rusqlite` (SQLite embutido via `libsqlite3-sys`), `sha2`, `hex`, `chrono`, `zip`, `ed25519-dalek`, `base64`, `calamine` (feature `dates`), `include_dir`, `ureq` (TLS rustls), `getrandom`, `argon2`, `chacha20poly1305` (criptografia autenticada de backups); desenvolvimento: `tempfile`.
 
 Dependências diretas do shell: `tauri` 2, `tauri-plugin-dialog` 2, `tauri-plugin-fs` 2, `serde`, `serde_json`, `tauri-build`; o núcleo Rust acima.
 
 Distribuição por licença declarada (crates únicos):
 
-- 210 crate(s) — MIT OR Apache-2.0
-- 107 crate(s) — MIT
-- 50 crate(s) — Apache-2.0 OR MIT
+- 214 crate(s) — MIT OR Apache-2.0
+- 108 crate(s) — MIT
+- 53 crate(s) — Apache-2.0 OR MIT
 - 18 crate(s) — Unicode-3.0
 - 16 crate(s) — Zlib OR Apache-2.0 OR MIT
 - 15 crate(s) — MIT/Apache-2.0
@@ -31,20 +31,19 @@ Distribuição por licença declarada (crates únicos):
 - 3 crate(s) — Apache-2.0/MIT
 - 2 crate(s) — CC0-1.0 OR MIT-0 OR Apache-2.0
 - 2 crate(s) — Zlib
-- 2 crate(s) — MIT OR Zlib OR Apache-2.0
 - 2 crate(s) — MIT OR Apache-2.0 OR LGPL-2.1-or-later
 - 2 crate(s) — CDLA-Permissive-2.0
-- 2 crate(s) — BSD-2-Clause OR Apache-2.0 OR MIT
+- 2 crate(s) — MIT OR Zlib OR Apache-2.0
 - 2 crate(s) — BSD-3-Clause OR MIT OR Apache-2.0
 - 2 crate(s) — MIT OR Apache-2.0 OR Zlib
 - 2 crate(s) — Unlicense/MIT
-- 1 crate(s) — 0BSD OR MIT OR Apache-2.0
 - 1 crate(s) — (Apache-2.0 OR MIT) AND BSD-3-Clause
 - 1 crate(s) — MIT OR Apache-2.0 OR BSD-1-Clause
 - 1 crate(s) — Apache-2.0 / MIT
 - 1 crate(s) — Apache-2.0 AND ISC
 - 1 crate(s) — Apache-2.0 OR ISC OR MIT
 - 1 crate(s) — (MIT OR Apache-2.0) AND Unicode-3.0
+- 1 crate(s) — 0BSD OR MIT OR Apache-2.0
 - 1 crate(s) — BSD-3-Clause AND MIT
 - 1 crate(s) — BSD-3-Clause/MIT
 - 1 crate(s) — Apache-2.0 AND MIT
@@ -52,15 +51,15 @@ Distribuição por licença declarada (crates únicos):
 
 | Crate | Versão | Licença declarada | Onde |
 |---|---|---|---|
-| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | adler32furious | 0.1.2 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| ahash | 0.8.17 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| aead | 0.5.2 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | aho-corasick | 1.1.5 | Unlicense OR MIT | shell desktop/Tauri/mobile |
 | alloc-no-stdlib | 3.0.0 | BSD-3-Clause | shell desktop/Tauri/mobile |
 | alloc-stdlib | 0.3.0 | BSD-3-Clause | shell desktop/Tauri/mobile |
 | android_system_properties | 0.1.7 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | anyhow | 1.0.105 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| arbitrary | 1.5.0 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| argon2 | 0.5.3 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | ascii | 1.1.0 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | atk | 0.19.0 | MIT | shell desktop/Tauri/mobile |
@@ -75,6 +74,7 @@ Distribuição por licença declarada (crates únicos):
 | bit-set | 0.11.1 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | bit-vec | 0.10.2 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | bitflags | 2.13.3 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| blake2 | 0.10.6 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | block-buffer | 0.12.3 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | block2 | 0.6.2 | MIT | shell desktop/Tauri/mobile |
@@ -97,8 +97,11 @@ Distribuição por licença declarada (crates únicos):
 | cfg-expr | 0.20.11 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | cfg_aliases | 0.2.2 | MIT | núcleo + shell desktop/Tauri |
+| chacha20 | 0.9.1 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
+| chacha20poly1305 | 0.10.1 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | chrono | 0.4.46 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | chunked_transfer | 1.6.0 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| cipher | 0.4.4 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | codepage | 0.1.3 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | combine | 4.6.10 | MIT | shell desktop/Tauri/mobile |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
@@ -115,7 +118,7 @@ Distribuição por licença declarada (crates únicos):
 | cpufeatures | 0.3.2 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | crc32fast | 1.5.6 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | crypto-common | 0.2.2 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | cssparser | 0.38.0 | MPL-2.0 | shell desktop/Tauri/mobile |
@@ -130,7 +133,6 @@ Distribuição por licença declarada (crates únicos):
 | debug_unsafe | 0.1.4 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | der | 0.7.10 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | deranged | 0.5.9 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| derive_arbitrary | 1.5.0 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | derive_more | 2.1.1 | MIT | shell desktop/Tauri/mobile |
 | derive_more-impl | 2.1.1 | MIT | shell desktop/Tauri/mobile |
 | digest | 0.10.7 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
@@ -202,9 +204,8 @@ Distribuição por licença declarada (crates únicos):
 | gtk-sys | 0.19.0 | MIT | shell desktop/Tauri/mobile |
 | gtk3-macros | 0.19.0 | MIT | shell desktop/Tauri/mobile |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| hashbrown | 0.14.5 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | hashbrown | 0.17.2 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
-| hashlink | 0.9.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| hashlink | 0.12.3 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | heck | 0.5.0 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | hex | 0.4.3 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | html5ever | 0.40.1 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
@@ -234,6 +235,7 @@ Distribuição por licença declarada (crates únicos):
 | indexmap | 1.9.3 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | indexmap | 2.15.0 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | infer | 0.22.0 | MIT | shell desktop/Tauri/mobile |
+| inout | 0.1.4 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | ipnet | 2.12.3 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | javascriptcore-rs | 2.1.0 | MIT | shell desktop/Tauri/mobile |
@@ -252,7 +254,7 @@ Distribuição por licença declarada (crates únicos):
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT | shell desktop/Tauri/mobile |
 | libloading | 0.9.1 | ISC | shell desktop/Tauri/mobile |
 | libredox | 0.1.25 | MIT | shell desktop/Tauri/mobile |
-| libsqlite3-sys | 0.30.1 | MIT | núcleo + shell desktop/Tauri |
+| libsqlite3-sys | 0.41.0 | MIT | núcleo + shell desktop/Tauri |
 | link-section | 0.19.5 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | núcleo |
 | litemap | 0.8.3 | Unicode-3.0 | núcleo + shell desktop/Tauri |
@@ -263,7 +265,7 @@ Distribuição por licença declarada (crates únicos):
 | memoffset | 0.9.1 | MIT | shell desktop/Tauri/mobile |
 | mime | 0.3.18 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | shell desktop/Tauri/mobile |
-| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | shell desktop/Tauri/mobile |
 | mio | 1.2.6 | MIT | shell desktop/Tauri/mobile |
 | muda | 0.22.3 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
@@ -295,12 +297,14 @@ Distribuição por licença declarada (crates únicos):
 | objc2-user-notifications | 0.3.2 | Zlib OR Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | objc2-web-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
+| opaque-debug | 0.3.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | option-ext | 0.2.0 | MPL-2.0 | shell desktop/Tauri/mobile |
 | pango | 0.22.9 | MIT | shell desktop/Tauri/mobile |
 | pango-sys | 0.22.11 | MIT | shell desktop/Tauri/mobile |
 | parking | 2.2.1 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
+| password-hash | 0.5.0 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | phf | 0.14.0 | MIT | shell desktop/Tauri/mobile |
 | phf_codegen | 0.14.0 | MIT | shell desktop/Tauri/mobile |
@@ -312,6 +316,7 @@ Distribuição por licença declarada (crates únicos):
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | plist | 1.11.1 | MIT | shell desktop/Tauri/mobile |
 | png | 0.18.1 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
+| poly1305 | 0.8.0 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | potential_utf | 0.1.6 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | powerfmt | 0.2.1 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | precomputed-hash | 0.1.1 | MIT | shell desktop/Tauri/mobile |
@@ -332,7 +337,8 @@ Distribuição por licença declarada (crates únicos):
 | reqwest | 0.13.6 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | rfd | 0.18.0 | MIT | shell desktop/Tauri/mobile |
 | ring | 0.17.14 | Apache-2.0 AND ISC | núcleo + shell desktop/Tauri |
-| rusqlite | 0.32.1 | MIT | núcleo + shell desktop/Tauri |
+| rsqlite-vfs | 0.2.0 | MIT | núcleo + shell desktop/Tauri |
+| rusqlite | 0.44.0 | MIT | núcleo + shell desktop/Tauri |
 | rustc-hash | 2.1.5 | Apache-2.0 OR MIT | shell desktop/Tauri/mobile |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | rustix | 1.1.7 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | núcleo |
@@ -373,6 +379,7 @@ Distribuição por licença declarada (crates únicos):
 | soup3 | 0.9.0 | MIT | shell desktop/Tauri/mobile |
 | soup3-sys | 0.9.0 | MIT | shell desktop/Tauri/mobile |
 | spki | 0.7.3 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
+| sqlite-wasm-rs | 0.7.1 | MIT | núcleo + shell desktop/Tauri |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | static_vcruntime | 3.0.0 | MIT OR Apache-2.0 OR Zlib | shell desktop/Tauri/mobile |
 | string_cache | 0.11.0 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
@@ -403,9 +410,9 @@ Distribuição por licença declarada (crates únicos):
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | núcleo |
 | tendril | 0.5.1 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | thiserror | 1.0.69 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| thiserror | 2.0.27 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
+| thiserror | 2.0.27 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | thiserror-impl | 1.0.69 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
-| thiserror-impl | 2.0.27 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
+| thiserror-impl | 2.0.27 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | time | 0.3.55 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | time-core | 0.1.9 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
@@ -431,6 +438,7 @@ Distribuição por licença declarada (crates únicos):
 | typenum | 1.20.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | núcleo + shell desktop/Tauri |
 | unicode-segmentation | 1.14.0 | MIT OR Apache-2.0 | shell desktop/Tauri/mobile |
+| universal-hash | 0.5.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | untrusted | 0.9.0 | ISC | núcleo + shell desktop/Tauri |
 | ureq | 2.12.1 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
 | url | 2.5.9 | MIT OR Apache-2.0 | núcleo + shell desktop/Tauri |
@@ -511,8 +519,6 @@ Distribuição por licença declarada (crates únicos):
 | x11-dl | 2.21.0 | MIT | shell desktop/Tauri/mobile |
 | yoke | 0.8.4 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | yoke-derive | 0.8.4 | Unicode-3.0 | núcleo + shell desktop/Tauri |
-| zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
-| zerocopy-derive | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
 | zerofrom | 0.1.8 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | zerofrom-derive | 0.1.8 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | zeroize | 1.9.2 | Apache-2.0 OR MIT | núcleo + shell desktop/Tauri |
@@ -520,7 +526,6 @@ Distribuição por licença declarada (crates únicos):
 | zerotrie | 0.2.5 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | zerovec | 0.11.9 | Unicode-3.0 | núcleo + shell desktop/Tauri |
 | zerovec-derive | 0.11.7 | Unicode-3.0 | núcleo + shell desktop/Tauri |
-| zip | 2.6.1 | MIT | núcleo + shell desktop/Tauri |
 | zip | 9.10.1 | MIT | núcleo + shell desktop/Tauri |
 | zlib-rs | 0.6.10 | Zlib | núcleo + shell desktop/Tauri |
 | zmij | 1.0.23 | MIT | núcleo + shell desktop/Tauri |
@@ -534,11 +539,11 @@ Distribuição por licença declarada (crates únicos):
 | @tauri-apps/api | 2.13.0 | MIT OR Apache-2.0 | API/IPC Tauri |
 | @tauri-apps/plugin-dialog | 2.9.0 | MIT OR Apache-2.0 | Diálogo nativo de arquivos (desktop/mobile) |
 | @tauri-apps/plugin-fs | 2.8.0 | MIT OR Apache-2.0 | Leitura/escrita de arquivos via seletor nativo (desktop/mobile) |
-| echarts | 5.6.0 | Apache-2.0 | Gráficos |
+| echarts | 6.1.0 | Apache-2.0 | Gráficos |
 | lucide-react | 0.468.0 | ISC | Ícones |
 | react | 18.3.1 | MIT | UI |
 | react-dom | 18.3.1 | MIT | UI |
-| react-router-dom | 6.30.6 | MIT | Rotas SPA |
+| react-router-dom | 7.18.8 | MIT | Rotas SPA |
 | zustand | 5.1.1 | MIT | Estado de UI |
 | @types/react | 18.3.33 | MIT | Tipos (dev) |
 | @types/react-dom | 18.3.7 | MIT | Tipos (dev) |

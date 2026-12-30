@@ -1,4 +1,4 @@
-# Arquitetura desktop e mobile — Korvetlia Suite Dashboard 0.3.0
+# Arquitetura desktop e mobile — Korvetlia Suite Dashboard 0.4.0
 
 Atualizado em 30/12/2026 após integração do shell Tauri 2 desktop/mobile, identidade
 móvel, plugins nativos de arquivo, atualizador completo e workflows multiplataforma.
@@ -32,7 +32,7 @@ automática.
 │  │ Núcleo Rust compartilhado (src-tauri/)                                  │  │
 │  │  SQLite (rusqlite bundled, WAL, migrations) · entities/domain           │  │
 │  │  workbook (XLSX/ODS/PDF + import) · reports (JSON/CSV/PDF/DRE)          │  │
-│  │  backup (VACUUM INTO + ZIP + SHA-256) · serial/UOL Ed25519              │  │
+│  │  backup (VACUUM INTO + ZIP + SHA-256 + criptografia opcional) · serial/UOL Ed25519              │  │
 │  │  fingerprint uol-hw-v1 · updater Ed25519/keyring próprio · calc/library  │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -112,9 +112,9 @@ automática.
 | `entities.rs` / `meta.rs` | CRUD genérico schema-driven, validação, IDs estáveis, metadados |
 | `domain.rs` | Regras derivadas, efeitos reconciliados de pedidos/compras, ajuste de inventário e produção |
 | `calc.rs` / `library.rs` | 45 calculadoras e templates/kits/execuções |
-| `workbook.rs` | Exportação XLSX/ODS/PDF (139 abas) e importação controlada (preview/apply/backup) |
-| `reports.rs` | 5 relatórios (vendas, financeiro, estoque, clientes, DRE) em JSON/CSV/PDF + 55 modelos CSV |
-| `backup.rs` | Snapshot `VACUUM INTO`, ZIP com manifesto/SHA-256, verificação, restauração com cópia prévia e integridade |
+| `workbook.rs` | Exportação XLSX/ODS/PDF nativos (139 abas, sem LibreOffice) e importação controlada (preview/apply/backup) |
+| `reports.rs` | 5 relatórios (vendas, financeiro, estoque, clientes, DRE competência+caixa) em JSON/CSV/PDF + 57 modelos CSV + `render_text_pdf` |
+| `backup.rs` | Snapshot `VACUUM INTO`, ZIP com manifesto/SHA-256, criptografia opcional Argon2id+XChaCha20-Poly1305, limites anti-ZIP-bomba, verificação, restauração com cópia prévia e integridade |
 | `serial.rs` / `license.rs` | Serial KVS1 Ed25519, keyring público UOL de produção, ativação offline, `activation.json` `0600` |
 | `fingerprint.rs` | `uol-hw-v1` desktop (machine-id/registry/ioreg) e identidade persistida Android/iOS |
 | `updater.rs` | Manifesto assinado, keyring próprio, feed, staging verificado, apply/backup/rollback/histórico |
@@ -122,7 +122,7 @@ automática.
 
 ## 3. Segurança e limites
 
-- **API local:** `127.0.0.1` apenas; token de 256 bits por processo; `Host`/`Origin`
+- **API local:** `127.0.0.1` apenas; token de 256 bits por processo; rate limit 300/10s; `Host`/`Origin`
   locais; CSP sem scripts remotos; corpo JSON limitado a 2 MiB (32 MiB importação).
 - **Banco/backups:** diretório `0700`, banco/backups/ativação `0600`; backups com
   SHA-256; restauração valida integridade e cria cópia pré-restauração.

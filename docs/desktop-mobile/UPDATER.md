@@ -1,4 +1,4 @@
-# Atualizador — Korvetlia Suite 0.3.0
+# Atualizador — Korvetlia Suite 0.4.0
 
 > **Direito contratual preservado:** a licença comercial vigente inclui direito
 > vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo
@@ -62,7 +62,7 @@
   "format": "korvetlia-update-manifest",
   "manifest_version": 1,
   "product_id": "korvetlia-suite",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "channel": "stable",
   "published_at": "2026-12-30T12:00:00Z",
   "notes": "Notas da versão...",
@@ -103,6 +103,6 @@
 
 ## 7. Pendências e bloqueios
 
-- **Assinatura e publicação de releases oficiais:** requer certificados/credenciais (`SIGNING.md`) e autorização expressa; nenhum manifesto/artefato real foi publicado.
+- **Assinatura e publicação de releases oficiais:** requer certificados/credenciais (`SIGNING.md`); o pipeline `dashboard-release.yml` prepara o manifesto assinado (`build_update_manifest_payload.py` + `sign_update_manifest.py`) e falha fechado enquanto faltar `UPDATER_PRIVATE_KEY_PEM`. Nenhum manifesto/artefato real foi publicado.
 - **Instaladores reais:** o `apply` atual substitui um binário/artefato no alvo configurado; para instaladores empacotados (`.msi`/NSIS/`.dmg`/`.deb`), a integração de execução do instalador do SO e elevação de privilégios deve ser homologada com pacotes assinados antes de habilitar o feed público.
-- **Canal HTTPS de produção:** feed oficial e hospedagem dos artefatos ainda não existem.
+- **Canal HTTPS de produção:** feed oficial e hospedagem dos artefatos ainda não existem; o manifesto apontará para URLs HTTPS da GitHub Release oficial após a publicação autorizada. O manifesto cobre AppImage (Linux x64/ARM64), NSIS (Windows x64/ARM64) e DMG (macOS Intel/Apple Silicon).

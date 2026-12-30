@@ -233,6 +233,109 @@
     }
    ]
   },
+  "branches": {
+   "label": "Filiais",
+   "table": "branches",
+   "module": "config",
+   "prefix": "FIL",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "id_empresa",
+     "label": "Empresa",
+     "type": "ref",
+     "required": true,
+     "ref": "companies",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "nome",
+     "label": "Nome da filial",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "cnpj",
+     "label": "CNPJ",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "municipio",
+     "label": "Município",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "uf",
+     "label": "UF",
+     "type": "select",
+     "required": false,
+     "options": [
+      "AC",
+      "AL",
+      "AP",
+      "AM",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MT",
+      "MS",
+      "MG",
+      "PA",
+      "PB",
+      "PR",
+      "PE",
+      "PI",
+      "RJ",
+      "RN",
+      "RS",
+      "RO",
+      "RR",
+      "SC",
+      "SP",
+      "SE",
+      "TO"
+     ]
+    },
+    {
+     "key": "responsavel",
+     "label": "Responsável",
+     "type": "text",
+     "required": false
+    },
+    {
+     "key": "situacao",
+     "label": "Situação",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Ativo",
+      "Inativo",
+      "Suspenso",
+      "Cancelado"
+     ],
+     "default": "Ativo"
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "help": "Filiais, unidades e pontos de operação vinculados às empresas; use id_filial em pedidos/compras para segregação gerencial."
+  },
   "cost_centers": {
    "label": "Centros de custo",
    "table": "cost_centers",
@@ -1557,6 +1660,22 @@
      "ref_label": "nome"
     },
     {
+     "key": "id_empresa",
+     "label": "Empresa",
+     "type": "ref",
+     "required": false,
+     "ref": "companies",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_filial",
+     "label": "Filial",
+     "type": "ref",
+     "required": false,
+     "ref": "branches",
+     "ref_label": "nome"
+    },
+    {
      "key": "id_centro_custo",
      "label": "Centro de custo",
      "type": "ref",
@@ -1731,6 +1850,85 @@
     }
    ],
    "default_order": "data DESC, id DESC"
+  },
+  "sales_goals": {
+   "label": "Metas comerciais",
+   "table": "sales_goals",
+   "module": "vendas",
+   "prefix": "META",
+   "fields": [
+    {
+     "key": "id",
+     "label": "ID",
+     "type": "id",
+     "required": false,
+     "readonly": true,
+     "help": "Gerado pelo backend (TEXT estável) quando não informado."
+    },
+    {
+     "key": "ano",
+     "label": "Ano",
+     "type": "integer",
+     "required": true,
+     "min": 2000,
+     "max": 2100
+    },
+    {
+     "key": "mes",
+     "label": "Mês (1-12)",
+     "type": "integer",
+     "required": true,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "key": "vendedor",
+     "label": "Vendedor",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "meta_faturamento",
+     "label": "Meta de faturamento",
+     "type": "money",
+     "required": true,
+     "default": 0
+    },
+    {
+     "key": "observacoes",
+     "label": "Observações",
+     "type": "textarea",
+     "required": false
+    }
+   ],
+   "computed": [
+    {
+     "key": "realizado",
+     "label": "Realizado no período (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "atingimento",
+     "label": "Atingimento (derivado)",
+     "type": "percent",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    },
+    {
+     "key": "falta",
+     "label": "Falta para a meta (derivado)",
+     "type": "money",
+     "required": false,
+     "computed": true,
+     "readonly": true
+    }
+   ],
+   "default_order": "ano DESC, mes DESC, vendedor ASC, id ASC",
+   "help": "Metas mensais por vendedor; o realizado soma pedidos Faturado/Entregue do mesmo vendedor, ano e mês."
   },
   "order_items": {
    "label": "Itens de pedido",
@@ -2146,6 +2344,22 @@
      "type": "ref",
      "required": false,
      "ref": "cost_centers",
+     "ref_label": "nome"
+    },
+    {
+     "key": "id_empresa",
+     "label": "Empresa",
+     "type": "ref",
+     "required": false,
+     "ref": "companies",
+     "ref_label": "razao_social"
+    },
+    {
+     "key": "id_filial",
+     "label": "Filial",
+     "type": "ref",
+     "required": false,
+     "ref": "branches",
      "ref_label": "nome"
     },
     {

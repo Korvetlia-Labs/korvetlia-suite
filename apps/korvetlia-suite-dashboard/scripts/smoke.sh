@@ -97,7 +97,7 @@ st, body = req("GET", "/api/health")
 check("GET /api/health", st == 200 and body["status"] == "ok" and body["product_id"] == "korvetlia-suite", str(body))
 
 st, meta = req("GET", "/api/meta")
-check("GET /api/meta (56 entidades, 15 módulos, 45 calculadoras)", len(meta["entities"]) == 56 and len(meta["modules"]) == 15 and meta["supported_calculators"] == 45, f"{len(meta.get('entities', {}))}")
+check("GET /api/meta (58 entidades, 15 módulos, 45 calculadoras)", len(meta["entities"]) == 58 and len(meta["modules"]) == 15 and meta["supported_calculators"] == 45, f"{len(meta.get('entities', {}))}")
 
 st, dash = req("GET", "/api/dashboard")
 k = dash["kpis"]
@@ -166,7 +166,7 @@ check("GET /api/license/device (Computer ID uol-hw-v1)", st == 200 and dev.get("
 st, kr = req("GET", "/api/license/keyring")
 check("GET /api/license/keyring (somente chaves públicas)", st == 200 and kr.get("ok") is True and kr.get("count", 0) >= 1 and "private" not in json.dumps(kr).lower(), str(kr)[:120])
 st, wi = req("GET", "/api/workbook/info")
-check("GET /api/workbook/info (planilha completa 139 abas, 56 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 56 and wi["formats"] == ["xlsx", "ods", "pdf"], str(wi)[:160])
+check("GET /api/workbook/info (planilha completa 139 abas, 58 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 58 and wi["formats"] == ["xlsx", "ods", "pdf"], str(wi)[:160])
 # Exportação XLSX vazia via POST e pré-visualização de roundtrip (sem aplicar)
 r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers=auth_headers({"Content-Type": "application/json"}))
 with urllib.request.urlopen(r, timeout=120) as resp:
@@ -232,7 +232,7 @@ form = next(i for i in ex["itens"] if i["tipo"] == "Formulário")
 chk = next(i for i in ex["itens"] if i["tipo"] == "Checklist")
 brief = next(i for i in ex["itens"] if i["tipo"] == "Briefing")
 ex = post(f"/kit-executions/{eid}/items/{form['id']}/form", {"respondente": "Bia (Studio Bela)", "respostas": {
-    "razao_social": "Studio Bela Imagem ME", "documento": "23456789000188", "responsavel": "Bia Nogueira", "email": "contato@studiobela.demo",
+    "razao_social": "Studio Bela Imagem ME", "documento": "23456789000195", "responsavel": "Bia Nogueira", "email": "contato@studiobela.demo",
     "telefone": "(11) 97777-2002", "endereco": "Av. Industrial, 1200 — Santo André/SP", "servicos_contratados": "Implantação de rotina comercial e organização financeira",
     "expectativas": "Ter previsibilidade de vendas e fechamento mensal em dia.", "consentimento_dados": True}})
 checks = next(i for i in ex["itens"] if i["tipo"] == "Checklist")["checks"]

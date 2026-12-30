@@ -4,8 +4,10 @@
 //!   do workbook oficial (121 abas) + módulos de Biblioteca/Operações do Dashboard.
 //! - A exportação XLSX injeta os dados do SQLite apenas nas células de entrada mapeadas,
 //!   preservando fórmulas, gráficos, validações, estilos e formatação condicional.
-//! - A exportação ODS usa conversão nativa pelo LibreOffice (`soffice --convert-to ods`) a partir
-//!   do XLSX preenchido; não é renomeação de extensão. Requer LibreOffice instalado para ODS.
+//! - A exportação ODS injeta os dados no template ODS embutido (OpenDocument nativo),
+//!   sem depender de LibreOffice — funciona offline em desktop e mobile.
+//! - A exportação PDF do workbook completo é nativa (gerador PDF embutido), também sem
+//!   depender de LibreOffice; preserva 139 abas com rótulos/dados preenchidos.
 //! - A importação lê XLSX/ODS com `calamine`, valida em transação com rollback (pré-visualização),
 //!   exige confirmação, cria backup automático e aplica em transação (relatório por entidade).
 
@@ -14,6 +16,7 @@ use crate::db::{now_rfc3339, PRODUCT_ID};
 use crate::entities;
 use crate::error::{AppError, AppResult};
 use crate::meta::{EntityDef, Meta};
+use crate::reports;
 use calamine::{Data, Reader};
 use chrono::{Duration, NaiveDate};
 use rusqlite::Connection;
@@ -21,13 +24,17 @@ use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{Cursor, Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 pub const TEMPLATE_XLSX: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../../shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx"
+));
+pub const TEMPLATE_ODS: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.ods"
 ));
 pub const MAPPING_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -532,7 +539,10 @@ pub fn export_xlsx(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<
             let mut f = zip
                 .by_index(i)
                 .map_err(|e| AppError::internal(format!("falha ao ler template: {e}")))?;
-            let name = f.name().to_string();
+            let name = f
+                .name()
+                .map_err(|e| AppError::internal(format!("nome de entrada ZIP inválido: {e}")))?
+                .to_string();
             let mut buf = Vec::new();
             f.read_to_end(&mut buf)
                 .map_err(|e| AppError::internal(format!("falha ao ler '{name}': {e}")))?;
@@ -577,127 +587,453 @@ pub fn export_xlsx(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<
     Ok(out.into_inner())
 }
 
-fn find_soffice() -> Option<PathBuf> {
-    if let Ok(p) = std::env::var("KORVETLIA_SOFFICE") {
-        let pb = PathBuf::from(p.trim());
-        if pb.is_file() {
-            return Some(pb);
+// ------------------------------------------------------------------ ODS nativo (template + injeção)
+
+fn ods_remove_attr(tag: &str, name: &str) -> String {
+    let pat = format!(" {name}=\"");
+    if let Some(i) = tag.find(&pat) {
+        let value_start = i + pat.len();
+        if let Some(rel_end) = tag[value_start..].find('"') {
+            let end = value_start + rel_end + 1;
+            let mut out = String::with_capacity(tag.len());
+            out.push_str(&tag[..i]);
+            out.push_str(&tag[end..]);
+            return out;
         }
     }
-    for name in ["soffice", "libreoffice"] {
-        if let Ok(path_var) = std::env::var("PATH") {
-            for dir in std::env::split_paths(&path_var) {
-                let cand = dir.join(name);
-                if cand.is_file() {
-                    return Some(cand);
+    tag.to_string()
+}
+
+fn ods_with_repeat(tag: &str, attr: &str, count: usize) -> String {
+    let mut base = ods_remove_attr(tag, attr);
+    if count <= 1 {
+        return base;
+    }
+    let insert_at = if base.ends_with("/>") {
+        base.len() - 2
+    } else {
+        base.len() - 1
+    };
+    base.insert_str(insert_at, &format!(" {attr}=\"{count}\""));
+    base
+}
+
+fn ods_cell_ref(cell_ref: &str) -> AppResult<(usize, usize)> {
+    let split = cell_ref
+        .find(|c: char| c.is_ascii_digit())
+        .ok_or_else(|| AppError::internal(format!("referência de célula inválida: {cell_ref}")))?;
+    let col = col_to_index(&cell_ref[..split]);
+    let row: usize = cell_ref[split..]
+        .parse()
+        .map_err(|_| AppError::internal(format!("referência de célula inválida: {cell_ref}")))?;
+    Ok((row, col))
+}
+
+/// Constrói uma célula ODS preenchida reaproveitando estilo/validação da célula original.
+fn ods_cell_with_value(cell_xml: &str, val: &CellVal) -> String {
+    let open_end = cell_xml.find('>').map(|i| i + 1).unwrap_or(cell_xml.len());
+    let open = &cell_xml[..open_end];
+    let mut cleaned = open.to_string();
+    for attr in [
+        "table:number-columns-repeated",
+        "table:formula",
+        "office:value-type",
+        "office:value",
+        "office:date-value",
+        "office:boolean-value",
+        "office:string-value",
+        "calcext:value-type",
+    ] {
+        cleaned = ods_remove_attr(&cleaned, attr);
+    }
+    if cleaned.ends_with("/>") {
+        let len = cleaned.len();
+        cleaned.replace_range(len - 2..len, ">");
+    }
+    let base = cleaned.strip_suffix('>').unwrap_or(&cleaned);
+    match val {
+        CellVal::Text(s) => {
+            let text = s.replace(['\r', '\n'], " ");
+            format!(
+                "{base} office:value-type=\"string\" calcext:value-type=\"string\"><text:p>{}</text:p></table:table-cell>",
+                xml_escape(&text)
+            )
+        }
+        CellVal::Number(n) => {
+            let num = if n.fract() == 0.0 {
+                format!("{}", *n as i64)
+            } else {
+                format!("{n}")
+            };
+            format!(
+                "{base} office:value-type=\"float\" office:value=\"{num}\" calcext:value-type=\"float\"><text:p>{num}</text:p></table:table-cell>"
+            )
+        }
+    }
+}
+
+fn ods_repeat_cell(cell_xml: &str, count: usize) -> String {
+    let open_end = cell_xml.find('>').map(|i| i + 1).unwrap_or(cell_xml.len());
+    let open = ods_with_repeat(
+        &cell_xml[..open_end],
+        "table:number-columns-repeated",
+        count,
+    );
+    format!("{open}{}", &cell_xml[open_end..])
+}
+
+fn ods_process_row_cells(content: &str, updates: &BTreeMap<usize, CellVal>) -> AppResult<String> {
+    let mut out = String::with_capacity(content.len() + updates.len() * 120);
+    let mut pos = 0usize;
+    let mut col = 1usize;
+    let mut remaining: HashSet<usize> = updates.keys().copied().collect();
+    while pos < content.len() {
+        let a = content[pos..].find("<table:table-cell").map(|i| i + pos);
+        let b = content[pos..]
+            .find("<table:covered-table-cell")
+            .map(|i| i + pos);
+        let next = match (a, b) {
+            (Some(x), Some(y)) => Some(x.min(y)),
+            (Some(x), None) | (None, Some(x)) => Some(x),
+            (None, None) => None,
+        };
+        let Some(next) = next else {
+            out.push_str(&content[pos..]);
+            break;
+        };
+        out.push_str(&content[pos..next]);
+        let is_covered = content[next..].starts_with("<table:covered-table-cell");
+        let tag_name = if is_covered {
+            "table:covered-table-cell"
+        } else {
+            "table:table-cell"
+        };
+        let open_end = next
+            + content[next..]
+                .find('>')
+                .ok_or_else(|| AppError::internal("ODS: tag de célula sem fechamento"))?
+            + 1;
+        let open_tag = &content[next..open_end];
+        let self_closing = open_tag.ends_with("/>");
+        let close_pat = format!("</{tag_name}>");
+        let cell_end = if self_closing {
+            open_end
+        } else {
+            open_end
+                + content[open_end..]
+                    .find(&close_pat)
+                    .ok_or_else(|| AppError::internal("ODS: célula sem fechamento"))?
+                + close_pat.len()
+        };
+        let cell_xml = &content[next..cell_end];
+        let rep: usize = attr_value(open_tag, "table:number-columns-repeated")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(1)
+            .max(1);
+        let start_col = col;
+        let end_col = col + rep - 1;
+        let inside: Vec<(usize, CellVal)> = updates
+            .range(start_col..=end_col)
+            .map(|(k, v)| (*k, v.clone()))
+            .collect();
+        if inside.is_empty() {
+            out.push_str(cell_xml);
+        } else {
+            if is_covered {
+                return Err(AppError::internal(
+                    "ODS: coluna de dados mapeada caiu em célula coberta por mesclagem",
+                ));
+            }
+            let mut cursor = start_col;
+            for (target_col, val) in inside {
+                if target_col > cursor {
+                    out.push_str(&ods_repeat_cell(cell_xml, target_col - cursor));
                 }
+                out.push_str(&ods_cell_with_value(cell_xml, &val));
+                remaining.remove(&target_col);
+                cursor = target_col + 1;
+            }
+            if cursor <= end_col {
+                out.push_str(&ods_repeat_cell(cell_xml, end_col - cursor + 1));
             }
         }
+        col = end_col + 1;
+        pos = cell_end;
     }
-    None
+    if !remaining.is_empty() {
+        return Err(AppError::internal(format!(
+            "ODS: coluna(s) mapeada(s) não encontrada(s) na linha: {:?}",
+            remaining
+        )));
+    }
+    Ok(out)
 }
 
-/// Exporta em ODS nativo usando o LibreOffice headless para converter o XLSX preenchido.
+fn ods_process_row(row_xml: &str, updates: &BTreeMap<usize, CellVal>) -> AppResult<String> {
+    let open_end = row_xml
+        .find('>')
+        .ok_or_else(|| AppError::internal("ODS: linha sem fechamento"))?
+        + 1;
+    let open_tag = &row_xml[..open_end];
+    let self_closing = open_tag.ends_with("/>");
+    let new_open = ods_with_repeat(open_tag, "table:number-rows-repeated", 1);
+    let new_open = if new_open.ends_with("/>") {
+        let len = new_open.len();
+        let mut s = new_open;
+        s.replace_range(len - 2..len, ">");
+        s
+    } else {
+        new_open
+    };
+    let processed_cells = if self_closing {
+        String::new()
+    } else {
+        let close = "</table:table-row>";
+        let content = row_xml
+            .strip_suffix(close)
+            .map(|s| &s[open_end..])
+            .ok_or_else(|| AppError::internal("ODS: fim de linha inválido"))?;
+        ods_process_row_cells(content, updates)?
+    };
+    Ok(format!("{new_open}{processed_cells}</table:table-row>"))
+}
+
+fn ods_repeat_row(row_xml: &str, count: usize) -> String {
+    if count <= 1 {
+        return ods_with_repeat(row_xml, "table:number-rows-repeated", 1);
+    }
+    let open_end = row_xml.find('>').map(|i| i + 1).unwrap_or(row_xml.len());
+    let open = ods_with_repeat(&row_xml[..open_end], "table:number-rows-repeated", count);
+    format!("{open}{}", &row_xml[open_end..])
+}
+
+fn ods_inject_sheet(
+    sheet_xml: &str,
+    row_updates: &BTreeMap<usize, BTreeMap<usize, CellVal>>,
+) -> AppResult<String> {
+    let mut out = String::with_capacity(sheet_xml.len() + row_updates.len() * 200);
+    let mut pos = 0usize;
+    let mut row_no = 1usize;
+    while let Some(rel) = sheet_xml[pos..].find("<table:table-row") {
+        let start = pos + rel;
+        out.push_str(&sheet_xml[pos..start]);
+        let open_end = start
+            + sheet_xml[start..]
+                .find('>')
+                .ok_or_else(|| AppError::internal("ODS: linha sem tag de abertura"))?
+            + 1;
+        let open_tag = &sheet_xml[start..open_end];
+        let self_closing = open_tag.ends_with("/>");
+        let close_pat = "</table:table-row>";
+        let row_end = if self_closing {
+            open_end
+        } else {
+            open_end
+                + sheet_xml[open_end..]
+                    .find(close_pat)
+                    .ok_or_else(|| AppError::internal("ODS: linha sem fechamento"))?
+                + close_pat.len()
+        };
+        let row_xml = &sheet_xml[start..row_end];
+        let rep: usize = attr_value(open_tag, "table:number-rows-repeated")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(1)
+            .max(1);
+        let first_row = row_no;
+        let last_row = row_no + rep - 1;
+        let targets: Vec<(usize, &BTreeMap<usize, CellVal>)> = row_updates
+            .range(first_row..=last_row)
+            .map(|(r, u)| (*r, u))
+            .collect();
+        if targets.is_empty() {
+            out.push_str(row_xml);
+        } else {
+            let mut cursor = first_row;
+            for (target_row, updates) in targets {
+                if target_row > cursor {
+                    out.push_str(&ods_repeat_row(row_xml, target_row - cursor));
+                }
+                out.push_str(&ods_process_row(row_xml, updates)?);
+                cursor = target_row + 1;
+            }
+            if cursor <= last_row {
+                out.push_str(&ods_repeat_row(row_xml, last_row - cursor + 1));
+            }
+        }
+        row_no = last_row + 1;
+        pos = row_end;
+    }
+    out.push_str(&sheet_xml[pos..]);
+    Ok(out)
+}
+
+fn ods_inject_content(
+    content: &str,
+    cells: &BTreeMap<String, Vec<(String, CellVal)>>,
+) -> AppResult<String> {
+    let mut by_sheet: BTreeMap<String, BTreeMap<usize, BTreeMap<usize, CellVal>>> = BTreeMap::new();
+    for (sheet, list) in cells {
+        let rows = by_sheet.entry(sheet.clone()).or_default();
+        for (cell_ref, val) in list {
+            let (row, col) = ods_cell_ref(cell_ref)?;
+            rows.entry(row).or_default().insert(col, val.clone());
+        }
+    }
+    let mut out = String::with_capacity(content.len() + 4096);
+    let mut pos = 0usize;
+    let marker = "<table:table table:name=\"";
+    while let Some(rel) = content[pos..].find(marker) {
+        let start = pos + rel;
+        out.push_str(&content[pos..start]);
+        let name_start = start + marker.len();
+        let name_end = content[name_start..]
+            .find('"')
+            .map(|i| name_start + i)
+            .ok_or_else(|| AppError::internal("ODS: nome de aba sem fechamento"))?;
+        let name_raw = content[name_start..name_end]
+            .replace("&amp;", "&")
+            .replace("&apos;", "'")
+            .replace("&quot;", "\"");
+        let open_end = start
+            + content[start..]
+                .find('>')
+                .ok_or_else(|| AppError::internal("ODS: aba sem fechamento de tag"))?
+            + 1;
+        let sheet_end = open_end
+            + content[open_end..]
+                .find("</table:table>")
+                .ok_or_else(|| AppError::internal("ODS: aba sem fechamento"))?
+            + "</table:table>".len();
+        let sheet_xml = &content[start..sheet_end];
+        match by_sheet.get(name_raw.as_str()) {
+            Some(rows) => out.push_str(&ods_inject_sheet(sheet_xml, rows)?),
+            None => out.push_str(sheet_xml),
+        }
+        pos = sheet_end;
+    }
+    out.push_str(&content[pos..]);
+    Ok(out)
+}
+
+/// Exporta em ODS nativo a partir do template ODS embutido, sem LibreOffice.
+/// Preserva fórmulas, estilos, validações, gráficos e as 139 abas do template.
+pub fn export_ods_native(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
+    let mapping = load_mapping()?;
+    let entries: Vec<(String, Vec<u8>)> = {
+        let mut zip = ZipArchive::new(Cursor::new(TEMPLATE_ODS))
+            .map_err(|e| AppError::internal(format!("template ODS inválido: {e}")))?;
+        let mut entries = Vec::with_capacity(zip.len());
+        for i in 0..zip.len() {
+            let mut f = zip
+                .by_index(i)
+                .map_err(|e| AppError::internal(format!("falha ao ler template ODS: {e}")))?;
+            let name = f
+                .name()
+                .map_err(|e| AppError::internal(format!("nome de entrada ZIP inválido: {e}")))?
+                .to_string();
+            let mut buf = Vec::new();
+            f.read_to_end(&mut buf)
+                .map_err(|e| AppError::internal(format!("falha ao ler '{name}': {e}")))?;
+            entries.push((name, buf));
+        }
+        entries
+    };
+    let mut updated_entries = Vec::with_capacity(entries.len());
+    for (name, bytes) in entries {
+        if name == "content.xml" {
+            let mut xml = String::from_utf8(bytes)
+                .map_err(|_| AppError::internal("content.xml do ODS não é UTF-8"))?;
+            if mode == DataMode::WithData {
+                let cells = collect_cells(conn, meta, &mapping)?;
+                xml = ods_inject_content(&xml, &cells)?;
+            }
+            updated_entries.push((name, xml.into_bytes()));
+        } else {
+            updated_entries.push((name, bytes));
+        }
+    }
+    let mut cursor = Cursor::new(Vec::<u8>::new());
+    {
+        let mut zipw = ZipWriter::new(&mut cursor);
+        for (idx, (name, bytes)) in updated_entries.iter().enumerate() {
+            // ODF exige que "mimetype" seja o primeiro arquivo e armazenado sem compressão.
+            let opts = if name == "mimetype" && idx == 0 {
+                SimpleFileOptions::default().compression_method(CompressionMethod::Stored)
+            } else {
+                SimpleFileOptions::default().compression_method(CompressionMethod::Deflated)
+            };
+            zipw.start_file(name.as_str(), opts)
+                .map_err(|e| AppError::internal(format!("falha ao gerar ODS: {e}")))?;
+            zipw.write_all(bytes)
+                .map_err(|e| AppError::internal(format!("falha ao gravar '{name}' no ODS: {e}")))?;
+        }
+        zipw.finish()
+            .map_err(|e| AppError::internal(format!("falha ao finalizar ODS: {e}")))?;
+    }
+    Ok(cursor.into_inner())
+}
+
+/// Exporta em ODS nativo (compatibilidade da API; não depende de LibreOffice).
 pub fn export_ods(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
-    let xlsx = export_xlsx(conn, meta, mode)?;
-    let soffice = find_soffice().ok_or_else(|| {
-        AppError::new(
-            503,
-            "LibreOffice (soffice) não encontrado nesta máquina. A exportação ODS usa conversão nativa pelo LibreOffice; instale-o ou habilite KORVETLIA_SOFFICE, ou exporte em XLSX.",
-        )
-    })?;
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let tmp_dir =
-        std::env::temp_dir().join(format!("kv-export-ods-{}-{nanos}", std::process::id()));
-    std::fs::create_dir_all(&tmp_dir)
-        .map_err(|e| AppError::internal(format!("falha ao criar pasta temporária: {e}")))?;
-    let xlsx_path = tmp_dir.join("KORVETLIA-SUITE.xlsx");
-    std::fs::write(&xlsx_path, &xlsx)
-        .map_err(|e| AppError::internal(format!("falha ao gravar XLSX temporário: {e}")))?;
-    let output = std::process::Command::new(&soffice)
-        .args(["--headless", "--convert-to", "ods", "--outdir"])
-        .arg(&tmp_dir)
-        .arg(&xlsx_path)
-        .output();
-    let result = (|| -> AppResult<Vec<u8>> {
-        let output = output
-            .map_err(|e| AppError::internal(format!("falha ao executar LibreOffice: {e}")))?;
-        let ods_path = tmp_dir.join("KORVETLIA-SUITE.ods");
-        if !ods_path.is_file() {
-            return Err(AppError::internal(format!(
-                "LibreOffice não gerou o ODS (código {:?}): {}",
-                output.status.code(),
-                String::from_utf8_lossy(&output.stderr)
-                    .chars()
-                    .take(300)
-                    .collect::<String>()
-            )));
-        }
-        let bytes = std::fs::read(&ods_path)
-            .map_err(|e| AppError::internal(format!("falha ao ler ODS gerado: {e}")))?;
-        // Valida assinatura ZIP e mimetype ODF (arquivo ODS nativo, não renomeado).
-        let mut zip = ZipArchive::new(Cursor::new(&bytes))
-            .map_err(|_| AppError::internal("ODS gerado não é um ZIP/ODF válido"))?;
-        let mut mime = String::new();
-        zip.by_name("mimetype")
-            .map_err(|_| AppError::internal("ODS gerado sem entrada mimetype"))?
-            .read_to_string(&mut mime)
-            .map_err(|e| AppError::internal(e.to_string()))?;
-        if mime.trim() != "application/vnd.oasis.opendocument.spreadsheet" {
-            return Err(AppError::internal("mimetype do ODS gerado é inválido"));
-        }
-        Ok(bytes)
-    })();
-    let _ = std::fs::remove_dir_all(&tmp_dir);
-    result
+    export_ods_native(conn, meta, mode)
 }
 
-/// Exporta a planilha completa como PDF via conversão nativa do LibreOffice.
-pub fn export_pdf(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
+/// Exporta a planilha completa como PDF nativo, sem LibreOffice (desktop e mobile).
+/// Inclui as 139 abas com rótulos e dados preenchidos; fórmulas são recalculadas ao
+/// abrir o XLSX/ODS no aplicativo de planilha (o PDF é uma visualização gerencial).
+pub fn export_pdf_native(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
     let xlsx = export_xlsx(conn, meta, mode)?;
-    let soffice = find_soffice().ok_or_else(|| AppError::new(503, "LibreOffice (soffice) não encontrado nesta máquina. A exportação PDF do workbook completo usa conversão nativa pelo LibreOffice; instale-o ou habilite KORVETLIA_SOFFICE, ou exporte em XLSX."))?;
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let tmp_dir =
-        std::env::temp_dir().join(format!("kv-export-pdf-{}-{nanos}", std::process::id()));
-    std::fs::create_dir_all(&tmp_dir)
-        .map_err(|e| AppError::internal(format!("falha ao criar pasta temporária: {e}")))?;
-    let xlsx_path = tmp_dir.join("KORVETLIA-SUITE.xlsx");
-    std::fs::write(&xlsx_path, &xlsx)
-        .map_err(|e| AppError::internal(format!("falha ao gravar XLSX temporário: {e}")))?;
-    let output = std::process::Command::new(&soffice)
-        .args(["--headless", "--convert-to", "pdf", "--outdir"])
-        .arg(&tmp_dir)
-        .arg(&xlsx_path)
-        .output();
-    let result = (|| -> AppResult<Vec<u8>> {
-        let output = output
-            .map_err(|e| AppError::internal(format!("falha ao executar LibreOffice: {e}")))?;
-        let pdf_path = tmp_dir.join("KORVETLIA-SUITE.pdf");
-        if !pdf_path.is_file() {
-            return Err(AppError::internal(format!(
-                "LibreOffice não gerou o PDF (código {:?}): {}",
-                output.status.code(),
-                String::from_utf8_lossy(&output.stderr)
-                    .chars()
-                    .take(300)
-                    .collect::<String>()
-            )));
+    let mut wb = calamine::open_workbook_auto_from_rs(Cursor::new(xlsx))
+        .map_err(|e| AppError::internal(format!("falha ao ler workbook para PDF: {e}")))?;
+    let mode_label = match mode {
+        DataMode::WithData => "com dados",
+        DataMode::Empty => "vazia",
+    };
+    let mut lines: Vec<String> = vec![
+        "KORVETLIA SUITE — Workbook completo (139 abas)".to_string(),
+        format!(
+            "KORVETLIA SUITE · product_id korvetlia-suite · PDF nativo offline · versão {mode_label} · gerado em {}",
+            now_rfc3339()
+        ),
+        "Rótulos e dados preenchidos por aba. Fórmulas, gráficos e recálculo ficam no XLSX/ODS; use os relatórios PDF para DRE/indicadores calculados.".to_string(),
+        "PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.".to_string(),
+        String::new(),
+    ];
+    let sheet_names = wb.sheet_names().to_vec();
+    for name in sheet_names {
+        lines.push(format!("=== ABA: {name} ==="));
+        let range = wb
+            .worksheet_range(&name)
+            .map_err(|e| AppError::internal(format!("falha ao ler aba '{name}': {e}")))?;
+        for (ri, row) in range.rows().enumerate() {
+            let cells: Vec<String> = row
+                .iter()
+                .filter_map(|c| {
+                    let s = format!("{c}").trim().replace(['\r', '\n'], " ");
+                    if s.is_empty() {
+                        None
+                    } else {
+                        Some(s)
+                    }
+                })
+                .collect();
+            if cells.is_empty() {
+                continue;
+            }
+            let mut line = format!("R{:04}: {}", ri + 1, cells.join(" | "));
+            if line.chars().count() > 118 {
+                line = line.chars().take(115).collect::<String>() + "...";
+            }
+            lines.push(line);
         }
-        let bytes = std::fs::read(&pdf_path)
-            .map_err(|e| AppError::internal(format!("falha ao ler PDF gerado: {e}")))?;
-        if !bytes.starts_with(b"%PDF-") {
-            return Err(AppError::internal("arquivo PDF gerado é inválido"));
-        }
-        Ok(bytes)
-    })();
-    let _ = std::fs::remove_dir_all(&tmp_dir);
-    result
+        lines.push(String::new());
+    }
+    Ok(reports::render_text_pdf(&lines))
+}
+
+/// Exporta a planilha completa como PDF nativo (compatibilidade da API; sem LibreOffice).
+pub fn export_pdf(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
+    export_pdf_native(conn, meta, mode)
 }
 
 // ------------------------------------------------------------------ importação
@@ -1213,7 +1549,9 @@ pub fn export_capabilities(meta: &Meta) -> Value {
         "library_sheets": sheets,
         "formats": ["xlsx", "ods", "pdf"],
         "data_modes": ["with_data", "empty"],
-        "ods_requires": "LibreOffice (soffice) instalado localmente para conversão nativa ODS",
+        "ods_requires": "Nativo offline (template ODS embutido; sem LibreOffice)",
+        "pdf_native": true,
+        "ods_native": true,
         "independent": true,
         "requires_second_activation": false,
         "note": "A planilha completa é componente incluído gratuitamente na licença comercial do Korvetlia Suite (pagamento único, licença vitalícia, atualizações gratuitas do mesmo produto).",

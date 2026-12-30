@@ -306,6 +306,7 @@ pub fn build_report(
             let jm = *cfg.get("CFG_JUROS_MORA").unwrap_or(&0.02);
             let mu = *cfg.get("CFG_MULTA").unwrap_or(&0.02);
             let mut months: BTreeMap<String, (i64, i64, i64)> = BTreeMap::new();
+            let mut cash: BTreeMap<String, (i64, i64)> = BTreeMap::new();
             for back in (0..6i32).rev() {
                 let y = ref_date.year();
                 let mon = ref_date.month() as i32 - back;
@@ -316,8 +317,11 @@ pub fn build_report(
                 } else {
                     (y, mon)
                 };
-                months.insert(format!("{yy:04}-{mm:02}"), (0, 0, 0));
+                let key = format!("{yy:04}-{mm:02}");
+                months.insert(key.clone(), (0, 0, 0));
+                cash.insert(key, (0, 0));
             }
+            // Competência de vendas/CMV: data do pedido com status de receita.
             for o in &orders {
                 if !domain::is_revenue_status(
                     o.get("status").and_then(|v| v.as_str()).unwrap_or(""),
@@ -338,40 +342,88 @@ pub fn build_report(
                     e.1 += tot.custo_total;
                 }
             }
+            // Competência de despesas: data_emissao do título a pagar (não o vencimento).
+            let mut title_type: BTreeMap<String, String> = BTreeMap::new();
             for t in &titles {
                 let id = t.get("id").and_then(|v| v.as_str()).unwrap_or("");
+                let tipo = t.get("tipo").and_then(|v| v.as_str()).unwrap_or("");
+                title_type.insert(id.to_string(), tipo.to_string());
                 let liq = settled.get(id).copied().unwrap_or(0);
                 let ct = domain::calc_title(t, liq, ref_date, jm, mu);
                 if ct.cancelado || ct.tipo != "Pagar" {
                     continue;
                 }
-                let key = format!("{:04}-{:02}", ct.vencimento.year(), ct.vencimento.month());
+                let comp_date = t
+                    .get("data_emissao")
+                    .and_then(|v| v.as_str())
+                    .and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+                    .unwrap_or(ct.vencimento);
+                let key = format!("{:04}-{:02}", comp_date.year(), comp_date.month());
                 if let Some(e) = months.get_mut(&key) {
                     e.2 += ct.valor_atual;
+                }
+            }
+            // Regime de caixa: liquidações/pagamentos pela data efetiva.
+            let settlements = entities::query_maps(conn, "SELECT * FROM settlements", &[])?;
+            for s in &settlements {
+                let Some(d) = s
+                    .get("data")
+                    .and_then(|v| v.as_str())
+                    .and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+                else {
+                    continue;
+                };
+                let key = format!("{:04}-{:02}", d.year(), d.month());
+                let valor = s.get("valor").and_then(|v| v.as_i64()).unwrap_or(0);
+                let tipo = s
+                    .get("id_titulo")
+                    .and_then(|v| v.as_str())
+                    .and_then(|id| title_type.get(id))
+                    .map(|s| s.as_str())
+                    .unwrap_or("");
+                if let Some(c) = cash.get_mut(&key) {
+                    if tipo == "Receber" {
+                        c.0 += valor;
+                    } else if tipo == "Pagar" {
+                        c.1 += valor;
+                    }
                 }
             }
             let rows: Vec<Value> = months.iter().map(|(mes, (rec, custo, desp))| {
                 let lucro = rec - custo;
                 let resultado = lucro - desp;
+                let (rec_caixa, desp_caixa) = cash.get(mes).copied().unwrap_or((0, 0));
+                let resultado_caixa = rec_caixa - desp_caixa;
                 json!({
-                    "mes": mes, "receita_liquida": domain::reais(*rec), "custos": domain::reais(*custo),
-                    "lucro_bruto": domain::reais(lucro), "despesas": domain::reais(*desp),
+                    "mes": mes,
+                    "receita_liquida": domain::reais(*rec),
+                    "custos": domain::reais(*custo),
+                    "lucro_bruto": domain::reais(lucro),
+                    "despesas": domain::reais(*desp),
                     "resultado": domain::reais(resultado),
                     "margem_bruta": if *rec > 0 { lucro as f64 / *rec as f64 } else { 0.0 },
                     "margem_liquida": if *rec > 0 { resultado as f64 / *rec as f64 } else { 0.0 },
+                    "receita_caixa": domain::reais(rec_caixa),
+                    "despesas_caixa": domain::reais(desp_caixa),
+                    "resultado_caixa": domain::reais(resultado_caixa),
+                    "margem_caixa": if rec_caixa > 0 { resultado_caixa as f64 / rec_caixa as f64 } else { 0.0 },
                 })
             }).collect();
             (
                 "DRE gerencial mensal",
                 vec![
                     col("mes", "Mês", "text"),
-                    col("receita_liquida", "Receita líquida", "money"),
-                    col("custos", "Custos (CMV)", "money"),
-                    col("lucro_bruto", "Lucro bruto", "money"),
-                    col("despesas", "Despesas operacionais", "money"),
-                    col("resultado", "Resultado gerencial", "money"),
-                    col("margem_bruta", "Margem bruta", "percent"),
-                    col("margem_liquida", "Margem líquida", "percent"),
+                    col("receita_liquida", "Receita líquida (competência)", "money"),
+                    col("custos", "Custos/CMV (competência)", "money"),
+                    col("lucro_bruto", "Lucro bruto (competência)", "money"),
+                    col("despesas", "Despesas operacionais (competência)", "money"),
+                    col("resultado", "Resultado gerencial (competência)", "money"),
+                    col("margem_bruta", "Margem bruta (competência)", "percent"),
+                    col("margem_liquida", "Margem líquida (competência)", "percent"),
+                    col("receita_caixa", "Receita de Caixa (liquidações)", "money"),
+                    col("despesas_caixa", "Despesas de Caixa (pagamentos)", "money"),
+                    col("resultado_caixa", "Resultado de Caixa", "money"),
+                    col("margem_caixa", "Margem de Caixa", "percent"),
                 ],
                 rows,
             )
@@ -521,7 +573,13 @@ pub fn report_pdf(report: &Value) -> AppResult<Vec<u8>> {
         "Documento gerencial — não substitui contabilidade ou sistema fiscal oficial.".to_string(),
     );
 
-    // Paginação: A4 595x842; margem 40; fonte 8.5; ~60 linhas/página.
+    Ok(render_text_pdf(&lines))
+}
+
+/// Gera um PDF 1.4 paginado (A4 retrato, Helvetica 8.5) a partir de linhas de texto.
+/// Usado pelos relatórios e pelo PDF nativo do workbook completo (sem LibreOffice).
+pub fn render_text_pdf(lines: &[String]) -> Vec<u8> {
+    // Paginação: A4 595x842; margem 40; fonte 8.5; ~58 linhas/página.
     let lines_per_page = 58usize;
     let pages: Vec<&[String]> = lines.chunks(lines_per_page).collect();
     let page_count = pages.len().max(1);
@@ -601,7 +659,7 @@ pub fn report_pdf(report: &Value) -> AppResult<Vec<u8>> {
         )
         .as_bytes(),
     );
-    Ok(out)
+    out
 }
 
 // ------------------------------------------------------------------ modelos CSV

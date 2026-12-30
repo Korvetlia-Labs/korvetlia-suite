@@ -1,4 +1,19 @@
-# CHANGELOG — Dashboard Korvetlia Suite 0.3.0
+# CHANGELOG — Dashboard Korvetlia Suite 0.4.0
+
+## [0.4.0] — 2026-12-30 — candidato a release comercial (NÃO PUBLICADO)
+
+### Adicionado
+- **Assinatura Android de release** via `ANDROID_KEYSTORE_*` (Gradle `signingConfigs.release` + `keystore.properties` temporário `0600`), APK universal/por ABI e AAB verificados com `apksigner`/`jarsigner` (fail-closed).
+- **Validações CPF/CNPJ/CEP** no backend; **rate limiting** 300 req/10 s (HTTP 429 + `Retry-After`); **backups criptografados opcionais** (Argon2id + XChaCha20-Poly1305) e limites anti-ZIP-bomba.
+- **ODS e PDF nativos do workbook (139 abas) em desktop e mobile, sem LibreOffice**; template ODS embutido; PDF nativo com rótulos/dados por aba (relatórios PDF continuam calculados).
+- **Paridade:** 58 entidades / 15 módulos / 6 migrações; `branches` (`00_FILIAIS`), `sales_goals` (`VEN_METAS`) com realizado/atingimento/falta por vendedor/mês/ano; `id_empresa`/`id_filial` em pedidos/compras; DRE com competência e caixa.
+- **Segurança de dependências:** rusqlite 0.44/libsqlite3-sys 0.41, zip 9.10.1, echarts 6.1.0, react-router-dom 7.18.8; `cargo audit`/`pnpm audit --prod` sem vulnerabilidades (aviso de manutenção do chrono); job `security-audit` no CI.
+- **Automação de release:** `.github/workflows/dashboard-release.yml` fail-closed por tag `v*` + scripts `check_release_readiness.py`, `verify_release_artifacts.py`, `build_update_manifest_payload.py`.
+- **Documentação:** 479 crates Rust únicos no `THIRD_PARTY_NOTICES.md`; docs de segurança/paridade/compatibilidade/assinaturas/releases atualizados.
+
+### Pendente / bloqueado externo
+- Segredos ausentes: Windows Authenticode, Apple (certificado/time/provisioning/notarização), `UPDATER_PRIVATE_KEY_PEM` no CI, Google Play service account, App Store Connect API. O keystore Android está presente.
+- Homologação real em dispositivos físicos/GUI/distros completas, banco SQLite criptografado em repouso (decisão documentada), pentest/fuzzing externo, feed HTTPS oficial e publicação de release/tag/loja.
 
 ## [Não lançado] — 2026-12-30 — Compatibilidade multiplataforma, atualizador completo e homologação em CI
 

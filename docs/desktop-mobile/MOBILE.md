@@ -1,4 +1,4 @@
-# Android, iOS e iPadOS — Korvetlia Suite Dashboard 0.3.0
+# Android, iOS e iPadOS — Korvetlia Suite Dashboard 0.4.0
 
 Atualizado em 30/12/2026. O aplicativo mobile é um app **Tauri 2 nativo** que
 reutiliza o mesmo núcleo Rust/SQLite e a mesma UI React do desktop, com adaptações
@@ -55,9 +55,9 @@ Ele não é uma página desktop redimensionada nem um PWA.
   `device_identity.json` (`0600`) no diretório privado do app (plataforma
   `android` ou `ios`) e aplica o algoritmo `uol-hw-v1`. Não usa IMEI, MAC,
   Android ID, IDFA ou IDFV.
-- **Reinstalação/limpeza de dados:** gera novo dispositivo (novo código de 64
-  hex); a recuperação/transferência é feita pelo suporte via License Manager
-  privado, como no desktop.
+- **Reinstalação/limpeza de dados:** gera novo Computer ID local (informativo),
+  mas o mesmo serial do titular continua válido e pode ser reativado offline sem
+  novo pagamento; o License Manager privado registra emissões quando aplicável.
 - **Armazenamento:** `activation.json` fica no sandbox privado do app (`0600`) e
   contém o serial e os dados públicos da licença (não há segredo/chave privada).
   O armazenamento é protegido pelo sandbox do SO (Android app sandbox / iOS Data
@@ -67,10 +67,11 @@ Ele não é uma página desktop redimensionada nem um PWA.
 
 ## 3. Funcionalidades e adaptação de UI
 
-- **Paridade funcional:** todas as 56 entidades, 15 módulos, 45 calculadoras,
-  templates/kits/execuções, dashboards, 5 relatórios/DRE, 55 modelos CSV, backup/
-  restauração, importação/exportação XLSX, licença, auditoria e configurações usam
-  o mesmo backend e estão disponíveis na UI responsiva.
+- **Paridade funcional:** todas as 58 entidades, 15 módulos, 45 calculadoras,
+  templates/kits/execuções, dashboards, 5 relatórios/DRE, 57 modelos CSV, backup/
+  restauração (com senha opcional), importação/exportação XLSX/ODS/PDF nativos,
+  licença, auditoria e configurações usam o mesmo backend e estão disponíveis na
+  UI responsiva.
 - **Layout mobile:** em ≤900 px a sidebar vira drawer e há barra inferior fixa;
   em ≤640 px grids/formulários viram uma coluna, modais viram painéis inferiores e
   tabelas rolam dentro do card. Foram adicionados para toque: alvos mínimos de
@@ -79,12 +80,13 @@ Ele não é uma página desktop redimensionada nem um PWA.
 - **Teclado virtual:** campos e modais rolam dentro da área visível
   (`max-height: 88dvh`); entradas usam tipos adequados (`inputMode`, `type=date`,
   `select`) do formulário schema-driven.
-- **Planilhas/PDF no aparelho:** o XLSX nativo (139 abas, fórmulas/gráficos) é o
-  formato completo em mobile e pode ser salvo/compartilhado pelo seletor do
-  sistema. ODS e PDF do workbook completo dependem de LibreOffice (`soffice`) e
-  ficam desabilitados na UI mobile com orientação para usar XLSX ou desktop;
-  relatórios gerenciais em PDF/CSV são gerados nativamente em Rust e funcionam no
-  aparelho. Importação XLSX/ODS lê o arquivo com `calamine` (não exige LibreOffice).
+- **Planilhas/PDF no aparelho:** XLSX, **ODS** (template embutido + injeção em
+  `content.xml`) e **PDF do workbook completo** (gerador PDF nativo, 139 abas com
+  rótulos/dados) são gerados localmente no aparelho, **sem LibreOffice**, e
+  salvos pelo seletor nativo do sistema. Relatórios gerenciais em PDF/CSV
+  (inclui DRE competência+caixa) também são nativos. Importação XLSX/ODS usa
+  `calamine` (sem LibreOffice). Fórmulas/gráficos do workbook são recalculados no
+  app de planilha ao abrir o XLSX/ODS.
 - **Acessibilidade:** labels/ARIA, foco visível, contraste e tamanhos de toque
   foram aplicados; auditoria WCAG completa com leitor de tela em dispositivo real
   permanece pendente.
@@ -96,15 +98,18 @@ Ele não é uma página desktop redimensionada nem um PWA.
   37.0.0, NDK 29.0.14206865 e Rust targets `aarch64-linux-android`,
   `armv7-linux-androideabi`, `x86_64-linux-android` e `i686-linux-android`.
   O workflow `.github/workflows/dashboard-mobile.yml` gera APKs debug por ABI
-  (debug keystore do runner), APK universal release **não assinado** e AAB
-  universal release **não assinado**, e executa smoke em emulador x86_64 API 35.
+  (debug keystore do runner), APK universal/por ABI e AAB release **assinados**
+  com os secrets `ANDROID_KEYSTORE_*` (material temporário `0600`, removido em
+  `always()`), verifica assinaturas com `apksigner`/`jarsigner` (fail-closed) e
+  executa smoke em emulador x86_64 API 35.
 - **iOS/iPadOS:** o workflow gera o projeto com `tauri ios init --ci` em runner
   macOS, compila alvos ARM64 (simulador e dispositivo) e tenta executar no
   simulador com coleta de screenshot/log; saída sem codesign/provisioning.
-- **Evidências reais, hashes e limitações:** ver `HOMOLOGATION.md` e
-  `validation-builds-0.3.0.md`. **Nenhum APK/AAB/IPA assinado comercialmente ou
-  publicado em loja**; testes em dispositivo físico, tablet, Play Store e App
-  Store permanecem bloqueados por credenciais/contas e ambiente físico.
+- **Evidências reais, hashes e limitações:** ver `HOMOLOGATION.md`,
+  `validation-builds-0.4.0.md` e `FINALIZACAO-0.4.0.md`. APK/AAB de release são
+  assinados pelo keystore de release; **ainda não há publicação em Google Play ou
+  App Store** (faltam service account Play, conta Apple/provisioning e homologação
+  física).
 
 ## 5. Como compilar localmente (Android)
 
@@ -118,6 +123,7 @@ cd apps/korvetlia-suite-dashboard
 (cd frontend && pnpm install --frozen-lockfile && pnpm build)
 cd desktop
 tauri android build --debug --apk --target x86_64 --ci     # APK instalável de validação
-tauri android build --apk --aab --ci                      # release NÃO ASSINADO
-# assinatura comercial: ver docs/desktop-mobile/SIGNING.md
+tauri android build --apk --split-per-abi --ci            # APK release assinado se keystore.properties existir
+tauri android build --aab --ci                           # AAB release assinado se keystore.properties existir
+# assinatura comercial no CI: secrets ANDROID_KEYSTORE_*; ver docs/desktop-mobile/SIGNING.md
 ```

@@ -1327,6 +1327,26 @@
         }
       ]
     },
+    "branches": {
+      "targets": [
+        {
+          "sheet": "00_FILIAIS",
+          "columns": {
+            "id": "A",
+            "id_empresa": "B",
+            "nome": "C",
+            "cnpj": "D",
+            "municipio": "E",
+            "uf": "F",
+            "responsavel": "G",
+            "situacao": "H",
+            "observacoes": "I"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
     "cost_centers": {
       "targets": [
         {
@@ -1585,6 +1605,8 @@
             "id": "A",
             "data": "B",
             "id_cliente": "C",
+            "id_empresa": "E",
+            "id_filial": "F",
             "id_centro_custo": "G",
             "vendedor": "H",
             "id_campanha": "I",
@@ -1622,6 +1644,23 @@
         }
       ]
     },
+    "sales_goals": {
+      "targets": [
+        {
+          "sheet": "VEN_METAS",
+          "columns": {
+            "id": "A",
+            "ano": "B",
+            "mes": "C",
+            "vendedor": "D",
+            "meta_faturamento": "E",
+            "observacoes": "I"
+          },
+          "bool_fields": [],
+          "first_row": 5
+        }
+      ]
+    },
     "purchases": {
       "targets": [
         {
@@ -1637,6 +1676,8 @@
             "outras_despesas": "I",
             "id_categoria": "L",
             "id_centro_custo": "M",
+            "id_empresa": "N",
+            "id_filial": "O",
             "condicao_pagamento": "P",
             "parcelas": "Q",
             "primeiro_vencimento": "R",

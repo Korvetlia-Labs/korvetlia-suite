@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:33519",
-  "generatedAt": "2026-12-30T17:09:33.566Z",
+  "base": "http://127.0.0.1:53981",
+  "generatedAt": "2026-12-30T18:03:48.384Z",
   "results": [
     {
       "shot": "01-dashboard-desktop.png",
@@ -124,7 +124,7 @@
         "Receita líquida"
       ],
       "missing": [],
-      "textLength": 1490,
+      "textLength": 1459,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/08-pedidos-desktop.png"
@@ -157,7 +157,7 @@
         "Criar backup agora"
       ],
       "missing": [],
-      "textLength": 2413,
+      "textLength": 2756,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/10-backup-desktop.png"
@@ -188,7 +188,7 @@
         "Planilha completa vazia"
       ],
       "missing": [],
-      "textLength": 3598,
+      "textLength": 3667,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/17-exportar-planilha-desktop.png"
@@ -234,7 +234,7 @@
         "Ativar por serial textual"
       ],
       "missing": [],
-      "textLength": 5742,
+      "textLength": 6062,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/20-ajuda-desktop.png"
@@ -265,7 +265,7 @@
         "Modelos CSV por entidade"
       ],
       "missing": [],
-      "textLength": 4880,
+      "textLength": 4975,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/25-relatorios-desktop.png"
@@ -370,7 +370,7 @@
         "EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE"
       ],
       "missing": [],
-      "textLength": 3609,
+      "textLength": 3678,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/23-exportar-planilha-mobile.png"
@@ -385,7 +385,7 @@
         "Ativar por serial textual"
       ],
       "missing": [],
-      "textLength": 5754,
+      "textLength": 6074,
       "consoleErrors": [],
       "horizontalOverflow": false,
       "screenshot": "docs/desktop-mobile/screenshots/24-ajuda-mobile.png"

@@ -1,19 +1,19 @@
-# Bibliotecas de terceiros — resumo (0.3.0, atualizado em 30/12/2026)
+# Bibliotecas de terceiros — resumo (0.4.0, atualizado em 30/12/2026)
 
 A lista completa e versionada está em
 [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md),
 gerada por `apps/korvetlia-suite-dashboard/scripts/generate_third_party_notices.py`.
 
-## Backend Rust — 473 crates únicos de terceiros
+## Backend Rust — 479 crates únicos de terceiros
 
-- **Núcleo (`apps/korvetlia-suite-dashboard/src-tauri/Cargo.lock`):** 139+ crates
+- **Núcleo (`apps/korvetlia-suite-dashboard/src-tauri/Cargo.lock`):** 190 crates
   (inclui `ureq` 2.12 com TLS rustls/webpki-roots, `ring`, `sha2`, `ed25519-dalek`,
   `calamine`, `rusqlite` bundled, `tiny_http`, `zip`).
 - **Shell desktop/mobile (`desktop/src-tauri/Cargo.lock`):** inclui Tauri 2.13,
   `tauri-plugin-dialog` 2.9, `tauri-plugin-fs` 2.8, `wry`, `tao`, `webkit2gtk`
   bindings, além do núcleo.
-- **União única por nome+versão:** **473 crates**. Distribuição declarada inclui
-  210 `MIT OR Apache-2.0`, 107 `MIT`, 50 `Apache-2.0 OR MIT`, 18 `Unicode-3.0`,
+- **União única por nome+versão:** **479 crates**. Distribuição declarada inclui
+  214 `MIT OR Apache-2.0`, 108 `MIT`, 53 `Apache-2.0 OR MIT`, 18 `Unicode-3.0`,
   16 `Zlib OR Apache-2.0 OR MIT`, 5 `BSD-3-Clause`, 5 MPL-2.0
   (`cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext`, `selectors`,
   usados sem modificação pelo ecossistema Tauri) e `r-efi` tri-licenciado

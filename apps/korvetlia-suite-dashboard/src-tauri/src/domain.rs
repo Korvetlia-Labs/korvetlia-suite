@@ -1730,6 +1730,38 @@ pub fn enrich_record(
                 json!(div((preco - custo) as f64, custo as f64).unwrap_or(0.0)),
             );
         }
+        "sales_goals" => {
+            let ano = rec.get("ano").and_then(|v| v.as_i64()).unwrap_or(0);
+            let mes = rec.get("mes").and_then(|v| v.as_i64()).unwrap_or(0);
+            let vendedor = s_of(rec, "vendedor").to_string();
+            let orders = query_maps(conn, "SELECT * FROM orders", &[])?;
+            let mut realizado = 0i64;
+            for o in &orders {
+                if !is_revenue_status(s_of(o, "status")) || s_of(o, "vendedor") != vendedor {
+                    continue;
+                }
+                let Some(d) = o.get("data").and_then(|v| v.as_str()).and_then(parse_date) else {
+                    continue;
+                };
+                if d.year() as i64 == ano && d.month() as i64 == mes {
+                    realizado += order_totals_for(conn, o)?.receita_liquida;
+                }
+            }
+            let meta_cents = (rec
+                .get("meta_faturamento")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0)
+                * 100.0)
+                .round() as i64;
+            let atingimento = if meta_cents > 0 {
+                realizado as f64 / meta_cents as f64
+            } else {
+                0.0
+            };
+            rec.insert("realizado".into(), money(realizado));
+            rec.insert("atingimento".into(), json!(round6(atingimento)));
+            rec.insert("falta".into(), money((meta_cents - realizado).max(0)));
+        }
         "orders" => {
             let raw = query_one(
                 conn,

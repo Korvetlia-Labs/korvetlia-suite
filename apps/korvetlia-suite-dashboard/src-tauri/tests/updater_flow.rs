@@ -182,11 +182,11 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
     let (mut conn, db_path) = korvetlia_dashboard::open_database(data_dir).unwrap();
     let target = temp_target(data_dir);
     let key = test_key();
-    let artifact = b"NEW-BINARY-CONTENT-v0.4.0".to_vec();
+    let artifact = b"NEW-BINARY-CONTENT-v0.4.1".to_vec();
     let sha = sha256_hex(&artifact);
     let server = TestServer::start();
     let payload = payload_with(
-        "0.4.0",
+        "0.4.1",
         server.url("/artifact.bin"),
         sha.clone(),
         artifact.len() as u64,
@@ -206,11 +206,11 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
     let chk = check_remote_in(data_dir).unwrap();
     assert_eq!(chk["result"], "disponivel", "{chk}");
     assert_eq!(chk["available"], true);
-    assert_eq!(chk["latest_version"], "0.4.0");
+    assert_eq!(chk["latest_version"], "0.4.1");
     assert_eq!(chk["artifact"]["sha256"], sha);
 
     let dl = download_update_in(data_dir, None).unwrap();
-    assert_eq!(dl["version"], "0.4.0");
+    assert_eq!(dl["version"], "0.4.1");
     assert_eq!(dl["sha256"], sha);
     assert_eq!(dl["size"], artifact.len() as u64);
     let staged = PathBuf::from(dl["staged_path"].as_str().unwrap());
@@ -222,13 +222,13 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
     common::client(&conn, &meta, "CLI-0301", "Cliente Antes da Atualização");
 
     // Sem confirmação explícita não altera o binário.
-    let no_confirm = apply_update_in(&conn, data_dir, false, Some("0.4.0"));
+    let no_confirm = apply_update_in(&conn, data_dir, false, Some("0.4.1"));
     assert!(no_confirm.is_err());
     assert_eq!(std::fs::read(&target).unwrap(), b"OLD-BINARY-CONTENT");
 
-    let applied = apply_update_in(&conn, data_dir, true, Some("0.4.0")).unwrap();
+    let applied = apply_update_in(&conn, data_dir, true, Some("0.4.1")).unwrap();
     assert_eq!(applied["status"], "applied", "{applied}");
-    assert_eq!(applied["version"], "0.4.0");
+    assert_eq!(applied["version"], "0.4.1");
     assert!(applied["backup_id"]
         .as_str()
         .unwrap()

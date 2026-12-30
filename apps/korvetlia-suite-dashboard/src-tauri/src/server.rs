@@ -9,16 +9,63 @@ use crate::static_assets;
 use crate::{backup, calc, domain, interchange, library, license, reports, updater, workbook};
 use rusqlite::Connection;
 use serde_json::{json, Map, Value};
+use std::collections::VecDeque;
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tiny_http::{Header, Request, Response, Server};
 
 pub const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const ACTOR: &str = "local";
 const JSON_BODY_LIMIT: usize = 2 * 1024 * 1024;
 const IMPORT_BODY_LIMIT: usize = 32 * 1024 * 1024;
+/// Limite padrão da API local: 300 requisições a cada 10 s (rajada controlada).
+/// Suficiente para a UI/smoke locally e bloqueia loops abusivos com 429.
+const DEFAULT_RATE_LIMIT: usize = 300;
+const DEFAULT_RATE_WINDOW: Duration = Duration::from_secs(10);
+
+/// Limitador de taxa em janela deslizante para a API local (single-user).
+pub struct RateLimiter {
+    max_requests: usize,
+    window: Duration,
+    hits: Mutex<VecDeque<Instant>>,
+}
+
+impl RateLimiter {
+    pub fn new(max_requests: usize, window: Duration) -> Self {
+        RateLimiter {
+            max_requests: max_requests.max(1),
+            window,
+            hits: Mutex::new(VecDeque::new()),
+        }
+    }
+
+    pub fn default_local() -> Self {
+        Self::new(DEFAULT_RATE_LIMIT, DEFAULT_RATE_WINDOW)
+    }
+
+    /// Registra uma requisição. Em caso de excesso retorna `Retry-After` em segundos (>= 1).
+    pub fn check(&self) -> Result<(), u64> {
+        let now = Instant::now();
+        let mut hits = self.hits.lock().unwrap_or_else(|p| p.into_inner());
+        while let Some(front) = hits.front() {
+            if now.duration_since(*front) >= self.window {
+                hits.pop_front();
+            } else {
+                break;
+            }
+        }
+        if hits.len() >= self.max_requests {
+            let oldest = hits.front().copied().unwrap_or(now);
+            let remaining = self.window.saturating_sub(now.duration_since(oldest));
+            let secs = remaining.as_secs_f64().ceil().max(1.0) as u64;
+            return Err(secs);
+        }
+        hits.push_back(now);
+        Ok(())
+    }
+}
 
 pub struct AppState {
     pub meta: Meta,
@@ -30,6 +77,8 @@ pub struct AppState {
     /// Token de sessão local gerado por processo; obrigatório em /api (exceto /health),
     /// aceito por header X-Korvetlia-Token ou cookie HttpOnly SameSite=Strict.
     pub api_token: String,
+    /// Proteção contra rajadas/loops na API local.
+    pub rate_limiter: RateLimiter,
 }
 
 pub fn generate_token() -> String {
@@ -920,22 +969,34 @@ pub fn route(
         }
         ("POST", "backups") if rest.len() == 3 && seg(2) == "verify" => {
             let id = seg(1);
-            Ok(ApiResponse::ok(&backup::verify_backup(
+            let p = obj_body(body)?;
+            let password = p.get("password").and_then(|v| v.as_str());
+            Ok(ApiResponse::ok(&backup::verify_backup_with_password(
                 &state.data_dir,
                 id,
+                password,
             )?))
         }
         ("POST", "backups") if rest.len() == 3 && seg(2) == "restore" => {
             let id = seg(1);
             let p = obj_body(body)?;
             let confirm = p.get("confirm").and_then(|v| v.as_bool()).unwrap_or(false);
-            let res = backup::restore_backup(conn, &state.db_path, &state.data_dir, id, confirm)?;
+            let password = p.get("password").and_then(|v| v.as_str());
+            let res = backup::restore_backup_with_password(
+                conn,
+                &state.db_path,
+                &state.data_dir,
+                id,
+                confirm,
+                password,
+            )?;
             Ok(ApiResponse::ok(&res))
         }
         ("POST", "backups") if rest.len() == 1 => {
             let p = obj_body(body)?;
             let label = p.get("label").and_then(|v| v.as_str());
-            let res = backup::create_backup(conn, &state.data_dir, label)?;
+            let password = p.get("password").and_then(|v| v.as_str());
+            let res = backup::create_backup_with_password(conn, &state.data_dir, label, password)?;
             Ok(ApiResponse::json(201, &res))
         }
         // ---------------------------------------------------------------- relatórios, PDF e modelos CSV
@@ -1194,6 +1255,21 @@ fn serve_loop(server: Server, state: Arc<AppState>) {
                     )
                 })
                 .collect();
+            if path == "/api" || path.starts_with("/api/") {
+                if let Err(retry_after) = state.rate_limiter.check() {
+                    let mut resp = ApiResponse::json(
+                        429,
+                        &json!({
+                            "error": "Limite de requisições locais excedido. Aguarde e tente novamente.",
+                            "retry_after_seconds": retry_after
+                        }),
+                    );
+                    resp.headers
+                        .push(("Retry-After".to_string(), retry_after.to_string()));
+                    send_response(request, resp, head_only);
+                    return;
+                }
+            }
             if let Err(resp) = validate_request(path, &headers_in, &state.api_token) {
                 send_response(request, resp, head_only);
                 return;
@@ -1330,5 +1406,17 @@ mod security_tests {
             && v.contains("kv_session=tok123")
             && v.contains("HttpOnly")
             && v.contains("SameSite=Strict")));
+    }
+
+    #[test]
+    fn rate_limiter_enforces_window_and_reports_retry_after() {
+        let limiter = RateLimiter::new(3, Duration::from_secs(60));
+        assert!(limiter.check().is_ok());
+        assert!(limiter.check().is_ok());
+        assert!(limiter.check().is_ok());
+        let retry = limiter
+            .check()
+            .expect_err("4ª requisição deve exceder o limite");
+        assert!((1..=60).contains(&retry), "Retry-After inesperado: {retry}");
     }
 }

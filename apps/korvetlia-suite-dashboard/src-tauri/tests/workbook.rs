@@ -5,7 +5,8 @@ use korvetlia_dashboard::db::open_in_memory;
 use korvetlia_dashboard::demo;
 use korvetlia_dashboard::meta::Meta;
 use korvetlia_dashboard::workbook::{
-    apply_import, export_ods, export_xlsx, preview_import, DataMode, TEMPLATE_SHEETS,
+    apply_import, export_ods, export_ods_native, export_pdf_native, export_xlsx, preview_import,
+    DataMode, TEMPLATE_SHEETS,
 };
 use rusqlite::Connection;
 use std::collections::BTreeMap;
@@ -22,7 +23,7 @@ fn zip_entries(bytes: &[u8]) -> BTreeMap<String, Vec<u8>> {
     let mut out = BTreeMap::new();
     for i in 0..zip.len() {
         let mut f = zip.by_index(i).unwrap();
-        let name = f.name().to_string();
+        let name = f.name().unwrap().to_string();
         let mut buf = Vec::new();
         f.read_to_end(&mut buf).unwrap();
         out.insert(name, buf);
@@ -315,6 +316,60 @@ fn ods_export_is_native_odf_when_libreoffice_available() {
         }
         Err(e) => panic!("exportação ODS falhou: {} {:?}", e.message, e.details),
     }
+}
+
+#[test]
+fn native_ods_and_pdf_export_are_self_contained_for_mobile() {
+    let conn = demo_conn();
+    let meta = Meta::load();
+    // ODS nativo: sem chamar soffice, preserva as 139 abas, fórmulas/gráficos e injeta dados.
+    let ods = export_ods_native(&conn, &meta, DataMode::WithData).unwrap();
+    assert!(ods.starts_with(b"PK"));
+    let entries = zip_entries(&ods);
+    assert_eq!(
+        String::from_utf8_lossy(&entries["mimetype"]).trim(),
+        "application/vnd.oasis.opendocument.spreadsheet"
+    );
+    assert!(
+        entries
+            .keys()
+            .any(|k| k.starts_with("Object ") && k.ends_with("content.xml")),
+        "gráficos/objetos preservados no ODS"
+    );
+    let content = String::from_utf8_lossy(&entries["content.xml"]);
+    assert_eq!(
+        content.matches("<table:table table:name=").count(),
+        TEMPLATE_SHEETS
+    );
+    assert!(content.contains("CRM_CLIENTES"));
+    assert!(content.contains("Papelaria Central Ltda"));
+    assert!(content.contains("BIBLIOTECA"));
+    assert!(content.contains("table:formula="));
+    assert!(
+        content.contains("<draw:frame") || content.contains("<draw:object"),
+        "gráficos/objetos no content.xml"
+    );
+    // O próprio calamine lê o ODS nativo sem LibreOffice.
+    let mut wb = calamine::open_workbook_auto_from_rs(Cursor::new(ods.clone())).unwrap();
+    let range = wb.worksheet_range("CRM_CLIENTES").unwrap();
+    assert!(range
+        .rows()
+        .skip(4)
+        .any(|r| r.get(2).map(|c| format!("{c}")).as_deref() == Some("Papelaria Central Ltda")));
+    let empty = export_ods_native(&conn, &meta, DataMode::Empty).unwrap();
+    let empty_entries = zip_entries(&empty);
+    let empty_content = String::from_utf8_lossy(&empty_entries["content.xml"]);
+    assert!(!empty_content.contains("Papelaria Central Ltda"));
+
+    // PDF nativo: 139 abas, dados preenchidos, sem soffice.
+    let pdf = export_pdf_native(&conn, &meta, DataMode::WithData).unwrap();
+    assert!(pdf.starts_with(b"%PDF-"), "PDF deve ter cabeçalho válido");
+    let pdf_text = String::from_utf8_lossy(&pdf);
+    assert!(pdf_text.contains("KORVETLIA SUITE"));
+    assert!(pdf_text.contains("CRM_CLIENTES"));
+    assert!(pdf_text.contains("Papelaria Central Ltda"));
+    assert!(pdf_text.contains("BIBLIOTECA"));
+    assert!(pdf_text.len() > 20_000);
 }
 
 #[test]

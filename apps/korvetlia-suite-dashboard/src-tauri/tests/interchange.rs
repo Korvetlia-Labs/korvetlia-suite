@@ -212,7 +212,7 @@ fn json_export_and_import_roundtrip_preserves_values() {
         &conn1,
         &meta,
         "clients",
-        json!({"id": "CLI-0001", "tipo_pessoa": "Pessoa Jurídica", "nome": "Açaí & Cia", "documento": "123", "email": "a@b.com", "data_cadastro": "2026-01-15", "situacao": "Ativo"}),
+        json!({"id": "CLI-0001", "tipo_pessoa": "Pessoa Jurídica", "nome": "Açaí & Cia", "documento": "52998224725", "email": "a@b.com", "data_cadastro": "2026-01-15", "situacao": "Ativo"}),
     );
     create(
         &conn1,

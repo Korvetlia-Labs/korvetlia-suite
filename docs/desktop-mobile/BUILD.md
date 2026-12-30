@@ -1,4 +1,4 @@
-# Build e execução — Korvetlia Suite Dashboard 0.3.0 (30/12/2026)
+# Build e execução — Korvetlia Suite Dashboard 0.4.0 (30/12/2026)
 
 ## 1. Pré-requisitos por alvo
 
@@ -10,7 +10,7 @@
 | Desktop macOS | Xcode Command Line Tools/macOS, Rust (targets Intel e/ou Apple Silicon), Node/pnpm, Tauri CLI; `.app`/`.dmg` |
 | Android | JDK 17, Android SDK (`platforms;android-37.0`, `build-tools;37.0.0`, `platform-tools`), NDK `29.0.14206865`, Rust targets `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`, `i686-linux-android`, Node/pnpm/Tauri CLI |
 | iOS/iPadOS | macOS + Xcode, Rust targets `aarch64-apple-ios`, `aarch64-apple-ios-sim` (e `x86_64-apple-ios` se necessário), Node/pnpm/Tauri CLI; assinatura exige conta Apple/provisioning (não disponível) |
-| Testes de planilha ODS/PDF | LibreOffice (`soffice`) local em desktop; sem ele, exportação ODS/PDF retorna 503 e o teste ODS é ignorado |
+| Exportação ODS/PDF | Nativa em Rust (template ODS embutido + gerador PDF), sem LibreOffice em desktop/mobile; o teste de reabertura do ODS no LibreOffice é executado quando `soffice` está presente |
 
 ## 2. Ordem de build (importante)
 
@@ -57,14 +57,17 @@ export PATH="$JAVA_HOME/bin:$PATH:$HOME/.npm-global/bin"  # tauri no PATH ou TAU
 
 cd apps/korvetlia-suite-dashboard/desktop
 tauri android build --debug --apk --split-per-abi --ci   # APKs debug por ABI (debug keystore)
-tauri android build --apk --ci                            # APK universal release NÃO ASSINADO
-tauri android build --aab --ci                            # AAB universal release NÃO ASSINADO
+tauri android build --apk --ci                            # APK universal release (assinado se gen/android/keystore.properties existir)
+tauri android build --apk --split-per-abi --ci           # APKs release por ABI
+tauri android build --aab --ci                            # AAB release (assinado se keystore.properties existir)
 ```
 
 - O projeto Android versionado fica em `desktop/src-tauri/gen/android`.
 - `android:allowBackup="false"`; `network_security_config.xml` permite cleartext apenas
   para `127.0.0.1`/`localhost`.
-- Assinatura de release: ver `SIGNING.md` (keystore/Play não disponíveis neste ambiente).
+- Assinatura de release: no CI, secrets `ANDROID_KEYSTORE_*` materializam
+  `keystore.properties` temporário (`0600`); o workflow verifica `apksigner` e
+  `jarsigner`. Localmente, crie o arquivo manualmente fora do Git. Ver `SIGNING.md`.
 
 ## 5. iOS/iPadOS (em macOS)
 
@@ -87,16 +90,21 @@ capturar screenshot/log. IPA/TestFlight/App Store exigem credenciais Apple.
 cd apps/korvetlia-suite-dashboard/src-tauri
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked                     # 69 testes (8 unitários + 61 integração)
+cargo test --locked                     # suíte completa (unitários + integração; ver TESTING.md)
 cd .. && bash scripts/smoke.sh          # 45 verificações API + smoke visual opcional
 ```
 
-- `.github/workflows/dashboard-ci.yml`: frontend + Rust (fmt/clippy/test) + smoke.
-- `.github/workflows/dashboard-desktop.yml`: 6 alvos desktop de validação não
-  assinados, testes nativos Linux ARM64/Windows x64/macOS, smoke `.deb` Linux.
-- `.github/workflows/dashboard-mobile.yml`: Android debug/release unsigned +
-  AAB unsigned + emulador x86_64 API 35; iOS simulador/dispositivo sem assinatura.
-- Nenhum workflow publica release/tag/deploy; permissões `contents: read`.
+- `.github/workflows/dashboard-ci.yml`: frontend + Rust (fmt/clippy/test) + smoke +
+  auditoria de dependências (`cargo audit`, `pnpm audit --prod`).
+- `.github/workflows/dashboard-desktop.yml`: 6 alvos desktop de validação,
+  testes nativos Linux ARM64/Windows x64/macOS, smoke `.deb` Linux.
+- `.github/workflows/dashboard-mobile.yml`: Android debug + APK/AAB release
+  assinados (fail-closed) + emulador x86_64 API 35; iOS simulador/dispositivo sem
+  assinatura.
+- `.github/workflows/dashboard-release.yml`: pipeline comercial fail-closed por
+  tag `v*` (assinatura Windows/macOS/Android/iOS, SBOM, manifesto do atualizador,
+  GitHub Release e lojas); bloqueado enquanto faltarem segredos externos. Nenhum
+  workflow comum publica release/tag/deploy; permissões `contents: read`.
 
 ## 7. Limpeza
 

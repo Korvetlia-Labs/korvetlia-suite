@@ -78,7 +78,7 @@ jobs:
         working-directory: apps/korvetlia-suite-dashboard/src-tauri
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      - name: cargo test (45 testes de integração + unitários)
+      - name: cargo test (unitários + integração — paridade, licença, backup, segurança, atualizador, workbook)
         working-directory: apps/korvetlia-suite-dashboard/src-tauri
         run: cargo test --locked
 
@@ -98,3 +98,32 @@ jobs:
           if git ls-files --error-unmatch frontend/node_modules >/dev/null 2>&1; then echo "node_modules versionado!"; exit 1; fi
           if git ls-files --error-unmatch src-tauri/target >/dev/null 2>&1; then echo "target versionado!"; exit 1; fi
           echo "Lockfiles presentes; sem node_modules/target no índice do git."
+
+  security-audit:
+    name: Auditoria de dependências (cargo audit + pnpm audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Instalar cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: cargo audit (núcleo Rust)
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo audit
+      - name: cargo audit (shell desktop/Tauri)
+        working-directory: apps/korvetlia-suite-dashboard/desktop/src-tauri
+        run: cargo audit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Habilitar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - name: pnpm audit (produção)
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: pnpm audit --prod

@@ -14,6 +14,7 @@ export function BackupPage() {
   const qc = useQueryClient();
   const toast = useUi((s) => s.toast);
   const [label, setLabel] = useState('');
+  const [password, setPassword] = useState('');
   const [creating, setCreating] = useState(false);
   const [restoreTarget, setRestoreTarget] = useState<BackupItem | null>(null);
   const [restoreConfirm, setRestoreConfirm] = useState(false);
@@ -36,9 +37,10 @@ export function BackupPage() {
   const createBackup = async () => {
     setCreating(true);
     try {
-      const res = await api<{ id: string; manifest: { size_bytes?: number } }>('/backups', { method: 'POST', body: { label: label.trim() || undefined } });
-      toast('success', 'Backup criado', `${res.id} (${bytesLabel(res.manifest?.size_bytes)}) — verificado por SHA-256.`);
+      const res = await api<{ id: string; encrypted?: boolean; manifest: { size_bytes?: number } }>('/backups', { method: 'POST', body: { label: label.trim() || undefined, password: password.trim() || undefined } });
+      toast('success', res.encrypted ? 'Backup criptografado criado' : 'Backup criado', `${res.id} (${bytesLabel(res.manifest?.size_bytes)}) — ${res.encrypted ? 'criptografado com Argon2id + XChaCha20-Poly1305' : 'verificado por SHA-256'}.`);
       setLabel('');
+      setPassword('');
       await qc.invalidateQueries({ queryKey: ['backups'] });
     } catch (e) {
       toast('error', 'Não foi possível criar o backup', errorMessage(e));
@@ -50,8 +52,8 @@ export function BackupPage() {
   const verify = async (b: BackupItem) => {
     setChecking(b.id);
     try {
-      const res = await api<{ valid: boolean; error?: string }>(`/backups/${encodeURIComponent(b.id)}/verify`, { method: 'POST', body: {} });
-      if (res.valid) toast('success', 'Backup íntegro', 'Manifesto, tamanho e SHA-256 conferem.');
+      const res = await api<{ valid: boolean; error?: string }>(`/backups/${encodeURIComponent(b.id)}/verify`, { method: 'POST', body: { password: password.trim() || undefined } });
+      if (res.valid) toast('success', 'Backup íntegro', b.encrypted ? 'Senha correta, autenticação e SHA-256 conferem.' : 'Manifesto, tamanho e SHA-256 conferem.');
       else toast('error', 'Backup inválido', res.error ?? 'Falha na verificação.');
       await qc.invalidateQueries({ queryKey: ['backups'] });
     } catch (e) {
@@ -65,9 +67,10 @@ export function BackupPage() {
     if (!restoreTarget) return;
     setRestoring(true);
     try {
-      const res = await api<{ restored: boolean; pre_restore_file: string; backup_id: string }>(`/backups/${encodeURIComponent(restoreTarget.id)}/restore`, { method: 'POST', body: { confirm: true } });
+      const res = await api<{ restored: boolean; pre_restore_file: string; backup_id: string }>(`/backups/${encodeURIComponent(restoreTarget.id)}/restore`, { method: 'POST', body: { confirm: true, password: password.trim() || undefined } });
       setRestoreTarget(null);
       setRestoreConfirm(false);
+      setPassword('');
       setRestoreResult({ pre_restore_file: res.pre_restore_file, backup_id: res.backup_id });
       toast('success', 'Banco restaurado', `Cópia de segurança do estado anterior: ${res.pre_restore_file}`);
       qc.clear();
@@ -97,11 +100,15 @@ export function BackupPage() {
             <label htmlFor="backup-label">Rótulo (opcional)</label>
             <input id="backup-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Ex.: antes do fechamento de junho" />
           </div>
+          <div className="field grow">
+            <label htmlFor="backup-password">Senha de criptografia (opcional)</label>
+            <input id="backup-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Deixe vazio para backup ZIP comum (v1)" />
+          </div>
           <button type="button" className="btn btn-primary" onClick={createBackup} disabled={creating}>
             <DatabaseBackup size={16} /> {creating ? 'Criando backup…' : 'Criar backup agora'}
           </button>
         </div>
-        <p className="hint">O que é incluído: todas as tabelas do banco (CRM, ERP, financeiro, templates, kits, execuções, parâmetros, auditoria). O que não é incluído: os próprios arquivos de backup e binários.</p>
+        <p className="hint">O que é incluído: todas as tabelas do banco (CRM, ERP, financeiro, templates, kits, execuções, parâmetros, auditoria). Com senha, o banco é cifrado com Argon2id + XChaCha20-Poly1305 e só pode ser verificado/restaurado com a mesma senha (backups v1 antigos continuam compatíveis). Guarde a senha em local seguro: ela não é armazenada pelo aplicativo. O que não é incluído: os próprios arquivos de backup e binários.</p>
       </Card>
 
       {query.isError && <ErrorBox message={errorMessage(query.error)} onRetry={() => query.refetch()} />}
@@ -112,7 +119,7 @@ export function BackupPage() {
         </div>
       )}
 
-      <Card title="Backups disponíveis" subtitle="Ordenados do mais recente para o mais antigo" actions={<button type="button" className="btn btn-sm" onClick={() => query.refetch()}><History size={13} /> Atualizar</button>}>
+      <Card title="Backups disponíveis" subtitle="Ordenados do mais recente para o mais antigo; para backups criptografados, informe a senha acima antes de verificar/restaurar" actions={<button type="button" className="btn btn-sm" onClick={() => query.refetch()}><History size={13} /> Atualizar</button>}>
         {query.isLoading ? (
           <Spinner label="Lendo backups…" />
         ) : items.length === 0 ? (
@@ -126,7 +133,8 @@ export function BackupPage() {
                 <article key={b.id} className={`backup-item ${b.valid ? '' : 'invalid'}`}>
                   <div className="backup-main">
                     <div className="tpl-card-top">
-                      <Badge tone={b.valid ? 'success' : 'danger'}>{b.valid ? 'íntegro' : 'inválido'}</Badge>
+                      <Badge tone={b.valid ? 'success' : 'danger'}>{b.valid ? (b.encrypted ? 'criptografado' : 'íntegro') : 'inválido'}</Badge>
+                      {b.encrypted && <Badge tone="info">Argon2id + XChaCha20-Poly1305</Badge>}
                       {m?.label && <Badge tone="neutral">{m.label}</Badge>}
                       {m?.app_version && <Badge tone="info">app v{m.app_version}</Badge>}
                     </div>
@@ -196,6 +204,12 @@ export function BackupPage() {
             <div><span>Títulos</span><strong>{restoreTarget.manifest?.tables?.finance_titles ?? 0}</strong></div>
             <div><span>Execuções de kit</span><strong>{restoreTarget.manifest?.tables?.kit_executions ?? 0}</strong></div>
           </div>
+          {restoreTarget.encrypted && (
+            <div className="field">
+              <label htmlFor="restore-password">Senha de criptografia do backup</label>
+              <input id="restore-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Obrigatória para backup criptografado" />
+            </div>
+          )}
           <label className="checkline confirm-line">
             <input type="checkbox" checked={restoreConfirm} onChange={(e) => setRestoreConfirm(e.target.checked)} />
             <span>Entendo que o banco atual será substituído e confirmo a restauração.</span>

@@ -34,14 +34,14 @@ export function HelpPage() {
         <Card title={<span><FileSpreadsheet size={17} /> 2. Exportar a planilha completa</span>} subtitle="ODS ou XLSX, com dados ou vazia, incluída gratuitamente">
           <ol className="steps-list help-steps">
             <li><span className="step-num">1</span> Com a licença ativa, abra <Link to="/planilha/exportar">Exportar planilha</Link>.</li>
-            <li><span className="step-num">2</span> Escolha o formato nativo: <strong>XLSX</strong> (OOXML) ou <strong>ODS</strong> (OpenDocument, convertido pelo LibreOffice instalado localmente).</li>
+            <li><span className="step-num">2</span> Escolha o formato nativo: <strong>XLSX</strong> (OOXML), <strong>ODS</strong> (OpenDocument gerado localmente) ou <strong>PDF completo</strong> (nativo, 139 abas).</li>
             <li><span className="step-num">3</span> Escolha <strong>com dados</strong> (registros reais do Dashboard nas abas mapeadas) ou <strong>vazia</strong> (mesma estrutura funcional, sem registros de negócio).</li>
-            <li><span className="step-num">4</span> Clique em <strong>EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE</strong>. O arquivo completo tem 137 abas, fórmulas, gráficos e validações preservados.</li>
-            <li><span className="step-num">5</span> A planilha funciona offline, sem o Dashboard aberto, sem servidor e sem segunda ativação. Altere na planilha e reimporte quando quiser.</li>
+            <li><span className="step-num">4</span> Clique em <strong>EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE</strong>. O arquivo completo tem 139 abas, fórmulas, gráficos e validações preservados.</li>
+            <li><span className="step-num">5</span> A exportação funciona offline em desktop, Android e iOS, sem LibreOffice instalado. Altere na planilha e reimporte quando quiser.</li>
           </ol>
           <div className="info-box subtle">
             <Download size={16} />
-            <div>Sem LibreOffice instalado, use XLSX. A planilha não é sincronizada automaticamente com o Dashboard; use exportação/importação manual. Ela é proprietária: <strong>PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.</strong></div>
+            <div>XLSX e ODS preservam fórmulas e gráficos (recalculados pelo aplicativo de planilha); o PDF nativo do workbook traz rótulos e dados preenchidos por aba e não substitui os relatórios PDF calculados. A planilha não é sincronizada automaticamente com o Dashboard; use exportação/importação manual. Ela é proprietária: <strong>PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.</strong></div>
           </div>
         </Card>
 
@@ -69,10 +69,10 @@ export function HelpPage() {
       <Card title={<span><HelpCircle size={17} /> Perguntas frequentes</span>} subtitle="Respostas curtas e honestas">
         <div className="faq-grid">
           <div><h3>Preciso comprar a planilha separadamente?</h3><p>Não. A planilha completa ODS/XLSX é incluída gratuitamente na licença do Korvetlia Suite e não exige ativação, serial ou pagamento próprio.</p></div>
-          <div><h3>O Dashboard funciona sem internet?</h3><p>Sim. A ativação por serial, a verificação Ed25519, os dados, o backup, a exportação XLSX e a importação funcionam offline. ODS requer o LibreOffice instalado localmente.</p></div>
+          <div><h3>O Dashboard funciona sem internet?</h3><p>Sim. A ativação por serial, a verificação Ed25519, os dados, o backup, a exportação XLSX/ODS/PDF e a importação funcionam offline, sem LibreOffice.</p></div>
           <div><h3>Vou receber avisos de renovação?</h3><p>Não. A licença é vitalícia, sem expiração, e não há renovação obrigatória. Em Minha Licença consta “Expiração: sem expiração” e “Pagamento: único”.</p></div>
-          <div><h3>Como faço para usar em outro computador?</h3><p>Copie o Computer ID do novo dispositivo e solicite ao suporte a recuperação/transferência autorizada. O License Manager registra o histórico e emite o serial para o novo dispositivo.</p></div>
-          <div><h3>Por que o botão de exportar está bloqueado?</h3><p>Porque a licença ainda não está ativa neste dispositivo, ou o formato ODS foi escolhido sem LibreOffice instalado. Verifique <Link to="/licenca">Minha Licença</Link> e o aviso exibido.</p></div>
+          <div><h3>Como faço para usar em outro dispositivo ou sistema?</h3><p>Use exatamente o mesmo serial do titular no novo dispositivo (Windows, Linux, macOS, Android ou iOS/iPadOS). A licença é única e vale para todos os dispositivos do titular, sem limite quantitativo e sem novo pagamento; reinstalação exige apenas reativar o mesmo serial.</p></div>
+          <div><h3>Por que o botão de exportar está bloqueado?</h3><p>Porque a licença ainda não está ativa neste dispositivo. Verifique <Link to="/licenca">Minha Licença</Link> e o aviso exibido.</p></div>
           <div><h3>Onde encontro os manuais completos?</h3><p>Em <Link to="/documentos">Documentos</Link>, com os arquivos técnicos e operacionais do produto e as limitações conhecidas.</p></div>
         </div>
       </Card>

@@ -8,6 +8,23 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+fn make_state_with_limiter(
+    dir: &Path,
+    limiter: korvetlia_dashboard::server::RateLimiter,
+) -> Arc<AppState> {
+    let (conn, db_path) = open_database(dir).unwrap();
+    Arc::new(AppState {
+        meta: Meta::load(),
+        db: Mutex::new(conn),
+        db_path,
+        data_dir: dir.to_path_buf(),
+        started_at: "teste".into(),
+        port: 0,
+        api_token: "teste".into(),
+        rate_limiter: limiter,
+    })
+}
+
 fn make_state(dir: &Path) -> Arc<AppState> {
     let (conn, db_path) = open_database(dir).unwrap();
     Arc::new(AppState {
@@ -18,6 +35,7 @@ fn make_state(dir: &Path) -> Arc<AppState> {
         started_at: "teste".into(),
         port: 0,
         api_token: "teste".into(),
+        rate_limiter: korvetlia_dashboard::server::RateLimiter::default_local(),
     })
 }
 
@@ -44,6 +62,37 @@ fn call(
     route(state, method, path, &q(query), &bytes).unwrap_or_else(ApiResponse::err)
 }
 
+#[test]
+fn http_rate_limit_returns_429_and_retry_after() {
+    use std::time::Duration;
+    let dir = tempfile::tempdir().unwrap();
+    let st = make_state_with_limiter(
+        dir.path(),
+        korvetlia_dashboard::server::RateLimiter::new(3, Duration::from_secs(30)),
+    );
+    let (port, _handle) = korvetlia_dashboard::server::spawn_server(st, "127.0.0.1:0").unwrap();
+    let url = format!("http://127.0.0.1:{port}/api/health");
+    for _ in 0..3 {
+        let resp = ureq::get(&url).call().expect("3 primeiras devem passar");
+        assert_eq!(resp.status(), 200);
+    }
+    let err = ureq::get(&url).call().expect_err("4ª deve ser limitada");
+    match err {
+        ureq::Error::Status(code, resp) => {
+            assert_eq!(code, 429);
+            let retry: u64 = resp
+                .header("Retry-After")
+                .expect("Retry-After presente")
+                .parse()
+                .unwrap();
+            assert!((1..=30).contains(&retry));
+            let body: Value = serde_json::from_str(&resp.into_string().unwrap()).unwrap();
+            assert!(body["error"].as_str().unwrap().contains("Limite"));
+        }
+        other => panic!("esperado HTTP 429, obtido {other:?}"),
+    }
+}
+
 fn json_of(resp: &ApiResponse) -> Value {
     serde_json::from_slice(&resp.body).unwrap_or_else(|_| {
         panic!(
@@ -64,9 +113,9 @@ fn api_routes_end_to_end() {
     let hv = json_of(&h);
     assert_eq!(hv["status"], "ok");
     assert_eq!(hv["product_id"], "korvetlia-suite");
-    assert_eq!(hv["schema_migrations"].as_array().unwrap().len(), 5);
+    assert_eq!(hv["schema_migrations"].as_array().unwrap().len(), 6);
     let m = json_of(&call(&st, "GET", "/api/meta", "", None));
-    assert_eq!(m["entities"].as_object().unwrap().len(), 56);
+    assert_eq!(m["entities"].as_object().unwrap().len(), 58);
     assert_eq!(m["modules"].as_array().unwrap().len(), 15);
     assert_eq!(m["supported_calculators"], 45);
 
@@ -413,7 +462,7 @@ fn api_routes_end_to_end() {
     let audit = json_of(&call(&st, "GET", "/api/audit", "limit=10", None));
     assert!(!audit["items"].as_array().unwrap().is_empty());
     let migs = json_of(&call(&st, "GET", "/api/migrations", "", None));
-    assert_eq!(migs["migrations"].as_array().unwrap().len(), 5);
+    assert_eq!(migs["migrations"].as_array().unwrap().len(), 6);
 
     // Rota inexistente
     let nf = call(&st, "GET", "/api/nao-existe", "", None);

@@ -86,6 +86,20 @@ def build_entities(aux):
         ],
     )
     ent(
+        "branches", "Filiais", "config", "FIL",
+        [
+            F("id_empresa", "Empresa", "ref", True, ref="companies", ref_label="razao_social"),
+            F("nome", "Nome da filial", "text", True),
+            F("cnpj", "CNPJ"),
+            F("municipio", "Município"),
+            F("uf", "UF", "select", options=A("UF")),
+            F("responsavel", "Responsável"),
+            F("situacao", "Situação", "select", True, options=A("SITUACAO_CADASTRO"), default="Ativo"),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        help="Filiais, unidades e pontos de operação vinculados às empresas; use id_filial em pedidos/compras para segregação gerencial.",
+    )
+    ent(
         "cost_centers", "Centros de custo", "config", "CC",
         [
             F("nome", "Nome", "text", True),
@@ -283,6 +297,8 @@ def build_entities(aux):
         [
             F("data", "Data", "date", True),
             F("id_cliente", "Cliente", "ref", True, ref="clients", ref_label="nome"),
+            F("id_empresa", "Empresa", "ref", ref="companies", ref_label="razao_social"),
+            F("id_filial", "Filial", "ref", ref="branches", ref_label="nome"),
             F("id_centro_custo", "Centro de custo", "ref", ref="cost_centers", ref_label="nome"),
             F("vendedor", "Vendedor"),
             F("id_campanha", "Campanha", "ref", ref="campaigns", ref_label="nome"),
@@ -306,6 +322,23 @@ def build_entities(aux):
             C("comissao_valor", "Comissão", "money"),
         ],
         default_order="data DESC, id DESC",
+    )
+    ent(
+        "sales_goals", "Metas comerciais", "vendas", "META",
+        [
+            F("ano", "Ano", "integer", True, min=2000, max=2100),
+            F("mes", "Mês (1-12)", "integer", True, min=1, max=12),
+            F("vendedor", "Vendedor", "text", True),
+            F("meta_faturamento", "Meta de faturamento", "money", True, default=0),
+            F("observacoes", "Observações", "textarea"),
+        ],
+        computed=[
+            C("realizado", "Realizado no período (derivado)", "money"),
+            C("atingimento", "Atingimento (derivado)", "percent"),
+            C("falta", "Falta para a meta (derivado)", "money"),
+        ],
+        default_order="ano DESC, mes DESC, vendedor ASC, id ASC",
+        help="Metas mensais por vendedor; o realizado soma pedidos Faturado/Entregue do mesmo vendedor, ano e mês.",
     )
     ent(
         "order_items", "Itens de pedido", "vendas", "IT",
@@ -371,6 +404,8 @@ def build_entities(aux):
             F("outras_despesas", "Outras despesas", "money", default=0),
             F("id_categoria", "Categoria financeira", "ref", ref="finance_categories", ref_label="nome"),
             F("id_centro_custo", "Centro de custo", "ref", ref="cost_centers", ref_label="nome"),
+            F("id_empresa", "Empresa", "ref", ref="companies", ref_label="razao_social"),
+            F("id_filial", "Filial", "ref", ref="branches", ref_label="nome"),
             F("condicao_pagamento", "Condição de pagamento", "text", suggest=A("CONDICAO_PAGAMENTO")),
             F("parcelas", "Parcelas", "integer", default=1, min=1, max=12),
             F("primeiro_vencimento", "1º vencimento", "date"),

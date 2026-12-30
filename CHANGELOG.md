@@ -3,6 +3,24 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-30 — Dashboard 0.4.0 (candidato a release comercial; não publicado)
+
+### Adicionado
+- **Assinatura Android de release:** Gradle lê `keystore.properties` temporário (0600) materializado dos secrets `ANDROID_KEYSTORE_*`; APK universal/por ABI e AAB assinados e verificados com `apksigner`/`jarsigner` (fail-closed se os secrets existirem e a assinatura faltar). O keystore não é versionado e é removido do runner em `always()`.
+- **Validações brasileiras no backend:** CPF/CNPJ com dígitos verificadores (clientes, leads, fornecedores, empresas e filiais) e CEP (8 dígitos, com/sem hífen); dados de demonstração ajustados para documentos válidos.
+- **Rate limiting local:** API `/api/*` com janela deslizante (300 req/10 s), resposta `429` JSON + `Retry-After`, testado em unidade e via HTTP real.
+- **Backups criptografados opcionais:** Argon2id + XChaCha20-Poly1305 com autenticação, salt/nonce aleatórios, verificação de senha/adulteração e retrocompatibilidade com backups v1; UI/API aceitam senha opcional. Temp de snapshot/restauração em diretório 0700 com arquivo 0600 e limites de tamanho contra ZIP bomba.
+- **ODS e PDF nativos multiplataforma (desktop e mobile):** `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.ods` embutido; exportação ODS injeta os dados no `content.xml` preservando 139 abas/fórmulas/gráficos/validações sem LibreOffice; PDF do workbook completo é gerado nativamente (139 abas com rótulos/dados; DRE/indicadores calculados ficam nos relatórios PDF nativos). UI mobile deixou de desabilitar ODS/PDF.
+- **Paridade funcional:** entidade `branches` (`00_FILIAIS`) e `sales_goals` (`VEN_METAS`) com `id_empresa`/`id_filial` em pedidos e compras; metas calculam realizado por vendedor/ano/mês; DRE gerencial ganhou visão de **competência** (data do pedido e emissão do título) e **caixa** (liquidações/pagamentos), com colunas de resultado/margem.
+- **Segurança de dependências:** `rusqlite` 0.44 (`libsqlite3-sys` 0.41), `zip` 9.10.1, `echarts` 6.1.0 e `react-router-dom` 7.18.8; `cargo audit` sem vulnerabilidades (apenas aviso de manutenção do `chrono`) e `pnpm audit --prod` sem achados; job de auditoria adicionado ao CI.
+- **Automação de release comercial:** `.github/workflows/dashboard-release.yml` fail-closed por tag `v*` (preflight de todos os segredos, build/assinatura Linux/Windows/macOS/Android/iOS, SBOM, hashes, manifesto do atualizador assinado, GitHub Release, Google Play e upload App Store Connect); scripts `check_release_readiness.py`, `verify_release_artifacts.py`, `build_update_manifest_payload.py`.
+- **Documentação e créditos:** 479 crates Rust únicos no `THIRD_PARTY_NOTICES.md`; documentos de homologação/segurança/paridade atualizados.
+
+### Estado
+- Versão 0.4.0 é **candidata a release**; nenhuma tag/GitHub Release/loja foi publicada e o website continua sem links fictícios.
+- Bloqueios externos: certificados Authenticode, Apple Developer/provisioning/notarização, conta Google Play/service account, App Store Connect, segredo da chave privada do atualizador no CI e homologação física/GUI. O keystore Android de release está presente nos secrets do repositório.
+- **Banco SQLite em repouso:** permanece sem criptografia de página (SQLCipher não adotado nesta rodada); backups podem ser criptografados com senha e todo o banco/dados seguem sob permissões 0600/0700/sandbox. Limitação declarada em `docs/desktop-mobile/SECURITY.md`.
+
 ## [Não lançado] — 2026-12-30 — Dashboard 0.3.0: compatibilidade multiplataforma, atualizador completo e builds mobile de validação
 
 ### Adicionado

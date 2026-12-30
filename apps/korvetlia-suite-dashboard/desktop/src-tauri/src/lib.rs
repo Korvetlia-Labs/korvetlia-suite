@@ -44,6 +44,7 @@ pub fn run() {
                 started_at: db::now_string(),
                 port: 0,
                 api_token: generate_token(),
+                rate_limiter: korvetlia_dashboard::server::RateLimiter::default_local(),
             });
             let (port, _handle) = spawn_server(state, "127.0.0.1:0")
                 .map_err(|e| std::io::Error::other(e.message))?;

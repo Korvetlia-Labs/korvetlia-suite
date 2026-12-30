@@ -74,7 +74,7 @@ pub fn fetch_raw(
     id: &str,
 ) -> AppResult<Option<Map<String, Value>>> {
     let mut stmt = conn.prepare(&format!("SELECT * FROM \"{table}\" WHERE id = ?1"))?;
-    let cols: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+    let cols: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
     let mut rows = stmt.query(params![id])?;
     match rows.next()? {
         Some(row) => Ok(Some(row_to_map(row, &cols)?)),
@@ -104,7 +104,7 @@ pub fn query_maps(
     params_v: &[SqlValue],
 ) -> AppResult<Vec<Map<String, Value>>> {
     let mut stmt = conn.prepare(sql)?;
-    let cols: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+    let cols: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
     let mut rows = stmt.query(params_from_iter(params_v.iter()))?;
     let mut out = Vec::new();
     while let Some(row) = rows.next()? {
@@ -157,6 +157,106 @@ fn valid_id(s: &str) -> bool {
         && s.len() <= 64
         && s.chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | ':'))
+}
+
+fn only_digits(s: &str) -> String {
+    s.chars().filter(|c| c.is_ascii_digit()).collect()
+}
+
+/// CPF: 11 dígitos, não repetidos, com os dois dígitos verificadores módulo 11.
+pub fn valid_cpf(raw: &str) -> bool {
+    let d = only_digits(raw);
+    if d.len() != 11 || d.chars().all(|c| c == d.as_bytes()[0] as char) {
+        return false;
+    }
+    let digits: Vec<u32> = d.chars().filter_map(|c| c.to_digit(10)).collect();
+    for n in [9usize, 10] {
+        let sum: u32 = (0..n).map(|i| digits[i] * (n as u32 + 1 - i as u32)).sum();
+        let rem = sum % 11;
+        let expected = if rem < 2 { 0 } else { 11 - rem };
+        if digits[n] != expected {
+            return false;
+        }
+    }
+    true
+}
+
+/// CNPJ: 14 dígitos, não repetidos, com os dois dígitos verificadores módulo 11.
+pub fn valid_cnpj(raw: &str) -> bool {
+    let d = only_digits(raw);
+    if d.len() != 14 || d.chars().all(|c| c == d.as_bytes()[0] as char) {
+        return false;
+    }
+    let digits: Vec<u32> = d.chars().filter_map(|c| c.to_digit(10)).collect();
+    let calc = |len: usize| -> u32 {
+        let weights: Vec<u32> = if len == 12 {
+            vec![5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        } else {
+            vec![6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+        };
+        let sum: u32 = (0..len).map(|i| digits[i] * weights[i]).sum();
+        let rem = sum % 11;
+        if rem < 2 {
+            0
+        } else {
+            11 - rem
+        }
+    };
+    digits[12] == calc(12) && digits[13] == calc(13)
+}
+
+pub fn valid_cep(raw: &str) -> bool {
+    let s = raw.trim();
+    let bytes = s.as_bytes();
+    let shape_ok = match bytes.len() {
+        8 => bytes.iter().all(|b| b.is_ascii_digit()),
+        9 => {
+            bytes[..5].iter().all(|b| b.is_ascii_digit())
+                && bytes[5] == b'-'
+                && bytes[6..].iter().all(|b| b.is_ascii_digit())
+        }
+        _ => false,
+    };
+    shape_ok && !only_digits(s).chars().all(|c| c == '0')
+}
+
+/// Validações brasileiras aplicadas no backend conforme o campo de cada entidade.
+pub fn validate_brazilian_field(entity: &str, key: &str, value: &str) -> Result<(), String> {
+    let v = value.trim();
+    if v.is_empty() {
+        return Ok(());
+    }
+    match (entity, key) {
+        ("clients", "documento") | ("leads", "documento") => {
+            if valid_cpf(v) || valid_cnpj(v) {
+                Ok(())
+            } else {
+                Err("CPF/CNPJ inválido (verifique os dígitos verificadores)".to_string())
+            }
+        }
+        ("suppliers", "cnpj") => {
+            if valid_cpf(v) || valid_cnpj(v) {
+                Ok(())
+            } else {
+                Err("CNPJ/CPF inválido (verifique os dígitos verificadores)".to_string())
+            }
+        }
+        ("companies", "cnpj") | ("branches", "cnpj") => {
+            if valid_cnpj(v) {
+                Ok(())
+            } else {
+                Err("CNPJ inválido (verifique os dígitos verificadores)".to_string())
+            }
+        }
+        ("clients", "cep") => {
+            if valid_cep(v) {
+                Ok(())
+            } else {
+                Err("CEP inválido (use 8 dígitos, com ou sem hífen)".to_string())
+            }
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Coage e valida um valor de entrada para o valor que será persistido no SQLite.
@@ -481,6 +581,12 @@ pub fn apply_defaults(
                     errors.push(json!({"field": f.key, "error": e.message}));
                     continue;
                 }
+                if let Value::String(s) = &dbv {
+                    if let Err(e) = validate_brazilian_field(entity, &f.key, s) {
+                        errors.push(json!({"field": f.key, "error": e}));
+                        continue;
+                    }
+                }
                 out.push((f.key.clone(), json_to_sql(&dbv)));
             }
             Err(e) => errors.push(json!({"field": f.key, "error": e})),
@@ -639,6 +745,12 @@ pub fn update_entity(
                 if let Err(e) = check_ref_exists(conn, meta, f, &dbv) {
                     errors.push(json!({"field": key, "error": e.message}));
                     continue;
+                }
+                if let Value::String(s) = &dbv {
+                    if let Err(e) = validate_brazilian_field(entity, &f.key, s) {
+                        errors.push(json!({"field": key, "error": e}));
+                        continue;
+                    }
                 }
                 updates.push((key.clone(), json_to_sql(&dbv)));
             }
