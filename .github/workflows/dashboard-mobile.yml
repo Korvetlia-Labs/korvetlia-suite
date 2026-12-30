@@ -36,15 +36,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Instalar plataforma, build-tools e NDK
+      - name: Preparar Android SDK/NDK do runner
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;${NDK_VERSION}"
-          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
-          ls "${ANDROID_HOME}/ndk/${NDK_VERSION}" | head
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK" ]; then SDK=/usr/local/lib/android/sdk; fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(find "$SDK/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | head -1)
+          echo "sdkmanager=$SDKM"
+          echo "$(dirname "$SDKM")" >> "$GITHUB_PATH"
+          yes | "$SDKM" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
+          "$SDKM" --sdk_root="$SDK" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          ls "$SDK/ndk/${NDK_VERSION}" | head
 
       - name: Configurar Node.js 22
         uses: actions/setup-node@v4
