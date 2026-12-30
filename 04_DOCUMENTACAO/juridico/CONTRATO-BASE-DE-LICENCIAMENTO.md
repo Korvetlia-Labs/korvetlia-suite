@@ -43,9 +43,9 @@
 
 4.1. A LICENCIANTE concede ao LICENCIADO licença **não exclusiva, não transferível, não sublicenciável**, para uso interno e conforme a modalidade da Proposta Comercial.
 
-4.2. **Modelo oficial:** uma licença = um produto (`product_id: korvetlia-suite`) = um Dispositivo = uma ativação. A licença concedida é **vitalícia, sem prazo de expiração**, mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, respeitados os limites de utilização (Dispositivos/usuários/interfaces) expressamente acordados na Proposta Comercial. A licença é compartilhada entre as Interfaces e componentes incluídos na contratação no Dispositivo licenciado (mesma identidade de fabricante UOL e mesmo histórico de ativação), sem nova compra por Interface.
+4.2. **Modelo oficial:** uma compra = uma licença = um único serial do titular = utilização em todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS. Não há licença, pagamento ou serial separado por sistema operacional, arquitetura ou dispositivo. A licença concedida é **vitalícia, sem prazo de expiração**, mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada a terceiros; abrange todas as Interfaces, componentes, versões e atualizações do mesmo produto no âmbito do titular.
 
-4.3. O uso em Dispositivos adicionais, por mais usuários ou por outras empresas do grupo depende de previsão na Proposta Comercial.
+4.3. O titular pode usar o mesmo serial em todos os seus dispositivos, sem limite quantitativo. O uso por terceiros, outras empresas ou como serviço a terceiros não é permitido sem contratação específica.
 
 4.4. É vedado ao LICENCIADO, na máxima extensão permitida em lei: (a) distribuir, revender, alugar, sublicenciar ou tornar o Software disponível a terceiros, inclusive como serviço hospedado; (b) remover avisos proprietários ou de terceiros; (c) contornar controles técnicos de licenciamento; (d) criar produto concorrente a partir do Software; (e) usar em desacordo com o EULA.
 

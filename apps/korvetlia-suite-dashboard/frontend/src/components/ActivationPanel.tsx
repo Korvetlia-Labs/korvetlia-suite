@@ -111,11 +111,10 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
           <section className="activation-step">
             <div className="activation-step-head">
               <span className="step-num">1</span>
-              <h3><Laptop size={17} /> Copie o código deste dispositivo</h3>
+              <h3><Laptop size={17} /> Identificação local (opcional)</h3>
             </div>
             <p className="hint">
-              Este é o Computer ID estável deste computador (fingerprint <code>uol-hw-v1</code>; não usa IP nem MAC).
-              Ele não é uma licença: serve para o suporte emitir um serial exclusivo para este dispositivo.
+              Este é o Computer ID local (fingerprint <code>uol-hw-v1</code>; não usa IP nem MAC), usado apenas para identificação e suporte. Ele não é obrigatório para ativar: a licença é única do titular e funciona em todos os dispositivos e plataformas, sem limite quantitativo.
             </p>
             {deviceQuery.isLoading ? (
               <Spinner label="Calculando o código do dispositivo…" />
@@ -135,7 +134,7 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
                   <p className="field-error">Avisos: {device.warnings.join(' ')}</p>
                 )}
                 <p className="hint">
-                  Envie o código por e-mail ou WhatsApp ao contato oficial: <strong>jonathandebritolabs@gmail.com</strong>. Você receberá um serial exclusivo para este computador.
+                  Envie o código por e-mail ou WhatsApp ao contato oficial: <strong>jonathandebritolabs@gmail.com</strong>. Se precisar de suporte, envie este código ao contato oficial. O serial é único do titular e vale em todos os seus dispositivos (Windows, Linux, macOS, Android e iOS/iPadOS).
                 </p>
               </>
             )}
@@ -161,7 +160,7 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
                 disabled={busy}
                 aria-describedby="serial-help"
               />
-              <small id="serial-help">Cole o serial exatamente como recebido. Espaços e quebras de linha acidentais são ignorados. O serial é único para este dispositivo e este produto.</small>
+              <small id="serial-help">Cole o serial exatamente como recebido. Espaços e quebras de linha acidentais são ignorados. O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo. A licença é individual e não pode ser compartilhada, revendida ou sublicenciada.</small>
             </div>
             {error && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{error}</span></div>}
             {success && <div className="success-box" role="status"><CheckCircle2 size={16} /> Licença ativada e registrada localmente neste dispositivo.</div>}
@@ -196,8 +195,7 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
       </Card>
       {gate && (
         <p className="activation-gate-note">
-          <ShieldAlert size={14} /> É necessário ativar a licença neste dispositivo para utilizar o Dashboard e exportar a planilha.
-          Troca de computador ou reinstalação exigem recuperação autorizada pelo suporte.
+          <ShieldAlert size={14} /> É necessário ativar a licença neste dispositivo para utilizar o Dashboard e exportar a planilha. Use o mesmo serial único do titular nos demais dispositivos; reinstalação ou limpeza de dados exige apenas reativar o mesmo serial.
         </p>
       )}
     </div>

@@ -25,7 +25,7 @@ Interfaces/componentes incluídos na contratação (marcar): ( ) Workbook XLSX/O
 |---|---|---|
 | Licença Korvetlia Suite | Licença vitalícia de uso do produto (compartilhada entre interfaces incluídas no Dispositivo licenciado) | `[PREENCHER]` Dispositivo(s) e `[PREENCHER]` usuário(s) |
 | Pacote oficial | Versão `[PREENCHER — vX.Y.Z]` (XLSX, ODS, documentação, CLI, integração UOL aplicável) | 1 pacote digital |
-| Ativação UOL | Licença `.uollic` vinculada ao Dispositivo | `[PREENCHER]` |
+| Ativação UOL | Serial único KVS1 do titular, válido em todos os dispositivos e plataformas do titular, sem limite quantitativo | `[PREENCHER]` |
 | Limites de utilização | Uso interno, Dispositivos/usuários/interfaces conforme acima | Conforme proposta/contrato |
 
 **Não incluído (salvo item expresso):** License Manager, bancos administrativos, chaves privadas, softwares de terceiros (Excel, LibreOffice, sistema operacional), consultoria contábil/fiscal/trabalhista/jurídica, desenvolvimento sob medida, suporte a ambientes não homologados.
@@ -75,8 +75,8 @@ Impostos: `[PREENCHER — INCLUSOS/ACRESCIDOS CONFORME LEGISLAÇÃO]`. Dados par
 
 - Prazo de entrega após aceite/pagamento: `[PREENCHER — PRAZO]`.
 - Canal de entrega: `[PREENCHER — REPOSITÓRIO/RELEASE/ENVIO]`.
-- Ativação: offline via UOL Agent, conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo para emissão da licença após o `.uolreq`: `[PREENCHER]`.
-- Substituição de Dispositivo: mediante análise/aprovação; condição: `[PREENCHER — REGRA/EVENTUAL CONDIÇÃO]`.
+- Ativação: offline no Dashboard por serial textual KVS1 único do titular (`device_fingerprint="*"`, `fingerprint_algorithm="uol-any-device-v1"`), conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo de entrega do serial: `[PREENCHER]`.
+- Uso em vários dispositivos: o mesmo serial é válido em todos os dispositivos do titular, sem limite quantitativo, inclusive após reinstalação; não há licença/pagamento/serial separado por SO, arquitetura ou dispositivo. Reemissão administrativa/legado: `[PREENCHER — SE APLICÁVEL]`.
 
 ## 6. Licença e restrições
 

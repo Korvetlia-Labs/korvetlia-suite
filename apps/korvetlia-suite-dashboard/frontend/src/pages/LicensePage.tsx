@@ -18,7 +18,7 @@ function stateTone(state: string): Tone {
 
 function stateLabel(state: string): string {
   const labels: Record<string, string> = {
-    ACTIVE: 'Ativa e válida neste dispositivo',
+    ACTIVE: 'Ativa e válida em todos os dispositivos do titular',
     NOT_ACTIVATED: 'Produto não ativado neste dispositivo',
     AGENT_INDISPONIVEL: 'Aguardando ativação por serial',
     INVALID: 'Licença inválida',
@@ -27,7 +27,7 @@ function stateLabel(state: string): string {
     REVOKED: 'Licença revogada',
     REPLACED: 'Licença substituída',
     CANCELLED: 'Licença cancelada',
-    WRONG_DEVICE: 'Licença vinculada a outro dispositivo',
+    WRONG_DEVICE: 'Estado legado de dispositivo (não bloqueia a licença do titular)',
     UNKNOWN_KEY: 'Chave de assinatura desconhecida',
     ERROR: 'Erro ao verificar a licença',
   };
@@ -82,7 +82,7 @@ export function LicensePage() {
               <strong>{stateLabel(s.state)}</strong>
               <p>{s.message}</p>
               <p>
-                A exportação e a importação da planilha completa exigem licença ativa. Ative digitando o serial exclusivo deste dispositivo no painel abaixo.
+                A exportação e a importação da planilha completa exigem licença ativa. Ative digitando o serial único do titular no painel abaixo; o mesmo serial vale para os demais dispositivos e plataformas do titular.
               </p>
             </div>
           </div>
@@ -113,7 +113,7 @@ export function LicensePage() {
 
             <dl className="detail-grid license-detail-grid">
               <div><dt>Produto</dt><dd>{s.product_name} <code>{s.product_id}</code></dd></div>
-              <div><dt>Status</dt><dd><Badge tone="success">{s.state}</Badge> válida neste dispositivo</dd></div>
+              <div><dt>Status</dt><dd><Badge tone="success">{s.state}</Badge> válida em todos os dispositivos do titular</dd></div>
               <div><dt>Titular</dt><dd>{s.holder_name || '—'}{s.holder_email ? <><br /><span className="muted">{s.holder_email}</span></> : null}</dd></div>
               <div><dt>Número de licença</dt><dd className="mono">{s.license_id ?? '—'}</dd></div>
               <div><dt>Modalidade</dt><dd><strong>{s.modality ?? (s.license_type === 'PERPETUAL' || s.valid ? 'Vitalícia' : '—')}</strong></dd></div>
@@ -160,10 +160,10 @@ export function LicensePage() {
           <div className="two-col">
             <Card title="Ativação offline e recuperação" subtitle="Como a licença é protegida neste dispositivo">
               <ul className="check-notes">
-                <li className="ok"><CheckCircle2 size={15} /> O serial é verificado localmente com Ed25519 e vinculado ao Computer ID deste dispositivo.</li>
+                <li className="ok"><CheckCircle2 size={15} /> O serial é verificado localmente com Ed25519, identifica o titular e vale para todos os dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem limite quantitativo.</li>
                 <li className="ok"><CheckCircle2 size={15} /> A ativação fica registrada no diretório de dados local com permissão restrita (Unix 0600).</li>
                 <li className="ok"><CheckCircle2 size={15} /> O Dashboard não contém chave privada, não valida licenças de terceiros e não envia telemetria.</li>
-                <li className="no"><ShieldX size={15} /> Troca de computador ou reinstalação exigem recuperação autorizada no License Manager; não é automática.</li>
+                <li className="ok"><CheckCircle2 size={15} /> O mesmo serial pode ser reutilizado em outros dispositivos do titular e após reinstalação/limpeza de dados, sem novo pagamento ou novo serial.</li>
                 <li className="no"><ShieldX size={15} /> Em ambiente sem internet, uma revogação administrativa posterior não chega automaticamente ao dispositivo.</li>
               </ul>
               {s.mode !== 'serial' && (
@@ -183,7 +183,7 @@ export function LicensePage() {
                 <li><ShieldCheck size={15} /> <span>O Computer ID usa fingerprint SHA-256 versionado (<code>uol-hw-v1</code>), sem IP ou endereço MAC.</span></li>
                 <li><ShieldCheck size={15} /> <span>Os dados empresariais e a licença permanecem na sua máquina; nenhum dado é enviado a servidores.</span></li>
                 <li><ShieldCheck size={15} /> <span>O serial completo não é exibido nem gravado na trilha de auditoria do License Manager (apenas SHA-256).</span></li>
-                <li><ShieldAlert size={15} /> <span>Guarde o serial em local seguro. Ele é exclusivo deste dispositivo e deste produto.</span></li>
+                <li><ShieldAlert size={15} /> <span>Guarde o serial em local seguro. Ele é único do titular e do produto, funciona em todos os dispositivos do titular e não pode ser compartilhado, revendido ou sublicenciado a terceiros.</span></li>
               </ul>
             </Card>
           </div>

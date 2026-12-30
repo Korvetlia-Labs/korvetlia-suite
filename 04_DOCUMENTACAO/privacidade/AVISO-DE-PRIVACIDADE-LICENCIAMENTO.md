@@ -20,7 +20,7 @@
 ## 2. Finalidades e bases legais
 
 - Emitir, ativar, validar e administrar a licença e o histórico de ativações; prevenir fraude e uso indevido — **execução de contrato** (art. 7º, V, LGPD) e **legítimo interesse** em segurança (art. 7º, IX).
-- Suporte e substituição de dispositivo — execução de contrato/procedimentos preliminares.
+- Suporte e reativação do mesmo serial em dispositivos do titular — execução de contrato/procedimentos preliminares.
 - Obrigações legais/fiscais — cumprimento de obrigação legal (art. 7º, II).
 
 ## 3. Compartilhamento e armazenamento

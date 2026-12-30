@@ -35,9 +35,9 @@
 ## 3. Licença, modalidade, compartilhamento e escopo
 
 - Software **proprietário** (não é open source). A aquisição concede licença de uso, não titularidade do código, marca ou documentação.
-- **Uma licença = um produto (`korvetlia-suite`) = um Dispositivo = uma ativação**, salvo limites diversos expressamente acordados na proposta.
-- **Licença compartilhada:** a licença vitalícia abrange as interfaces e componentes incluídos na contratação (planilhas XLSX/ODS, CLI e Dashboard desktop/mobile, conforme contratado), com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico de ativação, **sem nova compra por interface** no Dispositivo licenciado, respeitadas as regras de Dispositivos e utilização acordadas.
-- Quantidade de Dispositivos/usuários, licenças adicionais, interfaces incluídas e eventuais serviços são definidos **caso a caso** na proposta.
+- **Uma compra = uma licença = um único serial do titular (`korvetlia-suite`) = todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS; sem licença/pagamento/serial separado por SO, arquitetura ou dispositivo. A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada.
+- **Licença compartilhada:** a licença vitalícia abrange as interfaces e componentes oficiais (planilhas XLSX/ODS, CLI e Dashboard desktop/mobile), todas as versões e atualizações do mesmo produto e todos os dispositivos do titular, com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico de ativação, **sem nova compra por interface, sistema operacional, arquitetura ou dispositivo**.
+- Eventuais serviços opcionais (suporte personalizado, manutenção, consultoria, treinamento, desenvolvimento sob encomenda) são definidos caso a caso na proposta; a licença do produto em si é única do titular para todos os seus dispositivos.
 - O **License Manager**, bancos administrativos e chaves privadas **não** são vendidos nem distribuídos ao cliente final.
 
 ## 4. Atualizações vitalícias e gratuitas (direito incluído)
@@ -80,8 +80,8 @@ Qualquer condição adicional deve ser claramente descrita e acordada antes da c
 
 ## 8. Ativação, dispositivos, versões e contratação
 
-- Ativação offline via UOL Agent (`.uolreq` → análise → `.uollic` → ativação local). Em mobile, identificador *app-scoped*, sem IMEI ou identificador privado.
-- Substituição de Dispositivo não é automática: depende de análise e aprovação do suporte, com registro; condições constam da proposta.
+- Ativação offline no Dashboard por serial textual KVS1 assinado com Ed25519; em mobile, identificador local *app-scoped*, sem IMEI/MAC/Android ID/IDFA/IDFV, apenas informativo.
+- **Um único serial do titular funciona em todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS; reinstalação/troca de dispositivo exige apenas reativar o mesmo serial, sem novo pagamento. Reemissões administrativas ficam disponíveis apenas para correção/legado.
 - Processo: solicitação por e-mail → levantamento de contexto → proposta com valor total exato e condições → aceite → termo/contrato → pagamento único → entrega/ativação.
 - Versões comerciais congeladas não são alteradas retroativamente; correções e novas releases geram novas versões.
 - Atualizações usam canais oficiais (GitHub Releases para desktop/Android; canal Apple a definir para iOS/iPadOS), com manifesto assinado e verificação de integridade; sem instalação silenciosa.

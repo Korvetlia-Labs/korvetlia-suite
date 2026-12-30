@@ -88,8 +88,10 @@ automática.
   IDFA ou IDFV) no diretório privado do app com permissão `0600`, e aplica o mesmo
   algoritmo `uol-hw-v1` (SHA-256 do canonical `platform/machine_id/product_uuid`).
   A ativação continua por serial KVS1 verificado offline com a chave pública UOL de
-  produção; o `activation.json` fica no sandbox privado do app (`0600`). Reinstalar
-  ou limpar dados gera novo dispositivo (recuperação via suporte/License Manager).
+  produção; o `activation.json` fica no sandbox privado do app (`0600`). O mesmo
+  serial único do titular é válido em todos os dispositivos do titular, sem limite
+  quantitativo; reinstalar ou limpar dados exige apenas reativar o mesmo serial
+  (o identificador local é apenas informativo/suporte).
 - **Atualizações mobile:** não há substituição de APK/IPA pelo app. Em Android/iOS
   `apply_update_in` retorna conflito explícito; atualizações são distribuídas pelas
   lojas oficiais (Google Play / App Store), preservando dados/licença locais.

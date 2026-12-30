@@ -3,6 +3,18 @@
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
+## [Não lançado] — 2026-12-30 — Dashboard 0.3.0: compatibilidade multiplataforma, atualizador completo e builds mobile de validação
+
+### Adicionado
+- Reconciliação idempotente de efeitos de pedidos/compras, ajuste automático de inventário e baixa/entrada de produção.
+- Atualizador com feed assinado, keyring próprio (`key_ef907f5edf4ed630`), staging verificado, confirmação, backup, rollback binário+banco e histórico.
+- Shell Tauri 2 mobile (Android/iOS), plugins nativos de arquivo, identidade de instalação persistida, viewport/UX mobile, projeto Android versionado, Info.ios.plist.
+- Workflows CI mobile e desktop ampliados: APKs debug por ABI, APK/AAB release não assinados, emulador Android, simulador iOS, testes nativos Linux ARM64/Windows x64/macOS, smoke `.deb`.
+- Documentação de assinaturas/credenciais, SBOM atualizado (473 crates Rust únicos + npm + Gradle), website atualizado (139 abas/estado real).
+
+### Pendente
+- Assinaturas comerciais, homologação real em dispositivos físicos/GUI/distros, publicação de releases/deploy e feed HTTPS oficial do atualizador; nada não assinado foi publicado.
+
 ## [Não lançado] — 2026-12-29 — Dashboard 0.3.0 (continuação): paridade ampliada, UOL de produção, segurança e Tauri 2
 
 ### Adicionado

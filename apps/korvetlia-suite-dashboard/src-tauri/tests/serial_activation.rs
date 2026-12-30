@@ -47,9 +47,14 @@ fn sign_test_serial(
     use sha2::{Digest, Sha256};
     let key_id = format!("key_{}", hex::encode(&Sha256::digest(vk)[..8]));
     let key_id_used = key_id_override.unwrap_or(&key_id);
+    let fp_alg = if fp_in_serial == "*" {
+        "uol-any-device-v1"
+    } else {
+        "uol-hw-v1"
+    };
     // JSON canônico (chaves em ordem alfabética, sem espaços)
     let payload = format!(
-        "{{\"activation_id\":\"ACT-11111111-1111-4111-8111-111111111111\",\"device_fingerprint\":\"{fp_in_serial}\",\"expires_at\":{expires},\"features\":[\"suite\",\"spreadsheet\",\"updates_vitalicias\"],\"fingerprint_algorithm\":\"uol-hw-v1\",\"holder\":{{\"email\":\"holder@example.invalid\",\"name\":\"Titular de Teste\"}},\"issued_at\":\"2026-01-01T00:00:00Z\",\"issued_by\":\"KORVETLIA SUITE LICENSE MANAGER\",\"key_id\":\"{key_id_used}\",\"license_id\":\"LIC-ABCDEF123456\",\"license_type\":\"{license_type}\",\"product_id\":\"{product_id}\",\"product_name\":\"KORVETLIA SUITE\",\"seat\":1,\"status\":\"{status}\"}}"
+        "{{\"activation_id\":\"ACT-11111111-1111-4111-8111-111111111111\",\"device_fingerprint\":\"{fp_in_serial}\",\"expires_at\":{expires},\"features\":[\"suite\",\"spreadsheet\",\"updates_vitalicias\"],\"fingerprint_algorithm\":\"{fp_alg}\",\"holder\":{{\"email\":\"holder@example.invalid\",\"name\":\"Titular de Teste\"}},\"issued_at\":\"2026-01-01T00:00:00Z\",\"issued_by\":\"KORVETLIA SUITE LICENSE MANAGER\",\"key_id\":\"{key_id_used}\",\"license_id\":\"LIC-ABCDEF123456\",\"license_type\":\"{license_type}\",\"product_id\":\"{product_id}\",\"product_name\":\"KORVETLIA SUITE\",\"seat\":1,\"status\":\"{status}\"}}"
     );
     let sig = sk.sign(payload.as_bytes());
     let u = base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -103,6 +108,8 @@ fn serial_activation_end_to_end_and_status_fields() {
         .unwrap()
         .contains("Atualizações vitalícias gratuitas"));
     assert_eq!(st["device_fingerprint"], json!(fp.fingerprint));
+    assert_eq!(st["license_scope"], "TITULAR_MULTI_DEVICE");
+    assert_eq!(st["device_binding"], false);
     assert_eq!(st["activated_by_app"], true);
     assert!(st["expires_at"].is_null());
     assert_eq!(st["features"].as_array().unwrap().len(), 3);
@@ -158,7 +165,8 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
         err.details.unwrap()["code"].as_str(),
         Some("BAD_SIGNATURE" | "FORMAT")
     ));
-    // dispositivo divergente
+    // Licença é única do titular: o mesmo serial (legado ou titular "*") ativa
+    // em outro Computer ID/dispositivo sem erro de vínculo.
     let (serial_other, _, _) = sign_test_serial(
         &fp,
         "korvetlia-suite",
@@ -168,8 +176,27 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
         &other_fp,
         None,
     );
-    let err = activate_serial_in(&tmp.path().join("d4"), &serial_other).unwrap_err();
-    assert_eq!(err.details.unwrap()["code"], "WRONG_DEVICE");
+    let ok_other = activate_serial_in(&tmp.path().join("d4"), &serial_other)
+        .expect("licença deve funcionar em qualquer dispositivo do titular");
+    assert_eq!(ok_other["state"], "ACTIVE");
+    assert_eq!(ok_other["valid"], true);
+    assert_eq!(ok_other["license_scope"], "TITULAR_MULTI_DEVICE");
+    assert_eq!(ok_other["device_binding"], false);
+    assert!(tmp.path().join("d4/license/activation.json").exists());
+    // Serial novo do titular ("*" + uol-any-device-v1) também funciona.
+    let (serial_titular, _, _) = sign_test_serial(
+        &fp,
+        "korvetlia-suite",
+        "PERPETUAL",
+        "null",
+        "ACTIVE",
+        "*",
+        None,
+    );
+    let ok_titular = activate_serial_in(&tmp.path().join("d4-titular"), &serial_titular)
+        .expect("serial do titular deve ativar");
+    assert_eq!(ok_titular["state"], "ACTIVE");
+    assert_eq!(ok_titular["license_scope"], "TITULAR_MULTI_DEVICE");
     // produto incorreto
     let (serial_prod, _, _) = sign_test_serial(
         &fp,
@@ -218,13 +245,9 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
     );
     let err = activate_serial_in(&tmp.path().join("d8"), &serial_unknown).unwrap_err();
     assert_eq!(err.details.unwrap()["code"], "UNKNOWN_KEY");
-    // nenhum diretório de ativação inválido deve ter sido criado
-    assert!(!tmp
-        .path()
-        .join("d4")
-        .join("license")
-        .join("activation.json")
-        .exists());
+    // diretórios de ativações inválidas não devem ser criados
+    assert!(!tmp.path().join("d5/license/activation.json").exists());
+    assert!(!tmp.path().join("d6/license/activation.json").exists());
 }
 
 #[test]

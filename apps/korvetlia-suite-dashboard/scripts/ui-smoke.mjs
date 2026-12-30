@@ -85,7 +85,7 @@ async function main() {
     { name: '08-pedidos-desktop.png', route: '/dados/orders', width: 1440, height: 1000, mobile: false, expect: ['Pedidos de venda', 'PED-0001', 'Receita líquida'] },
     { name: '09-licenca-desktop.png', route: '/licenca', width: 1440, height: 1000, mobile: false, expect: ['Minha Licença', 'Licença vitalícia', 'Pagamento único', 'Sem expiração', 'Atualizações vitalícias gratuitas'] },
     { name: '10-backup-desktop.png', route: '/backup', width: 1440, height: 1000, mobile: false, expect: ['Backup e restauração', 'Criar backup agora'] },
-    { name: '11-atualizacoes-desktop.png', route: '/atualizacoes', width: 1440, height: 1000, mobile: false, expect: ['Atualizações', 'ainda não habilitada nesta build'] },
+    { name: '11-atualizacoes-desktop.png', route: '/atualizacoes', width: 1440, height: 1000, mobile: false, expect: ['Atualizações', 'Atualizações desativadas'] },
     { name: '17-exportar-planilha-desktop.png', route: '/planilha/exportar', width: 1440, height: 1000, mobile: false, expect: ['Exportar planilha completa', 'EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE', 'Planilha completa vazia'] },
     { name: '18-importar-planilha-desktop.png', route: '/planilha/importar', width: 1440, height: 1000, mobile: false, expect: ['Importar planilha', 'Analisar e pré-visualizar', 'Importação controlada'] },
     { name: '19-documentos-desktop.png', route: '/documentos', width: 1440, height: 1000, mobile: false, expect: ['Documentos e manuais', 'Licenciamento e ativação por serial'] },

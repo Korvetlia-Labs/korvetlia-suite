@@ -11,6 +11,9 @@ use serde_json::{json, Value};
 use std::path::Path;
 
 pub const SERIAL_PREFIX: &str = "KVS1";
+/// Licença única do titular: válida em todos os dispositivos/plataformas.
+pub const TITULAR_FINGERPRINT: &str = "*";
+pub const TITULAR_FINGERPRINT_ALGORITHM: &str = "uol-any-device-v1";
 pub const KEYRING_ENV: &str = "KORVETLIA_UOL_KEYRING";
 pub const EMBEDDED_KEYRING: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -252,22 +255,27 @@ pub fn verify_serial(
         .get("fingerprint_algorithm")
         .and_then(Value::as_str)
         .unwrap_or("");
-    if fp_alg != fingerprint::ALGORITHM {
-        return Err(SerialError::new(
-            "UNSUPPORTED_FINGERPRINT",
-            "Algoritmo de fingerprint do serial não suportado.",
-        ));
-    }
     let serial_fp = payload
         .get("device_fingerprint")
         .and_then(Value::as_str)
         .unwrap_or("");
-    if serial_fp != expected_fingerprint {
+    let legacy_ok = fp_alg == fingerprint::ALGORITHM
+        && serial_fp.len() == 64
+        && serial_fp
+            .chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase());
+    let titular_ok = fp_alg == TITULAR_FINGERPRINT_ALGORITHM && serial_fp == TITULAR_FINGERPRINT;
+    if !legacy_ok && !titular_ok {
         return Err(SerialError::new(
-            "WRONG_DEVICE",
-            "Este serial está vinculado a outro dispositivo. Copie o código do dispositivo desta máquina e solicite ao administrador uma nova emissão/ajuste autorizado.",
+            "UNSUPPORTED_FINGERPRINT",
+            "Escopo/algoritmo de licença do serial não suportado.",
         ));
     }
+    // Regra comercial: uma compra, uma licença, um único serial do titular,
+    // utilizável em todos os dispositivos e plataformas, sem limite quantitativo.
+    // O Computer ID local não restringe mais a ativação; a integridade continua
+    // garantida pela assinatura Ed25519 do payload (que inclui o titular).
+    let _ = expected_fingerprint;
     let license_id = payload
         .get("license_id")
         .and_then(Value::as_str)

@@ -42,7 +42,14 @@ Ele não é uma página desktop redimensionada nem um PWA.
 ## 2. Licenciamento UOL em mobile
 
 - O serial KVS1 é verificado offline com a chave pública Ed25519 de produção
-  (`key_3b2af21d4909fc85`); nenhuma chave privada está no app.
+  (`key_3b2af21d4909fc85`); nenhuma chave privada está no app. **Regra fundamental:**
+  uma compra = uma licença = um único serial do titular, válido em todos os
+  dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem
+  limite quantitativo e sem serial/pagamento por plataforma ou dispositivo; a
+  licença é individual e não pode ser compartilhada, revendida ou sublicenciada.
+  Novas licenças usam `device_fingerprint="*"` e
+  `fingerprint_algorithm="uol-any-device-v1"`; o Computer ID local não bloqueia a
+  ativação.
 - **Identidade do dispositivo:** `fingerprint::install_fingerprint_in` gera um
   identificador aleatório de 128 bits na primeira execução, persiste em
   `device_identity.json` (`0600`) no diretório privado do app (plataforma

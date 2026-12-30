@@ -15,11 +15,11 @@
 
 1.3. **Vedações comerciais:** não são criados planos de assinatura, mensalidades, anuidades, cobranças recorrentes ou modelos de renovação automática. Não há modalidade temporária comercializada. Qualquer condição adicional deve ser claramente descrita e acordada antes da contratação, sem cobrança futura oculta.
 
-1.4. **Limites de utilização:** a licença respeita os limites expressamente acordados na proposta/termo (Dispositivos, usuários, interfaces/componentes e finalidade de uso interno). Dispositivos adicionais ou outras empresas/usuários dependem de nova contratação, se disponível.
+1.4. **Escopo de dispositivos:** uma compra = uma licença = um único serial do titular, utilizável em todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS. Não há licença, pagamento ou serial separado por sistema operacional, arquitetura ou dispositivo. A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada a terceiros.
 
-1.5. **Licença compartilhada:** a licença vitalícia segue o modelo compartilhado do ecossistema Korvetlia Suite — mesmo `product_id` (`korvetlia-suite`), mesma identidade de fabricante/emissor UOL, mesmo mecanismo UOL (Core/Agent/Protocol/Security/Hardware), mesmo histórico de ativação — abrangendo as interfaces e os componentes oficiais incluídos na contratação (planilhas XLSX/ODS, CLI, Dashboard desktop/mobile, conforme contratado), respeitadas as regras de Dispositivos e utilização formalmente acordadas. Não há nova compra por interface no mesmo Dispositivo licenciado.
+1.5. **Licença compartilhada entre interfaces, plataformas e dispositivos do titular:** a licença vitalícia segue o modelo do ecossistema Korvetlia Suite — mesmo `product_id` (`korvetlia-suite`), mesma identidade de fabricante/emissor UOL, mesmo protocolo UOL, mesmo histórico de ativação — abrangendo as interfaces e componentes oficiais (planilhas XLSX/ODS, CLI, Dashboard desktop/mobile), todas as versões/atualizações do mesmo produto e todos os dispositivos do titular, sem limite quantitativo. Não há nova compra por interface, sistema operacional, arquitetura ou dispositivo.
 
-1.6. **Substituição de Dispositivo:** não é automática; depende de análise/aprovação e registro, conforme `ATIVACAO-E-DISPOSITIVOS.md` e a proposta. A licença pode ser suspensa/revogada nas hipóteses legais/contratuais (inadimplência, violação, uso indevido, fraude).
+1.6. **Reinstalação/troca de dispositivo:** o mesmo serial único do titular é reutilizável em todos os seus dispositivos e após reinstalação/limpeza de dados, offline, sem novo pagamento e sem emissão de novo serial. Reemissões administrativas ficam disponíveis apenas para correção/legado. A licença pode ser suspensa/revogada nas hipóteses legais/contratuais (inadimplência, violação, uso indevido, fraude).
 
 1.7. **Limite técnico do protocolo:** o campo `expires_at` permanece suportado pelo protocolo UOL por compatibilidade e por testes/legado, mas não é utilizado para limitar prazo em licenças comerciais, que são emitidas sem expiração.
 
@@ -70,8 +70,8 @@ A licença vitalícia assegura o **direito de utilização da versão licenciada
 - [ ] valor total exato do licenciamento e condições de pagamento (pagamento único);
 - [ ] licença vitalícia, sem prazo de expiração;
 - [ ] **atualizações vitalícias e gratuitas do mesmo Korvetlia Suite (todas as atualizações e novas releases efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional)** — declaradas expressamente;
-- [ ] quantidade de Dispositivos/usuários/empresas e interfaces/componentes incluídos;
-- [ ] política de substituição de Dispositivo;
+- [x] regra vigente: um único serial do titular para todos os seus dispositivos, sem limite quantitativo, sem licença/pagamento/serial por SO, arquitetura ou dispositivo;
+- [x] licença individual do titular, não compartilhável/revendável/sublicenciável; reativação do mesmo serial em novos dispositivos sem novo pagamento;
 - [ ] serviços opcionais, se houver (suporte técnico personalizado, manutenção, consultoria, treinamento, desenvolvimento sob encomenda), com escopo, período e condições acordados antes da contratação;
 - [ ] ciência de que não há periodicidade/quantidade mínima de atualizações nem obrigação de desenvolver novas funcionalidades, e de que a ausência de novas atualizações não expira a licença.
 

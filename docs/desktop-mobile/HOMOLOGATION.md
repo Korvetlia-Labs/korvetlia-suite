@@ -1,0 +1,173 @@
+# Homologação e evidências de execução — 30/12/2026
+
+> **Escopo:** validação técnica em CI e ambiente local. Nenhum artefato abaixo é
+> release comercial assinada/publicada. Onde não houve execução real, o estado é
+> declarado como não homologado/bloqueado.
+
+## 1. Identificação dos runs principais
+
+| Run | Workflow | Conteúdo | Resultado |
+|---|---|---|---|
+| `52789077400` | Dashboard CI | frontend build + fmt/clippy + 69 testes + smoke 45/45 | **success** |
+| `52782879311` | Desktop Build | 6 alvos de build + testes nativos Linux ARM64/Windows x64 + smoke `.deb`; testes macOS separados ficaram sem runner (cancelados) | builds Linux/Windows/macOS OK; macOS Apple e testes macOS cancelados por fila de runner |
+| `52789146897` | Desktop Build | 6 alvos + testes macOS dentro dos builds; hashes no log; smoke `.deb` | Linux x64/ARM64, Windows x64/ARM64, macOS Intel e testes Linux ARM64/Windows x64/macOS Intel OK; macOS Apple reenfileirado após cancelamento de fila |
+| `52782879653` | Mobile Build | 1º build Android 4 ABIs + APK/AAB; 1ª execução iOS simulador (detectou viewport desktop incorreto) | Android build OK; iOS simulador executou; emulador falhou por path do APK; iOS device bloqueado por assinatura |
+| `52791724341` | Mobile Build | rebuild após correção de viewport e script; iOS simulador reexecutado | Android build e iOS OK; emulador falhou por falta de checkout do script |
+| `52793867159` | Mobile Build | run final: checkout do script no job do emulador + tentativa device iOS sem codesign | ver seção 3/4 |
+
+## 2. Desktop — evidências reais
+
+### 2.1 Builds de validação (não assinados) — run `52789146897`
+
+Hashes SHA-256 extraídos dos logs dos jobs (artefatos completos ficam como
+artifacts do workflow, retenção 14 dias; não são releases):
+
+| Plataforma | Artefato | Tamanho aproximado | SHA-256 |
+|---|---|---|---|
+| Linux x86_64 | `Korvetlia Suite_0.3.0_amd64.deb` | 9,99 MB | `1ddaa1a9a72a28836066d82a2caad9d943b8ea4d043317f24c39b5fe9e705861` |
+| Linux x86_64 | `Korvetlia Suite-0.3.0-1.x86_64.rpm` | 10,0 MB | `5480861033b51b13f44d5edbbce969fbeb3d70da5c149a30b2e2cb1e53f601a4` |
+| Linux x86_64 | `Korvetlia Suite_0.3.0_amd64.AppImage` | 88,0 MB | `2e5f30d6fb30434a5e00e7153eb51c099835f2915dbb08cefad8aa10e769cbcd` |
+| Linux ARM64 | `Korvetlia Suite_0.3.0_arm64.deb` | — | `6703a4ab8c787fbe27e152968508eecf74dfe97b3e9295949d0d1cf0daa208d2` |
+| Linux ARM64 | `Korvetlia Suite-0.3.0-1.aarch64.rpm` | — | `84758f4e61c20d29a966758bf812b6f1778cbfc0718adec5abce78ae91a89a0e` |
+| Linux ARM64 | `Korvetlia Suite_0.3.0_aarch64.AppImage` | — | `2ef152c9d47b0bc05c9b5648d2ca728f883f9ae1a869ecf0b5adfc8cf95a91e1` |
+| Windows x86_64 | `Korvetlia Suite_0.3.0_x64-setup.exe` (NSIS) | 7,24 MB | `e88b01c016dfe3f38180b8efaaedb4721b55fe4f3ef98bbfce2e583e7819f47b` |
+| Windows x86_64 | `Korvetlia Suite_0.3.0_x64_en-US.msi` | 10,22 MB | `299230ee5c5ce1e1124a8462692b6b10ad2579c44ecc6dfec56816539bcf11a7` |
+| Windows ARM64 | `Korvetlia Suite_0.3.0_arm64-setup.exe` | — | `bcf338a384e13e95a998b018084c8eca29c5ea7514c8cf59fd1debc3a9800776` |
+| macOS Intel x86_64 | `Korvetlia Suite_0.3.0_x64.dmg` | — | `e26387fe75b738d7d6dd2798b01fcb7878b215afc6bec2331fc11eb0c6eba6a6` |
+| macOS Apple Silicon | `Korvetlia Suite_0.3.0_aarch64.dmg` | ~10,4 MB | build validado em `52782879311`; hash final no run `52789146897` (job reenfileirado) |
+
+**Assinatura:** nenhuma. Windows sem Authenticode; macOS sem codesign/notarização;
+Linux sem assinatura de pacote.
+
+### 2.2 Testes nativos e execução
+
+- **Linux x86_64 `.deb`:** instalado via `dpkg -i`; executado com
+  `dbus-run-session -- xvfb-run -a /usr/bin/korvetlia-suite-desktop`; permaneceu
+  ativo até `timeout 25s` (exit 124), criou `korvetlia.db` no diretório de dados
+  (`KORVETLIA_DATA_DIR`), depois removido com `dpkg -r` e binário confirmado
+  ausente (run `52789146897`). Avisos de portal GTK sem sessão desktop são
+  esperados no ambiente headless.
+- **Linux ARM64:** `cargo test --locked` OK (run `52782879311` e `52789146897`).
+- **Windows x86_64:** `cargo test --locked` OK (runs `52782879311`/`52789146897`).
+- **macOS Intel x86_64:** `cargo test --locked` OK dentro do job de build (run
+  `52789146897`).
+- **macOS Apple Silicon:** build e `.dmg` OK em `52782879311`; testes nativos
+  adicionados dentro do job de build no run final (pode ficar pendente de runner
+  macOS; não alegado como concluído se o job não finalizar).
+- **Não executado:** instalação/execução/atualização/desinstalação GUI completa
+  em Windows 10/11 e macOS; `.rpm`/`.AppImage` em Fedora/openSUSE/Arch/Mint;
+  `spctl`/Gatekeeper (sem assinatura); Windows ARM64 em dispositivo.
+
+## 3. Android — build e emulador
+
+### 3.1 Artefatos (run final `52793867159`; hashes em `SHA256SUMS.txt` do artifact)
+
+| Artefato | ABI(s) | Tamanho | Assinatura | Observação |
+|---|---|---|---|---|
+| `app-arm64-debug.apk` | arm64-v8a | ~202 MB | debug keystore do runner | validação/instalação de teste |
+| `app-arm-debug.apk` | armeabi-v7a | ~177 MB | debug keystore | validação |
+| `app-x86_64-debug.apk` | x86_64 | ~203 MB | debug keystore | usado no emulador |
+| `app-x86-debug.apk` | x86 | ~190 MB | debug keystore | validação |
+| `app-universal-release-unsigned.apk` | arm64-v8a, armeabi-v7a, x86, x86_64 | ~86 MB | **AUSENTE (não assinado)** | não instalável como release |
+| `app-universal-release.aab` | 4 ABIs (libs nativas) | ~38 MB | **AUSENTE (não assinado)** | não enviado ao Google Play |
+
+SHA-256 (run final `52793867159`; `SHA256SUMS.txt` do artifact):
+
+| Arquivo | SHA-256 |
+|---|---|
+| `app-arm-debug.apk` | `3fa522982c0474bc32cf61ad11e9ede293f834f60a78763fd572af51e19df6e7` |
+| `app-arm64-debug.apk` | `e5e0009324f8f8172b246bec5414af92aa35adde9818545c15d91537f47d72ec` |
+| `app-x86-debug.apk` | `cc8540f9dc71073d13c4c96353e3417c4f7c78b267ce053462ce7e5a5110cce9` |
+| `app-x86_64-debug.apk` | `eead95f87b0ece5123036e084fcfda3360fd47058817e4a43d50c49aa1c9b961` |
+| `app-universal-release-unsigned.apk` | `9c1c22f3b18b39f3b9e1ae02d302c6164b15634c3415759294ebae0ed8fa755a` |
+| `app-universal-release.aab` | `cec15834f31b5c9be0f117a180ca5ee13b2af818e0ce0447dfc1fc7bcc1148e9` |
+
+- `package com.korvetlia.suite`, `versionName 0.3.0`, `versionCode 3000`,
+  `minSdk 24`, `compileSdk/targetSdk 37`; permissões `INTERNET`,
+  `ACCESS_LOCAL_NETWORK` (biblioteca Tauri/Android), `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+- `allowBackup=false`; `network_security_config.xml` com cleartext bloqueado por
+  padrão e liberado apenas para `127.0.0.1`/`localhost`.
+- O projeto Android versionado (`gen/android`) e o Gradle compilam Rust via NDK
+  29.0.14206865 e SDK 37/build-tools 37.0.0 em runner Ubuntu.
+
+### 3.2 Execução em emulador x86_64 API 35 (CI)
+
+- Emulador `google_apis` x86_64 API 35, profile `pixel_7`, KVM habilitado no
+  runner; APK `app-x86_64-debug.apk` instalado com `adb install -r`; app iniciado
+  com `adb shell am start -W -n com.korvetlia.suite/.MainActivity`; após 15 s são
+  coletados PID, atividade em primeiro plano, screenshot, `logcat`, socket
+  DevTools/URL local do backend, `/api/health` via loopback do emulador e dump de
+  UI. Ver `android-emulator-evidence/` no artifact do run final.
+- **Evidência real (run `52793867159`, job `Android emulator smoke` = success):**
+  - `adb install -r app-x86_64-debug.apk` concluiu; `am start` abriu `com.korvetlia.suite/.MainActivity`.
+  - PID capturado: `2276`; `topResumedActivity=ActivityRecord{... com.korvetlia.suite/.MainActivity}`.
+  - WebView DevTools: título `Korvetlia Suite Dashboard`, URL `http://127.0.0.1:45161/` (servidor local em loopback no emulador).
+  - `GET /api/health` via loopback (`toybox nc`): HTTP 200 com corpo
+    `{"status":"ok","version":"0.3.0","product_id":"korvetlia-suite","database":"sqlite","serial_activation_supported":true,"schema_migrations":[1..5],...}`
+    e cabeçalhos de segurança (`X-Content-Type-Options: nosniff`,
+    `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`,
+    `Cache-Control: no-store`).
+  - `logcat` de 4,9 MB sem `FATAL EXCEPTION`.
+  - Screenshot (1080×2400) mostra o gate de ativação ajustado à tela do celular,
+    com `Computer ID` de instalação (`e7e989af...`), aviso de identidade por app e
+    campo de serial — sem overflow horizontal.
+  - Artefatos de evidência: `android-emulator-evidence/{screenshot.png,pid.txt,activity.txt,health.txt,devtools.json,logcat.txt,window.xml}`.
+
+## 4. iOS/iPadOS — build e execução
+
+- Projeto gerado por `tauri ios init --ci` em runner `macos-15` (Xcode 16.4,
+  iPhoneOS/iPhoneSimulator 18.5).
+- **Simulador ARM64:** `tauri ios build --target aarch64-sim --debug --ci` gerou
+  `gen/apple/build/arm64-sim/Korvetlia Suite.app`; instalado e iniciado com
+  `xcrun simctl launch` → `com.korvetlia.suite: <pid>`; screenshot e log
+  coletados; `.app` empacotado em zip no artifact `korvetlia-suite-ios-validation-unsigned`.
+  - A primeira execução (run `52782879653`) revelou viewport desktop incorreto
+    (janela 1280×860 herdada); a correção `cfg(mobile)` em `lib.rs` foi validada
+    na execução do run `52791724341`: screenshot mostra o gate de ativação
+    ajustado à tela do iPhone (402×874 pt), sem overflow horizontal, com
+    Computer ID `17fa7578…` e aviso de identidade de instalação.
+- **Dispositivo ARM64 sem assinatura:** `tauri ios build --target aarch64` falha
+  porque o Xcode exige Development Team/provisioning (`Signing for ... requires a
+  development team`); não há conta Apple/certificado neste ambiente. O run final
+  tenta repassar `CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO` ao
+  `xcodebuild` via CLI; sem provisioning não há IPA/Archive instalável nem
+  TestFlight/App Store. **Estado: bloqueado externo** (conta Apple Developer,
+  certificados, provisioning profiles, App Store Connect).
+- **Não executado:** dispositivo físico iPhone/iPad, orientação real, teclado
+  virtual, backup/restauração no iCloud/Files, acessibilidade, App Store.
+
+## 5. Matriz de homologação (estado individual)
+
+| Item | Estado |
+|---|---|
+| Código/tests locais + CI Linux x86_64 | Testado e aprovado |
+| Testes nativos Linux ARM64 / Windows x86_64 / macOS Intel | Testado e aprovado em CI |
+| Builds desktop 6 alvos (não assinados) | Compilado e empacotado |
+| Instalação/execução `.deb` Linux x64 headless | Instalado, executado 25 s, banco criado, removido (CI) |
+| Instalação/execução GUI Windows/macOS/outras distros | Não homologado |
+| Build Android 4 ABIs + AAB/APK release unsigned | Compilado e empacotado (não assinado) |
+| Execução Android emulador x86_64 API 35 | **Executado/testado em emulador** (PID, atividade em primeiro plano, WebView local, `/api/health`, sem crash, screenshot) |
+| Android dispositivo físico/tablet/Play Store | Não homologado / bloqueado externo |
+| Build iOS simulador ARM64 + execução/screenshot | Testado (simulador, CI) |
+| Build iOS dispositivo/IPA/Archive assinado/TestFlight | Bloqueado externo (conta/certificados/provisioning) |
+| Feed HTTPS/updater em pacote empacotado | Implementado/testado localmente; não homologado em release |
+| Assinaturas comerciais e publicação | Bloqueado externo / não iniciado |
+
+## 5.1 Licença única do titular (regra de 30/12/2026)
+
+- Protocolo/License Manager/Dashboard adaptados: novas licenças usam
+  `device_fingerprint="*"` + `fingerprint_algorithm="uol-any-device-v1"`; o mesmo
+  serial é aceito em qualquer dispositivo/plataforma do titular (testes
+  `serial_activation` no Dashboard e `uol-protocol`/`uol-core`/`uol-storage`/
+  `uol-agent`/CLI/API no License Manager, 127 testes). Licenças legadas
+  `uol-hw-v1` continuam válidas e não bloqueiam outros dispositivos; o Computer ID
+  local é apenas informativo/suporte. A licença é individual e não sublicenciável.
+
+## 6. Conclusão honesta
+
+O projeto tem builds reais de validação em todas as plataformas da matriz, testes
+automatizados e execução real em Linux (pacote `.deb` headless), Android (a
+confirmar no run final) e iOS (simulador). **Não está pronto para distribuição
+comercial**: faltam assinaturas comerciais, homologação GUI/dispositivos físicos,
+distribuição em lojas, feed oficial do atualizador e autorização expressa de
+publicação. Nada não assinado foi publicado como release estável.

@@ -27,7 +27,7 @@ export function HelpPage() {
           </ol>
           <div className="info-box subtle">
             <ShieldAlert size={16} />
-            <div>O serial é exclusivo deste computador. Guarde-o em local seguro. Troca de computador, reinstalação ou outro dispositivo exigem recuperação/autorização pelo suporte — não é automática e não gera nova compra.</div>
+            <div>O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo e sem nova compra. Guarde-o em local seguro; ele é individual e não pode ser compartilhado, revendido ou sublicenciado. Reinstalação/limpeza de dados exige apenas reativar o mesmo serial.</div>
           </div>
         </Card>
 
@@ -61,7 +61,7 @@ export function HelpPage() {
             <li className="ok"><CheckCircle2 size={15} /> Faça backups regulares em <Link to="/backup">Backup e restauração</Link> antes de alterações grandes. A restauração preserva uma cópia do banco anterior.</li>
             <li className="ok"><CheckCircle2 size={15} /> <strong>Licença vitalícia:</strong> pagamento único, sem mensalidade, anuidade ou renovação obrigatória. Novas releases oficiais do mesmo produto são gratuitas durante toda a vida da licença.</li>
             <li><RefreshCw size={15} /> <strong>Atualizações:</strong> nesta build a verificação de rede ainda está desabilitada (veja <Link to="/atualizacoes">Atualizações</Link>); o manifesto assinado já é validado localmente.</li>
-            <li><ShieldAlert size={15} /> <strong>Limitações offline:</strong> uma revogação administrativa posterior não chega automaticamente a um dispositivo sem internet. Builds Tauri nativas/instaladores e apps mobile ainda dependem de ambientes de compilação/assinatura.</li>
+            <li><ShieldAlert size={15} /> <strong>Limitações offline:</strong> uma revogação administrativa posterior não chega automaticamente a um dispositivo sem internet. Os builds Tauri/mobile existem como validação; assinaturas comerciais e publicação oficial dependem de credenciais e autorização.</li>
           </ul>
         </Card>
       </div>

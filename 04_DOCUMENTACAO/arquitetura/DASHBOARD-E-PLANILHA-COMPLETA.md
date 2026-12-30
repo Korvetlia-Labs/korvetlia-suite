@@ -20,7 +20,7 @@
 
 1. O Dashboard inicia no gate **Ativar Korvetlia Suite** quando `GET /api/license/status` não retorna `valid=true`.
 2. O Computer ID é calculado por `fingerprint.rs` (`uol-hw-v1`, SHA-256, sem IP/MAC) e exibido copiável.
-3. O cliente envia o código ao suporte; o License Manager emite o serial `KVS1.<payload>.<assinatura>` vinculado ao dispositivo e registra auditoria `license.serial_issued` (sem gravar o serial completo).
+3. O License Manager emite um único serial do titular `KVS1.<payload>.<assinatura>` (escopo `*`/`uol-any-device-v1`), válido em todos os dispositivos do titular sem limite quantitativo, e registra auditoria `license.serial_issued`; o Computer ID local é apenas informativo para suporte (sem gravar o serial completo).
 4. `POST /api/license/activate-serial` valida formato, canonicidade, Ed25519, `key_id`, produto, dispositivo, `PERPETUAL`, `ACTIVE`, `expires_at` nulo e componentes; grava `license/activation.json` (`0600` no Unix) e retorna o status.
 5. `GET /api/license/status` revalida o serial offline a cada consulta e alimenta **Minha Licença**: Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação, versões, `key_id` e ID de ativação.
 6. Fallback legado: se não há ativação local, consulta `uol-agent` (env/PATH) e aceita `ACTIVE` como compatibilidade; sem agente, fica não ativado (gate). Não há importação de `.uolreq`/`.uollic` no fluxo do cliente.

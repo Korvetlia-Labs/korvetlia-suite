@@ -1,3 +1,28 @@
+# CHANGELOG — Dashboard Korvetlia Suite 0.3.0
+
+## [Não lançado] — 2026-12-30 — Compatibilidade multiplataforma, atualizador completo e homologação em CI
+
+### Adicionado
+- **Reconciliação de efeitos**: edição/exclusão/status de pedidos, itens e compras atualiza/remove títulos e movimentos sem duplicar; títulos liquidados são preservados e cancelados; inventário `Ajustado` gera ajuste único (`MOV-<id>-AJ`) reversível; OP `Concluída` gera entrada do produto acabado e baixa de componentes (consumos reais ou BOM×produzida+perdas) de forma idempotente.
+- **Atualizador completo**: `POST /api/updates/check|download|apply|rollback`, `GET /api/updates/history`; feed HTTPS/HTTP assinado, keyring público próprio (`key_ef907f5edf4ed630`, privado fora do repositório e independente da UOL), staging com verificação de tamanho/SHA-256, confirmação explícita, backup de banco+binário, substituição atômica, rollback binário+banco, verificação pós-reinício e histórico; `desativada` sem rede; `manual` sem download automático; mobile orienta lojas oficiais.
+- **Android Tauri 2**: projeto `desktop/src-tauri/gen/android`, ABI ARM64/ARMv7/x86_64/x86, `allowBackup=false`, cleartext permitido só para loopback, plugins nativos `dialog`/`fs` (content URI/SAF), APKs debug por ABI, APK/AAB release **não assinados**, workflow `dashboard-mobile.yml` + smoke em emulador x86_64 API 35 + evidências.
+- **iOS/iPadOS Tauri 2**: `Info.ios.plist` (`NSAllowsLocalNetworking`, sem arbitrary loads, orientações iPhone/iPad), build de simulador ARM64 executado em simulador no CI com screenshot/log, tentativa de build de dispositivo sem assinatura via `xcodebuild CODE_SIGNING_ALLOWED=NO`; sem IPA/TestFlight/App Store.
+- **Identidade móvel `uol-hw-v1`**: ID aleatório de 128 bits persistido em `device_identity.json` `0600` no sandbox (sem IMEI/MAC/Android ID/IDFA/IDFV); ativação por serial KVS1 continua offline com chave pública UOL de produção.
+- **UX mobile**: viewport real (sem `inner_size` desktop em Android/iOS), alvos de toque 44 px, inputs 16 px, safe areas, paisagem, rolagem de tabelas, seletor nativo de planilha e salvamento nativo (Android SAF/iOS Files); XLSX completo no aparelho; ODS/PDF do workbook desabilitados em mobile (usar XLSX ou desktop), relatórios PDF/CSV nativos funcionam.
+- **CI/homologação**: testes nativos Rust em Linux ARM64, Windows x64 e macOS (dentro dos builds Intel/Apple Silicon); smoke de instalação/execução/remoção do `.deb` Linux x64; hashes dos artefatos desktop no log; workflow mobile Android/iOS.
+- **Segurança/documentação**: `SIGNING.md` (checklist de credenciais e assinaturas sem fabricar certificados), script `sign_update_manifest.py`, `generate_third_party_notices.py`, SBOM/THIRD_PARTY com 473 crates Rust únicos + npm + Gradle, docs de arquitetura/paridade/segurança/atualizador/releases/testes atualizados.
+- **Website** (repo separado): compatibilidade e licenciamento atualizados para 139 abas, XLSX/ODS/PDF/DRE, builds de validação desktop/mobile, atualizador e ausência de releases/assinaturas; `check_site.py` 19 páginas/17.530 verificações/0 falhas.
+
+### Corrigido
+- Caminho absoluto do CLI Tauri no Gradle Android removido (resolução via `TAURI_CLI`/PATH).
+- Viewport mobile: janela Tauri deixa de usar 1280×860 em Android/iOS.
+- Smoke do emulador em script único (runner executa cada linha em shell separado).
+
+### Pendente / bloqueado externo
+- Assinaturas comerciais (Authenticode, Apple codesign/notarização, Android release keystore/Play, iOS provisioning/App Store) e autorização de publicação.
+- Homologação real em dispositivos físicos, GUI completa por SO, distros Linux (Fedora/openSUSE/Arch/Mint), Gatekeeper, Play/App Store, instalação/atualização/rollback de pacotes empacotados, feed HTTPS oficial.
+- Criptografia em repouso, rate limit, pentest/fuzzing, `cargo audit`/`pnpm audit`, Excel/OnlyOffice/WPS/mobile, paridade fina de fórmulas/rateios, share sheet dedicada.
+
 # Changelog — Korvetlia Suite Dashboard
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico do app (não confundir com a versão 1.0.0 da planilha).

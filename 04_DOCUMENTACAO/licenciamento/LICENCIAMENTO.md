@@ -25,9 +25,9 @@ são incluídas no produto, no Agent ou nos adaptadores.
 
 ## 2. Política de licença
 
-- **Uma licença = um produto = um dispositivo = uma ativação.**
+- **Uma compra = uma licença = um único serial do titular = todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS.** A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada.
 - **Licença vitalícia oficial:** sem prazo de expiração, concedida mediante pagamento único pelo licenciamento contratado; sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. Não há modalidade temporária comercializada. O protocolo mantém `expires_at` e o estado `EXPIRED` para compatibilidade/legado e testes, sem uso para limitar novas licenças comerciais.
-- **Sem transferência automática de dispositivo**: substituição exige análise e aprovação do suporte, com registro de histórico.
+- **Sem vinculação obrigatória a um Computer ID:** o mesmo serial é reutilizável em todos os dispositivos do titular e após reinstalação, sem novo pagamento; o Computer ID local é apenas identificação de suporte.
 - **Estados:** `PENDING`, `ACTIVE`, `SUSPENDED`, `REVOKED`, `REPLACED`, `EXPIRED`, `CANCELLED`.
 - **Titularidade:** Korvetlia. **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
 - **Contato oficial:** jonathandebritolabs@gmail.com.
@@ -35,13 +35,13 @@ são incluídas no produto, no Agent ou nos adaptadores.
 
 ## 3. Fluxo oficial de ativação (serial textual no Dashboard)
 
-> **Fluxo vigente para o cliente:** a ativação ocorre **exclusivamente no Dashboard**, por **serial textual KVS1** emitido pelo License Manager privado e vinculado ao Computer ID (`uol-hw-v1`). O cliente não importa `.uolreq`/`.uollic`. Os formatos de arquivo e o `uol-agent` permanecem para administração, backup e compatibilidade legada.
+> **Fluxo vigente para o cliente:** a ativação ocorre **exclusivamente no Dashboard**, por **serial textual KVS1** emitido pelo License Manager privado para o titular (`*` / `uol-any-device-v1`), válido em todos os seus dispositivos e plataformas, sem limite quantitativo. O cliente não importa `.uolreq`/`.uollic`. Os formatos de arquivo e o `uol-agent` permanecem para administração, backup e compatibilidade legada.
 
-1. O Dashboard exibe o **Computer ID** copiável (`COPIAR CÓDIGO DO DISPOSITIVO`), calculado localmente sem IP/MAC.
-2. O cliente envia o código ao suporte oficial (`jonathandebritolabs@gmail.com`).
-3. O administrador registra cliente/licença/dispositivo/produto `korvetlia-suite` no License Manager privado, emite o serial textual e o entrega ao cliente.
-4. O cliente cola o serial na tela **Ativar Korvetlia Suite** e seleciona **ATIVAR LICENÇA**.
-5. O Dashboard valida offline: formato `KVS1.<payload_base64url>.<assinatura_base64url>`, payload canônico (`uol-canon-v1`), assinatura **Ed25519**, `key_id` conhecido/não revogado (keyring público), `product_id`, dispositivo, modalidade `PERPETUAL`, `status=ACTIVE`, `expires_at` nulo e componentes. A ativação é gravada em `<data-dir>/license/activation.json` (`0600` no Unix).
+1. O Dashboard pode exibir o **Computer ID** local (`COPIAR CÓDIGO DO DISPOSITIVO`), calculado sem IP/MAC, apenas como identificação de suporte — não é obrigatório para ativar.
+2. O administrador registra titular/cliente, produto `korvetlia-suite`, modalidade e componentes no License Manager privado e emite **um único serial do titular** (escopo `*`/`uol-any-device-v1`).
+3. O serial único é entregue ao titular pelo canal oficial (`jonathandebritolabs@gmail.com`).
+4. O titular cola o serial na tela **Ativar Korvetlia Suite** em cada dispositivo desejado e seleciona **ATIVAR LICENÇA**.
+5. O Dashboard valida offline: formato `KVS1.<payload_base64url>.<assinatura_base64url>`, payload canônico (`uol-canon-v1`), assinatura **Ed25519**, `key_id` conhecido/não revogado (keyring público), `product_id`, titular, escopo do titular/legado, modalidade `PERPETUAL`, `status=ACTIVE`, `expires_at` nulo e componentes. A ativação é gravada em `<data-dir>/license/activation.json` (`0600` no Unix).
 6. A tela **Minha Licença** exibe Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação e versões. Não há renovação.
 
 A **planilha completa ODS/XLSX** é incluída gratuitamente na licença, é exportada pelo Dashboard (139 abas) e funciona offline e de forma independente, **sem segunda ativação nem serial próprio**. O painel `LICENCA` é informativo.
@@ -80,7 +80,7 @@ Esquemas JSON formais em `01_PRODUCAO/UOL_LICENSING/schemas/` e no repositório 
 1. **Suspensão/revogação offline:** não se propaga automaticamente a um computador sem conexão; passa a valer quando uma nova licença/lista assinada é importada ou o arquivo de licença é reemitido.
 2. **Sem DRM robusto:** o licenciamento é um mecanismo técnico/dissuasório; não impede cópia do arquivo de planilha nem edição por quem tem acesso ao arquivo (a proteção de planilha não é criptografia).
 3. **Sem renovação/check-in online:** as licenças comerciais são vitalícias e não expiram; o campo `expires_at`/estado `EXPIRED` existem apenas para compatibilidade/legado e testes de protocolo. Não há validação remota nem renovação obrigatória.
-4. **Sem transferência automática:** troca de computador depende de caso de suporte e emissão de nova licença (a antiga é marcada `REPLACED`/`REVOKED`).
+4. **Uso em vários dispositivos:** o mesmo serial único do titular pode ser reativado em todos os seus dispositivos e plataformas, sem limite quantitativo e sem novo pagamento. Reemissões administrativas (`REPLACED`) permanecem disponíveis apenas para legado/correção.
 5. **Chave pública de produção:** o Dashboard 0.3.0 embute a chave pública de produção `key_3b2af21d4909fc85` em `shared/dashboard/uol-keyring.json`; a chave privada, credenciais e backup `.uolbackup` ficam exclusivamente em `.korvetlia-private/lm-prod/` (permissões `0600`, fora dos repositórios). A restauração do backup de produção e a emissão/ativação de licença com essa chave foram testadas em ambiente controlado.
-6. **Testes:** a validação criptográfica do Core/Agent foi testada (124 testes Rust no repositório do License Manager); a execução das macros em Excel/LibreOffice não foi testada neste ambiente.
+6. **Testes:** a validação criptográfica do Core/Agent foi testada (127 testes Rust no repositório do License Manager); a execução das macros em Excel/LibreOffice não foi testada neste ambiente.
 7. **Sem CNPJ/endereço inventados:** a documentação comercial usa apenas o contato oficial fornecido.

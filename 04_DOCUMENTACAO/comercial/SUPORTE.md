@@ -17,7 +17,7 @@
 Incluído (conforme contrato/política vigente):
 - Orientação sobre instalação, abertura e operação dos módulos documentados.
 - Esclarecimento de fórmulas, indicadores, importação/exportação e backup.
-- Apoio à ativação offline UOL e substituição de dispositivo mediante análise.
+- Apoio à ativação offline UOL e reativação do mesmo serial em novos dispositivos/dispositivos adicionais do titular, sem novo pagamento.
 - Análise de defeitos reproduzíveis no produto oficial, com correção em nova versão quando aplicável.
 
 Não incluído (salvo contratação específica):

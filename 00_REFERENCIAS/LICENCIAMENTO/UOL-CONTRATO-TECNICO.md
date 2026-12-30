@@ -8,9 +8,10 @@
 ## 1. Princípios
 
 - Offline First: nenhuma operação essencial depende de rede, servidor, API ou nuvem.
-- Uma licença = um produto = um dispositivo = uma ativação.
+- Uma compra = uma licença = um único serial do titular = todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS; licença individual, não compartilhável/revendável/sublicenciável.
+- `device_fingerprint = "*"` com `fingerprint_algorithm = "uol-any-device-v1"` identifica licença do titular sem vínculo obrigatório a um Computer ID. Licenças legadas `uol-hw-v1` continuam aceitas e não bloqueiam outros dispositivos.
 - Licença comercial oficial: **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O campo técnico `expires_at` e o estado `EXPIRED` permanecem no protocolo por compatibilidade/legado e testes, não sendo utilizados para limitar novas licenças comerciais.
-- Sem transferência automática de dispositivo. Substituição exige aprovação administrativa.
+- O Computer ID local (`uol-hw-v1`) é informativo/suporte; a ativação é offline por Ed25519 e não depende de autorização por dispositivo.
 - Chave privada Ed25519 nunca é embarcada no workbook, no Agent, no instalador do cliente
   ou em repositório Git. Apenas chaves públicas confiáveis são distribuídas ao Agent.
 - Apenas chaves de desenvolvimento são usadas em testes automatizados; nunca uma chave de produção.
@@ -58,8 +59,8 @@
     "product_id": "korvetlia-suite",
     "product_name": "KORVETLIA SUITE",
     "holder": {"name": "...", "email": "..."},
-    "device_fingerprint": "<64 hex>",
-    "fingerprint_algorithm": "uol-hw-v1",
+    "device_fingerprint": "*",
+    "fingerprint_algorithm": "uol-any-device-v1",
     "license_type": "PERPETUAL",
     "issued_at": "2026-12-29T12:00:00Z",
     "expires_at": null,
@@ -77,7 +78,7 @@
 - A assinatura cobre exatamente `canonical(payload)` (bytes UTF-8).
 - `key_id` do payload e da assinatura devem coincidir e corresponder à chave pública confiável.
 - O Verifier deve rejeitar: assinatura inválida/adulterada, `payload_sha256` divergente,
-  chave desconhecida, chave revogada, produto diferente do solicitado, fingerprint diferente
+  chave desconhecida, chave revogada, produto diferente do solicitado (o campo de fingerprint não restringe mais a ativação a um único dispositivo)
   do dispositivo, algoritmo de fingerprint desconhecido, `license_type` inválido,
   `seat != 1`, status diferente de `ACTIVE`, expiração vencida (`EXPIRED`), campos ausentes,
   format/version inválidos.

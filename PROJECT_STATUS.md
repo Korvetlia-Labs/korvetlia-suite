@@ -1,8 +1,9 @@
 # PROJECT STATUS — KORVETLIA SUITE
 
-**Data:** 2026-12-29 (atualizado após implementação da ativação por serial e exportação/importação da planilha completa no Dashboard 0.3.0)
+**Data:** 2026-12-30 (atualizado após reconciliação de efeitos, atualizador completo, builds Android/iOS de validação e CI de homologação)
 **Versão do produto:** planilha comercial 1.0.0 congelada; Dashboard 0.3.0 em desenvolvimento (não publicado como release)
 **Titularidade:** Korvetlia · **Contato:** jonathandebritolabs@gmail.com · **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
+
 
 ## 1. Situação executiva
 
@@ -90,3 +91,17 @@ Cada projeto tem `.git` próprio; a pasta raiz não é repositório Git.
 3-A. Ampliar a paridade do Dashboard 0.3.0 com a planilha (ver `docs/desktop-mobile/PARITY_GAPS.md`), implementar cliente de rede/instalação do atualizador, empacotamento Tauri e builds multiplataforma/mobile com assinatura e releases oficiais — sem alegar paridade total antes de testes reais.
 4. Definir domínio oficial e publicar o site somente com autorização expressa.
 5. Evoluir Roadmap v1.1.0/v1.2.0 (estoque por depósito, parcelas irregulares, relatórios adicionais, instaladores nativos).
+
+## 8. Atualização 30/12/2026 — compatibilidade multiplataforma (continuação)
+
+- **Licença única do titular (regra fundamental 30/12/2026):** uma compra = uma licença = um único serial KVS1 do titular, válido em todos os dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem limite quantitativo, sem licença/pagamento/serial por SO/arquitetura/dispositivo; licença individual, não compartilhável/revendável/sublicenciável. O protocolo/LM/Dashboard foram adaptados (`device_fingerprint="*"`/`uol-any-device-v1`; legado `uol-hw-v1` aceito sem bloquear outros dispositivos; Computer ID apenas informativo/suporte). LM privado `41592b6` (127 testes); Dashboard com testes de ativação em outro dispositivo e UI/docs atualizados; website `ae54a11` atualizado (17.516 verificações/0 falhas).
+
+- **Commits no branch `feat/cross-platform-homologation`:** plano, reconciliação de efeitos/inventário/produção, atualizador completo, projeto Android Tauri, identidade móvel, plugins nativos de arquivo, workflows Android/iOS/desktop e documentação/SBOM.
+- **Dashboard Rust:** 69 testes (8 unitários + 61 integração), incluindo reconciliação de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), identidade móvel e fluxo completo do atualizador (check/download/apply/rollback com servidor HTTP local).
+- **Atualizador:** feed assinado, staging verificado, confirmação, backup banco+binário, substituição atômica, rollback, histórico; chave pública própria `key_ef907f5edf4ed630` (privada fora do repositório, independente da UOL). Sem feed/release oficial publicado.
+- **Desktop:** builds de validação não assinados (6 alvos) em CI; testes nativos Rust aprovados em Linux ARM64 e Windows x86_64; smoke do `.deb` Linux x86_64 (instalação, execução headless 25 s, criação de banco, remoção) aprovado em CI.
+- **Android:** projeto Tauri em `gen/android`, APKs debug por ABI (debug keystore), APK/AAB release **não assinados**, smoke em emulador x86_64 API 35 (evidência em `docs/desktop-mobile/HOMOLOGATION.md`).
+- **iOS:** build de simulador ARM64 executado em simulador em CI com screenshot/log; build de dispositivo sem assinatura; sem IPA/TestFlight/App Store.
+- **Website:** atualizado para 139 abas/estado real de builds/updater; `check_site.py` 19 páginas/17.530 verificações/0 falhas; sem deploy.
+- **SBOM/THIRD_PARTY:** 473 crates Rust únicos (núcleo + shell Tauri/plugins), npm e Gradle documentados; script gerador versionado.
+- **Bloqueios mantidos:** assinaturas comerciais (Authenticode, Apple codesign/notarização, Android release keystore/Google Play, iOS provisioning/App Store), homologação em dispositivos físicos/GUI completa/distros Linux, feed HTTPS oficial, release/tag/deploy (somente com autorização expressa). Nada não assinado foi publicado como release estável.

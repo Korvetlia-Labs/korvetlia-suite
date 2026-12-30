@@ -1,75 +1,97 @@
-# Testes e evidências de verificação — Dashboard 0.3.0
+# Testes e evidências — Korvetlia Suite Dashboard 0.3.0 (30/12/2026)
 
-Resultados obtidos nesta máquina (Linux x86_64) em 29/12/2026. Nenhum teste faz chamadas de rede.
+> Evidências separadas por ambiente. Um build compilado não substitui teste de
+> execução; um teste em emulador/simulador não substitui dispositivo físico; nada
+> aqui é release comercial assinada/publicada.
 
-## 1. Backend Rust — 49 testes de integração (11 suítes) + 8 unitários
+## 1. Núcleo Rust — 69 testes (8 unitários + 61 integração)
 
 ```bash
 cd apps/korvetlia-suite-dashboard/frontend && pnpm install --frozen-lockfile && pnpm build
 cd ../src-tauri
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
-| Suíte | Testes | O que cobre |
+| Suíte | Testes | Cobertura |
 |---|---|---|
-| `tests/backup.rs` | 3 | roundtrip de backup/restauração com cópia pré-restauração; adulteração SHA-256; manifesto |
-| `tests/calculators.rs` | 6 | 45/45 calculadoras com valores de referência, casos-limite, memória/interpretação/avisos |
-| `tests/crud_domain.rs` | 9 | migrações/seed; CRUD e validações; dinheiro em centavos; totais; estoque; CRM; financeiro; dashboard |
-| `tests/http_api.rs` | 2 | roteamento completo da API sem socket, incluindo licença/device/keyring/serial/ativar e export/import planilha |
-| `tests/interchange.rs` | 3 | parser CSV; CSV dry-run/confirmação/backup/upsert; JSON roundtrip e exportação total |
-| `tests/library.rs` | 5 | templates (16), kits (11), builder, execução ponta a ponta e atraso |
-| `tests/license.rs` | 4 | modo compatibilidade sem agente; agente falso ACTIVE/NOT_ACTIVATED/saída inválida |
-| `tests/serial_activation.rs` | 3 | keyring embutido somente público; ativação por serial ponta a ponta + campos de Minha Licença; rejeição de serial inválido/adulterado/dispositivo errado/produto errado/não vitalício/expirado/suspenso/revogado/chave desconhecida |
-| `tests/updater.rs` | 5 | base64/key_id; manifesto válido; adulterações; hash de artefato; modos |
-| `tests/parity.rs` | 4 | novos módulos (cotações, depósitos, inventário, BOM, produção, fiscal, pessoas, caixa/transferências/orçamento, apontamentos), relatórios/CSV/PDF nativos, modelos CSV, exportação das novas abas e efeitos automáticos idempotentes de pedidos/compras |
-| `tests/workbook.rs` | 5 | estrutura 139 abas e modo vazio sem dados; exportação com dados (clientes, pedidos/itens, templates, kits, POPs, data real com estilo DD/MM/AAAA); ODS nativo reaberto no LibreOffice; roundtrip de importação com preview/aplicação/backup automático/reimportação idempotente/arquivo inválido; rejeição de IDs duplicados |
-| unitários (`lib`) | — | fingerprint `uol-hw-v1` vetor fixo/componentes; serial KVS1; helpers de planilha/data |
+| unitários (`lib`) | 8 | fingerprint `uol-hw-v1` (vetor fixo/componentes), serial/helpers, planilha |
+| `tests/backup.rs` | 3 | backup/restauração, manifesto/SHA-256, cópia pré-restauração |
+| `tests/calculators.rs` | 6 | 45/45 calculadoras, casos-limite, memória/interpretação/avisos |
+| `tests/crud_domain.rs` | 9 | migrações/seed, CRUD/validações, dinheiro, totais, estoque, CRM, financeiro, dashboard |
+| `tests/http_api.rs` | 4 | rotas API, CRUD, export/import, efeitos colaterais/limpeza via API, rotas do atualizador |
+| `tests/interchange.rs` | 3 | CSV/JSON dry-run/confirmação/backup/upsert/exportação |
+| `tests/library.rs` | 5 | 16 templates, 11 kits, builder, execução e atraso |
+| `tests/license.rs` | 4 (`cfg(unix)`) | compatibilidade sem agente; agente falso ACTIVE/NOT_ACTIVATED/saída inválida (shell) |
+| `tests/mobile_identity.rs` | 2 | identidade Android/iOS persistente, `0600`, escopo de plataforma, regeneração segura |
+| `tests/parity.rs` | 8 | novos módulos/derivações, relatórios/DRE/PDF/CSV, 139 abas, reconciliação de efeitos de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), liquidação preservada |
+| `tests/serial_activation.rs` | 3 | keyring público, ativação KVS1 ponta a ponta/campos de Minha Licença, mesmo serial aceito em outro Computer ID e serial titular `*`/`uol-any-device-v1`, rejeições de assinatura/produto/modalidade/status |
+| `tests/updater.rs` | 5 | base64/key_id, manifesto válido/adulterado, hash de artefato, modos e keyring |
+| `tests/updater_flow.rs` | 4 | check→download→apply→rollback com HTTP local, backup banco+binário, rejeição de adulteração/hash, modos, keyring independente, verificação pós-reinício |
+| `tests/workbook.rs` | 5 | 139 abas/vazio, dados, ODS nativo (LibreOffice), roundtrip import/preview/apply/backup, duplicidades |
 
-Saída: `test result: ok` em todas as suítes; `cargo clippy --all-targets -- -D warnings` sem avisos; `cargo fmt --check` ok.
+Resultados locais: `cargo fmt --check` OK; `cargo clippy --all-targets -- -D warnings`
+OK; `cargo test --locked` — todas as suítes `ok` (workbook ODS ~100 s).
 
-## 2. Frontend
+## 2. Testes nativos em CI por sistema
 
-```bash
-cd apps/korvetlia-suite-dashboard/frontend
-pnpm build   # tsc --noEmit && vite build
-```
+Workflow `Dashboard Desktop Build (Tauri 2)` / `Dashboard Mobile Build`:
 
-TypeScript strict sem erros; Vite 6.4.6 gera `dist/` (CSS ~45 kB, JS ~961 kB / ~299 kB gzip). Nenhum recurso remoto no HTML final.
+| Runner | Teste nativo | Resultado |
+|---|---|---|
+| Linux x86_64 | testes Linux no job de build + smoke `.deb` | `cargo test` (subset) OK; `.deb` instalado, iniciado 25 s sob Xvfb, `korvetlia.db` criado, removido |
+| Linux ARM64 | `cargo test --locked` | **OK** (run `52782879311`, job `Testes nativos Linux ARM64`) |
+| Windows x86_64 | `cargo test --locked` | **OK** (run `52782879311`, job `Testes nativos Windows x86_64`) |
+| macOS Intel / Apple Silicon | `cargo test --locked` dentro dos jobs de build | execução adicionada no workflow final (ver último run em `HOMOLOGATION.md`) |
+| Android | build Gradle/Rust 4 ABIs + emulador x86_64 API 35 | build **OK**; smoke emulador na run final (ver `HOMOLOGATION.md`) |
+| iOS | build Xcode simulador ARM64 + execução em simulador | **OK** (run `52782879653`: app lançado `com.korvetlia.suite`, screenshot/log capturados; ver `HOMOLOGATION.md` após correção de viewport) |
 
-## 3. Smoke de API + UI (`scripts/smoke.sh`)
+## 3. Frontend e smoke local
 
-```bash
-bash scripts/smoke.sh /caminho/para/screenshots
-```
+- `pnpm build` (`tsc --noEmit` + Vite 6): OK; bundle local sem recursos remotos.
+- `scripts/smoke.sh`: **45/45 verificações de API** (token/cookie, Host/Origin,
+  health/meta, CRUD, calculadoras, templates/kits, licença, workbook 139 abas,
+  export XLSX, import preview/sem confirmação, backups, updates/status, headers)
+  e **25/25 telas** no smoke visual desktop/mobile (Chrome headless/CDP),
+  relatório em `screenshots/ui-smoke-report.json`.
+- Fluxo de ativação por serial de produção validado em ambiente controlado
+  (restauração de backup UOL de produção → emissão → serial KVS1 → ativação no
+  Dashboard, `ACTIVE`/Vitalícia/Sem expiração/Pagamento único).
 
-O script cria diretório temporário, roda `demo-data`, instala um **agente falso de teste** (fixture ACTIVE) para exercitar as telas protegidas e a exportação/importação, sobe o binário em porta livre e executa **44 verificações de API**: health, meta, dashboard, CRUD/validações, pedido/saldo derivados, calculadoras C01/T02, templates, kits, execução/relatório, licença (fixture legado ACTIVE + política vitalícia), device (Computer ID `uol-hw-v1`), keyring público, workbook info (137 abas/38 entidades), export XLSX completo vazio, import preview roundtrip, import sem confirmação recusado, updates/verify, backups criar/listar/baixar/recusar restauração, CSV export/import, HTML/CSP/cabeçalhos.
+## 4. Planilha
 
-Resultado registrado: **45/45 verificações de API OK** e **25/25 telas OK** (após adicionar `/relatorios`) (desktop + mobile, sem erros de console, sem overflow horizontal). Relatório em `docs/desktop-mobile/screenshots/ui-smoke-report.json`.
+- Exportação XLSX (139 abas, fórmulas/gráficos/estilos) validada por `calamine` e
+  estrutura; modo vazio sem dados de negócio; com dados de todas as 56 entidades.
+- ODS nativo convertido/reaberto no LibreOffice Calc 26.2 (Linux) no teste
+  `ods_export_is_native_odf_when_libreoffice_available`.
+- PDF do workbook completo: requisição HTTP 200, `%PDF-1.7`, **17.322.007 bytes**,
+  **72,2 s** (modo vazio, com `soffice`; 139 abas) — lento/grande por natureza.
+- Importação XLSX/ODS: preview/apply/backup/transação/idempotência/duplicidades.
+- **Não homologado:** Excel Desktop, OnlyOffice, WPS, Google Sheets, Numbers,
+  Excel Mobile e aparelhos de baixa memória.
 
-### 3.1 Smoke visual (`scripts/ui-smoke.mjs`)
+## 5. Desktop e mobile — evidências de execução
 
-Chrome headless via CDP (WebSocket nativo do Node 22, sem npm adicional). Rotas cobertas (desktop 1440×1000): `/`, `/calculadoras/C01`, `/templates`, `/kits/KIT-MEI-ABERTURA`, `/execucoes`, `/execucoes/EXE-0001`, `/dados/clients`, `/dados/orders`, `/licenca` (Minha Licença ativa), `/backup`, `/atualizacoes`, `/planilha/exportar`, `/planilha/importar`, `/documentos`, `/ajuda`, `/configuracoes`. Mobile 390×844: `/`, `/dados/clients`, `/calculadoras/C06`, `/execucoes/EXE-0001`, `/kits`, `/licenca`, `/planilha/exportar`, `/ajuda`.
+- **Linux `.deb` (CI):** instalado com `dpkg -i`, executado com
+  `dbus-run-session -- xvfb-run -a` e `timeout 25s`; permaneceu vivo até o timeout
+  (exit 124), criou `korvetlia.db` no diretório de dados e foi removido com
+  `dpkg -r` (binário ausente após remoção).
+- **Android emulador x86_64 API 35 (CI):** ver `HOMOLOGATION.md` para execução,
+  atividade em primeiro plano, ausência de `FATAL EXCEPTION`, health local e
+  screenshot.
+- **iOS simulador ARM64 (CI):** app instalado e lançado com `simctl launch`
+  (`com.korvetlia.suite: <pid>`), screenshot e log capturados; ver
+  `HOMOLOGATION.md` para evidência final após correção do viewport mobile.
 
-### 3.2 Fluxo real de ativação por serial (verificação manual em Chrome headless/CDP)
+## 6. O que NÃO foi testado / permanece bloqueado
 
-Servidor local sem agente sobre banco demo, com serial dev emitido pelo License Manager privado para o Computer ID desta máquina:
-1. Gate `Ativar Korvetlia Suite` exibiu `COPIAR CÓDIGO DO DISPOSITIVO` e código de 64 hex (`589d418e9cad…`). A ativação foi subsequentemente validada também com a chave UOL de **produção** `key_3b2af21d4909fc85` (backup `.uolbackup` de produção restaurado em ambiente limpo → emissão → serial KVS1 → ativação no Dashboard).
-2. Preenchimento do serial e clique em `ATIVAR LICENÇA` → dashboard liberado (`Visão executiva`).
-3. `/api/license/status` retornou `state=ACTIVE`, `valid=true`, `mode=serial`, `modality=Vitalícia`, `expiration_label=Sem expiração`, `payment_policy=Pagamento único`, componentes e `activated_at`.
-4. `/licenca` exibiu Minha Licença com `LIC-661C978529AD`, Vitalícia, Sem expiração, Pagamento único, Atualizações vitalícias gratuitas.
-5. `activation.json` com permissão `0600` (diretório `0700`); `POST /api/export/workbook` com dados retornou XLSX válido (5.724.843 bytes).
-
-## 4. License Manager privado
-
-`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` e `cargo build --release --locked` executados com sucesso (commit `87e3250`). Testes específicos: serial KVS1 (uol-protocol), CLI/HTTP de emissão de serial com auditoria (`license.serial_issued`), permissão `0600` do backup externo `--out`, ausência de resíduos `.restore-candidate-*` após restauração, e salvaguardas de backup/restauração existentes (12 testes de serviço + 5 unitários de criptografia + E2E). Auditoria manual do `.uolbackup`: restauração em instalação limpa, chaves/seriais/ativações/histórico preservados e emissão de nova licença após restauração.
-
-## 5. O que NÃO foi testado
-- Cliques/formulários E2E de todas as telas (apenas fluxo crítico de ativação/exportação e API/scripts).
-- Builds Windows/macOS/Android/iOS, shell Tauri, empacotamento e assinatura de código.
-- Excel Desktop, OnlyOffice, WPS e apps móveis de planilha; a planilha foi homologada em LibreOffice Calc 26.2 (Linux) + calamine.
-- Chave/keyring UOL de produção já gerada e testada; a chave privada permanece apenas em `.korvetlia-private/lm-prod/`.
-- Atualizador com rede/download/instalação/rollback.
-- Carga/estresse, concorrência pesada, fuzzing, testes de penetração e `cargo audit`/`pnpm audit`.
-- Testes adicionais do License Manager: múltiplos administradores/alteração de senha, backup com linhas em `activation_requests`/`support_cases`, banco próximo de 512 MiB, restauração em Windows.
+- Assinaturas comerciais e verificação em instalação limpa de pacotes assinados.
+- Instalação/execução/atualização/desinstalação GUI completas em Windows 10/11,
+  macOS Intel/Apple Silicon, Fedora/openSUSE/Arch/Mint e dispositivos físicos
+  Android/iOS/tablets.
+- Atualização pelo feed HTTPS real + rollback em instalação empacotada (o fluxo
+  foi testado com servidor local e alvo de binário no teste Rust).
+- Testes de energia/interrupção, memória baixa, armazenamento cheio, teclado
+  virtual, rotação, acessibilidade com leitor de tela e pentest/fuzzing/cargo audit.
+- Excel/OnlyOffice/WPS/mobile e carga com ocupação simultânea de 100% das tabelas.
