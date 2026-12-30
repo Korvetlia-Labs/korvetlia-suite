@@ -140,7 +140,7 @@ pub fn install_fingerprint_in(
     };
     let mut info = fingerprint_from_components(&platform, &install_id, "");
     info.warnings = vec![
-        "Identidade de instalação por app (Android/iOS): reinstalação ou limpeza de dados gera novo dispositivo; transferência/recuperação é feita pelo suporte/licença.".to_string(),
+        "Identidade de instalação por app (Android/iOS): reinstalação ou limpeza de dados gera nova identificação local (informativa); o mesmo serial do titular continua válido e pode ser reativado offline, sem novo pagamento.".to_string(),
     ];
     Ok(info)
 }
