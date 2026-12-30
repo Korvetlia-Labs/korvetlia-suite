@@ -15,6 +15,8 @@
 | `52815282490` | Dashboard Mobile Build | **Android build success** (APK universal/por ABI e AAB release assinados, verificação `apksigner`/`jarsigner`); **Android emulator smoke** (x86_64 API 35) — ver `HOMOLOGATION.md`; iOS **cancelado na fila de runner macOS** |
 | `52809329261` | Website validate-site (`main`, commit `725a0be`) | **success** — validar + publicar no GitHub Pages (https://korvetlia-labs.github.io/korvetlia-suite-website/) |
 
+- **Main (commit `86227a8`, run `52818288527` CI / `52818288525` Desktop / `52818288604` Mobile):** CI success; Desktop todos os jobs executáveis success (macOS Apple cancelado na fila); Mobile Android build + emulador success (iOS cancelado na fila). Os runs gerais aparecem como failure somente pelos jobs cancelados sem execução.
+
 ## 2. Desktop — builds de validação (não assinados) — run `52815282483`
 
 Hashes extraídos dos logs dos jobs (artifacts de retenção curta; não são releases):
