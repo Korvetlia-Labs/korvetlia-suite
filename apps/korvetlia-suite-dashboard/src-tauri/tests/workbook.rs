@@ -287,29 +287,45 @@ fn ods_export_is_native_odf_when_libreoffice_available() {
                 content.contains("BIBLIOTECA"),
                 "aba BIBLIOTECA deve estar no ODS"
             );
-            // valida abertura/reabertura pelo LibreOffice: converter ODS de volta para XLSX e ler com calamine
+            // ODS nativo já é lido diretamente por calamine, sem LibreOffice.
+            let mut wb_native =
+                calamine::open_workbook_auto_from_rs(Cursor::new(bytes.clone())).unwrap();
+            let r_native = wb_native.worksheet_range("CRM_CLIENTES").unwrap();
+            assert!(r_native
+                .rows()
+                .skip(4)
+                .any(|r| format!("{}", r[2]) == "Papelaria Central Ltda"));
+            // Quando LibreOffice está instalado, valida também reabertura/conversão de volta.
             let dir = tempfile::tempdir().unwrap();
             let ods_path = dir.path().join("KORVETLIA-SUITE.ods");
             std::fs::write(&ods_path, &bytes).unwrap();
-            let out = std::process::Command::new("soffice")
+            match std::process::Command::new("soffice")
                 .args(["--headless", "--convert-to", "xlsx", "--outdir"])
                 .arg(dir.path())
                 .arg(&ods_path)
                 .output()
-                .expect("soffice disponível");
-            assert!(
-                out.status.success(),
-                "LibreOffice deveria reabrir o ODS: {}",
-                String::from_utf8_lossy(&out.stderr)
-            );
-            let re = dir.path().join("KORVETLIA-SUITE.xlsx");
-            assert!(re.is_file());
-            let mut wb2 = open_workbook_auto(&re).unwrap();
-            let r2 = wb2.worksheet_range("CRM_CLIENTES").unwrap();
-            assert!(r2
-                .rows()
-                .skip(4)
-                .any(|r| format!("{}", r[2]) == "Papelaria Central Ltda"));
+            {
+                Ok(out) => {
+                    assert!(
+                        out.status.success(),
+                        "LibreOffice deveria reabrir o ODS: {}",
+                        String::from_utf8_lossy(&out.stderr)
+                    );
+                    let re = dir.path().join("KORVETLIA-SUITE.xlsx");
+                    assert!(re.is_file());
+                    let mut wb2 = open_workbook_auto(&re).unwrap();
+                    let r2 = wb2.worksheet_range("CRM_CLIENTES").unwrap();
+                    assert!(r2
+                        .rows()
+                        .skip(4)
+                        .any(|r| format!("{}", r[2]) == "Papelaria Central Ltda"));
+                }
+                Err(e) => {
+                    eprintln!(
+                        "AVISO: LibreOffice ausente ({e}); validação de reabertura pelo Calc ignorada (ODS nativo já validado por calamine)."
+                    );
+                }
+            }
         }
         Err(e) if e.status == 503 => {
             eprintln!("AVISO: LibreOffice ausente; teste de exportação ODS nativa não executado neste ambiente.");

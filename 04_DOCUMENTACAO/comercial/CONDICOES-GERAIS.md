@@ -14,7 +14,7 @@ Estas condições gerais descrevem o modelo comercial do Korvetlia Suite. Não c
 
 2.1. O Korvetlia Suite é software proprietário de gestão empresarial integrada: workbook XLSX/ODS, CLI de intercâmbio, documentação e aplicativo Korvetlia Suite Dashboard (desktop/mobile, quando disponibilizado e contratado).
 
-2.2. A licença é **do produto** (`product_id: korvetlia-suite`), compartilhada entre as interfaces e componentes incluídos na contratação no Dispositivo licenciado, **sem nova compra por interface**.
+2.2. A licença é **do produto** (`product_id: korvetlia-suite`), compartilhada entre as interfaces e componentes incluídos na contratação em **todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS, **sem nova compra por interface, sistema operacional, arquitetura ou dispositivo**; uso individual do titular.
 
 2.3. O License Manager administrativo, bancos administrativos e chaves privadas não são comercializados nem entregues ao cliente.
 

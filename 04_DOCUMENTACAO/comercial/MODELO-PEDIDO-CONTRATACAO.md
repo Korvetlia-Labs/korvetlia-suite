@@ -18,7 +18,7 @@
 
 | Item | Descrição | Quantidade / limites | Valor (R$) |
 |---|---|---|---|
-| Licença Korvetlia Suite | Licença **vitalícia, sem prazo de expiração** — interfaces: `[XLSX/ODS, CLI, Dashboard]` | `[N]` Dispositivo(s); `[PREENCHER]` usuário(s) | `[PREENCHER]` |
+| Licença Korvetlia Suite | Licença **vitalícia, sem prazo de expiração** — interfaces: `[XLSX/ODS, CLI, Dashboard]` | **Todos os dispositivos do titular, sem limite quantitativo**; uso individual; `[PREENCHER]` titular | `[PREENCHER]` |
 | Atualizações vitalícias e gratuitas | Todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas — sem pagamento adicional | Sem prazo de expiração da licença; sem periodicidade/quantidade mínima | **Incluído** |
 | Serviços opcionais (se houver) | `[ESCOPO — ex.: suporte técnico personalizado, manutenção, consultoria, treinamento, desenvolvimento sob encomenda]` | `[PRAZO/CONDIÇÕES]` | `[PREENCHER — SE APLICÁVEL]` |
 | Serviço opcional (se houver) | `[DESCRIÇÃO/ESCOPO/PERÍODO]` | `[ ]` | `[PREENCHER]` |

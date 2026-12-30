@@ -11,7 +11,7 @@
 
 | # | Descrição do item/serviço | Qtd. | Unitário (R$) | Total (R$) |
 |---|---|---|---|---|
-| 1 | Licença vitalícia de uso Korvetlia Suite — `[PREENCHER]` Dispositivo(s)/usuário(s) — interfaces: `[PREENCHER]` | `[ ]` | `[PREENCHER]` | `[PREENCHER]` |
+| 1 | Licença vitalícia de uso Korvetlia Suite — **todos os dispositivos do titular, sem limite quantitativo** — interfaces: `[PREENCHER]` | `[ ]` | `[PREENCHER]` | `[PREENCHER]` |
 | 2 | **Atualizações vitalícias e gratuitas do mesmo Korvetlia Suite** (correções/segurança, melhorias, novas funcionalidades, novas releases/versões principais, ODS/XLSX, Dashboard desktop/mobile, demais componentes oficiais — quando efetivamente desenvolvidas e oficialmente disponibilizadas) | — | — | **Incluído — sem pagamento adicional** |
 | 3 | Serviço opcional (se houver) — `[PREENCHER — SUPORTE PERSONALIZADO/MANUTENÇÃO/CONSULTORIA/TREINAMENTO/DESENVOLVIMENTO SOB ENCOMENDA, ESCOPO/PERÍODO]` | `[ ]` | `[PREENCHER]` | `[PREENCHER]` |
 | | **Subtotal** | | | `[PREENCHER]` |

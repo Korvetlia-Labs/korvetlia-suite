@@ -15,9 +15,9 @@ Este Termo resume, para fins de contratação e entrega, os termos do Contrato-b
 
 - **Produto:** Korvetlia Suite (`product_id: korvetlia-suite`) — interfaces/componentes incluídos na contratação: `[XLSX/ODS, CLI, Dashboard desktop/mobile, conforme proposta]`.
 - **Modalidade:** **vitalícia, sem prazo de expiração**, concedida mediante **pagamento único** pelo licenciamento contratado, sem mensalidade, anuidade, renovação periódica obrigatória ou cobrança recorrente, **incluindo direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**.
-- **Abrangência e limites:** `[N]` Dispositivo(s); `[PREENCHER]` usuário(s); uso interno; limites expressamente acordados.
+- **Abrangência:** **todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS; `[PREENCHER]` titular; uso individual e interno; vedados compartilhamento, revenda e sublicenciamento.
 - **Caráter:** não exclusiva, não transferível, não sublicenciável.
-- **Licença compartilhada:** as interfaces/componentes incluídos no Dispositivo licenciado usam a mesma licença/ativação UOL (`korvetlia-suite`), sem nova compra por interface.
+- **Licença única do titular:** as interfaces/componentes incluídos usam o mesmo serial único do titular (`korvetlia-suite`), em todos os seus dispositivos e sistemas operacionais, sem limite quantitativo e sem nova compra por interface, SO, arquitetura ou dispositivo.
 
 ## 3. Ativação e Dispositivos
 

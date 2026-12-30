@@ -23,7 +23,7 @@ Interfaces/componentes incluídos na contratação (marcar): ( ) Workbook XLSX/O
 
 | Item | Descrição | Quantidade / limite |
 |---|---|---|
-| Licença Korvetlia Suite | Licença vitalícia de uso do produto (compartilhada entre interfaces incluídas no Dispositivo licenciado) | `[PREENCHER]` Dispositivo(s) e `[PREENCHER]` usuário(s) |
+| Licença Korvetlia Suite | Licença vitalícia de uso do produto (interfaces incluídas) | **Todos os dispositivos do titular, sem limite quantitativo** (Windows, Linux, macOS, Android, iOS/iPadOS); uso individual; `[PREENCHER]` titular |
 | Pacote oficial | Versão `[PREENCHER — vX.Y.Z]` (XLSX, ODS, documentação, CLI, integração UOL aplicável) | 1 pacote digital |
 | Ativação UOL | Serial único KVS1 do titular, válido em todos os dispositivos e plataformas do titular, sem limite quantitativo | `[PREENCHER]` |
 | Limites de utilização | Uso interno, Dispositivos/usuários/interfaces conforme acima | Conforme proposta/contrato |
@@ -80,7 +80,7 @@ Impostos: `[PREENCHER — INCLUSOS/ACRESCIDOS CONFORME LEGISLAÇÃO]`. Dados par
 
 ## 6. Licença e restrições
 
-A licença é **vitalícia, sem prazo de expiração**, não exclusiva, não transferível, não sublicenciável, limitada a `[PREENCHER]` Dispositivo(s)/usuário(s), regida pelo EULA (`EULA.md`), pelo Contrato-base, pela Política de Uso Permitido e por `LICENCA-VITALICIA-E-SERVICOS.md`. Inclui o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** descrito no item 3.1. É vedada redistribuição/revenda. A licença abrange as interfaces incluídas no Dispositivo licenciado sem nova compra por interface.
+A licença é **vitalícia, sem prazo de expiração**, individual do titular, não exclusiva, não transferível e não sublicenciável, utilizável em **todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS, regida pelo EULA (`EULA.md`), pelo Contrato-base, pela Política de Uso Permitido e por `LICENCA-VITALICIA-E-SERVICOS.md`. Inclui o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** descrito no item 3.1. É vedada redistribuição/revenda/sublicenciamento. A licença abrange as interfaces incluídas sem nova compra por interface, sistema operacional, arquitetura ou dispositivo.
 
 ## 7. Garantias, limitações e privacidade
 

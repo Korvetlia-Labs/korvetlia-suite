@@ -1,4 +1,4 @@
-# Licenciamento UOL no Dashboard (cliente) — ativação por serial textual (0.3.0)
+# Licenciamento UOL no Dashboard (cliente) — ativação por serial textual (0.4.0)
 
 > **Política comercial aplicável (29/12/2026):** a licença comercial do Korvetlia Suite é **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O Dashboard é cliente do mesmo produto (`product_id = "korvetlia-suite"`) e compartilha a mesma licença única do titular, utilizável em todos os dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem limite quantitativo; a planilha completa ODS/XLSX é componente incluído gratuitamente na mesma licença e **não exige segunda ativação nem serial próprio**.
 
@@ -72,8 +72,8 @@ Quando a licença não está válida, o Dashboard abre a tela **Ativar Korvetlia
 ## 8. Limitações desta build
 
 - Chave pública de produção embutida; a chave privada permanece exclusivamente no License Manager privado.
-- ODS depende de LibreOffice instalado localmente; XLSX funciona sem dependências externas.
-- Builds Tauri/mobile existem como validação não assinada; nenhum instalador/release comercial foi publicado.
+- ODS e PDF do workbook são nativos em Rust (sem LibreOffice); XLSX também é nativo.
+- Builds desktop/iOS continuam sem assinatura comercial; Android tem APK/AAB de release assinados no CI. Nenhum instalador/release comercial foi publicado em loja/GitHub Releases; o pipeline de release falha fechado enquanto faltarem credenciais externas.
 - Em modo legado via agente, alguns campos (ex.: `activated_at`) podem não estar disponíveis; a UI indica "Ativada anteriormente neste dispositivo".
 - O `uol-agent` legado não tem timeout configurável na consulta do Dashboard.
 - A autenticação da API local usa token de sessão por processo (cookie HttpOnly/SameSite=Strict e header `X-Korvetlia-Token`), além de validação de `Host`/`Origin` locais.

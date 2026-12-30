@@ -5,7 +5,7 @@
 
 ## 1. Regra geral
 
-O uso do KORVETLIA SUITE é permitido exclusivamente a quem possua licença válida emitida pela Korvetlia, nos limites da Proposta Comercial, do EULA e do Contrato de Licenciamento. A licença é vitalícia, sem prazo de expiração, concedida mediante pagamento único pelo licenciamento contratado; é do produto e abrange as Interfaces e componentes incluídos na contratação (planilhas, CLI e Dashboard) no Dispositivo licenciado, sem nova compra por Interface, respeitados os limites de utilização acordados.
+O uso do KORVETLIA SUITE é permitido exclusivamente a quem possua licença válida emitida pela Korvetlia, nos limites da Proposta Comercial, do EULA e do Contrato de Licenciamento. A licença é vitalícia, sem prazo de expiração, concedida mediante pagamento único pelo licenciamento contratado; é do produto e abrange as Interfaces e componentes incluídos na contratação (planilhas, CLI e Dashboard) em todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS, sem nova compra por Interface, sistema operacional, arquitetura ou dispositivo, respeitada a licença individual e a vedação de compartilhamento/revenda/sublicenciamento.
 
 ## 2. Usos permitidos
 
@@ -13,7 +13,7 @@ O uso do KORVETLIA SUITE é permitido exclusivamente a quem possua licença vál
 |---|---|
 | Uso interno e profissional pelo LICENCIADO | Na atividade econômica do LICENCIADO, pelos usuários e Dispositivos previstos na licença |
 | Instalação em Dispositivos licenciados | Conforme `COPIAS-E-INSTALACAO.md` e política de ativação/dispositivos |
-| Cópia de salvaguarda (backup) | Uma cópia por Dispositivo licenciado ou conforme plano de backup, para reposição; ver art. 6º, I, Lei 9.609/1998 |
+| Cópia de salvaguarda (backup) | Cópia de salvaguarda para reposição nos dispositivos do titular, conforme plano de backup e o art. 6º, I, da Lei 9.609/1998 |
 | Uso de demonstração | Arquivos de demonstração com dados fictícios, sem exploração comercial |
 | Importação/exportação dos próprios dados | CSV, JSON, XLSX, ODS, PDF e backup nos formatos suportados |
 | Personalização de dados, templates, kits e fórmulas | Uso interno do LICENCIADO; não redistribuir o Software como produto concorrente |
