@@ -170,9 +170,13 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             set -e
-            APK=$(ls android-artifacts/*x86_64*debug*.apk 2>/dev/null | head -1 || true)
-            if [ -z "$APK" ]; then APK=$(ls android-artifacts/*universal*debug*.apk | head -1); fi
+            cd "$GITHUB_WORKSPACE"
+            pwd
+            ls -lh android-artifacts | head -20
+            APK=$(find "$GITHUB_WORKSPACE/android-artifacts" -maxdepth 3 -name "*x86_64*debug*.apk" | head -1 || true)
+            if [ -z "$APK" ]; then APK=$(find "$GITHUB_WORKSPACE/android-artifacts" -maxdepth 3 -name "*universal*debug*.apk" | head -1 || true); fi
             echo "APK usado: $APK"
+            test -n "$APK"
             adb install -r "$APK"
             adb shell am start -W -n com.korvetlia.suite/.MainActivity
             sleep 15
@@ -190,18 +194,7 @@ jobs:
               sleep 1
               curl -fsS http://127.0.0.1:9222/json > android-webview-devtools.json || true
               head -c 1200 android-webview-devtools.json || true
-              PORT=$(python3 - <<'PY'
-              import json,re
-              try:
-                  data=json.load(open('android-webview-devtools.json'))
-                  for item in data:
-                      m=re.search(r'http://127\.0\.0\.1:(\d+)', item.get('url',''))
-                      if m:
-                          print(m.group(1)); break
-              except Exception:
-                  pass
-              PY
-              )
+              PORT=$(python3 -c "import json,re; d=json.load(open('android-webview-devtools.json')); print(next((m.group(1) for x in d for m in [re.search('http://127[.]0[.]0[.]1:([0-9]+)', x.get('url',''))] if m), ''))" 2>/dev/null || true)
               echo "porta local do backend: ${PORT:-desconhecida}"
               if [ -n "$PORT" ]; then
                 adb shell "printf 'GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' | toybox nc 127.0.0.1 $PORT" > android-health.txt || true
@@ -287,15 +280,21 @@ jobs:
           set -e
           echo "tauri ios build device exit=$RC"
           tail -40 /tmp/ios-device-cli.log || true
-          PROJ=$(find src-tauri/gen/apple -maxdepth 1 -name "*.xcodeproj" | head -1)
+          PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -1)
           echo "PROJ=$PROJ"
           if [ -n "$PROJ" ]; then
-            xcodebuild -list -project "$PROJ" > /tmp/xcode-list.txt 2>&1 || true
-            cat /tmp/xcode-list.txt || true
-            SCHEME=$(grep -E "^\s{4}[A-Za-z0-9_-]+$" /tmp/xcode-list.txt | head -1 | tr -d ' ' || true)
+            xcodebuild -list -json -project "$PROJ" > /tmp/xcode-list.json 2>/tmp/xcode-list.err || true
+            cat /tmp/xcode-list.json || true
+            SCHEME=$(python3 -c "import json; d=json.load(open('/tmp/xcode-list.json')); s=d.get('project',{}).get('schemes',[]); print(s[0] if s else '')" 2>/dev/null || true)
             echo "SCHEME=$SCHEME"
             if [ -n "$SCHEME" ]; then
-              xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/ios-device/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee /tmp/ios-device-xcode.log | tail -30
+              set +e
+              xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/ios-device/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/ios-device-xcode.log 2>&1
+              XRC=$?
+              set -e
+              echo "xcodebuild device unsigned exit=$XRC"
+              tail -30 /tmp/ios-device-xcode.log || true
+              echo "$XRC" > /tmp/ios-device-xcode-result.txt
             fi
           fi
           find /tmp/ios-device src-tauri/gen/apple -name "*.app" -type d | head -20
@@ -335,11 +334,12 @@ jobs:
           cp /tmp/ios-device-cli.log ios-artifacts/ 2>/dev/null || true
           cp /tmp/ios-device-xcode.log ios-artifacts/ 2>/dev/null || true
           cp -r /tmp/ios-evidence/. ios-artifacts/ 2>/dev/null || true
-          for app in $(find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/apple /tmp/ios-device -name "*.app" -type d 2>/dev/null | head -4); do
+          find apps/korvetlia-suite-dashboard/desktop/src-tauri/gen/apple /tmp/ios-device -name "*.app" -type d 2>/dev/null | head -4 | while IFS= read -r app; do
             name=$(basename "$app" .app)
             parent=$(dirname "$app")
             tag=$(echo "$parent" | tr '/' '_')
-            (cd "$parent" && zip -qry "/tmp/ios-bundle/${name}-${tag}.zip" "$(basename "$app")" || true)
+            base=$(basename "$app")
+            (cd "$parent" && ditto -c -k --keepParent --sequesterRsrc "$base" "/tmp/ios-bundle/${name}-${tag}.zip" || zip -qry "/tmp/ios-bundle/${name}-${tag}.zip" "$base" || true)
           done
           cp /tmp/ios-bundle/*.zip ios-artifacts/ 2>/dev/null || true
           (cd ios-artifacts && find . -type f ! -name SHA256SUMS.txt -exec sha256sum {} \; | sort -k2 > SHA256SUMS.txt && cat SHA256SUMS.txt)

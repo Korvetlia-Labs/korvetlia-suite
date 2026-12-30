@@ -1,81 +1,164 @@
-# Lacunas de paridade — o que ainda falta (Dashboard 0.3.0)
+# Paridade e lacunas — Dashboard 0.3.0 × planilha v1.0.0 (121 abas) / planilha completa (139 abas)
 
-Esta é a lista explícita e honesta do que **não** está pronto em relação (a) à planilha Korvetlia Suite v1.0.0 (121 abas) e à planilha completa exportada (139 abas) e (b) ao escopo completo de um dashboard desktop/mobile de longo prazo. Nada aqui deve ser interpretado como implementado.
+Atualizado em 30/12/2026. Este documento lista o que está implementado e o que
+permanece parcial ou pendente; nada aqui deve ser lido como paridade total ou
+homologação comercial.
 
-## 0. Atualização da continuação 0.3.0 (paridade ampliada)
+## 1. Implementado e verificado (código + testes)
 
-- **Novos módulos/entidades implementados com tabela, CRUD, validações e derivações:** `quotes` (cotações), `warehouses` (depósitos), `stock_counts` (inventário), `bom_items` (fichas técnicas), `production_orders` (ordens de produção com custo planejado/real, custo unitário, rendimento e variação), `production_consumptions`, `fiscal_documents` (tributos/alíquota), `fiscal_obligations` (situação/atraso), `timesheets` (custo/hora e custo total), `absences` (dias), `reimbursements`, `cash_movements` (efeito no caixa), `transfers` (validação de contas diferentes e efeito líquido), `budgets` (realizado/variação/atingimento), `service_time_entries` (horas/custo/resultado/margem da OS). `stock_movements` ganhou depósito/origem/destino/descrição/responsável.
-- **Efeitos automáticos idempotentes via API/UI:** pedido faturado/entregue gera parcelas em `finance_titles` (respeitando `parcelas`/`primeiro_vencimento`, distribuindo centavos) e saídas de estoque por item Produto; compra Aprovada/Enviada/Recebida gera títulos a pagar e compra Recebida gera entrada de estoque com custo final rateado (frete/outras despesas). Ações ficam auditadas e não duplicam em reexecuções.
-- **Mapeamento:** 56/56 entidades exportam dados (68 abas); `settings` → `CFG_DASHBOARD`, `stock_balances` → `EST_SALDOS_DASHBOARD`, `settlements` → `FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`; novos módulos mapeados para suas abas oficiais. Template com **139 abas**.
-- **Relatórios, PDF e modelos CSV:** `GET /api/reports`, `/api/reports/:code?format=json|csv|pdf` (4 relatórios, PDF 1.4 nativo) e `/api/models/csv[/:entity]` (55 modelos de entidades físicas). Página `/relatorios`.
-- **Dashboards:** `/api/dashboard` ganhou seções `producao` (ordens, rendimento, custos, BOMs, status) e `administrativo` (pessoas/folha/ausências/reembolsos, obrigações/documentos fiscais, orçamento previsto × realizado), exibidas na página inicial.
-- **Segurança:** API local exige token de sessão por processo (cookie HttpOnly/SameSite=Strict ou header `X-Korvetlia-Token`), valida Host/Origin locais (anti-DNS-rebinding/CSRF), banco/diretório/backups com permissões restritas (`0600`/`0700`).
-- **Licenciamento:** chave pública de produção `key_3b2af21d4909fc85` embutida; chave privada somente em `.korvetlia-private/lm-prod/`; backup de produção restaurado e emissão/ativação testadas.
-- **Desktop Tauri 2:** shell em `apps/korvetlia-suite-dashboard/desktop/` com runtime local embutido, ícones e workflow `.github/workflows/dashboard-desktop.yml` para Linux x86_64/ARM64, Windows x86_64/ARM64 e macOS Intel/Apple Silicon (builds de validação não assinados; ver seção de plataformas).
+### 1.1 Núcleo de dados e regras
 
-## 1. O que foi fechado na versão 0.3.0
+- **56 entidades / 15 módulos / 5 migrações** com CRUD, validação, IDs estáveis,
+  opções/FKs, auditoria e permissões `0600`/`0700`.
+- **Módulos:** CRM (4), Vendas (4), Compras (3), Estoque (4), Financeiro (5),
+  Serviços (2), Produção (3), Fiscal gerencial (2), Projetos (2), Equipe (4),
+  Marketing (1), Documentos (1), Templates (2), Kits e Operações (13),
+  Configuração (6).
+- **Efeitos automáticos reconciliados** via API/UI:
+  - Pedido Faturado/Entregue gera/atualiza parcelas (`TIT-<pedido>-NN`) e saídas
+    de estoque (`MOV-<pedido>-NN`); edição de pedido/item atualiza valores,
+    quantidades e datas; parcelas excedentes não liquidadas são removidas;
+    títulos já liquidados são preservados e marcados como cancelados; mudar para
+    status sem receita remove os efeitos; excluir pedido/item limpa/reconcilia.
+  - Compra Aprovada/Enviada/Recebida gera/atualiza títulos a pagar; Recebida gera
+    entrada com custo final rateado; edição/cancelamento/exclusão reconcilia.
+  - Inventário (`stock_counts`) com status `Ajustado` gera **movimento único** de
+    ajuste positivo/negativo (`MOV-<id>-AJ`); reabrir/cancelar remove; reajustar
+    recria sem duplicar.
+  - Ordem de produção `Concluída` gera **entrada do produto acabado** (custo real
+    por unidade) e **baixa dos componentes** (consumos reais registrados ou, sem
+    eles, BOM × quantidade produzida com perdas); cancelar remove e reexecutar
+    recria de forma idempotente; exclusão limpa.
+- **Derivações:** totais de pedidos/itens, custo médio/estoque por movimentos,
+  títulos/liquidações/aging, saldos por conta (liquidações + caixa +
+  transferências), custo/hora, ausências, reembolsos, orçamento, tributos,
+  obrigações fiscais, BOM, produção (custo planejado/real, rendimento, variação),
+  OS/apontamentos, comissões, CRM e campanhas.
 
-- **Ativação por serial textual** no Dashboard: gate de primeira execução, Computer ID copiável (`uol-hw-v1`), verificação Ed25519 offline, registro local `0600`, tela Minha Licença com modalidade vitalícia/sem expiração/pagamento único/atualizações vitalícias/componentes, recuperação de dispositivo via suporte.
-- **Exportação da planilha completa** (`EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE`) em XLSX e ODS nativos, com dados ou vazia, 139 abas, fórmulas/gráficos/estilos preservados, sem segunda ativação.
-- **Importação controlada** de XLSX/ODS com pré-visualização, validação, duplicidades/conflitos, confirmação, backup automático e aplicação transacional.
-- **Páginas centrais**: Exportar planilha, Importar planilha, Minha Licença (substitui painel informativo), Documentos, Ajuda, Configurações, Backup, Atualizações, Auditoria.
-- **License Manager administrativo**: serial KVS1 + CLI/API, auditoria própria de emissão de serial, permissão `0600` do backup externo, limpeza de temporários WAL/SHM na restauração.
+### 1.2 Planilha completa
 
-## 2. Lacunas frente à planilha v1.0.0 (121 abas)
+- Template **139 abas** (121 oficiais + 18 biblioteca/operações + `CFG_DASHBOARD` +
+  `EST_SALDOS_DASHBOARD`) e **25 gráficos**.
+- Mapeamento **56/56 entidades → 68 abas** (`settings`→`CFG_DASHBOARD`,
+  `stock_balances`→`EST_SALDOS_DASHBOARD`, `settlements`→`FIN_RECEBIMENTOS` e
+  `FIN_PAGAMENTOS`).
+- Exportação **XLSX nativo** (com dados/vazia), **ODS** e **PDF do workbook
+  completo** (139 abas) via LibreOffice local em desktop; importação controlada de
+  XLSX/ODS com pré-visualização, validação, confirmação, backup automático,
+  transação e idempotência.
+- Em **Android/iOS** o XLSX nativo é o formato completo (fórmulas/gráficos/139
+  abas); ODS e PDF do workbook ficam indisponíveis no aparelho (sem LibreOffice) e
+  a UI desabilita essas opções; relatórios PDF/CSV nativos funcionam.
 
-### 2.1 Entidades e automações ausentes
-- **Automação venda → financeiro:** pedido faturado/entregue não gera parcelas em `finance_titles` automaticamente (o usuário lança títulos ou usa importação/CSV). O mesmo vale para compras recebidas → títulos a pagar.
-- **Automação compra → estoque / venda → estoque:** compras recebidas e pedidos faturados não geram movimentos de estoque automaticamente.
-- **Orçamentos (VEN_ORCAMENTOS) e metas por período/vendedor (VEN_METAS):** não há entidades próprias; orçamento = pedido com status "Orçamento"; metas = parâmetros anuais.
-- **Cotações de compra, depósitos, inventário físico:** não modelados. Transferência de estoque é neutra no saldo consolidado.
-- **Financeiro avançado:** sem movimentos avulsos de caixa, transferências entre contas, orçamento previsto × realizado, DRE completo por competência.
-- **Serviços/Produção:** sem apontamentos de horas/materiais (SRV_APONTAMENTOS), fichas técnicas (BOM), ordens de produção e consumos.
-- **Pessoas:** sem apontamento de horas, ausências e reembolsos.
-- **Fiscal gerencial:** sem documentos/obrigações fiscais (FIS_DOCUMENTOS, FIS_OBRIGACOES); o Dashboard não substitui sistema fiscal oficial.
-- **Validações brasileiras:** CPF/CNPJ, CEP, UF e máscaras não são validados integralmente no backend (há validação de e-mail e listas de opções).
-- **Relatórios (REL_*):** não há os relatórios da planilha; existem exportações CSV/JSON, planilha completa e dashboard.
+### 1.3 Relatórios e backup
 
-### 2.2 Dashboards
-- DASH_PRODUCAO e DASH_ADMINISTRATIVO: pendentes.
-- Os demais dashboards existem como recortes em `/api/dashboard` + página inicial; faltam filtros por empresa/filial/centro de custo/responsável/período, comparativos anuais e gráficos diários/semanais.
+- **5 relatórios** (`vendas`, `financeiro`, `estoque`, `clientes`, `dre`) em JSON,
+  CSV e PDF nativo; **55 modelos CSV**; página `/relatorios`.
+- Backup SQLite (`VACUUM INTO` + ZIP + manifesto SHA-256), verificação,
+  restauração com cópia pré-restauração e validação de integridade.
+- Exportação/importação CSV/JSON por entidade.
 
-### 2.3 Intercâmbio
-- **Exportação/importação da planilha completa:** implementada para todas as 56 entidades (68 abas). `settings` e `stock_balances` usam abas próprias; as automações detalhadas da planilha (fórmulas auxiliares, rateios específicos de tributos, inventário gerando ajuste automático, baixa de produção) ainda não são equivalentes linha a linha — permanecem parciais.
-- **PDF:** implementado para os 4 relatórios gerenciais (`vendas`, `financeiro`, `estoque`, `clientes`); **não** há PDF do workbook completo de 139 abas. **Modelos CSV:** 55 modelos por entidade gerados dinamicamente (substituem os 14 modelos fixos com escopo maior).
-- **Sem importação de fórmulas/gráficos/validações:** a importação lê apenas dados das abas mapeadas; fórmulas são recalculadas pelo aplicativo de planilha.
-- **Sem exclusão/merge automático** na importação (decisão de segurança).
-- **ODS depende de LibreOffice local** (`soffice`); sem LibreOffice o endpoint retorna 503 e a UI orienta usar XLSX.
-- **Excel Desktop, OnlyOffice, WPS e apps móveis de planilha não foram homologados** nesta máquina; a homologação real foi LibreOffice Calc 26.2 (Linux) + leitura/escrita XLSX/ODS via `calamine`. Não há garantia de compatibilidade não testada.
+### 1.4 Segurança, licença e atualizador
 
-## 3. Lacunas de plataforma / produto
+- API local em `127.0.0.1` com token por processo (header/cookie), validação
+  Host/Origin, CSP, limites de corpo; download nativo via Tauri dialog/fs.
+- Ativação por serial KVS1 Ed25519 offline, keyring público UOL de produção
+  (`key_3b2af21d4909fc85`), privada somente em `.korvetlia-private/lm-prod/`.
+- Identidade de dispositivo `uol-hw-v1`: desktop por IDs do SO; Android/iOS por
+  identificador aleatório persistido no sandbox privado (sem IMEI/MAC/Android
+  ID/IDFA/IDFV).
+- Atualizador completo: feed assinado, keyring público próprio
+  (`key_ef907f5edf4ed630`, privado fora do repositório), staging verificado,
+  confirmação, backup, substituição atômica, rollback binário+banco, histórico e
+  verificação no próximo início.
 
-### 3.1 Desktop e mobile nativos
-- **Sem shell Tauri compilado e sem instaladores** (Linux `.deb`/AppImage, Windows `.msi`/`.exe`, macOS `.dmg`). Este ambiente não tem WebKitGTK/GTK dev; a UI foi validada em Chrome headless e o runtime entregue é o servidor local Rust + UI embutida.
-- **Sem builds Windows x64/ARM64, Linux ARM64, macOS Intel/Apple Silicon, Android (ARM64/ARMv7/x86_64), iOS/iPadOS ARM64.** Nenhum artefato ARM foi gerado; um build x86_64 não é considerado equivalente.
-- Sem PWA instalável com service worker/offline cache; sem bandeja do sistema, auto-start, assinatura de código ou empacotamento.
+### 1.5 Builds de validação (não assinados)
 
-### 3.2 Licenciamento UOL
-- **Chave de produção gerada e embutida:** `key_3b2af21d4909fc85` (pública em `shared/dashboard/uol-keyring.json`); chave privada e credenciais somente em `.korvetlia-private/lm-prod/` (`0600`, fora dos repositórios).
-- **Ativação por serial:** implementada e testada com a chave de produção em ambiente controlado (restauração de backup → emissão → serial → ativação no Dashboard).
-- **Recuperação/troca de dispositivo:** processo administrativo existe no License Manager (substituição/support cases), mas o fluxo de UI do cliente é "copiar código e contatar suporte"; sem autoatendimento.
-- **Limitação offline:** suspensão/revogação administrativa não chega automaticamente a dispositivo sem internet.
-- **Modo legado via `uol-agent`:** aceito como compatibilidade; não há timeout configurável na consulta ao agente.
+- Desktop Tauri 2 (CI): Linux x86_64/ARM64 (`.deb`/`.rpm`/`.AppImage`), Windows
+  x86_64 (NSIS/MSI), Windows ARM64 (NSIS), macOS Intel/Apple Silicon (`.dmg`).
+- Mobile (CI): Android APK debug por ABI (debug keystore), APK/AAB release
+  **não assinados**, smoke em emulador; iOS build de simulador/dispositivo **sem
+  assinatura**.
+- Evidências, hashes e limitações em `validation-builds-0.3.0.md` e
+  `HOMOLOGATION.md`.
 
-### 3.3 Atualizador
-- Sem cliente HTTP/chamadas a GitHub Releases; sem download, verificação de assinatura de artefato baixado, instalação ou rollback automático de binário. Modos `assistida`/`manual` apenas reportam que a verificação remota não está habilitada; `desativada` não faz chamadas.
-- A chave pública embutida para `/api/updates/verify` é **de desenvolvimento**; não valida releases reais.
-- Não há manifesto de release assinado nem artefatos publicados.
+## 2. Lacunas que permanecem (não implementado ou não homologado)
 
-### 3.4 Segurança e operação
-- **Sem autenticação/autorização** na API local: qualquer processo local que alcance `127.0.0.1` pode chamar a API; `ator` no audit_log é sempre `local`. Adequado a uso single-user local, insuficiente para multiusuário.
-- Sem criptografia do banco/backups do Dashboard em repouso (backups são ZIP com manifesto SHA-256, não criptografados).
-- Sem limite de requisições, timeout de execução do `uol-agent` ou log rotativo. CSP usa `style-src 'unsafe-inline'` (exigido por estilos dinâmicos ECharts/React); scripts são `'self'`.
-- Sem testes de penetração/fuzzing externos.
+### 2.1 Planilha e paridade fina
 
-### 3.5 Qualidade / i18n
-- Textos apenas em pt-BR; moeda fixa BRL; sem outros idiomas/moedas.
-- Frontend sem testes unitários de componentes; verificação por TypeScript strict, build Vite, smoke visual CDP (24 telas) e um fluxo manual CDP de ativação por serial + exportação. Não há suíte E2E automatizada de todos os cliques.
-- Acessibilidade básica (labels, foco visível, ARIA em diálogos/alertas), sem auditoria WCAG completa.
+- **Fórmulas linha a linha:** o Dashboard não replica todas as fórmulas auxiliares
+  da planilha; os dados exportados alimentam as fórmulas do template, mas
+  divergências de arredondamento/rateios finos de tributos e DRE por competência
+  ainda não foram homologadas linha a linha contra o recálculo oficial em todos os
+  cenários.
+- **Metas por período/vendedor:** usam parâmetros/ano, sem tabela dedicada.
+- **Filiais e tabelas auxiliares:** não há entidade de filial nem edição completa
+  de todas as listas auxiliares.
+- **Validações brasileiras:** CPF/CNPJ/CEP/UF não têm validação completa de
+  dígitos no backend.
+- **Importação:** não exclui nem faz merge automático; lê apenas abas mapeadas;
+  não importa fórmulas/gráficos/validações (recalculados pelo app de planilha).
+- **Compatibilidade de arquivos:** homologação real apenas em LibreOffice Calc
+  26.2 (Linux) + `calamine`; **Excel Desktop, OnlyOffice, WPS e apps móveis de
+  planilha não foram homologados**. Arquivos grandes (139 abas, PDF ~17 MB) não
+  foram testados em celulares de baixa memória.
+- **ODS/PDF do workbook em mobile:** indisponíveis (exigem LibreOffice em
+  desktop); alternativa é XLSX nativo/relatórios PDF nativos.
 
-## 4. Itens do escopo já entregues (para contraste)
-Banco SQLite com migrações e seed; 41 entidades com CRUD/validação/FK; regras derivadas; dashboard com KPIs e gráficos reais; 45/45 calculadoras; 16 templates; 11 kits (72 componentes) com execução ponta a ponta; backup/restore com SHA-256 e pré-restauração; export/import CSV/JSON; **exportação da planilha completa XLSX/ODS com/sem dados e importação controlada**; **ativação por serial textual com Ed25519/Computer ID/Minha Licença**; backup/restauração `.uolbackup` do License Manager auditados; fundação do atualizador; CI; smoke de API 44/44 e visual 24/24.
+### 2.2 Desktop e mobile
+
+- **Assinaturas comerciais ausentes:** Authenticode, Apple codesign/notarização,
+  Android release keystore, provisioning profiles iOS e chave de release do
+  updater no CI. Nenhum artefato atual é distribuível comercialmente.
+- **Homologação real:** nenhum instalador Windows/macOS/Linux foi testado em GUI
+  interativa completa em todos os sistemas/arquiteturas; Fedora, openSUSE, Arch e
+  Linux Mint não foram testados em pacote; Windows 10 x64 e Windows 11 x64/ARM64
+  não tiveram instalação/execução/atualização/desinstalação completas; macOS Intel
+  e Apple Silicon não tiveram Gatekeeper/notarização/instalação completas.
+- **Flatpak:** não implementado; avaliado como não sustentável neste ciclo
+  (empacotamento de Node/pnpm/Rust/WebKit e runtime sem validação reproduzível);
+  `.deb`/`.rpm`/`.AppImage` cobrem Linux por enquanto.
+- **MSIX:** não gerado; NSIS + MSI cobrem Windows x64 e NSIS cobre ARM64.
+- **macOS universal:** binários separados Intel/Apple Silicon; `.dmg` universal
+  não gerado/testado.
+- **Android:** sem keystore de release; sem publicação no Google Play; testes em
+  dispositivo físico, tablet, dobra/rotação, teclado virtual, acessibilidade e
+  baixa memória não executados; compartilhamento direto por folha Share não
+  implementado (salvar via seletor nativo do sistema); sem teste de atualização
+  pela Play Store.
+- **iOS/iPadOS:** sem assinatura/provisioning/TestFlight/App Store; sem teste em
+  dispositivo físico; build de simulador/dispositivo sem assinatura é validação
+  técnica, não distribuível.
+- **Atualizador:** o fluxo testado substitui um binário alvo e restaura banco;
+  execução de instaladores empacotados do SO (MSI/NSIS/DMG/DEB) e elevação de
+  privilégio não foram integradas/homologadas; feed HTTPS oficial não existe.
+- **UX/acessibilidade:** auditoria WCAG completa, leitor de tela, navegação por
+  teclado em todos os fluxos, testes de orientação/teclado em aparelhos reais não
+  concluídos.
+
+### 2.3 Segurança e operação
+
+- **Sem criptografia em repouso do SQLite** (texto claro sob permissões/sandbox do
+  SO); backups ZIP não são criptografados.
+- Sem limite de taxa/rate limit na API local; sem timeout configurável do legado
+  `uol-agent`; sem testes de penetração/fuzzing externos.
+- Sem autenticação multiusuário (single-user local; `ator` sempre `local`).
+- Atualizador sem teste com feed HTTPS público/redirect malicioso em produção.
+- Auditoria do License Manager ainda pendente em cenários não relacionados
+  (múltiplos administradores/troca de senha, tabelas `activation_requests`/
+  `support_cases` em backup, banco ~512 MiB, restauração Windows).
+
+### 2.4 Publicação
+
+- **Nenhuma tag nova, GitHub Release, pasta comercial nova ou deploy do site.**
+- Website público continua sem links de download de artefatos não assinados;
+  atualizar Downloads somente após assinatura + homologação + autorização.
+
+## 3. Itens já entregues (contraste)
+
+Banco SQLite/migrações; 56 entidades; 45 calculadoras; 16 templates; 11 kits (72
+componentes) e execuções; dashboards executivo/produção/administrativo; exportação
+XLSX/ODS/PDF do workbook; importação controlada; 5 relatórios + DRE + 55 modelos
+CSV; backup/restauração; ativação por serial; atualizador com rede/staging/rollback;
+segurança local; builds desktop/mobile de validação; CI com testes nativos em
+Linux ARM64, Windows x64, macOS e smoke de pacote `.deb`.

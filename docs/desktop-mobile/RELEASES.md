@@ -1,50 +1,77 @@
-# Processo de releases — Dashboard 0.3.0 (em desenvolvimento)
+# Processo de releases — Dashboard 0.3.0 (em desenvolvimento, não publicado)
 
-> **Direito às atualizações:** a licença comercial vigente inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. O que esta build entrega é a **fundação técnica** do atualizador; verificação de rede/instalação/rollback automático permanece pendente e não cria modalidade de atualização paga.
+> **Direito às atualizações:** a licença comercial vigente inclui **direito
+> vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo
+> Korvetlia Suite efetivamente desenvolvidas e oficialmente disponibilizadas, sem
+> pagamento adicional**. O atualizador 0.3.0 está implementado (feed assinado,
+> staging, confirmação, backup, rollback e histórico), mas **nenhum feed/release
+> oficial foi publicado** e não há modalidade de atualização paga.
 
-## 1. O que foi produzido e verificado nesta versão
+## 1. O que existe hoje (artefatos de validação, NÃO comercial)
 
 | Artefato | Estado | Observação |
 |---|---|---|
-| Binário local Linux x86_64 `korvetlia-suite-dashboard` (Rust, UI embutida) | **Compilado e testado** (debug + release) | `src-tauri/target/debug` e `target/release` (não versionados) |
-| Testes e smoke locais | **Executados** | 45 testes de integração + unitários; 44/44 smoke API; 24/24 telas; fluxo CDP de ativação por serial + exportação XLSX |
-| Linux `.deb`/RPM/AppImage (x86_64 e ARM64) | **Compilado e empacotado (não assinado)** em CI (run `52606315205`) | artefatos de validação sem assinatura; ver `validation-builds-0.3.0.md`; instalação GUI não homologada |
-| Windows `.msi`/NSIS `.exe` (x64 e ARM64) | **Compilado e empacotado (não assinado)** em CI (run `52606315205`) | sem Authenticode; instalação/execução não homologadas |
-| macOS Apple Silicon `.dmg` | **Compilado e empacotado (sem codesign/notarização)** em CI (run `52606315205`) | macOS Intel (`macos-15-intel`) também compilado/empacotado como `.dmg` (10,6 MB) em CI; sem assinatura Apple |
-| Android ARM64/ARMv7/x86_64 (APK/AAB assinado) | **Não construído** | requer inicialização Android (Java/SDK/NDK indisponíveis neste ambiente), keystore própria e testes em dispositivo/emulador |
-| iOS/iPadOS ARM64 | **Não construído** | requer macOS + Xcode + credenciais Apple/TestFlight |
-| Publicação (GitHub Releases, lojas) | **Não executada** | nenhuma release/tag nova criada; artefatos atuais são builds de validação não assinados (artifacts do Actions, retenção 14 dias), não releases comerciais |
+| Núcleo Rust + UI local Linux x86_64 | Compilado, testado e empacotado | Testes, smoke API/UI, exportação XLSX/ODS/PDF, ativação |
+| Runtime local `korvetlia-suite-dashboard` | Compilado/testado | CLI standalone (`--port`, `--data-dir`, `demo-data`) |
+| Linux `.deb`/`.rpm`/`.AppImage` x86_64 e ARM64 | Compilado/empacotado em CI; **não assinado** | `.deb` x64 instalado/executado 25 s sob Xvfb e removido em CI; outras distros não homologadas |
+| Windows x86_64 NSIS `.exe` + `.msi`; ARM64 NSIS `.exe` | Compilado/empacotado em CI; **sem Authenticode** | Testes Rust nativos Windows x64 OK; instalação/execução GUI não homologada |
+| macOS Intel e Apple Silicon `.app`/`.dmg` | Compilado/empacotado em CI; **sem codesign/notarização** | Testes Rust nativos macOS em CI; Gatekeeper/instalação não homologados |
+| Android ARM64/ARMv7/x86_64/x86 debug APKs | Compilado/empacotado em CI; **debug keystore do runner** | Apenas validação/instalação de teste; execução em emulador x86_64 documentada |
+| Android APK universal release + AAB universal release | Compilado/empacotado em CI; **NÃO ASSINADOS** | Não instaláveis como release; AAB não enviado ao Google Play |
+| iOS/iPadOS ARM64 simulador/dispositivo | Compilado em CI macOS/Xcode; **sem assinatura/provisioning** | Sem IPA assinado, TestFlight ou App Store |
+| Atualizador (feed/staging/rollback) | Implementado/testado localmente | Sem feed HTTPS de produção, sem artefatos assinados publicados |
+| Tags/GitHub Releases/pasta comercial nova/deploy do site | **Nenhum** | Publicação depende de assinaturas, homologação e autorização expressa |
 
-O repositório **não** publica releases automaticamente. `.github/workflows/dashboard-ci.yml` permanece somente leitura/validação, sem deploy nem push.
+Os artefatos acima são **artifacts de workflow** (retenção curta), não releases.
+Hashes, run IDs e evidências ficam em `validation-builds-0.3.0.md` e
+`HOMOLOGATION.md`.
 
-## 2. Versionamento
+## 2. Versionamento e preservação
 
-- Versão do app: `Cargo.toml` / `frontend/package.json` = `0.3.0`, refletida em `/api/health`, `/api/meta` e `/api/updates/status`. Número escolhido para não reutilizar as tags históricas `v0.1.0`, `v0.2.0` e `v1.0.0`; **nenhuma tag/release nova foi criada**.
-- Planilha comercial: `v1.0.0` congelada em `05_VERSOES_COMERCIAIS/v1.0.0/` (intocada). O template de exportação do Dashboard é derivado separadamente em `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` (139 abas).
-- `product_id` UOL/atualizador: sempre `korvetlia-suite`.
-- Changelog: `docs/desktop-mobile/CHANGELOG.md` e `CHANGELOG.md` da raiz.
-- **Próxima versão comercial** (diretório em `05_VERSOES_COMERCIAIS/`, manifesto/hashes/notas/tag/GitHub Release) só deve ser criada quando houver artefatos reais compilados, empacotados, assinados e homologados. Nada disso foi fabricado nesta execução.
+- App: `0.3.0` em `Cargo.toml`/`package.json`/`tauri.conf.json`.
+- `05_VERSOES_COMERCIAIS/v1.0.0/` permanece **congelada e intocada** (verificada
+  por `sha256sum -c SHA256SUMS.txt`).
+- Nenhuma tag nova; tags existentes (`v0.1.0`, `v0.1.0-stable`, `v0.2.0`,
+  `v1.0.0`) não são reutilizadas.
+- Chaves: UOL de produção em `.korvetlia-private/lm-prod/` (não modificar);
+  atualizador em `.korvetlia-private/updater/` (independente, `0600`); públicas em
+  `shared/dashboard/uol-keyring.json` e `shared/updater-keyring.json`.
+- `v1.0.0` e o website público não são alterados por rotinas de build.
 
-## 3. Checklist de release (quando o ambiente permitir)
+## 3. Checklist de release comercial (somente após condições)
 
-1. Gerar par de chaves UOL de **produção** no License Manager privado, distribuir apenas a chave pública e validar o keyring de produção no Dashboard; manter a chave dev rotulada apenas para testes.
-2. `python3 apps/korvetlia-suite-dashboard/scripts/build_export_template.py` (se schema/biblioteca/template mudarem) — conferir 139 abas, 25 gráficos e mapeamento.
-3. `cd frontend && pnpm install --frozen-lockfile && pnpm build`; `cd ../src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --release`.
-4. `bash scripts/smoke.sh docs/desktop-mobile/screenshots` (API + UI; anexar `ui-smoke-report.json`).
-5. Compilar/empacotar por SO/arquitetura em runners nativos: Windows x64/ARM64 (NSIS/MSI + Authenticode), Linux x86_64/ARM64 (AppImage/DEB/RPM), macOS Intel/Apple Silicon (`.app`/`.dmg` + codesign/notarização), Android ARM64/ARMv7/x86_64 (APK/AAB assinado), iOS/iPadOS ARM64 (archive/TestFlight) — cada um com evidência de instalação, execução, banco local, backup/restauração, exportação/importação, licenciamento e atualização.
-6. Gerar SBOM, SHA-256, manifesto de atualização assinado (Ed25519) com chave privada de release fora do repositório; nunca reutilizar chaves entre UOL, updater, Authenticode, Apple e Android.
-7. Criar nova pasta em `05_VERSOES_COMERCIAIS/` para a nova versão, manifesto/hashes/notas, tag nova e GitHub Release somente após autorização expressa; atualizar website/downloads com artefatos reais e hashes.
-8. Atualizar `CHANGELOG.md`, `PROJECT_STATUS.md`, `FEATURE_PARITY_MATRIX.md`, `PARITY_GAPS.md`, `TESTING.md`, este documento e o site.
+1. **Código:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
+   `cargo test --locked`, `pnpm build`, smoke API/UI e testes nativos de host
+   aprovados; SBOM/THIRD_PARTY_NOTICES regenerados.
+2. **Assinaturas (bloqueadas externamente):** Authenticode Windows, codesign +
+   hardened runtime + notarização/stapling macOS, Android release keystore/Play,
+   iOS certificados/provisioning/App Store Connect, chave do atualizador no CI
+   (secrets separados; nunca misturar com UOL) — ver `SIGNING.md`.
+3. **Homologação real:** instalação limpa, primeira abertura, ativação por serial,
+   CRUD, financeiro/estoque/produção, relatórios/DRE, importação/exportação,
+   planilhas/PDF, backup/restauração, fechamento/reinício, atualização/migração,
+   rollback, desinstalação/reinstalação em cada SO/arquitetura da matriz,
+   incluindo mobile em emulador/simulador/dispositivo e testes offline.
+4. **Artefatos:** gerar pacotes assinados, hashes SHA-256, tamanho, SBOM e notas.
+5. **Manifesto do atualizador:** montar payload com URLs HTTPS, hashes e tamanhos;
+   assinar com `scripts/sign_update_manifest.py` usando a chave do atualizador;
+   validar `/api/updates/verify` e teste de atualização/rollback em instalação limpa.
+6. **Nova versão comercial:** criar pasta nova em `05_VERSOES_COMERCIAIS/` (sem
+   tocar `v1.0.0`), manifesto/hashes, tag nova e GitHub Release **somente com
+   autorização expressa**; nunca publicar artefatos não assinados como estáveis.
+7. **Website/documentação:** atualizar Downloads somente com links/hashes reais
+   assinados e homologados; rodar `scripts/check_site.py`; deploy apenas com
+   autorização expressa.
 
-## 4. Suporte a plataformas (expectativa × evidência)
+## 4. Matriz de suporte (estado real × expectativa)
 
-| Plataforma | Status real |
+| Plataforma | Estado real (30/12/2026) |
 |---|---|
-| Linux x86_64 — runtime local + UI (Chromium headless) | **Compilado, testado e homologado localmente** (sem instalador empacotado) |
-| Linux x86_64 — Tauri `.deb`/RPM/AppImage | **Compilado/empacotado em CI como validação não assinada** (run `52606315205`) |
-| Linux ARM64 | **Compilado/empacotado em runner ARM64 como validação não assinada** |
-| Windows x64 / ARM64 | **Compilado/empacotado em runners Windows (NSIS/MSI x64, NSIS ARM64) como validação não assinada** |
-| macOS Apple Silicon / Intel | **Ambos compilados/empacotados `.dmg` em CI (sem codesign/notarização)** |
-| Android ARM64 / ARMv7 / x86_64 | **Não construído nem testado** (requer Android SDK/NDK, keystore, testes em dispositivo/emulador) |
-| iOS / iPadOS ARM64 | **Não construído nem testado** (requer macOS/Xcode/credenciais Apple) |
-| Planilha XLSX/ODS (exportada) | Homologada em **LibreOffice Calc 26.2 (Linux)** + leitura/escrita `calamine`; Excel Desktop/OnlyOffice/WPS/mobile **não homologados** |
+| Linux x86_64 | Runtime testado; `.deb` instalado/executado headless em CI; `.rpm`/`.AppImage` gerados (não executados); não assinado |
+| Linux ARM64 | Testes Rust nativos OK; pacotes gerados; execução em dispositivo/VM não homologada |
+| Windows x86_64 / 11 ARM64 | Compilados/empacotados (NSIS/MSI x64, NSIS ARM64) sem Authenticode; testes Rust x64 OK; instalação/execução GUI não homologada |
+| macOS Intel / Apple Silicon | `.app`/`.dmg` compilados sem assinatura/notarização; testes Rust macOS em CI; Gatekeeper/instalação não homologados |
+| Android ARM64/ARMv7/x86_64/x86 | APKs debug + APK/AAB release **não assinados**; emulador x86_64 executado (ver `HOMOLOGATION.md`); dispositivo físico/Play bloqueados |
+| iOS/iPadOS ARM64 | Build sem assinatura em CI; dispositivo físico/App Store bloqueados |
+| Planilha XLSX/ODS | Homologada em LibreOffice Calc 26.2 (Linux) + `calamine`; Excel Desktop/OnlyOffice/WPS/mobile não homologados |
+| Atualizador | Implementado/testado localmente; sem release/feed oficial assinado |

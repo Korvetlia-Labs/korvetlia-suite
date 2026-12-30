@@ -3,6 +3,7 @@ frontend/node_modules/
 frontend/dist/
 src-tauri/target/
 desktop/src-tauri/target/
+desktop/src-tauri/gen/schemas/
 src-tauri/vendor/
 **/node_modules/
 **/.vite/

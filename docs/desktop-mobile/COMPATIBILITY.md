@@ -1,47 +1,77 @@
-# Compatibilidade — o que foi verificado e o que é apenas esperado
+# Compatibilidade — o que foi verificado e o que permanece esperado (30/12/2026)
 
-## 1. Ambiente de verificação (evidência real)
+Este documento separa **evidência real** de **expectativa**. Nenhum item marcado
+como não homologado deve ser anunciado como suportado comercialmente.
 
-| Item | Valor verificado |
+## 1. Ambientes de verificação efetivos
+
+| Ambiente | O que foi realmente executado |
 |---|---|
-| Sistema | Linux x86_64 (Ubuntu, kernel 7.0.0-56-generic) |
-| Rust | `cargo 1.101.0` / `rustc 1.101.0` (estável) |
-| Node.js | v22.14.0 (baixado localmente em `/tmp/opencode/node`; não instalado no sistema) |
-| pnpm | 9.15.9 (instalado localmente em `/tmp/opencode/npm-global`) |
-| Navegador de validação | Google Chrome headless (CDP) para smoke e screenshots |
-| Build frontend | Vite 6.4.6 + TypeScript 5.9.3 (`tsc --noEmit` + bundle em `frontend/dist`) |
-| Binário Rust | `cargo build` (debug) e `cargo test`; UI embutida via `include_dir!` |
+| Linux x86_64 (Ubuntu 24.04, CI e máquina local) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, suíte Rust completa (unitários + integração), `pnpm build`, smoke API/UI em Chrome headless, exportação XLSX e ODS/PDF via LibreOffice 26.2, `.deb` instalado/executado 25 s sob Xvfb com banco criado e removido (CI) |
+| Linux ARM64 (runner `ubuntu-24.04-arm`) | Testes nativos Rust (`cargo test --locked`) aprovados em CI; build Tauri `.deb`/`.rpm`/`.AppImage` de validação (não assinado) |
+| Windows x86_64 (runner `windows-2022`) | Testes nativos Rust (`cargo test --locked`) aprovados em CI; NSIS `.exe` e `.msi` compilados/empacotados (sem Authenticode); execução GUI real não homologada |
+| Windows 11 ARM64 (runner `windows-11-arm`) | NSIS `.exe` compilado/empacotado (sem Authenticode); execução GUI real não homologada |
+| macOS Apple Silicon (runner `macos-15`) | Build `.app`/`.dmg` de validação; testes nativos Rust em CI; codesign/notarização/Gatekeeper não executados |
+| macOS Intel (runner `macos-15-intel`) | Build `.app`/`.dmg` de validação; codesign/notarização/Gatekeeper não executados |
+| Android (Ubuntu + SDK 37/build-tools 37.0.0/NDK 29) | APK debug por ABI, APK/AAB release **não assinados**, execução em emulador x86_64 API 35 com evidências (ver `HOMOLOGATION.md`) |
+| iOS/iPadOS (runner macOS + Xcode) | Build de simulador/dispositivo **sem assinatura** e execução em simulador quando disponível; dispositivo físico/TestFlight não executados |
+| LibreOffice Calc 26.2 (Linux) + `calamine` | Homologação da planilha completa (139 abas) e do roundtrip de importação/exportação |
+| Chrome/Chromium headless | Smoke visual desktop/mobile e fluxo de ativação/exportação em viewport 390×844 |
 
-Ver `TESTING.md` para comandos e resultados.
+## 2. Sistemas e arquiteturas — estado individual
 
-## 2. Navegadores
-
-- **Verificado:** Chrome/Chromium moderno (engine Blink) em desktop e viewport mobile.
-- **Esperado, não testado:** Microsoft Edge (mesma engine), Firefox recente, Safari recente (WebKit), navegadores móveis Android/iOS atuais. A UI usa recursos amplamente suportados (ES2020, CSS Grid/Flex, `ResizeObserver`, Canvas 2D via ECharts).
-- **Não suportado:** Internet Explorer.
+| Alvo | Versão mínima/referência | Estado | Observação |
+|---|---|---|---|
+| Windows 10 x86_64 | WebView2 Evergreen | Compilado/empacotado; testes Rust OK | Instalação, execução, atualização e desinstalação GUI não homologadas |
+| Windows 11 x86_64 | WebView2 Evergreen | Compilado/empacotado; testes Rust OK | idem |
+| Windows 11 ARM64 | WebView2 ARM64 | Compilado/empacotado | sem execução em dispositivo/VM |
+| Linux x86_64 | Debian/Ubuntu/Mint/Fedora/openSUSE/Arch (WebKitGTK 4.1) | `.deb` instalado/executado headless em Ubuntu 24.04; `.rpm`/`.AppImage` gerados | outras distros não testadas; assinatura ausente |
+| Linux ARM64 | WebKitGTK 4.1 | Compilado/empacotado; testes Rust OK | não executado em VM/dispositivo ARM64 |
+| macOS Intel x86_64 | macOS 11+ (referência runner macOS 15) | `.app`/`.dmg` compilados | sem codesign/notarização/Gatekeeper |
+| macOS Apple Silicon | macOS 11+ | `.app`/`.dmg` compilados; testes Rust OK | sem codesign/notarização/Gatekeeper |
+| Android | API 24+ (compilado/target 37) | APK debug/AAB/APK release unsigned gerados; emulador API 35 executado | sem assinatura de release/Play Store; ARMv7/ARM64 físicos não testados |
+| iOS/iPadOS | iOS 15+ (padrão Tauri atual; validar no runner) | build sem assinatura em CI | IPA/Archive assinado, dispositivo físico e App Store bloqueados |
 
 ## 3. Formatos e idioma
 
-- Interface 100% em **pt-BR**; moeda **BRL** (`R$ 1.234,56`); datas exibidas `DD/MM/AAAA`; entrada de datas em `AAAA-MM-DD` (campo `type=date` do navegador) e armazenamento ISO.
-- Entrada numérica aceita formato pt-BR (`1.234,56`, `12,5`) e ponto decimal; percentuais são editados em % na UI (ex.: `15` = 15%) e armazenados como fração (`0.15`).
-- CSV exportado em UTF-8 com BOM e separador `;` para compatibilidade com Excel pt-BR/LibreOffice; datas ISO para roundtrip seguro.
+- Interface em **pt-BR**, moeda **BRL**, datas exibidas `DD/MM/AAAA` (entrada
+  `AAAA-MM-DD`), armazenamento ISO.
+- XLSX: OOXML nativo gerado em Rust com as 139 abas, fórmulas, gráficos,
+  validações e estilos do template; funciona em desktop e mobile.
+- ODS e PDF do workbook completo: gerados via LibreOffice local **em desktop**;
+  em mobile ficam indisponíveis (sem `soffice`) e a UI orienta usar XLSX ou os
+  relatórios PDF nativos. ODS não é renomeação de XLSX.
+- CSV: UTF-8 com BOM e separador `;`; modelos por entidade e exportação por
+  entidade. JSON para intercâmbio e exportação total.
+- PDF de relatórios (vendas, financeiro, estoque, clientes, DRE): nativo em Rust
+  (sem LibreOffice), disponível em desktop e mobile.
 
-## 4. Plataformas e empacotamento
+## 4. Compatibilidade de planilha
 
-| Alvo | Status |
-|---|---|
-| Linux x86_64 — servidor local + navegador | **Verificado** |
-| Linux desktop Tauri (WebKitGTK) | Não compilado neste ambiente (sem headers GTK/WebKitGTK e `pkg-config`); roteiro em `ARCHITECTURE_DESKTOP_MOBILE.md` §4 |
-| Windows 10/11 | Não construído/testado (código Rust/portável; requer MSVC, WebView2 e testes reais) |
-| macOS | Não construído/testado |
-| Android / iOS | Não construído/testado |
+- **Homologado:** LibreOffice Calc 26.2 (Linux) abrindo/convertendo o ODS e
+  `calamine` lendo XLSX/ODS na importação; estrutura de 139 abas, 25 gráficos e
+  mapeamento 56/56 entidades.
+- **Não homologado:** Excel Desktop (Windows/macOS), OnlyOffice, WPS, Google
+  Sheets, Excel Mobile, Numbers e visualizadores mobile; arquivos grandes em
+  aparelhos de baixa memória; macros (o template não depende de macros).
+- A planilha exportada é proprietária (`PROPRIETARY SOFTWARE — ALL RIGHTS
+  RESERVED.`), funciona offline e não exige segunda ativação.
 
-## 5. Intercâmbio com a planilha
+## 5. Dados e migrações
 
-- **CSV/JSON:** implementados e testados (`tests/interchange.rs`).
-- **XLSX/ODS/PDF e leitura direta de `.xlsx/.ods`:** pendentes. Os artefatos oficiais da planilha permanecem intactos e não são necessários para o funcionamento do app.
+- Banco SQLite criado/migrado automaticamente (5 migrações); restauração de backup
+  aplica migrações pendentes e valida `integrity_check`.
+- Backup formato `korvetlia-backup` v1; manifesto de atualização
+  `korvetlia-update-manifest` v1.
+- Criptografia em repouso do SQLite: **não implementada** (texto claro no
+  sandbox/permissões do SO; backups ZIP não criptografados). Decisão e riscos em
+  `SECURITY.md`.
 
-## 6. Compatibilidade de dados
+## 6. Limites conhecidos de mobile
 
-- O banco é criado e migrado automaticamente (`schema_migrations` v1–v4). Bancos de versões anteriores são atualizados ao abrir; backups antigos são aceitos na restauração com aplicação de migrações pendentes.
-- O formato de backup (`korvetlia-backup` v1) e o manifesto de atualização (`korvetlia-update-manifest` v1) têm campo `version`/`manifest_version` para evolução futura.
+- Servidor local em loopback (`127.0.0.1`), sem acesso pela rede local nem sync
+  entre dispositivos.
+- Sem folha de compartilhamento dedicada; salvar via seletor nativo do sistema.
+- Atualizações somente pelas lojas oficiais; sem sideload automático.
+- Identidade de dispositivo por instalação (reinstalação gera novo dispositivo;
+  recuperação via suporte).

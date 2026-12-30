@@ -50,11 +50,13 @@ pub fn run() {
             let url: tauri::Url = format!("http://127.0.0.1:{port}")
                 .parse()
                 .map_err(|e| std::io::Error::other(format!("URL local inválida: {e}")))?;
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("Korvetlia Suite")
-                .inner_size(1280.0, 860.0)
-                .min_inner_size(960.0, 540.0)
-                .build()?;
+            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+                .title("Korvetlia Suite");
+            // Em desktop, abre em tamanho confortável; em Android/iOS a janela
+            // deve ocupar o viewport real do dispositivo (sem tamanho desktop).
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
+            let builder = builder.inner_size(1280.0, 860.0).min_inner_size(960.0, 540.0);
+            builder.build()?;
             Ok(())
         })
         .run(tauri::generate_context!())

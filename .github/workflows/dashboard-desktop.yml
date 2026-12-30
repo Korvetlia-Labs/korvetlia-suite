@@ -164,6 +164,8 @@ jobs:
         shell: bash
         run: |
           find apps/korvetlia-suite-dashboard/desktop/src-tauri/target -path "*/release/bundle/*" -type f \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.exe" -o -name "*.msi" -o -name "*.dmg" \) -exec ls -l {} \; 2>/dev/null || true
+          echo "--- SHA-256 dos artefatos ---"
+          find apps/korvetlia-suite-dashboard/desktop/src-tauri/target -path "*/release/bundle/*" -type f \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.exe" -o -name "*.msi" -o -name "*.dmg" \) -exec sha256sum {} \; 2>/dev/null || true
 
       - name: Upload artefatos de validação (unsigned)
         uses: actions/upload-artifact@v4

@@ -1,43 +1,71 @@
-# Bibliotecas de terceiros — resumo (0.3.0)
+# Bibliotecas de terceiros — resumo (0.3.0, atualizado em 30/12/2026)
 
-A lista completa e versionada está em [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md). Este arquivo resume o essencial.
+A lista completa e versionada está em
+[`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md),
+gerada por `apps/korvetlia-suite-dashboard/scripts/generate_third_party_notices.py`.
 
-## Backend Rust (139 crates de terceiros, `src-tauri/Cargo.lock`)
+## Backend Rust — 473 crates únicos de terceiros
 
-Todas as licenças declaradas são permissivas (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, 0BSD, Unlicense, Unicode-3.0 ou combinações; `r-efi` declara alternativa LGPL-2.1-or-later). **Nenhum crate GPL/AGPL como licença única.** A tabela completa por crate/versão/licença está em [`apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md`](../../apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md).
+- **Núcleo (`apps/korvetlia-suite-dashboard/src-tauri/Cargo.lock`):** 139+ crates
+  (inclui `ureq` 2.12 com TLS rustls/webpki-roots, `ring`, `sha2`, `ed25519-dalek`,
+  `calamine`, `rusqlite` bundled, `tiny_http`, `zip`).
+- **Shell desktop/mobile (`desktop/src-tauri/Cargo.lock`):** inclui Tauri 2.13,
+  `tauri-plugin-dialog` 2.9, `tauri-plugin-fs` 2.8, `wry`, `tao`, `webkit2gtk`
+  bindings, além do núcleo.
+- **União única por nome+versão:** **473 crates**. Distribuição declarada inclui
+  210 `MIT OR Apache-2.0`, 107 `MIT`, 50 `Apache-2.0 OR MIT`, 18 `Unicode-3.0`,
+  16 `Zlib OR Apache-2.0 OR MIT`, 5 `BSD-3-Clause`, 5 MPL-2.0
+  (`cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext`, `selectors`,
+  usados sem modificação pelo ecossistema Tauri) e `r-efi` tri-licenciado
+  (`MIT OR Apache-2.0 OR LGPL-2.1-or-later`). **Nenhum crate GPL/AGPL como licença
+  única.** Tabela completa por crate/versão/licença no arquivo do app.
 
-| Dependência direta | Uso | Licença |
+| Dependência direta (núcleo) | Uso | Licença |
 |---|---|---|
 | `tiny_http` 0.12 | servidor HTTP local | MIT OR Apache-2.0 |
-| `serde` / `serde_json` 1 | serialização JSON | MIT OR Apache-2.0 |
-| `rusqlite` 0.32 (bundled) + `libsqlite3-sys` 0.30 | SQLite embutido | MIT (SQLite: domínio público) |
-| `sha2` 0.10, `hex` 0.4 | SHA-256 | MIT OR Apache-2.0 |
-| `chrono` 0.4 | datas/horas | MIT OR Apache-2.0 |
-| `zip` 2.6 (deflate) | backups ZIP / template XLSX | MIT |
-| `ed25519-dalek` 2.2 | verificação do serial KVS1 e manifesto do updater | BSD-3-Clause |
-| `base64` 0.22 | serial base64url e upload de planilha | MIT OR Apache-2.0 |
-| `calamine` 0.41 (`dates`) | leitura de XLSX/ODS na importação | MIT |
-| `include_dir` 0.7 | embutir a UI no binário | MIT |
-| `tempfile` 3.27 (dev) | testes | MIT OR Apache-2.0 |
+| `serde`/`serde_json` 1 | JSON | MIT OR Apache-2.0 |
+| `rusqlite` 0.32 (bundled) | SQLite embutido | MIT (SQLite domínio público) |
+| `sha2`/`hex`/`base64`/`getrandom` | hash/codificação/aleatoriedade | MIT OR Apache-2.0 |
+| `chrono` 0.4 | datas | MIT OR Apache-2.0 |
+| `zip` 2.6 | ZIP/backups/XLSX | MIT |
+| `ed25519-dalek` 2.2 | serial KVS1 + manifesto do atualizador | BSD-3-Clause |
+| `calamine` 0.41 (`dates`) | leitura XLSX/ODS | MIT |
+| `include_dir` 0.7 | UI embutida | MIT |
+| `ureq` 2.12 (TLS rustls) | feed/download do atualizador | MIT OR Apache-2.0 |
+| `tempfile` (dev) | testes | MIT OR Apache-2.0 |
 
-## Frontend (`frontend/package.json` + `frontend/pnpm-lock.yaml`)
+Dependências diretas do shell Tauri: `tauri` 2 (MIT OR Apache-2.0),
+`tauri-plugin-dialog` 2 (MIT OR Apache-2.0), `tauri-plugin-fs` 2
+(MIT OR Apache-2.0), `serde`/`serde_json` (MIT OR Apache-2.0), `tauri-build`
+(MIT OR Apache-2.0).
 
-| Pacote | Versão | Licença | Uso |
-|---|---|---|---|
-| `react` / `react-dom` | 18.3.1 | MIT | UI |
-| `react-router-dom` | 6.30.6 | MIT | rotas SPA |
-| `@tanstack/react-query` | 5.109.0 | MIT | cache de dados |
-| `zustand` | 5.1.1 | MIT | estado de UI |
-| `echarts` | 5.6.0 | Apache-2.0 | gráficos |
-| `lucide-react` | 0.468.0 | ISC | ícones |
-| `vite` (dev) | 6.4.6 | MIT | build |
-| `@vitejs/plugin-react` (dev) | 4.7.0 | MIT | build |
-| `typescript` (dev) | 5.9.3 | Apache-2.0 | tipos/build |
-| `@types/react` / `@types/react-dom` (dev) | 18.3.33 / 18.3.7 | MIT | tipos |
+## Frontend (`frontend/package.json` + `pnpm-lock.yaml`)
 
-Transitivas relevantes: `zrender` (BSD-3-Clause), `tslib` (0BSD), `scheduler` (MIT), `rollup` (MIT), `esbuild` (MIT), `nanoid` (MIT), `source-map-js` (BSD-3-Clause), `caniuse-lite` (CC-BY-4.0, dev), `baseline-browser-mapping` (Apache-2.0, dev), `@babel/*` (MIT, dev).
+`react`/`react-dom` 18 (MIT), `react-router-dom` 6 (MIT),
+`@tanstack/react-query` 5 (MIT), `zustand` 5 (MIT), `echarts` 5 (Apache-2.0),
+`lucide-react` (ISC), `@tauri-apps/api` 2 (MIT OR Apache-2.0),
+`@tauri-apps/plugin-dialog` 2 e `@tauri-apps/plugin-fs` 2 (MIT OR Apache-2.0);
+dev: `vite` (MIT), `@vitejs/plugin-react` (MIT), `typescript` (Apache-2.0),
+`@types/*` (MIT). Transitivas relevantes: `zrender` (BSD-3-Clause), `tslib`
+(0BSD), `scheduler` (MIT), `rollup` (MIT), `esbuild` (MIT), `nanoid` (MIT),
+`source-map-js` (BSD-3-Clause).
+
+## Android (Gradle)
+
+`androidx.webkit:webkit` 1.14.0, `androidx.appcompat:appcompat` 1.7.1,
+`androidx.activity:activity-ktx` 1.10.1, `com.google.android.material:material`
+1.12.0, `androidx.lifecycle:lifecycle-process` 2.10.0 (Apache-2.0);
+`junit:junit` 4.13.2 (EPL-1.0, testes); `androidx.test.ext:junit` 1.1.4 e
+`androidx.test.espresso:espresso-core` 3.5.0 (Apache-2.0). O Gradle baixa AGP,
+Kotlin Gradle Plugin e Gradle (Apache-2.0).
+
+## iOS/iPadOS
+
+Apenas o crate Rust do shell e frameworks do sistema Apple; sem CocoaPods/SPM de
+terceiros adicionados pelo projeto.
 
 ## Marca e conteúdo
-- Logotipos: ativos próprios da Korvetlia (copiados de `01_PRODUCAO/KORVETLIA_SUITE/assets/branding/`).
-- Templates, kits, POPs, mensagens e dados de demonstração: conteúdo autoral/fictício criado para este app.
-- Nenhum código do License Manager privado, da planilha (macros VBA/Basic) ou de terceiros não listado é incluído.
+
+Logotipos, textos, ícones e capturas são ativos próprios da Korvetlia. Nenhuma
+biblioteca de terceiros foi modificada. O texto completo das licenças está nos
+tarballs/pacotes registrados nos lockfiles e no `THIRD_PARTY_NOTICES.md` do app.
