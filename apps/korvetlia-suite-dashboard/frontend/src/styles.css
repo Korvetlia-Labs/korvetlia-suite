@@ -674,3 +674,40 @@ textarea.mono { font-family: var(--mono); font-size: 0.82rem; line-height: 1.45;
   .device-code-row .btn { width: 100%; justify-content: center; }
   .export-actions .btn-lg { width: 100%; }
 }
+
+/* ---------- Mobile nativo (Android/iOS): toque, safe areas e teclado virtual ---------- */
+@supports (padding: max(0px)) {
+  @media (max-width: 900px) {
+    .topbar {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      height: calc(56px + env(safe-area-inset-top, 0px));
+    }
+    .content {
+      padding-left: max(14px, env(safe-area-inset-left, 0px));
+      padding-right: max(14px, env(safe-area-inset-right, 0px));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+    .sidebar { padding-left: env(safe-area-inset-left, 0px); }
+  }
+}
+
+@media (pointer: coarse) {
+  html { -webkit-tap-highlight-color: transparent; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; min-height: 44px; }
+  .btn, button, .bn-item, .sidebar-link { touch-action: manipulation; }
+  .btn, button:not(.bn-item):not(.icon-btn) { min-height: 44px; }
+  .icon-btn { min-width: 42px; min-height: 42px; }
+  .bn-item { min-height: 52px; }
+  .choice-card { padding: 14px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .modal { max-height: 88dvh; overflow-y: auto; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .topbar { height: 46px; }
+  .content { padding-top: 10px; padding-bottom: 78px; }
+  .bottom-nav { height: 54px; }
+  .bn-item { min-height: 44px; }
+}

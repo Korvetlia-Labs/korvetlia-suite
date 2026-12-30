@@ -1,4 +1,5 @@
 //! Testes da integração UOL com um agente falso (scripts locais). Nenhuma chave real.
+#![cfg(unix)]
 
 use korvetlia_dashboard::license::{license_status, resolve_agent, UOL_AGENT_ENV};
 use std::os::unix::fs::PermissionsExt;
