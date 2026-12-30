@@ -166,7 +166,7 @@ check("GET /api/license/device (Computer ID uol-hw-v1)", st == 200 and dev.get("
 st, kr = req("GET", "/api/license/keyring")
 check("GET /api/license/keyring (somente chaves públicas)", st == 200 and kr.get("ok") is True and kr.get("count", 0) >= 1 and "private" not in json.dumps(kr).lower(), str(kr)[:120])
 st, wi = req("GET", "/api/workbook/info")
-check("GET /api/workbook/info (planilha completa 139 abas, 56 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 56 and wi["formats"] == ["xlsx", "ods"], str(wi)[:160])
+check("GET /api/workbook/info (planilha completa 139 abas, 56 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 56 and wi["formats"] == ["xlsx", "ods", "pdf"], str(wi)[:160])
 # Exportação XLSX vazia via POST e pré-visualização de roundtrip (sem aplicar)
 r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers=auth_headers({"Content-Type": "application/json"}))
 with urllib.request.urlopen(r, timeout=120) as resp:

@@ -10,7 +10,7 @@
 | Testes e smoke locais | **Executados** | 45 testes de integração + unitários; 44/44 smoke API; 24/24 telas; fluxo CDP de ativação por serial + exportação XLSX |
 | Linux `.deb`/RPM/AppImage (x86_64 e ARM64) | **Compilado e empacotado (não assinado)** em CI (run `52606315205`) | artefatos de validação sem assinatura; ver `validation-builds-0.3.0.md`; instalação GUI não homologada |
 | Windows `.msi`/NSIS `.exe` (x64 e ARM64) | **Compilado e empacotado (não assinado)** em CI (run `52606315205`) | sem Authenticode; instalação/execução não homologadas |
-| macOS Apple Silicon `.dmg` | **Compilado e empacotado (sem codesign/notarização)** em CI (run `52606315205`) | macOS Intel (`macos-15-intel`) ficou na fila de runners; sem assinatura Apple |
+| macOS Apple Silicon `.dmg` | **Compilado e empacotado (sem codesign/notarização)** em CI (run `52606315205`) | macOS Intel (`macos-15-intel`) também compilado/empacotado como `.dmg` (10,6 MB) em CI; sem assinatura Apple |
 | Android ARM64/ARMv7/x86_64 (APK/AAB assinado) | **Não construído** | requer inicialização Android (Java/SDK/NDK indisponíveis neste ambiente), keystore própria e testes em dispositivo/emulador |
 | iOS/iPadOS ARM64 | **Não construído** | requer macOS + Xcode + credenciais Apple/TestFlight |
 | Publicação (GitHub Releases, lojas) | **Não executada** | nenhuma release/tag nova criada; artefatos atuais são builds de validação não assinados (artifacts do Actions, retenção 14 dias), não releases comerciais |
@@ -44,7 +44,7 @@ O repositório **não** publica releases automaticamente. `.github/workflows/das
 | Linux x86_64 — Tauri `.deb`/RPM/AppImage | **Compilado/empacotado em CI como validação não assinada** (run `52606315205`) |
 | Linux ARM64 | **Compilado/empacotado em runner ARM64 como validação não assinada** |
 | Windows x64 / ARM64 | **Compilado/empacotado em runners Windows (NSIS/MSI x64, NSIS ARM64) como validação não assinada** |
-| macOS Apple Silicon / Intel | **Apple Silicon: compilado/empacotado `.dmg` em CI (sem codesign/notarização); Intel: job `macos-15-intel` pendente de runner** |
+| macOS Apple Silicon / Intel | **Ambos compilados/empacotados `.dmg` em CI (sem codesign/notarização)** |
 | Android ARM64 / ARMv7 / x86_64 | **Não construído nem testado** (requer Android SDK/NDK, keystore, testes em dispositivo/emulador) |
 | iOS / iPadOS ARM64 | **Não construído nem testado** (requer macOS/Xcode/credenciais Apple) |
 | Planilha XLSX/ODS (exportada) | Homologada em **LibreOffice Calc 26.2 (Linux)** + leitura/escrita `calamine`; Excel Desktop/OnlyOffice/WPS/mobile **não homologados** |

@@ -262,7 +262,7 @@ fn reports_csv_pdf_and_csv_models_are_valid() {
     let meta = Meta::load();
     let ref_date = ref_date_from_param(None).unwrap();
     let list = reports::list_reports();
-    assert_eq!(list["reports"].as_array().unwrap().len(), 4);
+    assert_eq!(list["reports"].as_array().unwrap().len(), 5);
     for (code, title, _) in reports::REPORTS {
         let rep = reports::build_report(&conn, &meta, code, ref_date).unwrap();
         assert_eq!(rep["title"], *title);

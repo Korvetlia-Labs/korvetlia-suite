@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Download, FileSpreadsheet, Info, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Download, FileSpreadsheet, FileText, Info, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { api, downloadPost, errorMessage } from '../api';
 import type { LicenseStatus, WorkbookInfo } from '../types';
 import { bytesLabel } from '../lib/format';
@@ -10,7 +10,7 @@ import { Badge, Card, ErrorBox, Spinner } from '../components/ui';
 
 export function WorkbookExportPage() {
   const toast = useUi((s) => s.toast);
-  const [format, setFormat] = useState<'xlsx' | 'ods'>('xlsx');
+  const [format, setFormat] = useState<'xlsx' | 'ods' | 'pdf'>('xlsx');
   const [mode, setMode] = useState<'with_data' | 'empty'>('with_data');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,9 +87,14 @@ export function WorkbookExportPage() {
                     <span className="choice-title"><FileSpreadsheet size={16} /> ODS</span>
                     <small>OpenDocument nativo (LibreOffice Calc). Convertido via LibreOffice local, não é renomeação.</small>
                   </label>
+                  <label className={`choice-card ${format === 'pdf' ? 'selected' : ''}`}>
+                    <input type="radio" name="format" value="pdf" checked={format === 'pdf'} onChange={() => setFormat('pdf')} />
+                    <span className="choice-title"><FileText size={16} /> PDF completo</span>
+                    <small>PDF do workbook completo (139 abas) via LibreOffice local; pode demorar e ser grande.</small>
+                  </label>
                 </div>
-                {format === 'ods' && (
-                  <p className="hint"><Info size={13} /> ODS requer o LibreOffice (<code>soffice</code>) instalado localmente para a conversão nativa. {info.ods_requires}</p>
+                {(format === 'ods' || format === 'pdf') && (
+                  <p className="hint"><Info size={13} /> ODS/PDF requerem o LibreOffice (<code>soffice</code>) instalado localmente para conversão nativa. {info.ods_requires}</p>
                 )}
               </div>
 

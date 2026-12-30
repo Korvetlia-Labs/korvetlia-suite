@@ -13,8 +13,10 @@ use crate::domain;
 use crate::entities;
 use crate::error::{AppError, AppResult};
 use crate::meta::Meta;
+use chrono::Datelike;
 use rusqlite::Connection;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 
 pub const REPORTS: &[(&str, &str, &str)] = &[
     (
@@ -36,6 +38,11 @@ pub const REPORTS: &[(&str, &str, &str)] = &[
         "clientes",
         "Relatório de clientes",
         "Carteira de clientes com pedidos, receita líquida e ticket médio.",
+    ),
+    (
+        "dre",
+        "DRE gerencial mensal",
+        "Demonstrativo gerencial por mês: receita líquida, custos, lucro bruto, despesas e resultado.",
     ),
 ];
 
@@ -287,6 +294,84 @@ pub fn build_report(
                     col("total_pedidos", "Pedidos", "integer"),
                     col("receita_total", "Receita líquida", "money"),
                     col("ticket_medio", "Ticket médio", "money"),
+                ],
+                rows,
+            )
+        }
+        "dre" => {
+            let orders = entities::query_maps(conn, "SELECT * FROM orders", &[])?;
+            let titles = entities::query_maps(conn, "SELECT * FROM finance_titles", &[])?;
+            let settled = domain::settled_by_title(conn)?;
+            let cfg = crate::db::load_config(conn)?;
+            let jm = *cfg.get("CFG_JUROS_MORA").unwrap_or(&0.02);
+            let mu = *cfg.get("CFG_MULTA").unwrap_or(&0.02);
+            let mut months: BTreeMap<String, (i64, i64, i64)> = BTreeMap::new();
+            for back in (0..6i32).rev() {
+                let y = ref_date.year();
+                let mon = ref_date.month() as i32 - back;
+                let (yy, mm) = if mon <= 0 {
+                    (y - 1, mon + 12)
+                } else if mon > 12 {
+                    (y + 1, mon - 12)
+                } else {
+                    (y, mon)
+                };
+                months.insert(format!("{yy:04}-{mm:02}"), (0, 0, 0));
+            }
+            for o in &orders {
+                if !domain::is_revenue_status(
+                    o.get("status").and_then(|v| v.as_str()).unwrap_or(""),
+                ) {
+                    continue;
+                }
+                let Some(d) = o
+                    .get("data")
+                    .and_then(|v| v.as_str())
+                    .and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+                else {
+                    continue;
+                };
+                let key = format!("{:04}-{:02}", d.year(), d.month());
+                if let Some(e) = months.get_mut(&key) {
+                    let tot = domain::order_totals_for(conn, o)?;
+                    e.0 += tot.receita_liquida;
+                    e.1 += tot.custo_total;
+                }
+            }
+            for t in &titles {
+                let id = t.get("id").and_then(|v| v.as_str()).unwrap_or("");
+                let liq = settled.get(id).copied().unwrap_or(0);
+                let ct = domain::calc_title(t, liq, ref_date, jm, mu);
+                if ct.cancelado || ct.tipo != "Pagar" {
+                    continue;
+                }
+                let key = format!("{:04}-{:02}", ct.vencimento.year(), ct.vencimento.month());
+                if let Some(e) = months.get_mut(&key) {
+                    e.2 += ct.valor_atual;
+                }
+            }
+            let rows: Vec<Value> = months.iter().map(|(mes, (rec, custo, desp))| {
+                let lucro = rec - custo;
+                let resultado = lucro - desp;
+                json!({
+                    "mes": mes, "receita_liquida": domain::reais(*rec), "custos": domain::reais(*custo),
+                    "lucro_bruto": domain::reais(lucro), "despesas": domain::reais(*desp),
+                    "resultado": domain::reais(resultado),
+                    "margem_bruta": if *rec > 0 { lucro as f64 / *rec as f64 } else { 0.0 },
+                    "margem_liquida": if *rec > 0 { resultado as f64 / *rec as f64 } else { 0.0 },
+                })
+            }).collect();
+            (
+                "DRE gerencial mensal",
+                vec![
+                    col("mes", "Mês", "text"),
+                    col("receita_liquida", "Receita líquida", "money"),
+                    col("custos", "Custos (CMV)", "money"),
+                    col("lucro_bruto", "Lucro bruto", "money"),
+                    col("despesas", "Despesas operacionais", "money"),
+                    col("resultado", "Resultado gerencial", "money"),
+                    col("margem_bruta", "Margem bruta", "percent"),
+                    col("margem_liquida", "Margem líquida", "percent"),
                 ],
                 rows,
             )

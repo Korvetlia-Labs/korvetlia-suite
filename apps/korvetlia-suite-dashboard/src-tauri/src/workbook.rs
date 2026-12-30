@@ -46,6 +46,7 @@ pub enum DataMode {
 pub enum ExportFormat {
     Xlsx,
     Ods,
+    Pdf,
 }
 
 impl DataMode {
@@ -64,8 +65,9 @@ impl ExportFormat {
         match s.to_ascii_lowercase().as_str() {
             "xlsx" => Ok(ExportFormat::Xlsx),
             "ods" => Ok(ExportFormat::Ods),
+            "pdf" => Ok(ExportFormat::Pdf),
             _ => Err(AppError::bad_request(
-                "format inválido (use 'xlsx' ou 'ods').",
+                "format inválido (use 'xlsx', 'ods' ou 'pdf').",
             )),
         }
     }
@@ -73,6 +75,7 @@ impl ExportFormat {
         match self {
             ExportFormat::Xlsx => "xlsx",
             ExportFormat::Ods => "ods",
+            ExportFormat::Pdf => "pdf",
         }
     }
 }
@@ -652,6 +655,51 @@ pub fn export_ods(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<V
     result
 }
 
+/// Exporta a planilha completa como PDF via conversão nativa do LibreOffice.
+pub fn export_pdf(conn: &Connection, meta: &Meta, mode: DataMode) -> AppResult<Vec<u8>> {
+    let xlsx = export_xlsx(conn, meta, mode)?;
+    let soffice = find_soffice().ok_or_else(|| AppError::new(503, "LibreOffice (soffice) não encontrado nesta máquina. A exportação PDF do workbook completo usa conversão nativa pelo LibreOffice; instale-o ou habilite KORVETLIA_SOFFICE, ou exporte em XLSX."))?;
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp_dir =
+        std::env::temp_dir().join(format!("kv-export-pdf-{}-{nanos}", std::process::id()));
+    std::fs::create_dir_all(&tmp_dir)
+        .map_err(|e| AppError::internal(format!("falha ao criar pasta temporária: {e}")))?;
+    let xlsx_path = tmp_dir.join("KORVETLIA-SUITE.xlsx");
+    std::fs::write(&xlsx_path, &xlsx)
+        .map_err(|e| AppError::internal(format!("falha ao gravar XLSX temporário: {e}")))?;
+    let output = std::process::Command::new(&soffice)
+        .args(["--headless", "--convert-to", "pdf", "--outdir"])
+        .arg(&tmp_dir)
+        .arg(&xlsx_path)
+        .output();
+    let result = (|| -> AppResult<Vec<u8>> {
+        let output = output
+            .map_err(|e| AppError::internal(format!("falha ao executar LibreOffice: {e}")))?;
+        let pdf_path = tmp_dir.join("KORVETLIA-SUITE.pdf");
+        if !pdf_path.is_file() {
+            return Err(AppError::internal(format!(
+                "LibreOffice não gerou o PDF (código {:?}): {}",
+                output.status.code(),
+                String::from_utf8_lossy(&output.stderr)
+                    .chars()
+                    .take(300)
+                    .collect::<String>()
+            )));
+        }
+        let bytes = std::fs::read(&pdf_path)
+            .map_err(|e| AppError::internal(format!("falha ao ler PDF gerado: {e}")))?;
+        if !bytes.starts_with(b"%PDF-") {
+            return Err(AppError::internal("arquivo PDF gerado é inválido"));
+        }
+        Ok(bytes)
+    })();
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    result
+}
+
 // ------------------------------------------------------------------ importação
 
 fn cell_text(data: &Data) -> String {
@@ -1163,7 +1211,7 @@ pub fn export_capabilities(meta: &Meta) -> Value {
         "entities_in_app": entities_total,
         "mapped_sheets": mapped_sheets,
         "library_sheets": sheets,
-        "formats": ["xlsx", "ods"],
+        "formats": ["xlsx", "ods", "pdf"],
         "data_modes": ["with_data", "empty"],
         "ods_requires": "LibreOffice (soffice) instalado localmente para conversão nativa ODS",
         "independent": true,

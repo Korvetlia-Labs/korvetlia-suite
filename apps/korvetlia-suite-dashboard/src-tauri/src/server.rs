@@ -913,6 +913,7 @@ pub fn route(
             let bytes = match format {
                 workbook::ExportFormat::Xlsx => workbook::export_xlsx(conn, meta, mode)?,
                 workbook::ExportFormat::Ods => workbook::export_ods(conn, meta, mode)?,
+                workbook::ExportFormat::Pdf => workbook::export_pdf(conn, meta, mode)?,
             };
             crate::db::audit(
                 conn,
@@ -932,6 +933,7 @@ pub fn route(
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 }
                 workbook::ExportFormat::Ods => "application/vnd.oasis.opendocument.spreadsheet",
+                workbook::ExportFormat::Pdf => "application/pdf",
             };
             Ok(ApiResponse::bytes(ctype, bytes)
                 .attachment(&format!("KORVETLIA-SUITE.{}", format.extension())))

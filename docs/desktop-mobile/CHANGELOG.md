@@ -14,6 +14,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - **Segurança local:** token de sessão por processo (`/dev/urandom`/getrandom) exigido em `/api` (exceto `/api/health`), via cookie `HttpOnly; SameSite=Strict` ou header `X-Korvetlia-Token`; validação de `Host`/`Origin` locais (anti-DNS-rebinding/CSRF); permissões `0600` para banco/backups e `0700` para diretórios; 2 testes unitários de segurança.
 - **Tauri 2:** shell desktop em `apps/korvetlia-suite-dashboard/desktop/src-tauri/` (runtime local em thread + WebviewWindow apontando para `127.0.0.1:<porta>`), ícones gerados (inclui Android/iOS), `Cargo.lock` próprio e workflow `.github/workflows/dashboard-desktop.yml` para Linux x86_64/ARM64, Windows x86_64/ARM64 e macOS Intel/Apple Silicon (artefatos de validação não assinados; sem publicação).
 
+### Complemento (30/12/2026)
+- **PDF do workbook completo:** `POST /api/export/workbook {format:"pdf"}` converte as 139 abas via LibreOffice; validado localmente (HTTP 200, `%PDF-1.7`, 17.322.007 bytes em 72,2 s para modo vazio). UI oferece XLSX/ODS/PDF.
+- **DRE gerencial mensal:** 5º relatório (`GET /api/reports/dre`, JSON/CSV/PDF) com receita líquida, CMV, lucro bruto, despesas e resultado dos últimos 6 meses.
+- **macOS Intel:** build Tauri `.dmg` x64 concluído com sucesso (6/6 alvos desktop compilados/empacotados como validação não assinada; hash em `validation-builds-0.3.0.md`).
+
 ### Verificação
 - Local: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (**8 unitários + 49 integração**, 11 suítes, todos aprovados; ODS nativo reaberto no LibreOffice), `pnpm build`, smoke **45/45 API** e **24/24 telas** (25ª tela `/relatorios` adicionada ao smoke).
 - Testes novos em `tests/parity.rs` (4) e `server::security_tests` (2).
