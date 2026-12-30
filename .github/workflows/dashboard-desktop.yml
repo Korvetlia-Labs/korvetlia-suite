@@ -128,6 +128,38 @@ jobs:
         shell: bash
         run: tauri build --target ${{ matrix.target }} ${{ matrix.bundle_args }}
 
+      - name: Smoke de instalação, execução e remoção do .deb (Linux x86_64)
+        if: matrix.slug == 'linux-x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-x11
+          DEB=$(find apps/korvetlia-suite-dashboard/desktop/src-tauri/target -path "*/release/bundle/deb/*.deb" | head -1)
+          echo "DEB=$DEB"
+          sudo dpkg -i "$DEB" || sudo apt-get install -f -y -qq
+          test -x /usr/bin/korvetlia-suite-desktop
+          DATA=$(mktemp -d /tmp/kv-deb-smoke-XXXXXX)
+          chmod 700 "$DATA"
+          export KORVETLIA_DATA_DIR="$DATA"
+          export XDG_RUNTIME_DIR="$DATA/run"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1
+          set +e
+          timeout 25s dbus-run-session -- xvfb-run -a /usr/bin/korvetlia-suite-desktop > "$DATA/app.log" 2>&1
+          RC=$?
+          set -e
+          echo "app exit code=$RC"
+          cat "$DATA/app.log" || true
+          test -f "$DATA/korvetlia.db"
+          if [ "$RC" -ne 124 ] && [ "$RC" -ne 0 ]; then
+            echo "Aplicativo encerrou com erro inesperado ($RC)"; exit 1
+          fi
+          echo "ok: pacote instalado, binário iniciado, banco criado em $DATA"
+          sudo dpkg -r korvetlia-suite
+          test ! -e /usr/bin/korvetlia-suite-desktop
+          echo "ok: pacote removido"
+
       - name: Listar artefatos gerados
         shell: bash
         run: |
@@ -140,3 +172,59 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: ${{ matrix.artifact_glob }}
+
+  host-tests:
+    name: Testes nativos ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: linux-arm64
+            label: Linux ARM64
+            os: ubuntu-24.04-arm
+          - slug: windows-x86_64
+            label: Windows x86_64
+            os: windows-2022
+          - slug: macos-arm64
+            label: macOS Apple Silicon
+            os: macos-15
+    steps:
+      - name: Checkout (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Habilitar pnpm 9
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Instalar dependências e compilar frontend
+        working-directory: apps/korvetlia-suite-dashboard/frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Configurar Rust estável
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/korvetlia-suite-dashboard/src-tauri/target
+          key: ${{ runner.os }}-${{ matrix.slug }}-host-tests-${{ hashFiles('apps/korvetlia-suite-dashboard/src-tauri/Cargo.lock') }}
+
+      - name: cargo test (runtime local + migrações + export/import + licença + atualizador)
+        working-directory: apps/korvetlia-suite-dashboard/src-tauri
+        run: cargo test --locked
