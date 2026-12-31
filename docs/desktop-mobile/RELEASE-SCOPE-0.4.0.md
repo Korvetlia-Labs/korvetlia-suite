@@ -154,3 +154,25 @@ iPadOS, Google Play, App Store, atualizador desktop e feed de atualizações.
 
 **Nenhuma tag, release, upload ou alteração de website foi executada nesta
 auditoria.** A aprovação do proprietário é o próximo passo obrigatório.
+
+## 6. Decisão do proprietário (31/12/2026)
+
+O proprietário **não aprovou o escopo limitado Android-only**. A decisão registrada é
+continuar até a **primeira release oficial completa**, funcionando em todos os
+sistemas operacionais e mobile, com o mecanismo de licença exato e validado. O
+Caminho 2 (Android direto) **não deve ser executado**. Permanecem como pré-requisitos
+obrigatórios antes da tag `v0.4.0`:
+
+- credenciais Windows (Authenticode), Apple/notarização/provisioning iOS, Google Play
+  e App Store Connect;
+- builds assinados e verificados de todas as plataformas/arquiteturas;
+- homologação real em Windows, macOS, distribuições Linux, Android e iOS/iPadOS
+  (dispositivos físicos e GUIs);
+- feed HTTPS oficial do atualizador e homologação de atualização/rollback.
+
+Nenhuma tag, GitHub Release, pasta `05_VERSOES_COMERCIAIS/v0.4.0/` ou atualização de
+downloads do website deve ser criada enquanto esses requisitos não forem cumpridos.
+Licença única do titular (`KVS1`/Ed25519 offline) revalidada nesta data:
+License Manager **127 testes OK**, Dashboard `serial_activation`/`mobile_identity`/`license`
+**9 testes OK** (mesmo serial aceito em todos os dispositivos/plataformas; escopo
+`*`/`uol-any-device-v1` e legado `uol-hw-v1` sem bloqueio por Computer ID).
