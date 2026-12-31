@@ -137,6 +137,15 @@ fn parse_keyring(text: &str) -> Result<Vec<KeyEntry>, SerialError> {
         }
         let mut pk = [0u8; 32];
         pk.copy_from_slice(&raw);
+        // Garante que o keyring não foi adulterado: key_id derivado da chave pública.
+        let digest = <sha2::Sha256 as sha2::Digest>::digest(pk);
+        let expected_key_id = format!("key_{}", &hex::encode(digest)[..16]);
+        if key_id != expected_key_id {
+            return Err(SerialError::new(
+                "KEYRING",
+                format!("key_id {key_id} não confere com a chave pública ({expected_key_id})"),
+            ));
+        }
         keys.push(KeyEntry {
             key_id,
             public_key: pk,
@@ -190,10 +199,18 @@ pub fn verify_serial(
         .iter()
         .find(|k| k.key_id == key_id)
         .ok_or_else(|| SerialError::new("UNKNOWN_KEY", format!("Chave de assinatura desconhecida ({key_id}). Atualize o aplicativo ou contate o suporte.")))?;
+    // Somente ACTIVE e RETIRED validam (mesma regra do License Manager); REVOKED
+    // ou qualquer estado desconhecido é rejeitado por segurança.
     if entry.status == "REVOKED" {
         return Err(SerialError::new(
             "REVOKED_KEY",
             "A chave que assinou este serial foi revogada. Contate o suporte.",
+        ));
+    }
+    if !matches!(entry.status.as_str(), "ACTIVE" | "RETIRED") {
+        return Err(SerialError::new(
+            "REVOKED_KEY",
+            "A chave que assinou este serial não está ativa/retirada válida. Contate o suporte.",
         ));
     }
     let vk = VerifyingKey::from_bytes(&entry.public_key)
@@ -383,5 +400,13 @@ mod tests {
             verify_serial("KVS2.aaa.bbb", &kr, "x").unwrap_err().code,
             "FORMAT"
         );
+    }
+
+    #[test]
+    fn rejects_keyring_with_mismatched_key_id() {
+        let bad = r#"{"format":"uol-keyring","version":1,"keys":[{"key_id":"key_0000000000000000","alg":"Ed25519","public_key":"RGZV4fxaKy/GPKTCGMuL2j6eZEYTaa6qv0KVxJertjI=","status":"ACTIVE"}]}"#;
+        assert_eq!(parse_keyring(bad).unwrap_err().code, "KEYRING");
+        // Chave real com key_id correto continua válida.
+        assert_eq!(parse_keyring(EMBEDDED_KEYRING).unwrap().len(), 1);
     }
 }
