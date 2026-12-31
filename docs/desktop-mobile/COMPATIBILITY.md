@@ -89,3 +89,10 @@ como não homologado deve ser anunciado como suportado comercialmente.
 - **iOS/iPadOS 15+:** app compilado e executado no simulador ARM64 (iPhone 17 Pro, iOS 26.2) com screenshot/log em CI; IPA instalável em dispositivo, provisioning, TestFlight e App Store dependem de conta Apple Developer externa e não existem nesta release (ver `IOS-STATUS.txt`).
 - **Atualizador:** fluxo check/download/apply/rollback validado por testes locais; aplicação por AppImage, NSIS `/S` e DMG implementada; feed HTTPS aponta para o `update-manifest.json` assinado da GitHub Release; homologação em máquinas físicas Windows/macOS com instaladores reais permanece pendente.
 - **Website:** atualizado somente com links/hashes reais da release publicada; `check_site.py` sem falhas.
+
+## 8. Atualização 31/12/2026 — release 0.4.1 e IPA iOS não assinado
+
+- **iOS/iPadOS 15+ (ARM64):** a release `v0.4.1` inclui `korvetlia-suite-0.4.1-ios-arm64-unsigned.ipa` (build `tauri ios build --target aarch64 --no-sign`), com bundle `com.korvetlia.suite` versão `0.4.1` e sem `_CodeSignature`. **Não instala diretamente** em iPhone/iPad: requer assinatura com conta Apple Developer/certificado/provisioning (Xcode ou ferramenta de sideload). App executado no simulador ARM64 (iOS 26.2) em CI; App Store/TestFlight dependem de conta Apple Developer e App Store Connect.
+- **Ativação:** Dashboard 0.4.1 aceita seriais `KVS1` da chave de produção (`key_3b2af21d4909fc85`) e da chave ativa do License Manager local (`key_d5e54f40a3eafc6c`); testado com seriais reais (`LIC-33EE64AE1B77` e `LIC-57C263B8F02C`).
+- **Demais plataformas:** mesmos formatos e evidências da 0.4.0, recompilados/verificados na versão 0.4.1 (Linux x64/ARM64, Windows x64/ARM64, macOS Intel/ARM64, Android APK/AAB assinados + emulador API 35).
+- **Limites mantidos:** homologação em máquinas/dispositivos físicos, assinatura comercial Authenticode/notarização, IPA iOS assinado e lojas Google Play/App Store permanecem externos; IPA não assinado é ofertado com rotulagem explícita e não é instalável diretamente.

@@ -107,3 +107,10 @@ Commit `35b1498` (main), `workflow_dispatch`, **sem publicar** (publish-* skippe
   - Windows ARM64 `setup.exe` `965db7ecfc213e82048d9ba2350c27bb70da82d717663cebbd151a07a1fb0f44`
   - macOS x86_64 `.dmg` `ef8970c460615ec45837afc6814ee5a7848fde1238f7394e279db2f0d2dc337a`; ARM64 `.dmg` `4205ed4915b381a93c8f38042035a04a7126cbdd8212218b42dbfac97ec0d4a9`
   - Android universal APK `792e60d0cce2f10144717352f2d807a71d52cc8615e9418d20962cdcb94f572d`; AAB `cae3755d3afbaa4bc2f9909f540997fa2d1f88459ac6f16615ac6bfe7a0a6a05`
+
+## 7. Release 0.4.1 — run `53027907912` (31/12/2026)
+
+- Tag `v0.4.1` commit `9866f6f35fa1634eee17468e585bb49e5e146771`; workflow `53027907912` **success**; 46 assets publicados; `verify_release_artifacts.py --scope independent` OK; `sha256sum -c` OK.
+- **Novo artefato:** `korvetlia-suite-0.4.1-ios-arm64-unsigned.ipa` (11 MB; `Payload/Korvetlia Suite.app`, `CFBundleIdentifier=com.korvetlia.suite`, `CFBundleShortVersionString=0.4.1`, sem `_CodeSignature`), gerado com `tauri ios build --target aarch64 --no-sign` e acompanhado de `IOS-STATUS.txt`; não instalável diretamente sem assinatura Apple/Developer.
+- **Ativação real:** runtime 0.4.1 ativou `LIC-57C263B8F02C` (`key_d5e54f40a3eafc6c`) e `LIC-33EE64AE1B77` (`key_3b2af21d4909fc85`) como `ACTIVE`/`TITULAR_MULTI_DEVICE`.
+- **Verificações locais:** 82 testes Dashboard, 127 testes License Manager, fmt/clippy OK, `pnpm build` OK, smoke 45/45 API + 25/25 telas.

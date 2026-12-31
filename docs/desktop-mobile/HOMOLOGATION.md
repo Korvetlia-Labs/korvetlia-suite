@@ -222,3 +222,16 @@ Cópia do artifact `korvetlia-suite-commercial-release`, `android-emulator-relea
 - **Verificação pós-publicação:** assets baixados da GitHub Release para `05_VERSOES_COMERCIAIS/v0.4.0/`; `sha256sum -c SHA256SUMS.txt` **OK** (todos os arquivos listados) e `verify_release_artifacts.py --scope independent` **OK (44 arquivos)**; HTTP 200 na página da release.
 - **Canais não executados:** Google Play e App Store Connect ficaram `skipped` por ausência de credenciais/contas (opcionais comerciais); iOS sem IPA assinado (conta Apple/provisioning pendentes), com `IOS-STATUS.txt` publicado explicitamente.
 - **Website:** atualizado após a publicação com links/hashes reais da release, aviso SmartScreen/Gatekeeper e dependência Apple para iOS; validação/deploy registrados no repositório do site.
+
+## 10. Release oficial `v0.4.1` — 31/12/2026
+
+- **Objetivo:** manutenção da 0.4.0 com keyring sincronizado ao License Manager local, mensagens de ativação precisas e inclusão explícita do IPA iOS ARM64 **não assinado** (`korvetlia-suite-0.4.1-ios-arm64-unsigned.ipa`).
+- **Tag anotada:** `v0.4.1` → commit `9866f6f35fa1634eee17468e585bb49e5e146771`.
+- **Dry-run:** workflow `53023535902` (`workflow_dispatch`) — todos os jobs de build/smoke/emulador/simulador/assemble `success`; `verify_release_artifacts.py --scope independent` **OK (46 arquivos)**, incluindo o IPA não assinado.
+- **Publicação:** workflow `53027907912` — todos os builds (Linux x64/ARM64, Windows x64/ARM64, macOS Intel/ARM64, Android, iOS simulador + IPA não assinado), emulador Android API 35 e assemble `success`; `publish-github-release` aprovado no environment `release` por `JonaDeBritoLabs`. GitHub Release publicada em `2026-12-31T20:07:32Z` com **46 assets** em <https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.4.1>.
+- **iOS não assinado:** `tauri ios build --target aarch64 --no-sign --ci` gerou `Payload/Korvetlia Suite.app` (`CFBundleIdentifier=com.korvetlia.suite`, `CFBundleShortVersionString=0.4.1`, sem `_CodeSignature`); o IPA foi validado por `verify_ios_ipa` e incluído com `IOS-STATUS.txt` e aviso explícito de que não instala diretamente sem assinatura Apple Developer/certificado/provisioning. O app foi validado no simulador ARM64 (iOS 26.2) em CI.
+- **Ativação real testada:** o runtime 0.4.1 com keyring embutido ativou com sucesso:
+  - serial do License Manager local `LIC-57C263B8F02C` (`key_d5e54f40a3eafc6c`) → `ACTIVE`, `TITULAR_MULTI_DEVICE`;
+  - serial de produção `LIC-33EE64AE1B77` (`key_3b2af21d4909fc85`) → `ACTIVE`, `TITULAR_MULTI_DEVICE`.
+- **Pacote comercial:** `05_VERSOES_COMERCIAIS/v0.4.1/` com 46 assets, `MANIFESTO.json`, `SHA256SUMS.txt` e `LEIA-ME.md`; `sha256sum -c` **OK** e `verify_release_artifacts.py --scope independent` **OK (46 arquivos)**. `05_VERSOES_COMERCIAIS/v1.0.0/` permanece intacta.
+- **Lojas/assinaturas comerciais:** Google Play e App Store Connect continuam `skipped` por ausência de credenciais/contas; Authenticode/Developer ID/notarização não configurados. IPA iOS assinado permanece dependente de conta Apple Developer/provisioning.
