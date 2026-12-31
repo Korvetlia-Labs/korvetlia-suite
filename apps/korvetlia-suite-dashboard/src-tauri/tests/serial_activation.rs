@@ -154,6 +154,32 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
     // formato inválido
     let err = activate_serial_in(&tmp.path().join("d2"), "KVS1.aaa.bbb").unwrap_err();
     assert_eq!(err.details.unwrap()["code"], "FORMAT");
+    // O ID de ativação (ACT-...) e o ID da licença (LIC-...) não são o serial KVS1:
+    // mensagem orienta o operador a obter o serial no License Manager.
+    let err_act = activate_serial_in(
+        &tmp.path().join("d2-act"),
+        "ACT-97e3341d-866a-4995-98c4-bf284b5361f4",
+    )
+    .unwrap_err();
+    assert_eq!(err_act.status, 422);
+    assert_eq!(err_act.details.unwrap()["code"], "FORMAT");
+    assert!(
+        err_act.message.contains("ID de ativação"),
+        "{}",
+        err_act.message
+    );
+    assert!(
+        err_act.message.contains("Copiar serial KVS1"),
+        "{}",
+        err_act.message
+    );
+    let err_lic = activate_serial_in(&tmp.path().join("d2-lic"), "LIC-ABCDEF123456").unwrap_err();
+    assert_eq!(err_lic.status, 422);
+    assert!(
+        err_lic.message.contains("ID de licença"),
+        "{}",
+        err_lic.message
+    );
     // adulterado (troca um caractere do payload)
     let mut parts: Vec<String> = serial.split('.').map(|s| s.to_string()).collect();
     let mid = parts[1].len() / 2;

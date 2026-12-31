@@ -39,6 +39,25 @@ export function errorWithCode(err: unknown): string {
   return base;
 }
 
+/** Detecta colagens comuns de identificadores administrativos no lugar do serial KVS1. */
+export function serialPastedIdHint(value: string): string | null {
+  const cleaned = value.trim().replace(/\s+/g, '');
+  if (!cleaned) return null;
+  if (/^ACT-/i.test(cleaned)) {
+    return 'Você colou um ID de ativação (ACT-...), que não é o serial de licença. O serial correto começa com KVS1. e é longo (payload + assinatura). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.';
+  }
+  if (/^LIC-/i.test(cleaned)) {
+    return 'Você colou um ID de licença (LIC-...), que não é o serial de ativação. O serial correto começa com KVS1. e é longo (payload + assinatura). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.';
+  }
+  if (/^REQ-/i.test(cleaned)) {
+    return 'Você colou um ID de solicitação (REQ-...), que não é o serial de licença. Use o serial KVS1 obtido em Licenças > Detalhes da licença > Copiar serial KVS1.';
+  }
+  if (cleaned.startsWith('KVS1.') && cleaned.split('.').length !== 3) {
+    return 'Serial KVS1 incompleto: copie o texto completo com 3 segmentos (KVS1.<payload>.<assinatura>) pelo botão Copiar serial KVS1 no License Manager.';
+  }
+  return null;
+}
+
 export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean; onActivated?: () => void }) {
   const qc = useQueryClient();
   const [serial, setSerial] = useState('');
@@ -46,6 +65,7 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
+  const serialPastedHint = serialPastedIdHint(serial);
 
   const deviceQuery = useQuery({
     queryKey: ['license-device'],
@@ -68,6 +88,11 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
     const value = serial.trim();
     if (!value) {
       setError('Cole o serial recebido para ativar a licença.');
+      return;
+    }
+    const pastedHint = serialPastedIdHint(value);
+    if (pastedHint) {
+      setError(pastedHint);
       return;
     }
     setBusy(true);
@@ -151,16 +176,18 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
                 id="serial-input"
                 className="serial-input"
                 value={serial}
-                onChange={(e) => setSerial(e.target.value)}
-                placeholder="KVS1.…"
+                onChange={(e) => { setSerial(e.target.value); setError(null); }}
+                placeholder="KVS1.… (não é ACT-… nem LIC-…)"
                 rows={3}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
                 disabled={busy}
                 aria-describedby="serial-help"
+                aria-invalid={Boolean(serialPastedHint)}
               />
-              <small id="serial-help">Cole o serial exatamente como recebido. Espaços e quebras de linha acidentais são ignorados. O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo. A licença é individual e não pode ser compartilhada, revendida ou sublicenciada.</small>
+              <small id="serial-help">Cole o serial exatamente como recebido. Ele começa com <strong>KVS1.</strong> e é longo (payload + assinatura); <strong>não use</strong> o ID de ativação (ACT-…) nem o ID da licença (LIC-…) exibidos no License Manager. No License Manager, abra <strong>Licenças → Detalhes da licença → Copiar serial KVS1</strong>. Espaços e quebras de linha acidentais são ignorados. O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo. A licença é individual e não pode ser compartilhada, revendida ou sublicenciada.</small>
+              {serialPastedHint && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{serialPastedHint}</span></div>}
             </div>
             {error && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{error}</span></div>}
             {success && <div className="success-box" role="status"><CheckCircle2 size={16} /> Licença ativada e registrada localmente neste dispositivo.</div>}

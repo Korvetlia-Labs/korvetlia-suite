@@ -172,11 +172,36 @@ pub fn verify_serial(
     if cleaned.is_empty() {
         return Err(SerialError::new("EMPTY", "Informe o serial de licença."));
     }
+    let upper = cleaned.to_ascii_uppercase();
+    if upper.starts_with("ACT-") {
+        return Err(SerialError::new(
+            "FORMAT",
+            "Você colou um ID de ativação (ACT-...), que não é o serial de licença. O serial correto começa com KVS1. e é longo (payload + assinatura Ed25519). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.",
+        ));
+    }
+    if upper.starts_with("LIC-") {
+        return Err(SerialError::new(
+            "FORMAT",
+            "Você colou um ID de licença (LIC-...), que não é o serial de ativação. O serial correto começa com KVS1. e é longo (payload + assinatura Ed25519). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.",
+        ));
+    }
+    if upper.starts_with("REQ-") {
+        return Err(SerialError::new(
+            "FORMAT",
+            "Você colou um ID de solicitação (REQ-...), que não é o serial de licença. Use o serial KVS1 obtido em Licenças > Detalhes da licença > Copiar serial KVS1.",
+        ));
+    }
     let parts: Vec<&str> = cleaned.split('.').collect();
+    if cleaned.starts_with(SERIAL_PREFIX) && parts.len() != 3 {
+        return Err(SerialError::new(
+            "FORMAT",
+            "Serial KVS1 incompleto: são necessários 3 segmentos no formato KVS1.<payload>.<assinatura>. Copie o serial completo pelo botão Copiar serial KVS1 no License Manager.",
+        ));
+    }
     if parts.len() != 3 || parts[0] != SERIAL_PREFIX || parts[1].is_empty() || parts[2].is_empty() {
         return Err(SerialError::new(
             "FORMAT",
-            "Serial inválido: formato esperado KVS1.<payload>.<assinatura>. Verifique se copiou o serial completo.",
+            "Serial inválido: formato esperado KVS1.<payload>.<assinatura>. Verifique se copiou o serial completo (não use os IDs ACT-... ou LIC-... do painel administrativo).",
         ));
     }
     let payload_bytes = b64_url_decode("payload", parts[1])?;
@@ -400,6 +425,32 @@ mod tests {
             verify_serial("KVS2.aaa.bbb", &kr, "x").unwrap_err().code,
             "FORMAT"
         );
+    }
+
+    #[test]
+    fn administrative_ids_are_rejected_with_clear_guidance() {
+        let kr = parse_keyring(EMBEDDED_KEYRING).unwrap();
+        let act = verify_serial("ACT-97e3341d-866a-4995-98c4-bf284b5361f4", &kr, "x").unwrap_err();
+        assert_eq!(act.code, "FORMAT");
+        assert!(act.message.contains("ID de ativação"), "{}", act.message);
+        assert!(act.message.contains("KVS1"), "{}", act.message);
+        assert!(
+            act.message.contains("Copiar serial KVS1"),
+            "{}",
+            act.message
+        );
+
+        let lic = verify_serial("LIC-ABCDEF123456", &kr, "x").unwrap_err();
+        assert_eq!(lic.code, "FORMAT");
+        assert!(lic.message.contains("ID de licença"), "{}", lic.message);
+
+        let req = verify_serial("REQ-0f8fad5b-d9cb-469f-a165-70867728950e", &kr, "x").unwrap_err();
+        assert_eq!(req.code, "FORMAT");
+        assert!(req.message.contains("ID de solicitação"), "{}", req.message);
+
+        let trunc = verify_serial("KVS1.eyJhIjoxfQ", &kr, "x").unwrap_err();
+        assert_eq!(trunc.code, "FORMAT");
+        assert!(trunc.message.contains("incompleto"), "{}", trunc.message);
     }
 
     #[test]

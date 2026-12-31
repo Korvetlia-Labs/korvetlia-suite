@@ -21,13 +21,13 @@ export function HelpPage() {
           <ol className="steps-list help-steps">
             <li><span className="step-num">1</span> Abra <Link to="/licenca">Minha Licença</Link> (na primeira execução o Dashboard já abre a tela <strong>Ativar Korvetlia Suite</strong>).</li>
             <li><span className="step-num">2</span> Clique em <strong>COPIAR CÓDIGO DO DISPOSITIVO</strong>. Esse Computer ID é estável, calculado com <code>uol-hw-v1</code> (sem IP/MAC), e não é uma licença.</li>
-            <li><span className="step-num">3</span> Envie o código ao suporte oficial (<strong>jonathandebritolabs@gmail.com</strong>) informando os dados de contratação negociados. Você receberá um serial textual exclusivo para este dispositivo e produto <code>korvetlia-suite</code>.</li>
-            <li><span className="step-num">4</span> Cole o serial no campo indicado e clique em <strong>ATIVAR LICENÇA</strong>. O Dashboard valida a assinatura Ed25519, o produto, o dispositivo e a modalidade vitalícia localmente.</li>
+            <li><span className="step-num">3</span> Envie o código ao suporte oficial (<strong>jonathandebritolabs@gmail.com</strong>) informando os dados de contratação negociados. Você receberá o <strong>serial textual KVS1 do titular</strong> para o produto <code>korvetlia-suite</code>; o Computer ID é apenas informativo e não vincula a licença a um único aparelho.</li>
+            <li><span className="step-num">4</span> Cole o <strong>serial KVS1</strong> (texto longo que começa com <code>KVS1.</code> e tem 3 partes: <code>KVS1.&lt;payload&gt;.&lt;assinatura&gt;</code>) e clique em <strong>ATIVAR LICENÇA</strong>. <strong>Não use</strong> o ID de ativação (<code>ACT-…</code>) nem o ID da licença (<code>LIC-…</code>) exibidos no License Manager: eles não são o serial. No License Manager, o serial é obtido em <strong>Licenças → Detalhes da licença → Copiar serial KVS1</strong> (ou <code>license serial LIC-…</code> na CLI). O Dashboard valida a assinatura Ed25519, o produto, o escopo do titular e a modalidade vitalícia localmente.</li>
             <li><span className="step-num">5</span> Se aprovado, a licença é registrada localmente e o produto é liberado. Não é preciso importar arquivos de licença, executar comandos nem manter internet ativa.</li>
           </ol>
           <div className="info-box subtle">
             <ShieldAlert size={16} />
-            <div>O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo e sem nova compra. Guarde-o em local seguro; ele é individual e não pode ser compartilhado, revendido ou sublicenciado. Reinstalação/limpeza de dados exige apenas reativar o mesmo serial.</div>
+            <div>O serial KVS1 é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo e sem nova compra. Guarde-o em local seguro; ele é individual e não pode ser compartilhado, revendido ou sublicenciado. Reinstalação/limpeza de dados exige apenas reativar o mesmo serial.</div>
           </div>
         </Card>
 
