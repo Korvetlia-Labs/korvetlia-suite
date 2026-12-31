@@ -505,8 +505,8 @@ pub fn status_json() -> Value {
             "arch": current_arch(),
         },
         "pending": [
-            "Assinatura de código dos instaladores (Authenticode/Apple/Android) e publicação oficial",
-            "Feed de releases apontando para manifesto assinado com a chave privada do atualizador"
+            "Assinatura comercial dos instaladores (Authenticode/notarização Apple) e publicação em lojas quando as credenciais forem configuradas; a integridade própria SHA-256 + Ed25519 já está sempre ativa",
+            "Feed HTTPS oficial apontando para o manifesto assinado desta release (KORVETLIA_UPDATER_FEED_URL)"
         ],
     })
 }

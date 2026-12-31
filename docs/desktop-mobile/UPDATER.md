@@ -26,15 +26,17 @@
 | Modos `assistida` / `manual` / `desativada` | Implementado | `KORVETLIA_UPDATER_MODE`; padrão `desativada` (zero rede) |
 | Interface `/atualizacoes` | Implementado | Verificar, baixar, confirmar/aplicar, rollback, histórico e verificação criptográfica |
 | Mobile | Implementado como loja oficial | `apply_update_in` retorna erro explícito em Android/iOS: atualizações via Google Play/App Store |
-| Assinatura de código dos instaladores | **Bloqueado por credenciais externas** | Ver `SIGNING.md`; nenhum pacote comercial assinado ainda |
-| Feed/release oficiais publicados | **Não publicado** | Depende de assinaturas, homologação e autorização expressa |
+| Aplicação por pacote empacotado | Implementado | AppImage (substituição atômica no Linux), NSIS `/S` no Windows (backup do executável anterior + rollback), DMG no macOS (montagem somente leitura, backup do `.app`, troca atômica e rollback do bundle) |
+| Assinatura própria Ed25519 (manifesto + artefatos) | Implementado | `key_ef907f5edf4ed630` (`shared/updater-keyring.json`); `.sig` por artefato gerado no assemble |
+| Assinatura comercial dos instaladores | Opcional | Authenticode/Developer ID/notarização quando os secrets existirem; ausência não bloqueia a distribuição independente (avisos SmartScreen/Gatekeeper documentados) |
+| Feed/release oficiais | Publicado via GitHub Release (environment protegido `release`) | URLs HTTPS do release oficial no manifesto assinado; mobile atualiza por loja/APK manual |
 
 ## 2. Variáveis de ambiente
 
 | Variável | Valores / uso | Padrão |
 |---|---|---|
 | `KORVETLIA_UPDATER_MODE` | `assistida`, `manual`, `desativada` (aliases `desligada`, `off`) | `desativada` |
-| `KORVETLIA_UPDATER_FEED_URL` | URL HTTP(S) do manifesto JSON assinado | vazio (sem rede) |
+| `KORVETLIA_UPDATER_FEED_URL` | URL HTTPS do manifesto JSON assinado (`http://` aceito somente em loopback para testes) | vazio (sem rede) |
 | `KORVETLIA_UPDATER_PUBLIC_KEY` | Chave pública Ed25519 em hex (64) ou base64 (32 bytes) — **somente testes/CI** | keyring de produção embutido |
 | `KORVETLIA_UPDATER_INSTALL_TARGET` | Caminho alternativo do binário alvo (testes/homologação) | executável atual |
 
@@ -83,14 +85,14 @@
 - Canonicalização: `serde_json::to_vec` do payload (campos na ordem do schema, JSON compacto UTF-8, sem `payload_sha256`/`signature`).
 - `key_id = "key_" + 16 primeiros hex de SHA-256(chave pública de 32 bytes)`.
 - Plataformas aceitas: `linux`, `windows`, `macos`, `android`, `ios`; arquiteturas normalizadas (`amd64`→`x86_64`, `arm64`→`aarch64`, `armv7`→`arm`, `i686`→`x86`).
-- `url` deve ser `https://` em produção; `http://` é aceito apenas em testes locais.
+- `url` deve ser `https://` em produção; `http://` é rejeitado fora de loopback (`127.0.0.1`, `localhost`, `::1`).
 - Manifestos assinados são gerados com `apps/korvetlia-suite-dashboard/scripts/sign_update_manifest.py` e a chave privada do atualizador (ver `SIGNING.md`).
 
 ## 5. Fluxo e garantias
 
 1. **Check:** busca o manifesto (limite 1 MiB), valida formato/produto/hash/assinatura/chave, seleciona artefato do SO/arquitetura e compara versão semântica numérica.
 2. **Download:** só em modo `assistida`; grava em `data_dir/updates/<version>/`, arquivo `.part` com limite 512 MiB; confere tamanho e SHA-256; só então renomeia para o nome final; falha remove o `.part`.
-3. **Apply:** exige `confirm=true` e versão mais nova que a instalada (ou versão explicitada no staging); revalida hash/tamanho do arquivo em staging e assinatura do manifesto; exige alvo existente; grava backup do binário e backup consistente do SQLite; grava estado `applied`; substitui o binário atomicamente; audita e registra histórico.
+3. **Apply:** exige `confirm=true` e versão mais nova que a instalada; revalida hash/tamanho em staging e assinatura do manifesto; grava backup consistente do SQLite e estado `applying`; aplica conforme o artefato/plataforma: AppImage/binário substituído atomicamente, instalador NSIS executado com `/S` (com restauração do executável anterior em falha), DMG macOS montado em somente leitura com backup e troca atômica do bundle `.app`; grava estado `applied`; audita e registra histórico.
 4. **Startup:** na próxima inicialização o novo binário abre o SQLite, aplica migrações pendentes e `mark_startup_success` marca `verified` e registra evento no histórico.
 5. **Rollback:** exige `confirm=true`; verifica SHA-256 do backup do binário; restaura alvo atômico; restaura o banco via `backup::restore_backup` (que valida integridade, migra e cria cópia pré-restauração); marca `rolled_back`; registra histórico. Nova tentativa após rollback retorna conflito.
 6. **Segurança:** a chave privada do atualizador nunca é embutida no cliente; o cliente contém apenas chave pública; UOL e atualizador usam pares de chaves distintos; qualquer divergência de hash/assinatura/tamanho aborta sem alterar o alvo.
@@ -101,8 +103,9 @@
 - `tests/updater_flow.rs` (4 testes): fluxo completo check→download→apply→histórico→rollback com servidor HTTP local e verificação do binário + banco restaurados; manifesto adulterado/hash divergente/modos manuais/desativados; keyring de produção independente da UOL e da chave dev; verificação de inicialização (`mark_startup_success`).
 - `tests/http_api.rs`: rotas de atualização em modo desativado e confirmações obrigatórias.
 
-## 7. Pendências e bloqueios
+## 7. Publicação e limites conhecidos
 
-- **Assinatura e publicação de releases oficiais:** requer certificados/credenciais (`SIGNING.md`); o pipeline `dashboard-release.yml` prepara o manifesto assinado (`build_update_manifest_payload.py` + `sign_update_manifest.py`) e usa o secret `UPDATER_PRIVATE_KEY_PEM` (cadastrado em 31/12/2026; chave privada independente da UOL). O preflight completo continua bloqueado por Windows/Apple/lojas; nenhum manifesto/artefato real foi publicado.
-- **Instaladores reais:** o `apply` atual substitui um binário/artefato no alvo configurado; para instaladores empacotados (`.msi`/NSIS/`.dmg`/`.deb`), a integração de execução do instalador do SO e elevação de privilégios deve ser homologada com pacotes assinados antes de habilitar o feed público.
-- **Canal HTTPS de produção:** feed oficial e hospedagem dos artefatos ainda não existem; o manifesto apontará para URLs HTTPS da GitHub Release oficial após a publicação autorizada. O manifesto cobre AppImage (Linux x64/ARM64), NSIS (Windows x64/ARM64) e DMG (macOS Intel/Apple Silicon).
+- **Manifesto e assinatura:** o pipeline `dashboard-release.yml` gera o manifesto (`build_update_manifest_payload.py` + `sign_update_manifest.py`) e as assinaturas destacadas `.sig` com `UPDATER_PRIVATE_KEY_PEM` (secret cadastrado em 31/12/2026; chave independente da UOL; valor nunca exibido). O preflight exige apenas keystore Android + chave do atualizador; certificados comerciais e lojas são opcionais.
+- **Feed HTTPS oficial:** aponta para a GitHub Release oficial (`https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.4.0/update-manifest.json`) e cobre AppImage (Linux x64/ARM64), NSIS (Windows x64/ARM64) e DMG (macOS Intel/Apple Silicon). O cliente só acessa a rede com `KORVETLIA_UPDATER_MODE` diferente de `desativada`, `KORVETLIA_UPDATER_FEED_URL` configurada e ação explícita do usuário.
+- **Homologação:** o fluxo local (servidor HTTP + staging + apply + rollback) é coberto por testes automatizados; a aplicação real de instaladores NSIS/DMG empacotados em máquinas físicas Windows/macOS e a elevação de privilégios (quando aplicável) permanecem dependentes de homologação nesses sistemas. AppImage é substituído atomicamente sem elevação.
+- **Mobile:** Android/iOS não aplicam atualização interna (`apply_update_in` recusa); Android independente atualiza instalando novo APK assinado manualmente; lojas oficiais quando configuradas.

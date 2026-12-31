@@ -176,3 +176,40 @@ Licença única do titular (`KVS1`/Ed25519 offline) revalidada nesta data:
 License Manager **127 testes OK**, Dashboard `serial_activation`/`mobile_identity`/`license`
 **9 testes OK** (mesmo serial aceito em todos os dispositivos/plataformas; escopo
 `*`/`uol-any-device-v1` e legado `uol-hw-v1` sem bloqueio por Computer ID).
+
+## 7. Revisão de política de release — distribuição independente (31/12/2026)
+
+A premissa da seção 6 foi revista por decisão do proprietário: **certificados
+comerciais pagos não são pré-requisitos universais** para compilar, assinar com
+chave própria, testar ou distribuir o software. A release completa agora abrange,
+com verificação fail-closed:
+
+- **Windows x64 e ARM64:** instaladores NSIS/MSI funcionais sem certificado
+  comercial; Integridade por SHA-256 + assinatura Ed25519 própria além dos hashes;
+  Authenticode opcional quando o certificado existir; aviso de SmartScreen
+  documentado quando ausente.
+- **Linux x86_64 e ARM64:** `.deb`, `.rpm` e `.AppImage`; validação de formato,
+  instalação/execução/remoção `.deb` e execução `.AppImage` em CI nativo.
+- **macOS Intel e Apple Silicon:** `.dmg` com assinatura ad-hoc e aviso de
+  Gatekeeper documentado quando não houver Developer ID/notarização; Developer ID +
+  notarização + stapler automaticamente quando as credenciais existirem.
+- **Android:** APK universal/por ABI e AAB assinados com release keystore
+  (obrigatório); validação em emulador API 35 de instalação limpa, health/versão,
+  reinstalação `-r` preservando instalação e desinstalação completa.
+- **iOS/iPadOS:** código, build e execução no simulador ARM64 validados em CI;
+  configuração de IPA assinado preparada e executada quando houver conta Apple
+  Developer/certificado/provisioning. Sem essa dependência externa, a release
+  publica `IOS-STATUS.txt` e não oferece IPA não assinado como instalável.
+- **Atualizador:** feed HTTPS oficial apontando para o manifesto assinado da
+  release; verificação Ed25519/SHA-256; aplicação por AppImage (Linux), instalador
+  NSIS silencioso (Windows, com backup/rollback do executável) e DMG (macOS, com
+  backup/rollback do bundle `.app`); rollback do banco incluído.
+- **Website:** atualizado com links/hashes reais somente após a publicação efetiva
+  da GitHub Release.
+
+Permanecem **obrigatórios** para qualquer release: keystore Android de release,
+`UPDATER_PRIVATE_KEY_PEM`, assinaturas Ed25519 destacadas, `SHA256SUMS.txt`,
+verificação fail-closed de artefatos e aprovação do environment protegido
+`release`. Permanecem **opcionais/externos**: Authenticode, Developer
+ID/notarização, conta Apple Developer/provisioning/App Store Connect, conta Google
+Play, homologação em dispositivos físicos e revisão jurídica profissional.

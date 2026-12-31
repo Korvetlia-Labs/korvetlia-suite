@@ -195,7 +195,8 @@ export function UpdatesPage() {
                 <AlertTriangle size={17} />
                 <div>
                   <strong>Confirmação obrigatória antes de instalar.</strong>
-                  <p>Será criado um backup consistente do banco e uma cópia do binário atual para rollback. O binário em uso será substituído e as migrações ocorrerão na próxima inicialização.</p>
+
+                  <p>Será criado um backup consistente do banco e uma cópia do binário/bundle atual para rollback. O pacote verificado será aplicado (AppImage/NSIS/DMG conforme a plataforma) e as migrações ocorrerão na próxima inicialização.</p>
                 </div>
               </div>
               <label className="toggle-line" style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '10px 0' }}>

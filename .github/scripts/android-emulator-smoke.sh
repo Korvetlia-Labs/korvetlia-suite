@@ -78,8 +78,8 @@ PY
   timeout 15 adb shell "printf 'GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' | toybox nc 127.0.0.1 $port" > "$EV/health-${tag}.txt" || true
   cat "$EV/health-${tag}.txt" | tail -5 || true
   health=$(tr -d '\r' < "$EV/health-${tag}.txt")
-  echo "$health" | grep -q '"status":"ok"'
-  echo "$health" | grep -q "\"version\":\"${EXPECTED_VERSION}\""
+  grep -q '"status":"ok"' <<< "$health"
+  grep -q "\"version\":\"${EXPECTED_VERSION}\"" <<< "$health"
   echo "health(${tag})=ok version=${EXPECTED_VERSION}"
 
   adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
@@ -104,7 +104,8 @@ check_running_app updated
 
 # 3) Desinstalação completa
 adb uninstall com.korvetlia.suite | tee "$EV/uninstall.txt"
-if adb shell pm list packages com.korvetlia.suite | tr -d '\r' | grep -q "package:com.korvetlia.suite"; then
+PKGS=$(adb shell pm list packages com.korvetlia.suite | tr -d '\r' || true)
+if grep -q "package:com.korvetlia.suite" <<< "$PKGS"; then
   echo "ERRO: pacote permanece instalado após uninstall"
   exit 1
 fi

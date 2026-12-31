@@ -1,42 +1,42 @@
 # Assinaturas, credenciais e distribuição segura — Korvetlia Suite 0.4.0
 
-> **Estado real em 30/12/2026:** o **keystore Android de release** está presente
-> nos GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-> `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), e o workflow mobile assina/verifica
-> APK universal, APK por ABI e AAB com `apksigner`/`jarsigner` (fail-closed).
-> **Atualização 31/12/2026:** `UPDATER_PRIVATE_KEY_PEM` foi cadastrado no
-> repositório (chave privada existente em `.korvetlia-private/updater/`, `0600`,
-> independente da UOL; valor nunca exibido; key_id confere com
-> `key_ef907f5edf4ed630`). **Continuam ausentes:** certificado Authenticode
-> Windows (+senha), Apple Developer (certificado P12, identidade, time,
-> provisioning, notarização), service account Google Play e chave da API App
-> Store Connect. O workflow `dashboard-release.yml` falha no
-> `preflight` enquanto qualquer um desses segredos faltar; **nenhuma release
-> comercial foi publicada**. A chave privada do atualizador existe apenas fora do
-> repositório (`.korvetlia-private/updater/updater-private.pem`, `0600`).
+> **Política vigente (31/12/2026):** certificados comerciais pagos **não são
+> pré-requisitos universais** para compilar, testar, assinar com chave própria ou
+> distribuir o software. Toda release inclui obrigatoriamente:
+> (1) **SHA-256** de cada arquivo em `SHA256SUMS.txt`; (2) **assinatura Ed25519
+> própria** destacada `<arquivo>.sig` para cada artefato/documento; (3) manifesto
+> do atualizador assinado com a chave própria `key_ef907f5edf4ed630`; (4) APK/AAB
+> Android assinados com o keystore de release. Certificados Authenticode,
+> Developer ID/notarização Apple, provisioning iOS e credenciais Google Play/App
+> Store Connect são **opcionais comerciais**: quando presentes habilitam
+> assinatura reconhecida pelo SO e publicação em lojas; quando ausentes a
+> distribuição independente continua válida com os avisos de SmartScreen/Gatekeeper
+> documentados. Nada disso é simulado ou falsificado.
 
 ## 1. Chaves independentes (nunca misturar)
 
 | Uso | Chave pública | Onde fica a privada | Observação |
 |---|---|---|---|
 | Licenciamento UOL (`KVS1`) | `key_3b2af21d4909fc85` em `shared/dashboard/uol-keyring.json` | `.korvetlia-private/lm-prod/` (fora dos repositórios, `0600`) | **Não modificar, não copiar, não reutilizar para updates** |
-| Manifesto do atualizador | `key_ef907f5edf4ed630` em `shared/updater-keyring.json` | `.korvetlia-private/updater/updater-private.pem` (fora dos repositórios, `0600`) + secret CI `UPDATER_PRIVATE_KEY_PEM` | Independente da UOL; **secret cadastrado em 31/12/2026** (valor nunca exposto) |
-| Assinatura Android de release | Certificado da release keystore | GitHub Actions secrets `ANDROID_KEYSTORE_*` | **Presente**; materializado em `$RUNNER_TEMP` `0600`, `keystore.properties` `0600`, removido em `always()` |
-| Assinatura Windows (Authenticode) | Certificado PFX | Secrets `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` | **Ausente** — bloqueia release |
-| Assinatura Apple (macOS/iOS) | Certificados/identidades Apple | Secrets `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_PROVISIONING_PROFILE_SPECIFIER`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` | **Ausentes** — bloqueia release |
-| Lojas | Service account Play / chave API App Store Connect | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` | **Ausentes** — bloqueia publicação em lojas |
+| Assinatura própria de release + manifesto do atualizador | `key_ef907f5edf4ed630` em `shared/updater-keyring.json` | `.korvetlia-private/updater/updater-private.pem` (fora dos repositórios, `0600`) + secret CI `UPDATER_PRIVATE_KEY_PEM` | Independente da UOL; usada no manifesto e nas assinaturas destacadas `.sig`; **nunca embarcada no cliente** |
+| Assinatura Android de release | Certificado da release keystore | GitHub Actions secrets `ANDROID_KEYSTORE_*` | **Obrigatória** para APK/AAB de produção; materializada em `$RUNNER_TEMP` `0600` e removida em `always()` |
+| Assinatura Windows (Authenticode) | Certificado PFX | Secrets `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` | **Opcional comercial**; quando presente o workflow assina e exige `Get-AuthenticodeSignature = Valid` |
+| Assinatura Apple (macOS/iOS) | Certificados/identidades Apple | Secrets `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_PROVISIONING_PROFILE_SPECIFIER`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` | **Opcional comercial**; sem isso macOS usa assinatura ad-hoc + aviso Gatekeeper e não há IPA público |
+| Lojas | Service account Play / chave API App Store Connect | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` | **Opcional**; jobs de loja só executam quando os segredos existem |
 
 Regras:
 
 - Nenhuma chave privada, senha, `.p12`, `.pfx`, `.pem`, keystore ou provisioning
   profile é versionado. `keystore.properties` está no `.gitignore` do projeto
-  Android.
-- O keyring público do atualizador só contém a chave pública; o cliente nunca
+  Android e é removido pelo workflow.
+- O keyring público do atualizador contém apenas a chave pública; o cliente nunca
   recebe a privada.
-- A chave privada do atualizador **não** pode ser igual/derivada da chave UOL nem
-  ser usada para assinar licenças ou apps.
-- `KORVETLIA_UPDATER_FEED_URL` deve apontar para HTTPS em produção; `http://` é
-  aceito apenas em testes locais/CI.
+- A chave do atualizador/release **não** é igual/derivada da chave UOL nem serve
+  para assinar licenças; o par de chaves UOL permanece exclusivo do License
+  Manager.
+- `KORVETLIA_UPDATER_FEED_URL` deve apontar para `https://` em produção; o código
+  rejeita `http://` fora de loopback (`127.0.0.1`/`localhost`/`::1`, apenas
+  testes/homologação local).
 
 ## 2. Prontidão verificável (sem expor valores)
 
@@ -44,128 +44,164 @@ Regras:
 python3 apps/korvetlia-suite-dashboard/scripts/check_release_readiness.py
 ```
 
-Resultado em 30/12/2026:
+- **Obrigatório (distribuição independente):** `android_build` (4 secrets do
+  keystore) e `updater_signing` (`UPDATER_PRIVATE_KEY_PEM`). Ambos **PRONTOS**.
+  Exit code 0.
+- **Opcional comercial:** `windows_build`, `apple_build_ios`,
+  `macos_notarization`, `store_publishing`. Hoje **NÃO CONFIGURADOS** — não
+  bloqueiam o build independente; `--require-commercial` restaura o modo estrito
+  para quem exigir todos os canais comerciais.
+- O workflow `dashboard-release.yml` faz a mesma separação no job `preflight`:
+  falha fechado se faltar keystore Android ou chave do atualizador; registra os
+  opcionais como disponíveis/ausentes e decide assinatura/lojas por execução.
 
-- **Android build:** PRONTO (4 secrets presentes).
-- **Windows build:** BLOQUEADO (faltam `WINDOWS_CERT_PFX_BASE64`,
-  `WINDOWS_CERT_PASSWORD`).
-- **Apple build/iOS:** BLOQUEADO (faltam certificado P12/senha, identidade, time e
-  provisioning).
-- **macOS notarization:** BLOQUEADO (faltam `APPLE_ID`,
-  `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
-- **Updater signing:** **PRONTO** (`UPDATER_PRIVATE_KEY_PEM` cadastrado no repositório em 31/12/2026; chave pública confere com `key_ef907f5edf4ed630`).
-- **Store publishing:** BLOQUEADO (faltam service account Google Play e chave da
-  API App Store Connect).
+## 3. Assinatura própria dos artefatos (Ed25519)
 
-## 3. Manifesto do atualizador
+Formato de `<arquivo>.sig` (JSON):
 
-Formato: `korvetlia-update-manifest` v1 (ver `UPDATER.md`). O script auxiliar
-`build_update_manifest_payload.py` monta o payload a partir dos artefatos desktop
-assinados (Linux AppImage, Windows NSIS, macOS DMG) com URLs
-`https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/<tag>/<arquivo>`,
-SHA-256 e tamanho; em seguida:
-
-```bash
-python3 apps/korvetlia-suite-dashboard/scripts/sign_update_manifest.py \
-  --payload update-payload.json \
-  --private-key /caminho/seguro/updater-private.pem \
-  --out update-manifest.json
+```json
+{
+  "alg": "Ed25519",
+  "key_id": "key_ef907f5edf4ed630",
+  "value": "<base64 da assinatura de 64 bytes sobre o arquivo bruto>"
+}
 ```
 
-Checklist antes de publicar:
+- Gerado por `apps/korvetlia-suite-dashboard/scripts/sign_release_artifacts.py`
+  no `assemble-release`, com a chave privada materializada temporariamente do
+  secret `UPDATER_PRIVATE_KEY_PEM` (`0600`, removida ao final do passo).
+- O script confere que o `key_id` derivado da chave privada corresponde à chave
+  `ACTIVE` do keyring público (`shared/updater-keyring.json`) antes de assinar.
+- O verificador `verify_release_artifacts.py` falha fechado se algum arquivo não
+  tiver `.sig`, se o `key_id` não estiver `ACTIVE` ou se a assinatura não validar.
+  Também confere magic bytes, assinatura Android embutida, `SHA256SUMS.txt`,
+  `update-manifest.json` (Ed25519 + URLs HTTPS oficiais) e ausência de nomes de
+  validação/debug.
+- Verificação manual (exemplo Linux/macOS, com Python + `cryptography`):
 
-1. Todos os artefatos finais assinados por plataforma e hashes medidos do arquivo final.
-2. URLs HTTPS estáveis do GitHub Release.
-3. Manifesto assinado com `key_ef907f5edf4ed630` (independente da UOL).
-4. Verificação local com `POST /api/updates/verify` e teste de atualização/rollback.
-5. Workflow `dashboard-release.yml` aprovado (environment `release`).
+```python
+import base64, hashlib, json
+from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-## 4. Automação de release (`dashboard-release.yml`)
+path = Path("korvetlia-suite-0.4.0-linux-x86_64.AppImage")
+sig = json.loads(Path(str(path) + ".sig").read_text())
+keyring = json.loads(Path("shared/updater-keyring.json").read_text())
+key = {k["key_id"]: k for k in keyring["keys"]}[sig["key_id"]]
+assert key["status"] == "ACTIVE"
+pub = base64.b64decode(key["public_key"])
+assert sig["key_id"] == "key_" + hashlib.sha256(pub).hexdigest()[:16]
+Ed25519PublicKey.from_public_bytes(pub).verify(
+    base64.b64decode(sig["value"]), path.read_bytes()
+)
+print("assinatura Ed25519 válida")
+```
 
-> **Ambiente protegido:** o environment `release` foi criado em 30/12/2026 com revisor obrigatório (`JonaDeBritoLabs`), `prevent_self_review=false` e deployment branch policy somente para tags `v*`. Os segredos de build/assinatura permanecem no nível do repositório (os jobs de build não usam environment); o environment protege a publicação da GitHub Release.
+## 4. Manifesto do atualizador
 
-Disparado exclusivamente por tag `v*` (próxima versão definida: **v0.4.0**; a tag
-`v1.0.0` e a pasta congelada são proibidas/revalidadas por SHA-256). Jobs:
+Formato: `korvetlia-update-manifest` v1 (ver `UPDATER.md`).
+`build_update_manifest_payload.py` monta o payload com os artefatos desktop
+(AppImage Linux x64/ARM64, NSIS Windows x64/ARM64, DMG macOS Intel/Apple Silicon)
+e URLs `https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/<tag>/<arquivo>`;
+`sign_update_manifest.py` assina com a chave privada do atualizador. O verificador
+confirma `payload_sha256`, assinatura Ed25519, `key_id` ACTIVE e existência dos
+arquivos referenciados.
 
-1. **preflight:** valida tag × versão (`Cargo.toml`), integridade de `v1.0.0`,
-   presença de TODOS os segredos (sem imprimir valores) e falha fechado.
-2. **build-linux / build-windows / build-macos / build-android / build-ios:**
-   compilação, assinatura e verificação por plataforma. O job Android gera
-   explicitamente APK universal (`outputs/apk/universal/release`), APKs por ABI
-   (`outputs/apk/<abi>/release`) e AAB (`outputs/bundle/universalRelease`) e
-   coleta os três layouts; o job de montagem usa o `THIRD_PARTY_NOTICES.md`
-   versionado (não regenera no runner). Windows importa o PFX
-   temporariamente e usa `certificateThumbprint` + `signtool` via bundler Tauri,
-   verificando `Get-AuthenticodeSignature`; macOS importa P12 em keychain
-   temporário, assina, submete `notarytool --wait`, grampeia e valida `codesign`/
-   `spctl`; Android usa keystore dos secrets; iOS importa certificado/profile.
-3. **assemble-release:** baixa artefatos, gera SBOM CycloneDX, usa
-   `docs/desktop-mobile/RELEASE-NOTES-0.4.0.md` (com hashes anexados ao final),
-   instala `cryptography` em venv temporário, assina o manifesto do atualizador,
-   gera `SHA256SUMS.txt` e executa `verify_release_artifacts.py` (rejeita
-   `unsigned`/`debug`, exige formatos/plataformas, confere hashes e verifica
-   Ed25519 do manifesto contra o keyring público).
-4. **publish-github-release:** cria a GitHub Release oficial (sem reutilizar tag) e
-   anexa todos os artefatos.
-5. **publish-google-play:** envia o AAB assinado para a track de produção.
-6. **publish-app-store:** envia o IPA assinado ao App Store Connect/TestFlight via
-   chave da API. A aprovação/submissão final à App Store depende da Apple/Apple
-   Developer e deve ser confirmada no App Store Connect.
+## 5. Pipeline de release (`dashboard-release.yml`)
 
-> Os passos de assinatura Windows/macOS/iOS e publicação em lojas foram preparados
-> segundo a documentação oficial, mas **não puderam ser executados neste ambiente
-> por ausência dos segredos/contas**. A primeira execução real deve ser tratada
-> como homologação do pipeline.
+Disparado por **tag `v*`**; `workflow_dispatch` executa apenas dry-run/validação
+sem publicar. Ambiente protegido `release` (revisor obrigatório
+`JonaDeBritoLabs`, `prevent_self_review=false`, tag policy `v*`) controla a
+publicação da GitHub Release.
 
-## 5. Sequência manual por plataforma (referência)
+1. **preflight:** valida versão (`Cargo.toml`) × tag (em tag push), proíbe
+   `v1.0.0`/`1.0.0`, revalida `05_VERSOES_COMERCIAIS/v1.0.0/` por SHA-256, exige
+   keystore Android + `UPDATER_PRIVATE_KEY_PEM`, detecta opcionais e publica
+   resumo de escopo.
+2. **build-linux (x86_64 e aarch64):** `tauri build --bundles deb,rpm,appimage`;
+   valida `.deb`/`.rpm`/AppImage; smoke real de instalação/execução headless/
+   remoção do `.deb` e execução do AppImage (criação do banco SQLite) em ambos os
+   runners nativos.
+3. **build-windows (x86_64 e ARM64):** NSIS (+MSI x64); assinatura Authenticode
+   somente se os secrets estiverem presentes; sempre valida PE/OLE e hashes;
+   registra explicitamente modo `authenticode` ou `none` (SmartScreen).
+4. **build-macos (Intel e Apple Silicon):** compila `.app`; com certificado Apple
+   assina Developer ID + hardened runtime, cria DMG, assina/notariza/grampeia
+   quando há credenciais; sem certificado assina **ad-hoc**, valida
+   `codesign --verify`, cria DMG e verifica montagem/bundle. Gatekeeper exibirá
+   aviso no caso sem notarização (documentado nas notas).
+5. **build-android:** APK universal + APKs por ABI (ARM64/ARMv7/x86_64/x86) + AAB
+   assinados com release keystore; `apksigner verify` e `jarsigner -verify`
+   obrigatórios; valida `package/versionName/versionCode` via `aapt`.
+6. **android-emulator:** instala o APK de release em emulador x86_64 API 35
+   (instalação limpa), valida launch/health/versão via loopback, executa
+   reinstalação `adb install -r` preservando `firstInstallTime`, valida novamente
+   e desinstala confirmando remoção completa; coleta screenshot/logcat.
+7. **build-ios:** sempre compila e executa o app no simulador ARM64 e coleta
+   evidências; com segredos Apple (certificado + provisioning) gera IPA assinado;
+   sem segredos gera `IOS-STATUS.txt` explicando a dependência externa e **não**
+   publica IPA não assinado.
+8. **assemble-release:** baixa artefatos, gera SBOM CycloneDX, copia
+   `THIRD_PARTY_NOTICES.md` e notas oficiais, assina manifesto do atualizador,
+   assina cada artefato com Ed25519 próprio, gera `SHA256SUMS.txt`, anexa hashes
+   às notas e executa `verify_release_artifacts.py` no escopo `independent`
+   (Windows/Linux/macOS/Android + documentos) ou `full` (também exige IPA quando
+   `ios_signing=true`).
+9. **publish-github-release:** somente em push de tag; revalida artefatos com
+   `verify_release_artifacts.py` e `sha256sum -c` antes de criar a GitHub Release
+   (nunca reutiliza tag/release existente).
+10. **publish-google-play / publish-app-store:** opcionais; só executam se
+    `play_ready`/`appstore_ready` e IPA assinado estiverem presentes.
 
-### Android (já automatizado no CI)
+## 6. Distribuição independente e avisos por plataforma
 
-1. Secrets `ANDROID_KEYSTORE_*` presentes → workflow materializa keystore e
-   `keystore.properties` (`0600`) fora do versionamento.
-2. `tauri android build --apk [--split-per-abi] --ci` e `--aab --ci` geram artefatos
-   assinados; `apksigner verify` e `jarsigner -verify` são obrigatórios.
-3. Publicação: AAB assinado na Google Play (service account) e APK universal/por
-   ABI como canal direto controlado.
+- **Windows:** instaladores NSIS/MSI funcionam sem certificado comercial; o
+  SmartScreen pode alertar "editor desconhecido" até reputação/certificado
+  Authenticode. O usuário deve conferir SHA-256/Ed25519 antes de executar. Não
+  declaramos aprovação do SmartScreen sem certificado.
+- **Linux:** `.deb`, `.rpm` e `.AppImage` com dependências WebKitGTK 4.1; sem
+  serviço proprietário. Integridade por SHA-256 + Ed25519 destacado.
+- **macOS:** DMG independente com assinatura ad-hoc (sem credenciais) exige
+  liberação do Gatekeeper (clique direito → Abrir, ou
+  `xattr -d com.apple.quarantine`); com Developer ID + notarização o Gatekeeper
+  aprova normalmente.
+- **Android:** APKs assinados com keystore de release podem ser instalados
+  manualmente (fontes desconhecidas) ou, com conta Play Console, enviados como
+  AAB. O AAB não é instalável diretamente.
+- **iOS/iPadOS:** a instalação em dispositivo físico e a App Store exigem conta
+  Apple Developer, certificado de distribuição e provisioning profile. Sem essa
+  dependência externa, a release valida o app no simulador e documenta a ausência
+  de IPA em `IOS-STATUS.txt`; nenhum IPA não assinado é ofertado.
 
-### Windows (bloqueado externamente)
+## 7. Habilitar assinatura comercial/lojas depois (sem alterar código)
 
-1. Fornecer PFX válido (Authenticode SHA-256) e senha nos secrets.
-2. Workflow importa o certificado e builda com `certificateThumbprint`,
-   `digestAlgorithm=sha256` e timestamp RFC 3161.
-3. Verificar `Get-AuthenticodeSignature` = `Valid` em EXE/NSIS/MSI.
-4. Homologar instalação/execução/atualização/desinstalação em Windows 10/11 x64 e
-   Windows 11 ARM64 antes de publicar.
+Cadastrar os secrets no repositório (valores nunca em logs/commits) e reexecutar
+o pipeline por nova tag (tags não são reutilizadas):
 
-### macOS (bloqueado externamente)
+- Windows Authenticode: `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD`.
+- Apple/macOS/iOS: `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`,
+  `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `APPLE_ID`,
+  `APPLE_APP_SPECIFIC_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`,
+  `IOS_PROVISIONING_PROFILE_SPECIFIER`.
+- Google Play: `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`.
+- App Store Connect: `APP_STORE_CONNECT_API_KEY_P8`,
+  `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`.
 
-1. Fornecer certificado Developer ID Application, identidade, Team ID, Apple ID e
-   senha de app específica (ou chave API).
-2. Workflow assina `.app` com hardened runtime, assina DMG, submete ao
-   `notarytool --wait`, grampeia (`stapler`) e valida `codesign`/`spctl`.
-3. Homologar instalação/Gatekeeper em Intel e Apple Silicon.
+O `check_release_readiness.py --require-commercial` passa a retornar 0 quando
+todos estiverem presentes.
 
-### iOS/iPadOS (bloqueado externamente)
+## 8. Lista completa de secrets
 
-1. Fornecer certificado de distribuição Apple, App Store provisioning profile,
-   Team ID, identidade e chave da API App Store Connect.
-2. Workflow importa certificado/profile e executa `tauri ios build --export-method
-   app-store-connect`; valida o IPA e envia ao App Store Connect/TestFlight.
-3. Homologar em iPhone/iPad físicos; a publicação na App Store depende da revisão
-   da Apple.
+Obrigatórios (sempre): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `UPDATER_PRIVATE_KEY_PEM`.
 
-## 6. Secrets do GitHub Actions — lista completa
+Opcionais comerciais: `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD`,
+`APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`,
+`APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `APPLE_ID`,
+`APPLE_APP_SPECIFIC_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`,
+`IOS_PROVISIONING_PROFILE_SPECIFIER`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`,
+`APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_CONNECT_KEY_ID`,
+`APP_STORE_CONNECT_ISSUER_ID`.
 
-Build/assinatura: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `WINDOWS_CERT_PFX_BASE64`,
-`WINDOWS_CERT_PASSWORD`, `APPLE_CERTIFICATE_P12_BASE64`,
-`APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`,
-`IOS_PROVISIONING_PROFILE_BASE64`, `IOS_PROVISIONING_PROFILE_SPECIFIER`,
-`UPDATER_PRIVATE_KEY_PEM`.
-
-Notarização/lojas: `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
-`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `APP_STORE_CONNECT_API_KEY_P8`,
-`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`.
-
-Nunca cadastrar a chave privada UOL no repositório do Dashboard; o License Manager
-permanece privado.
+Nunca cadastrar a chave privada UOL no repositório do Dashboard; o License
+Manager permanece privado.
