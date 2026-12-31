@@ -471,6 +471,6 @@ mod tests {
         let bad = r#"{"format":"uol-keyring","version":1,"keys":[{"key_id":"key_0000000000000000","alg":"Ed25519","public_key":"RGZV4fxaKy/GPKTCGMuL2j6eZEYTaa6qv0KVxJertjI=","status":"ACTIVE"}]}"#;
         assert_eq!(parse_keyring(bad).unwrap_err().code, "KEYRING");
         // Chave real com key_id correto continua válida.
-        assert_eq!(parse_keyring(EMBEDDED_KEYRING).unwrap().len(), 1);
+        assert!(!parse_keyring(EMBEDDED_KEYRING).unwrap().is_empty());
     }
 }

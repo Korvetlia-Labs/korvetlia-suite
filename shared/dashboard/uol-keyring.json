@@ -7,6 +7,13 @@
       "alg": "Ed25519",
       "public_key": "RGZV4fxaKy/GPKTCGMuL2j6eZEYTaa6qv0KVxJertjI=",
       "status": "ACTIVE"
+    },
+    {
+      "key_id": "key_d5e54f40a3eafc6c",
+      "alg": "Ed25519",
+      "public_key": "clnQg9qICRpnlXEusyI35JSVLZM9H2ec9ypCnrWm4Ns=",
+      "status": "ACTIVE",
+      "note": "Chave ativa do License Manager local do titular (31/12/2026), aceita junto com a chave de producao."
     }
   ]
 }
