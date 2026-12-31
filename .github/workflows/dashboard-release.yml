@@ -618,11 +618,13 @@ jobs:
           test -n "$AAB"
           jarsigner -verify "$AAB" >/dev/null
           cp "$AAB" "$OUT/korvetlia-suite-${V}-android-universal.aab"
+          VERSION_CODE=$(sed -n 's/^tauri.android.versionCode=//p' src-tauri/gen/android/app/tauri.properties | tr -d '\r')
+          test -n "$VERSION_CODE"
           for apk in "$OUT"/*.apk; do
             BADGING=$("$AAPT" dump badging "$apk")
             grep -q "package: name='com.korvetlia.suite'" <<< "$BADGING"
             grep -q "versionName='${V}'" <<< "$BADGING"
-            grep -q "versionCode='4000'" <<< "$BADGING"
+            grep -q "versionCode='${VERSION_CODE}'" <<< "$BADGING"
           done
           unzip -l "$OUT/korvetlia-suite-${V}-android-universal.aab" > "$RUNNER_TEMP/aab-list.txt"
           grep -q "base/manifest/AndroidManifest.xml" "$RUNNER_TEMP/aab-list.txt"
