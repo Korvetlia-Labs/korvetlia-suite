@@ -4,10 +4,13 @@
 > nos GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
 > `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), e o workflow mobile assina/verifica
 > APK universal, APK por ABI e AAB com `apksigner`/`jarsigner` (fail-closed).
-> **Continuam ausentes:** certificado Authenticode Windows (+senha), Apple
-> Developer (certificado P12, identidade, time, provisioning, notarização),
-> service account Google Play, chave da API App Store Connect e o segredo
-> `UPDATER_PRIVATE_KEY_PEM` no CI. O workflow `dashboard-release.yml` falha no
+> **Atualização 31/12/2026:** `UPDATER_PRIVATE_KEY_PEM` foi cadastrado no
+> repositório (chave privada existente em `.korvetlia-private/updater/`, `0600`,
+> independente da UOL; valor nunca exibido; key_id confere com
+> `key_ef907f5edf4ed630`). **Continuam ausentes:** certificado Authenticode
+> Windows (+senha), Apple Developer (certificado P12, identidade, time,
+> provisioning, notarização), service account Google Play e chave da API App
+> Store Connect. O workflow `dashboard-release.yml` falha no
 > `preflight` enquanto qualquer um desses segredos faltar; **nenhuma release
 > comercial foi publicada**. A chave privada do atualizador existe apenas fora do
 > repositório (`.korvetlia-private/updater/updater-private.pem`, `0600`).
@@ -17,7 +20,7 @@
 | Uso | Chave pública | Onde fica a privada | Observação |
 |---|---|---|---|
 | Licenciamento UOL (`KVS1`) | `key_3b2af21d4909fc85` em `shared/dashboard/uol-keyring.json` | `.korvetlia-private/lm-prod/` (fora dos repositórios, `0600`) | **Não modificar, não copiar, não reutilizar para updates** |
-| Manifesto do atualizador | `key_ef907f5edf4ed630` em `shared/updater-keyring.json` | `.korvetlia-private/updater/updater-private.pem` (fora dos repositórios, `0600`) | Independente da UOL; no CI usar o secret `UPDATER_PRIVATE_KEY_PEM` (a ser cadastrado) |
+| Manifesto do atualizador | `key_ef907f5edf4ed630` em `shared/updater-keyring.json` | `.korvetlia-private/updater/updater-private.pem` (fora dos repositórios, `0600`) + secret CI `UPDATER_PRIVATE_KEY_PEM` | Independente da UOL; **secret cadastrado em 31/12/2026** (valor nunca exposto) |
 | Assinatura Android de release | Certificado da release keystore | GitHub Actions secrets `ANDROID_KEYSTORE_*` | **Presente**; materializado em `$RUNNER_TEMP` `0600`, `keystore.properties` `0600`, removido em `always()` |
 | Assinatura Windows (Authenticode) | Certificado PFX | Secrets `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` | **Ausente** — bloqueia release |
 | Assinatura Apple (macOS/iOS) | Certificados/identidades Apple | Secrets `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_PROVISIONING_PROFILE_SPECIFIER`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` | **Ausentes** — bloqueia release |
@@ -50,7 +53,7 @@ Resultado em 30/12/2026:
   provisioning).
 - **macOS notarization:** BLOQUEADO (faltam `APPLE_ID`,
   `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
-- **Updater signing:** BLOQUEADO (falta `UPDATER_PRIVATE_KEY_PEM` no CI).
+- **Updater signing:** **PRONTO** (`UPDATER_PRIVATE_KEY_PEM` cadastrado no repositório em 31/12/2026; chave pública confere com `key_ef907f5edf4ed630`).
 - **Store publishing:** BLOQUEADO (faltam service account Google Play e chave da
   API App Store Connect).
 

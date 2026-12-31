@@ -81,8 +81,9 @@
      `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`,
      `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
      `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_PROVISIONING_PROFILE_SPECIFIER`.
-   - **Atualizador:** `UPDATER_PRIVATE_KEY_PEM` (chave privada independente da UOL;
-     a pública de produção já está no keyring).
+   - **Atualizador — PRONTO (31/12/2026):** `UPDATER_PRIVATE_KEY_PEM` cadastrado
+     no repositório (chave privada independente da UOL; a pública de produção já
+     está no keyring; valor nunca exibido).
    - **Lojas:** `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`,
      `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_CONNECT_KEY_ID`,
      `APP_STORE_CONNECT_ISSUER_ID`.

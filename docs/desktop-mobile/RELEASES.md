@@ -71,7 +71,7 @@ Scripts de apoio em `apps/korvetlia-suite-dashboard/scripts/`:
    `cargo test --locked`, `pnpm build`, `scripts/smoke.sh`, auditorias
    (`cargo audit`, `pnpm audit --prod`) e testes nativos de host aprovados.
 2. **Segredos:** `check_release_readiness.py` retorna 0 para todas as áreas
-   (Android já pronto; Windows, Apple, updater e lojas ainda ausentes).
+   (Android e assinatura do atualizador prontos desde 31/12/2026; Windows, Apple e lojas ainda ausentes).
 3. **Homologação real:** instalação limpa, ativação por serial, CRUD, financeiro/
    DRE, relatórios, importação/exportação XLSX/ODS/PDF, backup/restauração
    (inclusive backup criptografado), atualização/migração/rollback,
