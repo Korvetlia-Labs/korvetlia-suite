@@ -30,48 +30,48 @@ O **Korvetlia Suite 0.4.0** é a primeira release oficial do Dashboard desktop/m
 - Token de sessão de 256 bits por processo, validação de `Host`/`Origin`, CSP e cabeçalhos de segurança.
 - Correções de dependências: `rusqlite` 0.44/`libsqlite3-sys` 0.41, `zip` 9.10.1, `echarts` 6.1.0 e `react-router-dom` 7.18.8; auditorias `cargo audit` e `pnpm audit --prod` sem vulnerabilidades conhecidas (apenas aviso de manutenção do `chrono`).
 - Limites contra ZIP bomba e permissões `0600`/`0700` para dados, backups e temporários.
+- **Integridade de release:** todo artefato desta release possui hash em `SHA256SUMS.txt` e assinatura Ed25519 destacada `<arquivo>.sig` (chave pública nos fontes e no `update-manifest.json`; chave privada nunca embarcada). O `update-manifest.json` é assinado com a mesma chave própria `key_ef907f5edf4ed630`, independente da chave de licenciamento UOL.
 
 ### Android
 - Aplicativo Tauri 2 com o mesmo núcleo Rust/SQLite, identidade de instalação aleatória no sandbox (sem IMEI/MAC/Android ID/IDFA/IDFV), cleartext restrito a loopback e `allowBackup=false`.
 - **APK universal, APKs por ABI (ARM64, ARMv7, x86_64, x86) e AAB assinados com a release keystore** e verificados com `apksigner`/`jarsigner`.
-- Atualizações mobile exclusivamente pelas lojas oficiais (Google Play/App Store).
+- O **AAB** é destinado ao Google Play Console (não é instalável diretamente pelo usuário); para instalação independente use os APKs assinados.
+- Atualizações mobile pelas lojas oficiais (Google Play/App Store) quando publicadas; instalação independente de APK é manual.
 
 ### Atualizador desktop
-- Feed HTTPS com manifesto Ed25519 assinado por chave **independente da UOL** (`key_ef907f5edf4ed630`), verificação de `key_id`, SHA-256 e tamanho, staging, confirmação explícita, backup de banco/binário, rollback e histórico.
-- Modos `assistida`, `manual` e `desativada` (padrão sem rede). Mobile não aplica atualização interna.
+- Feed HTTPS com manifesto Ed25519 assinado por chave **independente da UOL** (`key_ef907f5edf4ed630`), verificação de `key_id`, SHA-256 e tamanho, staging, confirmação explícita, backup de banco/binário/bundle, rollback e histórico.
+- Aplicação por pacote: AppImage (substituição atômica no Linux), instalador NSIS silencioso no Windows (com backup do executável anterior) e DMG no macOS (montagem somente leitura, backup do bundle `.app` e troca atômica). Modos `assistida`, `manual` e `desativada` (padrão sem rede). Mobile não aplica atualização interna.
 
-## Compatibilidade e requisitos
+## Compatibilidade, assinatura e avisos
 
-| Plataforma | Requisitos | Artefatos desta release |
-|---|---|---|
-| Windows 10/11 x86_64 | WebView2 Evergreen | NSIS `.exe` e MSI (assinados com Authenticode) |
-| Windows 11 ARM64 | WebView2 ARM64 | NSIS `.exe` (assinado com Authenticode) |
-| Linux x86_64 | WebKitGTK 4.1; Debian/Ubuntu/Fedora/openSUSE/Arch | `.deb`, `.rpm` e `.AppImage` |
-| Linux ARM64 | WebKitGTK 4.1 | `.deb`, `.rpm` e `.AppImage` |
-| macOS Intel x86_64 | macOS 11+ | `.dmg` (codesign + notarização + stapler) |
-| macOS Apple Silicon arm64 | macOS 11+ | `.dmg` (codesign + notarização + stapler) |
-| Android 7.0+ (API 24+) | Android ARM64/ARMv7/x86_64/x86 | APK universal, APKs por ABI e AAB assinados |
-| iOS/iPadOS 15+ | iPhone/iPad ARM64 | IPA assinado (App Store Connect/TestFlight, sujeito à aprovação Apple) |
+| Plataforma | Requisitos | Artefatos desta release | Assinatura/aviso |
+|---|---|---|---|
+| Windows 10/11 x86_64 | WebView2 Evergreen | NSIS `.exe` e MSI | Authenticode quando o certificado estiver configurado no CI; sem certificado, o Windows SmartScreen pode exibir aviso de editor desconhecido — integridade garantida por SHA-256 + Ed25519 próprio |
+| Windows 11 ARM64 | WebView2 ARM64 | NSIS `.exe` | idem |
+| Linux x86_64 | WebKitGTK 4.1; Debian/Ubuntu/Fedora/openSUSE/Arch | `.deb`, `.rpm` e `.AppImage` | integridade por SHA-256 + Ed25519 próprio |
+| Linux ARM64 | WebKitGTK 4.1 | `.deb`, `.rpm` e `.AppImage` | idem |
+| macOS Intel x86_64 | macOS 11+ | `.dmg` | Developer ID + notarização quando as credenciais Apple estiverem no CI; caso contrário assinatura ad-hoc e Gatekeeper exibirá aviso (abrir com clique direito → Abrir ou remover quarentena com `xattr -d com.apple.quarantine`) — integridade por SHA-256 + Ed25519 próprio |
+| macOS Apple Silicon arm64 | macOS 11+ | `.dmg` | idem |
+| Android 7.0+ (API 24+) | Android ARM64/ARMv7/x86_64/x86 | APK universal, APKs por ABI (assinados com release keystore) e AAB | assinatura Android obrigatória verificada no CI; AAB somente para Google Play |
+| iOS/iPadOS 15+ | iPhone/iPad ARM64 | **Sem IPA nesta release quando não há conta Apple Developer/provisioning** (ver `IOS-STATUS.txt` no release); app compilado e validado no simulador ARM64 | a distribuição pública em dispositivo/App Store depende de conta Apple Developer, certificado e provisioning profile; nenhum IPA não assinado é oferecido como instalável |
 
 Requisitos gerais: espaço livre em disco para dados/backups; conexão com a internet apenas para consultar o feed de atualização (quando habilitado), baixar atualizações ou acessar as lojas. A ativação, o uso diário, as planilhas e o backup funcionam offline.
+
+**Homologação:** os builds são gerados em CI e submetidos a verificações automatizadas (testes Rust, smoke API/UI, execução headless Linux, emulador Android, simulador iOS, validação de formatos/hashes/assinaturas). A homologação em dispositivos físicos e em GUIs Windows/macOS/distros Linux permanece documentada como pendente quando não executada; consulte `HOMOLOGATION.md` e `COMPATIBILITY.md`.
 
 ## Instalação e ativação
 
 1. Baixe o pacote correspondente ao seu sistema/arquitetura na seção de assets desta release.
-2. Verifique o SHA-256 com `SHA256SUMS.txt` e a assinatura do pacote:
-   - Windows: `Get-AuthenticodeSignature` deve retornar `Valid`;
-   - macOS: `codesign --verify --deep --strict` e `spctl -a -vv` devem aprovar o app/DMG;
-   - Android: confira a assinatura com `apksigner verify --print-certs`;
-   - Linux: instale `.deb`/`.rpm` ou execute o `.AppImage`.
-3. Abra o Dashboard, cole o **serial KVS1 do titular** e selecione **ATIVAR LICENÇA**. O mesmo serial funciona em todos os dispositivos do titular, sem novo pagamento.
+2. Verifique a integridade: `sha256sum -c SHA256SUMS.txt` (Linux/macOS) ou `Get-FileHash` (Windows) e a assinatura própria Ed25519 `<arquivo>.sig` contra a chave pública `key_ef907f5edf4ed630` do keyring público do projeto. Quando houver assinatura comercial configurada, confira também `Get-AuthenticodeSignature`/`codesign`/`spctl`; quando não houver, observe os avisos de SmartScreen/Gatekeeper descritos acima.
+3. Instale/abra o aplicativo e cole o **serial KVS1 do titular** na tela de ativação; selecione **ATIVAR LICENÇA**. O mesmo serial funciona em todos os dispositivos do titular, sem novo pagamento e sem necessidade de internet.
 4. Guarde o serial e a senha de backup em local seguro. A planilha completa é exportada pelo Dashboard e não exige segunda ativação.
 
 ## Atualização
 
 - **Desktop:** use a página **Atualizações** com o feed HTTPS oficial e o manifesto `update-manifest.json` desta release. A atualização só ocorre após confirmação explícita e cria backup prévio; rollback está disponível em caso de falha.
-- **Android/iOS:** atualize exclusivamente pela Google Play/App Store. O aplicativo não instala APK/IPA por conta própria.
-- **Planilhas:** cada versão é congelada; baixe/exporte a nova versão e preserve seus dados e backups.
+- **Android/iOS:** atualize pelas lojas oficiais quando publicadas. No Android independente, instale manualmente o novo APK assinado.
+- **Planilhas:** cada versão é congelada; exporte a nova versão e preserve seus dados e backups.
 
 ## Hashes e verificações
 
-Os hashes SHA-256 de todos os artefatos publicados e documentos desta release são calculados no empacotamento e anexados em `SHA256SUMS.txt`.
+Os hashes SHA-256 de todos os artefatos publicados e documentos desta release são calculados no empacotamento e anexados em `SHA256SUMS.txt`; as assinaturas Ed25519 destacadas acompanham cada arquivo como `<nome>.sig`.

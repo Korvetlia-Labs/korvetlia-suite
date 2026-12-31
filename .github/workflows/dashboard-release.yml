@@ -1,13 +1,32 @@
 name: Korvetlia Suite Commercial Release
 
-# Publicação comercial oficial: disparada exclusivamente por tag `v*` (ex.: v0.4.0).
-# Fail-closed: o job `preflight` exige TODOS os segredos de assinatura/publicação e
-# valida versão/tag e integridade da v1.0.0 congelada antes de qualquer build.
-# Nada é publicado se faltar credencial; nenhum artefato de validação é anexado.
+# Release oficial (tag v*) + ensaio dry-run por workflow_dispatch (sem publicar).
+#
+# Política de distribuição independente (v0.4.0+):
+# - OBRIGATÓRIO para qualquer release: keystore Android de release (APK/AAB) e
+#   chave privada própria do atualizador (Ed25519, usada no manifesto e nas
+#   assinaturas destacadas de cada artefato). Sem esses segredos o preflight falha.
+# - OPCIONAL COMERCIAL: certificado Authenticode Windows, certificado/notarização
+#   Apple, provisioning iOS e credenciais de lojas (Google Play/App Store Connect).
+#   Quando ausentes, os builds independentes continuam sendo gerados e
+#   distribuídos com integridade SHA-256 + assinatura própria Ed25519; avisos de
+#   SmartScreen/Gatekeeper e ausência de loja ficam documentados nas notas.
+# - iOS/iPadOS: o job sempre compila e valida o app no simulador; IPA para
+#   dispositivo/App Store só é gerado quando os segredos Apple estão presentes.
+#   Sem conta Apple Developer, o IPA público permanece dependência externa
+#   documentada (nada não assinado é publicado como instalável).
+# - Nenhum artefato de validação/debug é anexado à release; o verify final é
+#   fail-closed para todos os artefatos e canais incluídos.
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Executar build/assemble sem publicar (dry-run)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -28,18 +47,25 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
+      is_tag: ${{ steps.version.outputs.is_tag }}
+      android_ready: ${{ steps.secrets.outputs.android_ready }}
+      updater_ready: ${{ steps.secrets.outputs.updater_ready }}
+      windows_signing: ${{ steps.secrets.outputs.windows_signing }}
+      apple_signing: ${{ steps.secrets.outputs.apple_signing }}
+      macos_notarize: ${{ steps.secrets.outputs.macos_notarize }}
+      ios_signing: ${{ steps.secrets.outputs.ios_signing }}
+      play_ready: ${{ steps.secrets.outputs.play_ready }}
+      appstore_ready: ${{ steps.secrets.outputs.appstore_ready }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validar tag, versão e artefatos congelados
+      - name: Validar versão/tag e artefatos congelados
         id: version
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
           CARGO_VERSION=$(python3 - <<'PY'
           import re
           t = open('apps/korvetlia-suite-dashboard/src-tauri/Cargo.toml', encoding='utf-8').read()
@@ -47,14 +73,25 @@ jobs:
           print(m.group(1))
           PY
           )
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+            IS_TAG="true"
+          else
+            VERSION="$CARGO_VERSION"
+            TAG="v${VERSION}"
+            IS_TAG="false"
+          fi
           test "$TAG" != "v1.0.0"
           test "$VERSION" = "$CARGO_VERSION"
           test "$VERSION" != "1.0.0"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_tag=$IS_TAG" >> "$GITHUB_OUTPUT"
           (cd 05_VERSOES_COMERCIAIS/v1.0.0 && sha256sum -c SHA256SUMS.txt >/dev/null)
-          echo "Tag $TAG / versão $VERSION consistentes; v1.0.0 íntegra."
-      - name: Exigir todos os segredos comerciais (somente presença; valores nunca são exibidos)
+          echo "Versão $VERSION / tag de referência $TAG consistentes; v1.0.0 íntegra."
+      - name: Verificar presença de segredos (somente presença; valores nunca exibidos)
+        id: secrets
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -78,20 +115,48 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           set -euo pipefail
-          missing=()
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
-            WINDOWS_CERT_PFX_BASE64 WINDOWS_CERT_PASSWORD \
-            APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_TEAM_ID \
-            APPLE_ID APPLE_APP_SPECIFIC_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 IOS_PROVISIONING_PROFILE_SPECIFIER \
-            UPDATER_PRIVATE_KEY_PEM GOOGLE_PLAY_SERVICE_ACCOUNT_JSON \
-            APP_STORE_CONNECT_API_KEY_P8 APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID; do
-            if [ -z "${!name:-}" ]; then missing+=("$name"); fi
-          done
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::error::Release bloqueada: segredos comerciais ausentes: ${missing[*]}"
+          nonempty() { [ -n "${!1:-}" ]; }
+          android_ready=false
+          if nonempty ANDROID_KEYSTORE_BASE64 && nonempty ANDROID_KEYSTORE_PASSWORD && nonempty ANDROID_KEY_ALIAS && nonempty ANDROID_KEY_PASSWORD; then android_ready=true; fi
+          updater_ready=false; [ -n "${UPDATER_PRIVATE_KEY_PEM:-}" ] && updater_ready=true
+          windows_signing=false
+          if nonempty WINDOWS_CERT_PFX_BASE64 && nonempty WINDOWS_CERT_PASSWORD; then windows_signing=true; fi
+          apple_signing=false
+          if nonempty APPLE_CERTIFICATE_P12_BASE64 && nonempty APPLE_CERTIFICATE_PASSWORD && nonempty APPLE_SIGNING_IDENTITY && nonempty APPLE_TEAM_ID; then apple_signing=true; fi
+          macos_notarize=false
+          if [ "$apple_signing" = "true" ] && nonempty APPLE_ID && nonempty APPLE_APP_SPECIFIC_PASSWORD && nonempty APPLE_TEAM_ID; then macos_notarize=true; fi
+          ios_signing=false
+          if [ "$apple_signing" = "true" ] && nonempty IOS_PROVISIONING_PROFILE_BASE64 && nonempty IOS_PROVISIONING_PROFILE_SPECIFIER; then ios_signing=true; fi
+          play_ready=false; [ -n "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}" ] && play_ready=true
+          appstore_ready=false
+          if nonempty APP_STORE_CONNECT_API_KEY_P8 && nonempty APP_STORE_CONNECT_KEY_ID && nonempty APP_STORE_CONNECT_ISSUER_ID; then appstore_ready=true; fi
+          {
+            echo "android_ready=$android_ready"
+            echo "updater_ready=$updater_ready"
+            echo "windows_signing=$windows_signing"
+            echo "apple_signing=$apple_signing"
+            echo "macos_notarize=$macos_notarize"
+            echo "ios_signing=$ios_signing"
+            echo "play_ready=$play_ready"
+            echo "appstore_ready=$appstore_ready"
+          } >> "$GITHUB_OUTPUT"
+          echo "Android signing: $android_ready | Updater signing: $updater_ready"
+          echo "Opcional — Windows Authenticode: $windows_signing | Apple signing: $apple_signing | macOS notarize: $macos_notarize | iOS IPA: $ios_signing | Play: $play_ready | App Store Connect: $appstore_ready"
+          if [ "$android_ready" != "true" ] || [ "$updater_ready" != "true" ]; then
+            echo "::error::Release bloqueada: faltam segredos obrigatórios (keystore Android de release e/ou UPDATER_PRIVATE_KEY_PEM)."
             exit 1
           fi
-          echo "Todos os segredos comerciais obrigatórios estão presentes."
+      - name: Resumo de escopo no log da execução
+        shell: bash
+        run: |
+          {
+            echo "### Escopo da release"
+            echo "- Distribuição independente: Windows x64/ARM64, Linux x86_64/ARM64, macOS Intel/Apple Silicon, Android (APK/AAB assinados)."
+            echo "- Assinatura própria Ed25519 + SHA-256 sempre obrigatórias."
+            echo "- Assinatura comercial Windows: ${{ steps.secrets.outputs.windows_signing }}; Apple: ${{ steps.secrets.outputs.apple_signing }}; notarização macOS: ${{ steps.secrets.outputs.macos_notarize }}."
+            echo "- iOS/iPadOS: IPA público somente com conta/provisioning Apple (ios_signing=${{ steps.secrets.outputs.ios_signing }}); simulador sempre validado."
+            echo "- Lojas: Google Play=${{ steps.secrets.outputs.play_ready }}; App Store Connect=${{ steps.secrets.outputs.appstore_ready }}."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build-linux:
     needs: preflight
@@ -114,7 +179,7 @@ jobs:
       - name: Dependências Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev rpm desktop-file-utils
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev rpm rpm2cpio desktop-file-utils xvfb dbus-x11
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -140,6 +205,75 @@ jobs:
           for f in "$B"/rpm/*.rpm; do cp "$f" "$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.rpm"; done
           for f in "$B"/appimage/*.AppImage; do cp "$f" "$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.AppImage"; done
           ls -lh "$OUT"
+      - name: Validar formatos e metadados Linux
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          V="${{ needs.preflight.outputs.version }}"
+          OUT="../../../release-out"
+          DEB="$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.deb"
+          RPM="$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.rpm"
+          APPIMAGE="$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.AppImage"
+          dpkg-deb --info "$DEB" >/dev/null
+          dpkg-deb --contents "$DEB" | grep -q "usr/bin/korvetlia-suite-desktop"
+          rpm -qpl "$RPM" | grep -q "/usr/bin/korvetlia-suite-desktop"
+          file "$DEB" "$RPM" "$APPIMAGE"
+          echo "ok: deb/rpm/AppImage com binário esperado"
+      - name: Smoke instalar/executar/remover .deb
+        shell: bash
+        run: |
+          set -euo pipefail
+          V="${{ needs.preflight.outputs.version }}"
+          OUT="release-out"
+          DEB="$OUT/korvetlia-suite-${V}-linux-${{ matrix.arch }}.deb"
+          sudo dpkg -i "$DEB" || sudo apt-get install -f -y -qq
+          test -x /usr/bin/korvetlia-suite-desktop
+          DATA=$(mktemp -d /tmp/kv-deb-smoke-XXXXXX)
+          chmod 700 "$DATA"
+          export KORVETLIA_DATA_DIR="$DATA"
+          export XDG_RUNTIME_DIR="$DATA/run"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1
+          set +e
+          timeout 22s dbus-run-session -- xvfb-run -a /usr/bin/korvetlia-suite-desktop > "$DATA/app.log" 2>&1
+          RC=$?
+          set -e
+          echo "app exit code=$RC"
+          cat "$DATA/app.log" || true
+          test -f "$DATA/korvetlia.db"
+          if [ "$RC" -ne 124 ] && [ "$RC" -ne 0 ]; then
+            echo "Aplicativo .deb encerrou com erro inesperado ($RC)"; exit 1
+          fi
+          echo "ok: .deb instalado, executado headless, banco criado em $DATA"
+          sudo dpkg -r korvetlia-suite
+          test ! -e /usr/bin/korvetlia-suite-desktop
+          echo "ok: .deb removido"
+      - name: Smoke executar AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          V="${{ needs.preflight.outputs.version }}"
+          APPIMAGE="release-out/korvetlia-suite-${V}-linux-${{ matrix.arch }}.AppImage"
+          chmod +x "$APPIMAGE"
+          DATA=$(mktemp -d /tmp/kv-appimage-smoke-XXXXXX)
+          chmod 700 "$DATA"
+          export KORVETLIA_DATA_DIR="$DATA"
+          export XDG_RUNTIME_DIR="$DATA/run"
+          mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1
+          set +e
+          timeout 22s dbus-run-session -- xvfb-run -a "$APPIMAGE" > "$DATA/app.log" 2>&1
+          RC=$?
+          set -e
+          echo "AppImage exit code=$RC"
+          cat "$DATA/app.log" || true
+          test -f "$DATA/korvetlia.db"
+          if [ "$RC" -ne 124 ] && [ "$RC" -ne 0 ]; then
+            echo "AppImage encerrou com erro inesperado ($RC)"; exit 1
+          fi
+          echo "ok: AppImage executado, banco criado em $DATA"
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux-${{ matrix.arch }}
@@ -177,43 +311,74 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Importar certificado Authenticode temporário e assinar builds
+      - name: Preparar assinatura Authenticode (opcional; nunca falha por ausência)
         shell: pwsh
         env:
           WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           $ErrorActionPreference = "Stop"
-          $pfx = Join-Path $env:RUNNER_TEMP "korvetlia-authenticode.pfx"
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
-          $pwd = ConvertTo-SecureString $env:WINDOWS_CERT_PASSWORD -AsPlainText -Force
-          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $pwd
-          Remove-Item $pfx -Force
-          $thumb = $cert.Thumbprint
-          "WINDOWS_CERT_THUMBPRINT=$thumb" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          $cfg = @{ bundle = @{ windows = @{ certificateThumbprint = $thumb; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com"; tsp = $false } } } | ConvertTo-Json -Depth 6
-          Set-Content -Path (Join-Path $env:RUNNER_TEMP "sign-config.json") -Value $cfg -Encoding utf8
-      - name: Build Windows assinado
+          if (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PFX_BASE64) -and -not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PASSWORD)) {
+            $pfx = Join-Path $env:RUNNER_TEMP "korvetlia-authenticode.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+            $pwd = ConvertTo-SecureString $env:WINDOWS_CERT_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $pwd
+            Remove-Item $pfx -Force
+            $thumb = $cert.Thumbprint
+            "WINDOWS_SIGN_MODE=authenticode" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            $cfg = @{ bundle = @{ windows = @{ certificateThumbprint = $thumb; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com"; tsp = $false } } } | ConvertTo-Json -Depth 6
+            Set-Content -Path (Join-Path $env:RUNNER_TEMP "sign-config.json") -Value $cfg -Encoding utf8
+            Write-Host "Assinatura Authenticode configurada (certificado temporario importado)."
+          } else {
+            "WINDOWS_SIGN_MODE=none" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            Write-Host "::warning::Certificado Authenticode ausente: instaladores Windows serao distribuidos sem assinatura comercial (SmartScreen podera alertar); integridade garantida por SHA-256 + Ed25519 proprio."
+          }
+      - name: Build Windows (NSIS/MSI)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $tauriArgs = @("build", "--target", "${{ matrix.target }}", "--bundles", "${{ matrix.bundles }}")
           $cfg = Join-Path $env:RUNNER_TEMP "sign-config.json"
-          tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config $cfg
+          if ($env:WINDOWS_SIGN_MODE -eq "authenticode" -and (Test-Path $cfg)) { $tauriArgs += @("--config", $cfg) }
+          & tauri @tauriArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Coletar e validar artefatos Windows
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
           $V = "${{ needs.preflight.outputs.version }}"
-          $out = Resolve-Path (Join-Path (Get-Location) "../../../release-out") -ErrorAction SilentlyContinue
-          if (-not $out) { New-Item -ItemType Directory -Path (Join-Path (Get-Location) "../../../release-out") | Out-Null; $out = Resolve-Path (Join-Path (Get-Location) "../../../release-out") }
+          $outDir = Join-Path (Resolve-Path "../../..") "release-out"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $base = "src-tauri/target/${{ matrix.target }}/release/bundle"
-          Get-ChildItem "$base/nsis/*.exe" | ForEach-Object { Copy-Item $_.FullName (Join-Path $out "korvetlia-suite-${V}-windows-${{ matrix.arch }}-setup.exe") }
-          if (Test-Path "$base/msi/*.msi") { Get-ChildItem "$base/msi/*.msi" | ForEach-Object { Copy-Item $_.FullName (Join-Path $out "korvetlia-suite-${V}-windows-${{ matrix.arch }}.msi") } }
-          # Verificação Authenticode obrigatória em todos os executáveis/instaladores.
-          $files = Get-ChildItem "$out/*"
+          Get-ChildItem "$base/nsis/*.exe" | ForEach-Object { Copy-Item $_.FullName (Join-Path $outDir "korvetlia-suite-${V}-windows-${{ matrix.arch }}-setup.exe") }
+          if (Test-Path "$base/msi/*.msi") { Get-ChildItem "$base/msi/*.msi" | ForEach-Object { Copy-Item $_.FullName (Join-Path $outDir "korvetlia-suite-${V}-windows-${{ matrix.arch }}.msi") } }
+          $files = Get-ChildItem "$outDir/*"
+          if ($files.Count -eq 0) { throw "Nenhum instalador Windows gerado" }
           foreach ($f in $files) {
-            $sig = Get-AuthenticodeSignature $f.FullName
-            if ($sig.Status -ne "Valid") { throw "Assinatura Authenticode inválida em $($f.Name): $($sig.Status)" }
+            $fs = [IO.File]::OpenRead($f.FullName)
+            $magic = New-Object byte[] 2
+            [void]$fs.Read($magic, 0, 2)
+            $fs.Close()
+            if ($f.Extension -eq ".exe" -and -not ($magic[0] -eq 0x4D -and $magic[1] -eq 0x5A)) { throw "EXE sem cabecalho MZ: $($f.Name)" }
+            if ($f.Extension -eq ".msi") {
+              $head = New-Object byte[] 8
+              $fs2 = [IO.File]::OpenRead($f.FullName)
+              [void]$fs2.Read($head, 0, 8)
+              $fs2.Close()
+              if ($head[0] -ne 0xD0 -or $head[1] -ne 0xCF -or $head[2] -ne 0x11 -or $head[3] -ne 0xE0) { throw "MSI sem cabecalho OLE: $($f.Name)" }
+            }
+            if ($env:WINDOWS_SIGN_MODE -eq "authenticode") {
+              $sig = Get-AuthenticodeSignature $f.FullName
+              if ($sig.Status -ne "Valid") { throw "Assinatura Authenticode invalida em $($f.Name): $($sig.Status)" }
+              Write-Host "$($f.Name): Authenticode VALIDO"
+            } else {
+              $sig = Get-AuthenticodeSignature $f.FullName
+              Write-Host "$($f.Name): sem Authenticode (status=$($sig.Status)); integridade sera assinada com Ed25519 proprio no assemble"
+            }
           }
-          Get-ChildItem $out | ForEach-Object { $_.Name; (Get-AuthenticodeSignature $_.FullName).Status }
+          Get-ChildItem $outDir | ForEach-Object { $_.Name; $_.Length }
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows-${{ matrix.arch }}
@@ -229,9 +394,11 @@ jobs:
           - runner: macos-15-intel
             target: x86_64-apple-darwin
             arch: x86_64
+            lipo_arch: x86_64
           - runner: macos-15
             target: aarch64-apple-darwin
             arch: aarch64
+            lipo_arch: arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
@@ -249,15 +416,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Importar certificado Apple e construir/assinar/notarizar DMG
+      - name: Build app macOS (sem depender de certificado comercial)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          tauri build --target ${{ matrix.target }} --bundles app
+      - name: Importar certificado Apple (somente se segredos presentes)
+        if: needs.preflight.outputs.apple_signing == 'true'
         shell: bash
         env:
           APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           set -euo pipefail
           KEYCHAIN="$RUNNER_TEMP/korvetlia-signing.keychain-db"
@@ -273,25 +443,66 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PWD" "$KEYCHAIN" >/dev/null
           rm -f "$P12"
           echo "APPLE_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
-          cd apps/korvetlia-suite-dashboard/desktop
-          export APPLE_SIGNING_IDENTITY APPLE_TEAM_ID APPLE_ID APPLE_APP_SPECIFIC_PASSWORD
-          tauri build --target ${{ matrix.target }} --bundles app,dmg
+      - name: Assinar app (Developer ID se disponível; senão ad-hoc) e criar DMG
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
           V="${{ needs.preflight.outputs.version }}"
           OUT="../../../release-out"
           mkdir -p "$OUT"
-          DMG=$(find "src-tauri/target/${{ matrix.target }}/release/bundle/dmg" -name "*.dmg" | head -1)
-          test -n "$DMG"
-          # Assina o DMG, submete à notarização e grampeia o ticket.
-          codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$DMG"
-          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
-          xcrun stapler staple "$DMG"
-          spctl -a -vv -t open --context context:primary-signature "$DMG" || true
-          # Valida o .app embutido (codesign estrito + hardened runtime).
-          APP=$(find "src-tauri/target/${{ matrix.target }}/release/bundle" -maxdepth 2 -name "*.app" | head -1)
+          APP=$(find "src-tauri/target/${{ matrix.target }}/release/bundle" -maxdepth 3 -name "*.app" -type d | head -1)
           test -n "$APP"
-          codesign --verify --deep --strict --verbose=2 "$APP"
-          spctl -a -vv "$APP" || true
-          cp "$DMG" "$OUT/korvetlia-suite-${V}-macos-${{ matrix.arch }}.dmg"
+          BIN="$APP/Contents/MacOS/korvetlia-suite-desktop"
+          if [ ! -f "$BIN" ]; then BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f | head -1); fi
+          test -n "$BIN"
+          ARCHS=$(lipo -archs "$BIN")
+          echo "Binario macOS: $BIN ($ARCHS)"
+          echo "$ARCHS" | grep -q "${{ matrix.lipo_arch }}"
+          if [ "${{ needs.preflight.outputs.apple_signing }}" = "true" ]; then
+            test -n "${APPLE_SIGNING_IDENTITY:-}"
+            codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$APP"
+            SIGN_MODE="developer-id"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+          else
+            codesign --force --deep --sign - "$APP"
+            SIGN_MODE="ad-hoc"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            echo "::warning::Sem certificado Apple Developer: app assinado ad-hoc (Gatekeeper exibirá aviso; usuário deve permitir abertura)."
+          fi
+          STAGE="$RUNNER_TEMP/dmg-stage"
+          rm -rf "$STAGE"; mkdir -p "$STAGE"
+          cp -R "$APP" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          DMG="$OUT/korvetlia-suite-${V}-macos-${{ matrix.arch }}.dmg"
+          hdiutil create -volname "Korvetlia Suite $V" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          if [ "$SIGN_MODE" = "developer-id" ]; then
+            codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$DMG"
+            if [ "${{ needs.preflight.outputs.macos_notarize }}" = "true" ]; then
+              xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+              xcrun stapler staple "$DMG"
+              spctl -a -vv -t open --context context:primary-signature "$DMG"
+              NOTARIZED="true"
+            else
+              echo "::warning::Notarização macOS não configurada; app assinado Developer ID mas sem ticket notarizado."
+              NOTARIZED="false"
+            fi
+          else
+            NOTARIZED="false"
+          fi
+          # Verificação de montagem do DMG e do app embutido.
+          MOUNT="$RUNNER_TEMP/dmg-verify-mount"
+          rm -rf "$MOUNT"; mkdir -p "$MOUNT"
+          hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MOUNT" "$DMG"
+          find "$MOUNT" -maxdepth 2 -name "*.app" -type d | grep -q "\.app$"
+          hdiutil detach "$MOUNT" -force
+          echo "MACOS_SIGN_MODE=$SIGN_MODE" >> "$GITHUB_ENV"
+          echo "MACOS_NOTARIZED=$NOTARIZED" >> "$GITHUB_ENV"
           ls -lh "$OUT"
       - name: Limpar keychain temporário
         if: always()
@@ -370,19 +581,16 @@ jobs:
         env:
           CI: "true"
         run: tauri android build --apk --ci
-
       - name: Android release APKs por ABI (assinados)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
         run: tauri android build --apk --split-per-abi --ci
-
       - name: Android release AAB universal (assinado)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
           CI: "true"
         run: tauri android build --aab --ci
-
       - name: Coletar e verificar artefatos Android assinados
         working-directory: apps/korvetlia-suite-dashboard/desktop
         shell: bash
@@ -392,9 +600,8 @@ jobs:
           OUT="../../../release-out"
           mkdir -p "$OUT"
           GEN="src-tauri/gen/android/app/build/outputs"
+          AAPT="${ANDROID_HOME}/build-tools/37.0.0/aapt"
           APKSIGNER="${ANDROID_HOME}/build-tools/37.0.0/apksigner"
-          # O Tauri/Gradle coloca o APK universal em apk/universal/release e os
-          # splits em apk/<abi>/release; o AAB em bundle/universalRelease.
           find "$GEN/apk" -path "*/release/*.apk" -type f | sort | while IFS= read -r f; do
             base=$(basename "$f")
             "$APKSIGNER" verify --print-certs "$f" >/dev/null
@@ -406,15 +613,21 @@ jobs:
               *x86*) cp "$f" "$OUT/korvetlia-suite-${V}-android-x86.apk" ;;
             esac
           done
-          test -f "$OUT/korvetlia-suite-${V}-android-universal.apk"
-          test -f "$OUT/korvetlia-suite-${V}-android-arm64.apk"
-          test -f "$OUT/korvetlia-suite-${V}-android-armv7.apk"
-          test -f "$OUT/korvetlia-suite-${V}-android-x86_64.apk"
-          test -f "$OUT/korvetlia-suite-${V}-android-x86.apk"
+          for n in universal arm64 armv7 x86_64 x86; do
+            test -f "$OUT/korvetlia-suite-${V}-android-${n}.apk"
+          done
           AAB=$(find "$GEN/bundle" -type f -name "*.aab" | head -1)
           test -n "$AAB"
           jarsigner -verify "$AAB" >/dev/null
           cp "$AAB" "$OUT/korvetlia-suite-${V}-android-universal.aab"
+          for apk in "$OUT"/*.apk; do
+            BADGING=$("$AAPT" dump badging "$apk")
+            echo "$BADGING" | grep -q "package: name='com.korvetlia.suite'"
+            echo "$BADGING" | grep -q "versionName='${V}'"
+            echo "$BADGING" | grep -q "versionCode='4000'"
+          done
+          unzip -l "$OUT/korvetlia-suite-${V}-android-universal.aab" | grep -q "base/manifest/AndroidManifest.xml"
+          (cd "$OUT" && sha256sum *.apk *.aab >> "$RUNNER_TEMP/android-hashes.txt")
           ls -lh "$OUT"
       - name: Limpar keystore
         if: always()
@@ -424,6 +637,46 @@ jobs:
           name: release-android
           path: release-out/*
           if-no-files-found: error
+
+  android-emulator:
+    name: Android emulator smoke (release APK, x86_64 API 35)
+    needs: [preflight, build-android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-android
+          path: android-artifacts
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Executar app no emulador e coletar evidências
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          EXPECTED_VERSION: ${{ needs.preflight.outputs.version }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/scripts/android-emulator-smoke.sh
+      - name: Upload evidências do emulador
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-release-evidence
+          if-no-files-found: warn
+          retention-days: 30
+          path: android-emulator-evidence/**
 
   build-ios:
     needs: preflight
@@ -437,13 +690,64 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm install -g pnpm@9 @tauri-apps/cli@^2
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - working-directory: apps/korvetlia-suite-dashboard/frontend
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-      - uses: dtolnay/rust-toolchain@stable
-      - run: rustup target add aarch64-apple-ios
-      - name: Importar certificado e provisioning profile
+      - name: Inicializar projeto iOS (Tauri 2)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: tauri ios init --ci --skip-targets-install
+      - name: Build iOS simulador ARM64 (validação sem conta Apple)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        env:
+          CI: "true"
+        run: |
+          set -o pipefail
+          tauri ios build --target aarch64-sim --debug --ci 2>&1 | tee /tmp/ios-sim.log
+      - name: Executar no simulador iOS e coletar evidências
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        run: |
+          set -e
+          mkdir -p /tmp/ios-evidence
+          APP=$(find src-tauri/gen/apple target -name "*.app" -type d 2>/dev/null | grep -E "sim|Debug-iphonesimulator|iphonesimulator" | head -1 || true)
+          if [ -z "$APP" ]; then APP=$(find src-tauri/gen/apple target -name "*.app" -type d 2>/dev/null | head -1 || true); fi
+          echo "APP do simulador: ${APP:-nenhum}"
+          test -n "$APP"
+          xcrun simctl list devices available | tee /tmp/ios-evidence/simulators.txt
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone (16|17|15)" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/' || true)
+          test -n "$DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" com.korvetlia.suite | tee /tmp/ios-evidence/launch.txt
+          sleep 12
+          xcrun simctl io "$DEVICE" screenshot /tmp/ios-evidence/ios-simulator.png
+          xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "Korvetlia Suite"' > /tmp/ios-evidence/ios-simulator-log.txt 2>&1 || true
+          xcrun simctl shutdown "$DEVICE" || true
+          ls -la /tmp/ios-evidence
+      - name: Preparar evidências iOS
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          mkdir -p ios-validation-evidence
+          cp /tmp/ios-sim.log ios-validation-evidence/ 2>/dev/null || true
+          cp -r /tmp/ios-evidence/. ios-validation-evidence/ 2>/dev/null || true
+          ls -la ios-validation-evidence || true
+      - name: Upload evidências de validação iOS (simulador)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-validation-evidence
+          if-no-files-found: warn
+          retention-days: 30
+          path: ios-validation-evidence/**
+      - name: Importar certificado e provisioning profile iOS (se disponíveis)
+        if: needs.preflight.outputs.ios_signing == 'true'
         shell: bash
         env:
           APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
@@ -470,7 +774,8 @@ jobs:
           cp "$PROFILE" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
           rm -f "$PROFILE"
           echo "APPLE_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
-      - name: Build iOS assinado (IPA App Store Connect)
+      - name: Build iOS dispositivo/IPA assinado (somente com segredos Apple)
+        if: needs.preflight.outputs.ios_signing == 'true'
         working-directory: apps/korvetlia-suite-dashboard/desktop
         shell: bash
         env:
@@ -482,19 +787,39 @@ jobs:
           set -euo pipefail
           tauri ios build --target aarch64 --export-method app-store-connect --ci
           V="${{ needs.preflight.outputs.version }}"
-          OUT="../../../release-out"
-          mkdir -p "$OUT"
+          mkdir -p ../../../release-out
           IPA=$(find "src-tauri/gen/apple" target -name "*.ipa" 2>/dev/null | head -1)
           test -n "$IPA"
           unzip -t "$IPA" >/dev/null
-          cp "$IPA" "$OUT/korvetlia-suite-${V}-ios-arm64.ipa"
-          ls -lh "$OUT"
+          cp "$IPA" "../../../release-out/korvetlia-suite-${V}-ios-arm64.ipa"
+          ls -lh ../../../release-out
+      - name: Registrar status iOS quando sem conta Apple
+        if: needs.preflight.outputs.ios_signing != 'true'
+        shell: bash
+        run: |
+          mkdir -p release-out
+          cat > release-out/IOS-STATUS.txt <<EOF
+          iOS/iPadOS — versão ${{ needs.preflight.outputs.version }}
+
+          Validação realizada neste CI: build e execução do app no simulador ARM64
+          (iPhone) com coleta de screenshot/logs (artifact ios-validation-evidence).
+          Nenhum IPA instalável em dispositivo físico foi gerado ou publicado nesta
+          release porque isso exige conta Apple Developer, certificado de
+          distribuição e provisioning profile (dependência externa).
+          Para habilitar o IPA assinado (e envio App Store Connect/TestFlight),
+          cadastrar os segredos APPLE_CERTIFICATE_P12_BASE64,
+          APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_TEAM_ID,
+          IOS_PROVISIONING_PROFILE_BASE64, IOS_PROVISIONING_PROFILE_SPECIFIER e
+          APP_STORE_CONNECT_API_KEY_P8/KEY_ID/ISSUER_ID.
+          Nenhum arquivo não assinado é apresentado como instalável.
+          EOF
+          cat release-out/IOS-STATUS.txt
       - name: Limpar keychain temporário
         if: always()
         shell: bash
         run: |
           if [ -n "${APPLE_KEYCHAIN:-}" ]; then security delete-keychain "$APPLE_KEYCHAIN" || true; fi
-          rm -f "$RUNNER_TEMP/profile.mobileprovision"
+          rm -f "$RUNNER_TEMP/apple-ios.p12" "$RUNNER_TEMP/profile.mobileprovision"
       - uses: actions/upload-artifact@v4
         with:
           name: release-ios
@@ -502,7 +827,7 @@ jobs:
           if-no-files-found: error
 
   assemble-release:
-    needs: [preflight, build-linux, build-windows, build-macos, build-android, build-ios]
+    needs: [preflight, build-linux, build-windows, build-macos, build-android, android-emulator, build-ios]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -522,7 +847,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/release-venv"
           "$RUNNER_TEMP/release-venv/bin/pip" install --quiet --disable-pip-version-check "cryptography>=42,<47"
           echo "RELEASE_PYTHON=$RUNNER_TEMP/release-venv/bin/python" >> "$GITHUB_ENV"
-      - name: Montar pasta final, SBOM, hashes, notas e manifesto do atualizador
+      - name: Montar pasta final, SBOM, hashes, notas e assinaturas Ed25519
         shell: bash
         env:
           UPDATER_PRIVATE_KEY_PEM: ${{ secrets.UPDATER_PRIVATE_KEY_PEM }}
@@ -533,13 +858,10 @@ jobs:
           PY="${RELEASE_PYTHON:-python3}"
           mkdir -p dist-release
           cp downloaded/* dist-release/
-          # O THIRD_PARTY_NOTICES.md versionado é gerado/validado no CI principal
-          # (com versões resolvidas); não regenerar no runner de release.
           cp apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md dist-release/THIRD_PARTY_NOTICES.md
           cp docs/desktop-mobile/RELEASE-NOTES-0.4.0.md dist-release/RELEASE-NOTES.md
           python3 - <<'PY'
           import json, subprocess, pathlib
-          # SBOM CycloneDX mínimo com inventário Rust/npm/Gradle e hashes dos artefatos.
           crates = subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--locked", "--manifest-path", "apps/korvetlia-suite-dashboard/desktop/src-tauri/Cargo.toml"], text=True)
           meta = json.loads(crates)
           comps = [{"type": "library", "name": p["name"], "version": p["version"]} for p in meta["packages"]]
@@ -558,14 +880,23 @@ jobs:
             --payload "$RUNNER_TEMP/update-payload.json" \
             --private-key "$RUNNER_TEMP/updater-private.pem" \
             --out dist-release/update-manifest.json
+          "$PY" apps/korvetlia-suite-dashboard/scripts/sign_release_artifacts.py \
+            --dir dist-release \
+            --private-key "$RUNNER_TEMP/updater-private.pem" \
+            --keyring shared/updater-keyring.json
           rm -f "$RUNNER_TEMP/updater-private.pem" "$RUNNER_TEMP/update-payload.json"
-          (cd dist-release && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt ! -name RELEASE-NOTES.md -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt)
+          (cd dist-release && find . -maxdepth 1 -type f ! -name SHA256SUMS.txt ! -name RELEASE-NOTES.md -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS.txt)
           {
             printf '\n## Hashes SHA-256 dos artefatos publicados\n\n```text\n'
             cat dist-release/SHA256SUMS.txt
             printf '```\n'
           } >> dist-release/RELEASE-NOTES.md
-          "$PY" apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "$V"
+          SCOPE="independent"
+          if [ "${{ needs.preflight.outputs.ios_signing }}" = "true" ]; then
+            test -n "$(find dist-release -maxdepth 1 -name '*ios*.ipa' -print -quit)"
+            SCOPE="full"
+          fi
+          "$PY" apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "$V" --scope "$SCOPE"
           ls -lh dist-release
       - uses: actions/upload-artifact@v4
         with:
@@ -575,8 +906,10 @@ jobs:
 
   publish-github-release:
     needs: [preflight, assemble-release]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.preflight.outputs.is_tag == 'true'
     runs-on: ubuntu-24.04
     environment: release
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
@@ -587,7 +920,17 @@ jobs:
         with:
           name: korvetlia-suite-commercial-release
           path: dist-release
-      - name: Publicar GitHub Release oficial com todos os artefatos assinados
+      - name: Revalidar artefatos antes de publicar (fail-closed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/verify-venv"
+          "$RUNNER_TEMP/verify-venv/bin/pip" install --quiet --disable-pip-version-check "cryptography>=42,<47"
+          SCOPE="independent"
+          if [ "${{ needs.preflight.outputs.ios_signing }}" = "true" ]; then SCOPE="full"; fi
+          "$RUNNER_TEMP/verify-venv/bin/python" apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "${{ needs.preflight.outputs.version }}" --scope "$SCOPE"
+          (cd dist-release && sha256sum -c SHA256SUMS.txt)
+      - name: Publicar GitHub Release oficial com todos os artefatos
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -605,7 +948,9 @@ jobs:
 
   publish-google-play:
     needs: [preflight, publish-github-release]
+    if: needs.preflight.outputs.play_ready == 'true' && github.event_name == 'push'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -622,7 +967,9 @@ jobs:
 
   publish-app-store:
     needs: [preflight, publish-github-release]
+    if: needs.preflight.outputs.appstore_ready == 'true' && needs.preflight.outputs.ios_signing == 'true' && github.event_name == 'push'
     runs-on: macos-15
+    timeout-minutes: 40
     steps:
       - uses: actions/download-artifact@v4
         with:

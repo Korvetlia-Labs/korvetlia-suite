@@ -251,6 +251,63 @@ fn rejects_invalid_tampered_wrong_device_product_lifetime_and_unknown_key() {
 }
 
 #[test]
+fn activation_errors_are_honest_and_recoverable_without_destroying_file() {
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = tempfile::tempdir().unwrap();
+    let fp = fingerprint::current_fingerprint().unwrap().fingerprint;
+    let (serial, keyring, _) = sign_test_serial(
+        &fp,
+        "korvetlia-suite",
+        "PERPETUAL",
+        "null",
+        "ACTIVE",
+        &fp,
+        None,
+    );
+    let kr_path = tmp.path().join("keyring.json");
+    std::fs::write(&kr_path, &keyring).unwrap();
+    let _g = EnvGuard::new(KEYRING_ENV, Some(kr_path.to_str().unwrap()));
+
+    let d1 = tmp.path().join("device-1");
+    let d2 = tmp.path().join("device-2");
+    assert_eq!(activate_serial_in(&d1, &serial).unwrap()["state"], "ACTIVE");
+    assert_eq!(activate_serial_in(&d2, &serial).unwrap()["state"], "ACTIVE");
+    let act = korvetlia_dashboard::license::activation_path(&d1);
+
+    // Arquivo de ativação corrompido: erro explícito, arquivo preservado e
+    // recuperação pela reativação com o mesmo serial (sem novo pagamento).
+    let original = std::fs::read(&act).unwrap();
+    std::fs::write(&act, b"{conteudo-invalido").unwrap();
+    let st = license_status_in(&d1);
+    assert_eq!(st["state"], "ERROR");
+    assert_eq!(st["valid"], false);
+    assert_eq!(st["error_code"], "ACTIVATION_CORRUPT");
+    assert!(act.is_file());
+    assert_eq!(std::fs::read(&act).unwrap(), b"{conteudo-invalido");
+
+    let recovered = activate_serial_in(&d1, &serial).unwrap();
+    assert_eq!(recovered["state"], "ACTIVE");
+    assert_eq!(recovered["valid"], true);
+
+    // Serial adulterado dentro do arquivo de ativação: nunca vira ACTIVE.
+    let saved: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    let mut tampered = saved["serial"].as_str().unwrap().to_string();
+    let mid = tampered.len() / 2;
+    let ch = tampered.as_bytes()[mid] as char;
+    let repl = if ch == 'A' { 'B' } else { 'A' };
+    tampered.replace_range(mid..mid + 1, &repl.to_string());
+    let mut bad = saved.clone();
+    bad["serial"] = json!(tampered);
+    std::fs::write(&act, serde_json::to_vec_pretty(&bad).unwrap()).unwrap();
+    let st_bad = license_status_in(&d1);
+    assert_eq!(st_bad["valid"], false);
+    assert_ne!(st_bad["state"], "ACTIVE");
+    assert!(act.is_file());
+    let recovered_again = activate_serial_in(&d1, &serial).unwrap();
+    assert_eq!(recovered_again["state"], "ACTIVE");
+}
+
+#[test]
 fn embedded_production_keyring_is_public_only_and_valid_json() {
     let v: serde_json::Value = serde_json::from_str(EMBEDDED_KEYRING).unwrap();
     assert_eq!(v["format"], "uol-keyring");

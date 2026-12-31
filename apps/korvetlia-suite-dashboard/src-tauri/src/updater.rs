@@ -545,17 +545,201 @@ pub fn verify_json(manifest_json: &Value, artifact_sha256: Option<&str>) -> Valu
 
 // --------------------------------------------------------------------- cliente HTTP / staging
 
+fn is_loopback_http_url(u: &str) -> bool {
+    let Some(rest) = u.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = if let Some(stripped) = authority.strip_prefix('[') {
+        stripped.split(']').next().unwrap_or("")
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    matches!(
+        host.to_ascii_lowercase().as_str(),
+        "localhost" | "127.0.0.1" | "::1"
+    )
+}
+
+/// URLs de produção devem usar HTTPS. HTTP só é aceito em loopback
+/// (homologação/testes locais); qualquer outro http:// é rejeitado.
 fn validate_http_url(url: &str) -> AppResult<()> {
     let u = url.trim();
-    if !(u.starts_with("https://") || u.starts_with("http://")) {
-        return Err(AppError::validation(
-            "URL do atualizador inválida: use http(s)://.",
-        ));
-    }
     if u.len() > 2048 {
         return Err(AppError::validation("URL do atualizador muito longa."));
     }
+    if u.starts_with("https://") {
+        return Ok(());
+    }
+    if u.starts_with("http://") && is_loopback_http_url(u) {
+        return Ok(());
+    }
+    Err(AppError::validation(
+        "URL do atualizador inválida: use https:// (http:// somente em loopback para testes).",
+    ))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InstallerKind {
+    RawBinary,
+    WindowsNsis,
+    MacOsDmg,
+}
+
+/// Classifica o artefato conforme plataforma/arquivo. Um alvo explícito via
+/// `KORVETLIA_UPDATER_INSTALL_TARGET` força substituição binária (testes/homologação).
+pub fn classify_installer(platform: &str, filename: &str, explicit_target: bool) -> InstallerKind {
+    if explicit_target {
+        return InstallerKind::RawBinary;
+    }
+    let lower = filename.to_ascii_lowercase();
+    if platform.eq_ignore_ascii_case("windows") && lower.ends_with(".exe") {
+        InstallerKind::WindowsNsis
+    } else if platform.eq_ignore_ascii_case("macos") && lower.ends_with(".dmg") {
+        InstallerKind::MacOsDmg
+    } else {
+        InstallerKind::RawBinary
+    }
+}
+
+fn macos_bundle_from_exe(exe: &Path) -> AppResult<PathBuf> {
+    let macos = exe
+        .parent()
+        .ok_or_else(|| AppError::internal("Executável macOS sem diretório MacOS."))?;
+    let contents = macos
+        .parent()
+        .ok_or_else(|| AppError::internal("Executável macOS sem diretório Contents."))?;
+    let bundle = contents
+        .parent()
+        .ok_or_else(|| AppError::internal("Executável macOS sem bundle .app."))?;
+    if bundle.extension().and_then(|e| e.to_str()) != Some("app") {
+        return Err(AppError::internal(format!(
+            "Executável macOS não está dentro de um bundle .app: {}",
+            exe.display()
+        )));
+    }
+    Ok(bundle.to_path_buf())
+}
+
+#[cfg(target_os = "macos")]
+fn run_status(program: &str, args: &[&std::ffi::OsStr]) -> AppResult<String> {
+    let output = std::process::Command::new(program)
+        .args(args)
+        .output()
+        .map_err(|e| AppError::internal(format!("Falha ao executar '{program}': {e}")))?;
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    if !output.status.success() {
+        return Err(AppError::internal(format!(
+            "'{program}' falhou ({}): {}",
+            output.status,
+            stderr.trim().chars().take(400).collect::<String>()
+        )));
+    }
+    Ok(stdout)
+}
+
+/// Instala um DMG macOS verificado: monta em modo somente leitura, localiza o
+/// `.app`, move o bundle atual para backup (rollback) e copia o novo bundle.
+#[cfg(target_os = "macos")]
+fn install_macos_dmg(dmg: &Path, bundle_target: &Path, rb_dir: &Path) -> AppResult<PathBuf> {
+    use std::ffi::OsStr;
+    let mount = rb_dir.join("dmg-mount");
+    fs::create_dir_all(&mount)
+        .map_err(|e| AppError::internal(format!("Falha ao criar ponto de montagem: {e}")))?;
+    let backup_bundle = rb_dir.join("previous-bundle.app");
+    let mount_s = mount.as_os_str();
+    let dmg_s = dmg.as_os_str();
+    run_status(
+        "hdiutil",
+        &[
+            OsStr::new("attach"),
+            OsStr::new("-nobrowse"),
+            OsStr::new("-readonly"),
+            OsStr::new("-noautoopen"),
+            OsStr::new("-mountpoint"),
+            mount_s,
+            dmg_s,
+        ],
+    )?;
+    let result = (|| -> AppResult<PathBuf> {
+        let mut app_src: Option<PathBuf> = None;
+        for entry in fs::read_dir(&mount)
+            .map_err(|e| AppError::internal(format!("Falha ao listar DMG montado: {e}")))?
+        {
+            let entry = entry.map_err(|e| AppError::internal(format!("Falha no DMG: {e}")))?;
+            let p = entry.path();
+            if p.is_dir() && p.extension().and_then(|e| e.to_str()) == Some("app") {
+                app_src = Some(p);
+                break;
+            }
+        }
+        let app_src = app_src.ok_or_else(|| {
+            AppError::validation("O DMG de atualização não contém um bundle .app.")
+        })?;
+        if bundle_target.exists() {
+            fs::rename(bundle_target, &backup_bundle).map_err(|e| {
+                AppError::internal(format!(
+                    "Sem permissão para substituir o aplicativo instalado ({}): {e}",
+                    bundle_target.display()
+                ))
+            })?;
+        }
+        let copy_res = run_status("ditto", &[app_src.as_os_str(), bundle_target.as_os_str()]);
+        if let Err(e) = copy_res {
+            if backup_bundle.exists() {
+                let _ = fs::remove_dir_all(bundle_target);
+                let _ = fs::rename(&backup_bundle, bundle_target);
+            }
+            return Err(e);
+        }
+        Ok(backup_bundle)
+    })();
+    let _ = run_status(
+        "hdiutil",
+        &[OsStr::new("detach"), mount_s, OsStr::new("-force")],
+    );
+    result
+}
+
+#[cfg(not(target_os = "macos"))]
+fn install_macos_dmg(_dmg: &Path, _bundle_target: &Path, _rb_dir: &Path) -> AppResult<PathBuf> {
+    Err(AppError::conflict(
+        "Atualização por DMG só pode ser aplicada no macOS.",
+    ))
+}
+
+/// Executa o instalador NSIS em modo silencioso e confirma que o alvo continua
+/// presente após a instalação.
+#[cfg(target_os = "windows")]
+fn install_windows_nsis(installer: &Path, target: &Path) -> AppResult<()> {
+    let status = std::process::Command::new(installer)
+        .arg("/S")
+        .status()
+        .map_err(|e| AppError::internal(format!("Falha ao executar instalador NSIS: {e}")))?;
+    if !status.success() {
+        return Err(AppError::internal(format!(
+            "Instalador NSIS retornou falha ({}).",
+            status
+        )));
+    }
+    if !target.is_file() {
+        return Err(AppError::internal(format!(
+            "Instalador concluiu, mas o executável alvo não foi encontrado em {}.",
+            target.display()
+        )));
+    }
     Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+fn install_windows_nsis(_installer: &Path, _target: &Path) -> AppResult<()> {
+    Err(AppError::conflict(
+        "Atualização por instalador NSIS só pode ser aplicada no Windows.",
+    ))
 }
 
 fn http_agent() -> ureq::Agent {
@@ -1194,7 +1378,9 @@ pub fn apply_update_in(
             "Artefato em staging não confere mais com o manifesto assinado; download rejeitado.",
         ));
     }
-    let target = update_install_target()
+    let explicit_target = update_install_target();
+    let target = explicit_target
+        .clone()
         .or_else(|| std::env::current_exe().ok())
         .ok_or_else(|| {
             AppError::internal("Não foi possível determinar o binário alvo da atualização.")
@@ -1205,8 +1391,10 @@ pub fn apply_update_in(
             target.display()
         )));
     }
+    let filename = artifact_filename(&artifact);
+    let kind = classify_installer(current_platform(), &filename, explicit_target.is_some());
 
-    // 1) Backup do binário atual (para rollback) e do banco (backup consistente).
+    // 1) Backup do banco e preparação do diretório de rollback.
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     let rb_dir = updates_dir(data_dir).join("rollback").join(&stamp);
     fs::create_dir_all(&rb_dir)
@@ -1214,10 +1402,6 @@ pub fn apply_update_in(
     restrict_permissions(&updates_dir(data_dir), 0o700);
     restrict_permissions(&updates_dir(data_dir).join("rollback"), 0o700);
     restrict_permissions(&rb_dir, 0o700);
-    let target_backup = rb_dir.join("previous-target.bin");
-    fs::copy(&target, &target_backup)
-        .map_err(|e| AppError::internal(format!("Falha ao copiar binário anterior: {e}")))?;
-    let (previous_sha, _) = sha256_file(&target_backup)?;
     let backup_res = backup::create_backup(conn, data_dir, Some(&format!("pre-update-{ver}")))?;
     let backup_id = backup_res
         .get("id")
@@ -1230,27 +1414,86 @@ pub fn apply_update_in(
         ));
     }
 
+    let (mode_name, managed_target, target_backup, state): (&str, PathBuf, PathBuf, Value) =
+        match kind {
+            InstallerKind::MacOsDmg => {
+                let bundle = macos_bundle_from_exe(&target)?;
+                if !bundle.is_dir() {
+                    return Err(AppError::not_found(format!(
+                        "Bundle .app alvo não encontrado: {}",
+                        bundle.display()
+                    )));
+                }
+                let backup_bundle = rb_dir.join("previous-bundle.app");
+                let st = json!({
+                    "status": "applying",
+                    "mode": "macos_bundle",
+                    "version": ver,
+                    "previous_version": APP_VERSION,
+                    "backup_id": backup_id,
+                    "target": bundle.to_string_lossy(),
+                    "target_backup": backup_bundle.to_string_lossy(),
+                    "staged_sha256": sha,
+                    "applied_at": Value::Null,
+                    "verified_at": Value::Null,
+                });
+                ("macos_bundle", bundle, backup_bundle, st)
+            }
+            other => {
+                let target_backup = rb_dir.join("previous-target.bin");
+                fs::copy(&target, &target_backup).map_err(|e| {
+                    AppError::internal(format!("Falha ao copiar binário anterior: {e}"))
+                })?;
+                let (previous_sha, _) = sha256_file(&target_backup)?;
+                let mode_name = match other {
+                    InstallerKind::WindowsNsis => "windows_nsis",
+                    _ => "raw_binary",
+                };
+                let st = json!({
+                    "status": "applying",
+                    "mode": mode_name,
+                    "version": ver,
+                    "previous_version": APP_VERSION,
+                    "backup_id": backup_id,
+                    "target": target.to_string_lossy(),
+                    "target_backup": target_backup.to_string_lossy(),
+                    "previous_target_sha256": previous_sha,
+                    "staged_sha256": sha,
+                    "applied_at": Value::Null,
+                    "verified_at": Value::Null,
+                });
+                (mode_name, target.clone(), target_backup, st)
+            }
+        };
+
     // 2) Grava estado ANTES de substituir: se a substituição falhar, o estado
     // permanece recuperável e o backup do banco já existe.
-    let state = json!({
-        "status": "applied",
-        "version": ver,
-        "previous_version": APP_VERSION,
-        "backup_id": backup_id,
-        "target": target.to_string_lossy(),
-        "target_backup": target_backup.to_string_lossy(),
-        "previous_target_sha256": previous_sha,
-        "staged_sha256": sha,
-        "applied_at": now_rfc3339(),
-        "verified_at": Value::Null,
-    });
     write_private_json(&rollback_state_path(data_dir), &state)?;
 
-    // 3) Substituição atômica do binário.
-    if let Err(e) = replace_file_atomic(&target, &artifact_path) {
+    // 3) Aplica conforme o tipo de pacote/plataforma.
+    let apply_result: AppResult<()> = match kind {
+        InstallerKind::RawBinary => replace_file_atomic(&managed_target, &artifact_path),
+        InstallerKind::WindowsNsis => {
+            let res = install_windows_nsis(&artifact_path, &managed_target);
+            if res.is_err() && target_backup.is_file() {
+                let _ = replace_file_atomic(&managed_target, &target_backup);
+            }
+            res
+        }
+        InstallerKind::MacOsDmg => {
+            install_macos_dmg(&artifact_path, &managed_target, &rb_dir).map(|_| ())
+        }
+    };
+    if let Err(e) = apply_result {
         let _ = fs::remove_file(rollback_state_path(data_dir));
         return Err(e);
     }
+    let mut state = state;
+    if let Some(obj) = state.as_object_mut() {
+        obj.insert("status".into(), json!("applied"));
+        obj.insert("applied_at".into(), json!(now_rfc3339()));
+    }
+    write_private_json(&rollback_state_path(data_dir), &state)?;
 
     crate::db::audit(
         conn,
@@ -1268,7 +1511,8 @@ pub fn apply_update_in(
             "previous_version": APP_VERSION,
             "sha256": sha,
             "backup_id": backup_id,
-            "target": target.to_string_lossy(),
+            "mode": mode_name,
+            "target": managed_target.to_string_lossy(),
         }),
     );
     Ok(json!({
@@ -1278,6 +1522,7 @@ pub fn apply_update_in(
         "previous_version": APP_VERSION,
         "sha256": sha,
         "backup_id": backup_id,
+        "mode": mode_name,
         "rollback_available": true,
         "restart_required": true,
         "message": "Atualização aplicada. Reinicie o aplicativo para executar as migrações e concluir a verificação.",
@@ -1330,22 +1575,59 @@ pub fn rollback_update_in(
             .and_then(|v| v.as_str())
             .unwrap_or(""),
     );
-    if backup_id.is_empty() || target.as_os_str().is_empty() || !target_backup.is_file() {
+    let mode = state
+        .get("mode")
+        .and_then(|v| v.as_str())
+        .unwrap_or("raw_binary")
+        .to_string();
+    if backup_id.is_empty() || target.as_os_str().is_empty() {
         return Err(AppError::validation(
             "Estado de rollback incompleto: backup do binário ou identificador do backup ausente.",
         ));
     }
-    let expected_prev_sha = state
-        .get("previous_target_sha256")
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
-    let (actual_prev_sha, _) = sha256_file(&target_backup)?;
-    if !expected_prev_sha.is_empty() && actual_prev_sha != expected_prev_sha {
-        return Err(AppError::validation(
-            "Backup do binário anterior corrompido (SHA-256 divergente); rollback abortado.",
+    if mode == "macos_bundle" {
+        if !target_backup.is_dir() {
+            return Err(AppError::validation(
+                "Estado de rollback incompleto: bundle anterior de backup ausente.",
+            ));
+        }
+        let rolled_aside = target.with_file_name(format!(
+            "{}.rolled-back-{}",
+            target.file_name().and_then(|n| n.to_str()).unwrap_or("app"),
+            std::process::id()
         ));
+        if target.exists() {
+            fs::rename(&target, &rolled_aside).map_err(|e| {
+                AppError::internal(format!("Falha ao preparar rollback do bundle macOS: {e}"))
+            })?;
+        }
+        if let Err(e) = fs::rename(&target_backup, &target) {
+            if rolled_aside.exists() {
+                let _ = fs::rename(&rolled_aside, &target);
+            }
+            return Err(AppError::internal(format!(
+                "Falha ao restaurar bundle macOS de backup: {e}"
+            )));
+        }
+        let _ = fs::remove_dir_all(&rolled_aside);
+    } else {
+        if !target_backup.is_file() {
+            return Err(AppError::validation(
+                "Estado de rollback incompleto: backup do binário anterior ausente.",
+            ));
+        }
+        let expected_prev_sha = state
+            .get("previous_target_sha256")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let (actual_prev_sha, _) = sha256_file(&target_backup)?;
+        if !expected_prev_sha.is_empty() && actual_prev_sha != expected_prev_sha {
+            return Err(AppError::validation(
+                "Backup do binário anterior corrompido (SHA-256 divergente); rollback abortado.",
+            ));
+        }
+        replace_file_atomic(&target, &target_backup)?;
     }
-    replace_file_atomic(&target, &target_backup)?;
     let restored = backup::restore_backup(conn, db_path, data_dir, &backup_id, true)?;
     if let Some(obj) = state.as_object_mut() {
         obj.insert("status".into(), json!("rolled_back"));
@@ -1396,5 +1678,53 @@ pub fn mark_startup_success(data_dir: &Path) {
         }
         let _ = write_private_json(&path, &state);
         let _ = append_history(data_dir, json!({"event": "verified", "version": version}));
+    }
+}
+
+#[cfg(test)]
+mod unit_tests {
+    use super::*;
+
+    #[test]
+    fn classifies_packaged_installers_per_platform() {
+        assert_eq!(
+            classify_installer(
+                "windows",
+                "korvetlia-suite-0.4.0-windows-x86_64-setup.exe",
+                false
+            ),
+            InstallerKind::WindowsNsis
+        );
+        assert_eq!(
+            classify_installer("macos", "korvetlia-suite-0.4.0-macos-aarch64.dmg", false),
+            InstallerKind::MacOsDmg
+        );
+        assert_eq!(
+            classify_installer(
+                "linux",
+                "korvetlia-suite-0.4.0-linux-x86_64.AppImage",
+                false
+            ),
+            InstallerKind::RawBinary
+        );
+        assert_eq!(
+            classify_installer("windows", "setup.exe", true),
+            InstallerKind::RawBinary
+        );
+        assert_eq!(
+            classify_installer("macos", "app.dmg", true),
+            InstallerKind::RawBinary
+        );
+    }
+
+    #[test]
+    fn requires_https_except_loopback_for_tests() {
+        assert!(validate_http_url("https://github.com/Korvetlia-Labs/korvetlia-suite").is_ok());
+        assert!(validate_http_url("http://127.0.0.1:8080/manifest.json").is_ok());
+        assert!(validate_http_url("http://localhost:9000/a").is_ok());
+        assert!(validate_http_url("http://[::1]:9000/a").is_ok());
+        assert!(validate_http_url("http://example.com/manifest.json").is_err());
+        assert!(validate_http_url("http://user@127.0.0.1/manifest.json").is_err());
+        assert!(validate_http_url("ftp://example.com/a").is_err());
     }
 }

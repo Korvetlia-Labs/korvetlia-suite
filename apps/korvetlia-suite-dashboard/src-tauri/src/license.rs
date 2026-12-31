@@ -315,6 +315,9 @@ fn write_activation(data_dir: &Path, serial_text: &str, v: &VerifiedSerial) -> A
             .map_err(|e| AppError::internal(format!("Não foi possível gravar ativação: {e}")))?;
         f.write_all(&bytes)
             .map_err(|e| AppError::internal(format!("Não foi possível gravar ativação: {e}")))?;
+        f.sync_all().map_err(|e| {
+            AppError::internal(format!("Não foi possível sincronizar ativação: {e}"))
+        })?;
     }
     std::fs::rename(&tmp, &path)
         .map_err(|e| AppError::internal(format!("Não foi possível finalizar ativação: {e}")))?;
@@ -381,8 +384,44 @@ fn serial_active_response(v: &VerifiedSerial, activated_at: &str) -> Value {
 
 fn read_activation(data_dir: &Path, fp: &crate::fingerprint::FingerprintInfo) -> Option<Value> {
     let path = activation_path(data_dir);
-    let text = std::fs::read_to_string(&path).ok()?;
-    let saved: Value = serde_json::from_str(&text).ok()?;
+    let text = match std::fs::read_to_string(&path) {
+        Ok(t) => t,
+        Err(e) => {
+            // A ativação existe mas não pôde ser lida: informe o erro sem
+            // destruir o arquivo (uma leitura transitória não revoga a licença).
+            return Some(with_device(
+                json!({
+                    "mode": "serial", "compat_mode": false, "agent_available": false,
+                    "product_id": PRODUCT_ID, "product_name": PRODUCT_NAME,
+                    "state": "ERROR", "valid": false, "license_id": Value::Null,
+                    "holder_name": Value::Null, "holder_email": Value::Null, "expires_at": Value::Null,
+                    "key_id": Value::Null, "device_fingerprint": fp.fingerprint,
+                    "message": format!("Não foi possível ler a ativação local: {e}. O arquivo foi preservado; verifique permissões ou reative com o serial."),
+                    "error_code": "ACTIVATION_READ", "checked_at": now_rfc3339(),
+                    "activated_by_app": true, "activation_source": "serial-local",
+                }),
+                Some(fp),
+            ));
+        }
+    };
+    let saved: Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(e) => {
+            return Some(with_device(
+                json!({
+                    "mode": "serial", "compat_mode": false, "agent_available": false,
+                    "product_id": PRODUCT_ID, "product_name": PRODUCT_NAME,
+                    "state": "ERROR", "valid": false, "license_id": Value::Null,
+                    "holder_name": Value::Null, "holder_email": Value::Null, "expires_at": Value::Null,
+                    "key_id": Value::Null, "device_fingerprint": fp.fingerprint,
+                    "message": format!("Ativação local corrompida ({e}). O arquivo foi preservado; reative com o serial original."),
+                    "error_code": "ACTIVATION_CORRUPT", "checked_at": now_rfc3339(),
+                    "activated_by_app": true, "activation_source": "serial-local",
+                }),
+                Some(fp),
+            ));
+        }
+    };
     let serial_text = saved.get("serial").and_then(Value::as_str).unwrap_or("");
     let activated_at = saved
         .get("activated_at")
@@ -410,8 +449,8 @@ fn read_activation(data_dir: &Path, fp: &crate::fingerprint::FingerprintInfo) ->
                 let state = match e.code {
                     "UNKNOWN_KEY" => "UNKNOWN_KEY",
                     "WRONG_DEVICE" => "WRONG_DEVICE",
+                    "REVOKED_KEY" | "NOT_ACTIVE" => "REVOKED",
                     "NOT_LIFETIME" | "BAD_SIGNATURE" | "FORMAT" | "WRONG_PRODUCT" => "INVALID",
-                    "NOT_ACTIVE" => "REVOKED",
                     _ => "ERROR",
                 };
                 Some(with_device(
