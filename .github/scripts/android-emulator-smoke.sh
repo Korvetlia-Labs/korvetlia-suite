@@ -55,23 +55,40 @@ check_running_app() {
     echo "CRASH DETECTADO em ${tag}"
     exit 1
   fi
-  local sock devjson port health
-  sock=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | head -1 || true)
-  echo "devtools socket(${tag}): ${sock:-nenhum}"
-  test -n "$sock"
-  adb forward --remove-all >/dev/null 2>&1 || true
-  adb forward tcp:9222 localabstract:"$sock" >/dev/null
-  sleep 1
-  curl -fsS http://127.0.0.1:9222/json > "$EV/devtools-${tag}.json"
-  port=$(python3 - "$EV/devtools-${tag}.json" <<'PY'
+  local socks sock port health
+  socks=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | sort -u || true)
+  echo "devtools sockets(${tag}): ${socks:-nenhum}"
+  test -n "$socks"
+  # Prefere o socket do processo atual; se não existir, tenta cada socket vivo
+  # (processos WebView antigos podem deixar socket remanescente por alguns ms).
+  port=""
+  for sock in $(echo "$socks" | grep "_${pid}$" || true) $(echo "$socks" | grep -v "_${pid}$" || true); do
+    adb forward --remove-all >/dev/null 2>&1 || true
+    if ! adb forward tcp:9222 localabstract:"$sock" >/dev/null 2>&1; then
+      continue
+    fi
+    sleep 1
+    if ! curl -fsS --max-time 5 http://127.0.0.1:9222/json > "$EV/devtools-${tag}.json" 2>/dev/null; then
+      continue
+    fi
+    port=$(python3 - "$EV/devtools-${tag}.json" <<'PY'
 import json, re, sys
-data = json.load(open(sys.argv[1]))
+try:
+    data = json.load(open(sys.argv[1]))
+except Exception:
+    data = []
 for x in data:
     m = re.search(r"http://127[.]0[.]0[.]1:([0-9]+)", x.get("url", ""))
     if m:
         print(m.group(1)); break
 PY
 )
+    if [ -n "$port" ]; then
+      echo "devtools socket(${tag})=$sock"
+      echo "$sock" > "$EV/devtools-socket-${tag}.txt"
+      break
+    fi
+  done
   echo "porta local do backend(${tag}): ${port:-desconhecida}"
   test -n "$port"
   echo "$port" > "$EV/backend_port-${tag}.txt"

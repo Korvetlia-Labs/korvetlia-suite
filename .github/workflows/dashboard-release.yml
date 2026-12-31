@@ -397,10 +397,6 @@ jobs:
             target: x86_64-apple-darwin
             arch: x86_64
             lipo_arch: x86_64
-          - runner: macos-26
-            target: aarch64-apple-darwin
-            arch: aarch64
-            lipo_arch: arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
@@ -694,11 +690,109 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm install -g pnpm@9 @tauri-apps/cli@^2
       - uses: dtolnay/rust-toolchain@stable
-      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+      - run: rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
       - working-directory: apps/korvetlia-suite-dashboard/frontend
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      - name: Build app macOS Apple Silicon (mesmo runner arm64 do iOS)
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          tauri build --target aarch64-apple-darwin --bundles app
+      - name: Importar certificado Apple para macOS arm64 (se disponível)
+        if: needs.preflight.outputs.apple_signing == 'true'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/korvetlia-macos.keychain-db"
+          KEYCHAIN_PWD="$(openssl rand -hex 24)"
+          security create-keychain -p "$KEYCHAIN_PWD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PWD" "$KEYCHAIN"
+          security default-keychain -s "$KEYCHAIN"
+          P12="$RUNNER_TEMP/apple-macos.p12"
+          printf '%s' "$APPLE_CERTIFICATE_P12_BASE64" | base64 -D > "$P12"
+          chmod 600 "$P12"
+          security import "$P12" -k "$KEYCHAIN" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PWD" "$KEYCHAIN" >/dev/null
+          rm -f "$P12"
+          echo "APPLE_MAC_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+      - name: Assinar app macOS Apple Silicon e criar DMG
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          V="${{ needs.preflight.outputs.version }}"
+          OUT="../../../macos-arm-out"
+          mkdir -p "$OUT"
+          APP=$(find "src-tauri/target/aarch64-apple-darwin/release/bundle" -maxdepth 3 -name "*.app" -type d | head -1)
+          test -n "$APP"
+          BIN="$APP/Contents/MacOS/korvetlia-suite-desktop"
+          if [ ! -f "$BIN" ]; then BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f | head -1); fi
+          test -n "$BIN"
+          ARCHS=$(lipo -archs "$BIN")
+          echo "Binario macOS: $BIN ($ARCHS)"
+          case " $ARCHS " in *" arm64 "*) ;; *) echo "Arquitetura esperada ausente: arm64 em $ARCHS"; exit 1;; esac
+          if [ "${{ needs.preflight.outputs.apple_signing }}" = "true" ]; then
+            test -n "${APPLE_SIGNING_IDENTITY:-}"
+            codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$APP"
+            SIGN_MODE="developer-id"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+          else
+            codesign --force --deep --sign - "$APP"
+            SIGN_MODE="ad-hoc"
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            echo "::warning::Sem conta Apple Developer: app arm64 assinado ad-hoc (Gatekeeper exibirá aviso; usuário deve permitir abertura)."
+          fi
+          STAGE="$RUNNER_TEMP/dmg-arm-stage"
+          rm -rf "$STAGE"; mkdir -p "$STAGE"
+          cp -R "$APP" "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          DMG="$OUT/korvetlia-suite-${V}-macos-aarch64.dmg"
+          hdiutil create -volname "Korvetlia Suite $V" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          if [ "$SIGN_MODE" = "developer-id" ]; then
+            codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$DMG"
+            if [ "${{ needs.preflight.outputs.macos_notarize }}" = "true" ]; then
+              xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+              xcrun stapler staple "$DMG"
+              spctl -a -vv -t open --context context:primary-signature "$DMG"
+              NOTARIZED="true"
+            else
+              echo "::warning::Notarização macOS não configurada; app arm64 assinado Developer ID sem ticket notarizado."
+              NOTARIZED="false"
+            fi
+          else
+            NOTARIZED="false"
+          fi
+          MOUNT="$RUNNER_TEMP/dmg-arm-verify-mount"
+          rm -rf "$MOUNT"; mkdir -p "$MOUNT"
+          hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MOUNT" "$DMG"
+          test -n "$(find "$MOUNT" -maxdepth 2 -name "*.app" -type d -print -quit)"
+          hdiutil detach "$MOUNT" -force
+          echo "MACOS_ARM_SIGN_MODE=$SIGN_MODE" >> "$GITHUB_ENV"
+          echo "MACOS_ARM_NOTARIZED=$NOTARIZED" >> "$GITHUB_ENV"
+          ls -lh "$OUT"
+      - name: Limpar keychain macOS arm64 temporário
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${APPLE_MAC_KEYCHAIN:-}" ]; then security delete-keychain "$APPLE_MAC_KEYCHAIN" || true; fi
+          rm -f "$RUNNER_TEMP/apple-macos.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-aarch64
+          path: macos-arm-out/*
+          if-no-files-found: error
       - name: Inicializar projeto iOS (Tauri 2)
         working-directory: apps/korvetlia-suite-dashboard/desktop
         env:
