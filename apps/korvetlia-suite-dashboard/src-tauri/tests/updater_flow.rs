@@ -164,6 +164,18 @@ fn payload_with(
     }
 }
 
+fn next_version() -> String {
+    let mut parts: Vec<u64> = env!("CARGO_PKG_VERSION")
+        .split('.')
+        .map(|p| p.parse().unwrap_or(0))
+        .collect();
+    while parts.len() < 3 {
+        parts.push(0);
+    }
+    parts[2] += 1;
+    format!("{}.{}.{}", parts[0], parts[1], parts[2])
+}
+
 fn key_hex(key: &SigningKey) -> String {
     hex::encode(key.verifying_key().to_bytes())
 }
@@ -176,17 +188,18 @@ fn temp_target(dir: &std::path::Path) -> PathBuf {
 
 #[test]
 fn remote_check_download_apply_and_rollback_roundtrip() {
+    let next = next_version();
     let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path();
     let (mut conn, db_path) = korvetlia_dashboard::open_database(data_dir).unwrap();
     let target = temp_target(data_dir);
     let key = test_key();
-    let artifact = b"NEW-BINARY-CONTENT-v0.4.1".to_vec();
+    let artifact = format!("NEW-BINARY-CONTENT-v{next}").into_bytes();
     let sha = sha256_hex(&artifact);
     let server = TestServer::start();
     let payload = payload_with(
-        "0.4.1",
+        &next,
         server.url("/artifact.bin"),
         sha.clone(),
         artifact.len() as u64,
@@ -206,11 +219,11 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
     let chk = check_remote_in(data_dir).unwrap();
     assert_eq!(chk["result"], "disponivel", "{chk}");
     assert_eq!(chk["available"], true);
-    assert_eq!(chk["latest_version"], "0.4.1");
+    assert_eq!(chk["latest_version"], next.as_str());
     assert_eq!(chk["artifact"]["sha256"], sha);
 
     let dl = download_update_in(data_dir, None).unwrap();
-    assert_eq!(dl["version"], "0.4.1");
+    assert_eq!(dl["version"], next.as_str());
     assert_eq!(dl["sha256"], sha);
     assert_eq!(dl["size"], artifact.len() as u64);
     let staged = PathBuf::from(dl["staged_path"].as_str().unwrap());
@@ -222,13 +235,13 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
     common::client(&conn, &meta, "CLI-0301", "Cliente Antes da Atualização");
 
     // Sem confirmação explícita não altera o binário.
-    let no_confirm = apply_update_in(&conn, data_dir, false, Some("0.4.1"));
+    let no_confirm = apply_update_in(&conn, data_dir, false, Some(next.as_str()));
     assert!(no_confirm.is_err());
     assert_eq!(std::fs::read(&target).unwrap(), b"OLD-BINARY-CONTENT");
 
-    let applied = apply_update_in(&conn, data_dir, true, Some("0.4.1")).unwrap();
+    let applied = apply_update_in(&conn, data_dir, true, Some(next.as_str())).unwrap();
     assert_eq!(applied["status"], "applied", "{applied}");
-    assert_eq!(applied["version"], "0.4.1");
+    assert_eq!(applied["version"], next.as_str());
     assert!(applied["backup_id"]
         .as_str()
         .unwrap()
@@ -278,6 +291,7 @@ fn remote_check_download_apply_and_rollback_roundtrip() {
 
 #[test]
 fn tampered_manifest_mismatched_artifact_and_modes_are_rejected() {
+    let next = next_version();
     let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path();
@@ -289,7 +303,7 @@ fn tampered_manifest_mismatched_artifact_and_modes_are_rejected() {
     let server = TestServer::start();
     let signed = sign_manifest(
         &payload_with(
-            "0.4.1",
+            &next,
             server.url("/artifact.bin"),
             good_sha.clone(),
             good.len() as u64,
@@ -326,7 +340,7 @@ fn tampered_manifest_mismatched_artifact_and_modes_are_rejected() {
         "{}",
         dl_err.message
     );
-    let staged_dir = data_dir.join("updates").join("0.4.1");
+    let staged_dir = data_dir.join("updates").join(&next);
     if staged_dir.exists() {
         assert!(!staged_dir.join("artifact.bin").exists());
     }

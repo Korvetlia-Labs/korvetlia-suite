@@ -9,7 +9,7 @@ set -euo pipefail
 cd "${GITHUB_WORKSPACE:-.}"
 EV="android-emulator-evidence"
 mkdir -p "$EV"
-EXPECTED_VERSION="${EXPECTED_VERSION:-0.4.0}"
+EXPECTED_VERSION="${EXPECTED_VERSION:-0.4.1}"
 APKSIGNER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/37.0.0/apksigner"
 echo "Versão esperada: $EXPECTED_VERSION"
 ls -lh android-artifacts | head -20

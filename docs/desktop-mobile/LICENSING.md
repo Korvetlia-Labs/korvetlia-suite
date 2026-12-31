@@ -33,7 +33,7 @@ KVS1.<base64url-sem-padding(payload_canônico)>.<base64url-sem-padding(assinatur
 
 ### 3.1 Keyring
 
-- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring.json` (chave pública de **produção** `key_3b2af21d4909fc85`, gerada no License Manager privado em `.korvetlia-private/lm-prod/`; somente a chave pública é versionada) ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`. A chave de desenvolvimento anterior não é mais embutida nem usada pelo Dashboard.
+- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring.json` (chaves públicas **ACTIVE** `key_3b2af21d4909fc85`, de produção em `.korvetlia-private/lm-prod/`, e `key_d5e54f40a3eafc6c`, do License Manager local do titular; somente chaves públicas são versionadas), ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`. A chave de desenvolvimento anterior não é mais embutida nem usada pelo Dashboard.
 - **Produção:** chave Ed25519 de produção `key_3b2af21d4909fc85` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais e backup `.uolbackup` em arquivos `0600` fora dos repositórios). A chave privada nunca sai desse diretório; o repositório público contém apenas a chave pública. Restauração do backup de produção em instalação limpa e emissão/ativação de serial com essa chave foram testadas em ambiente controlado.
 - Chaves `REVOKED` são rejeitadas; chaves `RETIRED` continuam aceitas para verificar licenças antigas.
 

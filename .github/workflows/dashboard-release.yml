@@ -890,6 +890,24 @@ jobs:
           unzip -t "$IPA" >/dev/null
           cp "$IPA" "../../../release-out/korvetlia-suite-${V}-ios-arm64.ipa"
           ls -lh ../../../release-out
+      - name: Build iOS dispositivo ARM64 sem assinatura (IPA não assinado)
+        if: needs.preflight.outputs.ios_signing != 'true'
+        working-directory: apps/korvetlia-suite-dashboard/desktop
+        shell: bash
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+          tauri ios build --target aarch64 --no-sign --ci 2>&1 | tee /tmp/ios-device-unsigned.log
+          V="${{ needs.preflight.outputs.version }}"
+          mkdir -p ../../../release-out
+          IPA=$(find "src-tauri/gen/apple" -name "*.ipa" -type f | sort | head -1)
+          test -n "$IPA"
+          unzip -t "$IPA" >/dev/null
+          unzip -l "$IPA" > "$RUNNER_TEMP/ipa-list.txt"
+          grep -Eq "Payload/.*\.app/Info.plist" "$RUNNER_TEMP/ipa-list.txt"
+          cp "$IPA" "../../../release-out/korvetlia-suite-${V}-ios-arm64-unsigned.ipa"
+          ls -lh ../../../release-out
       - name: Registrar status iOS quando sem conta Apple
         if: needs.preflight.outputs.ios_signing != 'true'
         shell: bash
@@ -900,15 +918,16 @@ jobs:
 
           Validação realizada neste CI: build e execução do app no simulador ARM64
           (iPhone) com coleta de screenshot/logs (artifact ios-validation-evidence).
-          Nenhum IPA instalável em dispositivo físico foi gerado ou publicado nesta
-          release porque isso exige conta Apple Developer, certificado de
-          distribuição e provisioning profile (dependência externa).
-          Para habilitar o IPA assinado (e envio App Store Connect/TestFlight),
-          cadastrar os segredos APPLE_CERTIFICATE_P12_BASE64,
+          Esta release inclui o IPA NÃO ASSINADO korvetlia-suite-${{ needs.preflight.outputs.version }}-ios-arm64-unsigned.ipa
+          para desenvolvedores/homologação e assinatura posterior pelo próprio usuário
+          (Xcode/Apple Developer). Ele NÃO instala diretamente em iPhone/iPad sem ser
+          assinado com certificado/provisioning Apple válido e não é aceito pelo
+          App Store/TestFlight sem conta Apple Developer, certificado, provisioning
+          e App Store Connect. O aplicativo foi validado em simulador ARM64.
+          Para gerar IPA assinado no CI, cadastrar APPLE_CERTIFICATE_P12_BASE64,
           APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_TEAM_ID,
           IOS_PROVISIONING_PROFILE_BASE64, IOS_PROVISIONING_PROFILE_SPECIFIER e
           APP_STORE_CONNECT_API_KEY_P8/KEY_ID/ISSUER_ID.
-          Nenhum arquivo não assinado é apresentado como instalável.
           EOF
           cat release-out/IOS-STATUS.txt
       - name: Limpar keychain temporário
@@ -956,7 +975,7 @@ jobs:
           mkdir -p dist-release
           cp downloaded/* dist-release/
           cp apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md dist-release/THIRD_PARTY_NOTICES.md
-          cp docs/desktop-mobile/RELEASE-NOTES-0.4.0.md dist-release/RELEASE-NOTES.md
+          cp docs/desktop-mobile/RELEASE-NOTES-0.4.1.md dist-release/RELEASE-NOTES.md
           python3 - <<'PY'
           import json, subprocess, pathlib
           crates = subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--locked", "--manifest-path", "apps/korvetlia-suite-dashboard/desktop/src-tauri/Cargo.toml"], text=True)
@@ -990,8 +1009,11 @@ jobs:
           } >> dist-release/RELEASE-NOTES.md
           SCOPE="independent"
           if [ "${{ needs.preflight.outputs.ios_signing }}" = "true" ]; then
-            test -n "$(find dist-release -maxdepth 1 -name '*ios*.ipa' -print -quit)"
+            test -n "$(find dist-release -maxdepth 1 -name 'korvetlia-suite-*-ios-arm64.ipa' -print -quit)"
             SCOPE="full"
+          else
+            test -n "$(find dist-release -maxdepth 1 -name 'korvetlia-suite-*-ios-arm64-unsigned.ipa' -print -quit)"
+            test -f dist-release/IOS-STATUS.txt
           fi
           "$PY" apps/korvetlia-suite-dashboard/scripts/verify_release_artifacts.py --dir dist-release --version "$V" --scope "$SCOPE"
           ls -lh dist-release

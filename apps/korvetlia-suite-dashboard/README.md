@@ -1,4 +1,4 @@
-# Korvetlia Suite Dashboard — 0.4.0 (candidato a release; não publicado)
+# Korvetlia Suite Dashboard — 0.4.1 (release oficial v0.4.1)
 
 Aplicativo local (desktop) da **Korvetlia Suite**: CRM + ERP em SQLite, biblioteca de templates e biblioteca/execução de kits operacionais, com 45 calculadoras do schema oficial e UI React responsiva em pt-BR.
 
@@ -136,4 +136,4 @@ Documentação completa em [`docs/desktop-mobile/`](../../docs/desktop-mobile/):
 - Shell Tauri 2 em `desktop/` (builds de validação em CI; instaladores assinados/mobile e releases oficiais ainda não publicados). Atualizador sem rede/download/rollback; sem autenticação multiusuário (token de sessão local + Host/Origin + permissões 0600).
 - **Criptografia em repouso:** não há criptografia transparente do SQLite; proteção por permissões `0600`/`0700`, disco do SO e backup manual. API local usa token de sessão por processo e validação de Host/Origin.
 
-Licença do app: proprietária (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite; `docs/desktop-mobile/LICENSING.md`). Política comercial vigente: **pagamento único + licença vitalícia, sem prazo de expiração, com atualizações vitalícias e gratuitas do mesmo produto**; preço definido individualmente por proposta personalizada. O app está em 0.4.0 (candidato a release; sem release publicada — ver `PARITY_GAPS.md`). Bibliotecas de terceiros: ver `THIRD_PARTY_NOTICES.md`.
+Licença do app: proprietária (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite; `docs/desktop-mobile/LICENSING.md`). Política comercial vigente: **pagamento único + licença vitalícia, sem prazo de expiração, com atualizações vitalícias e gratuitas do mesmo produto**; preço definido individualmente por proposta personalizada. O app está em 0.4.1 (release oficial publicada em GitHub Releases; ver `RELEASE-NOTES-0.4.1.md`). Bibliotecas de terceiros: ver `THIRD_PARTY_NOTICES.md`.

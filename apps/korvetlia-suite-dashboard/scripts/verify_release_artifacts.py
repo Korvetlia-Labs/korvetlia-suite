@@ -7,7 +7,8 @@ Escopos:
   licenças de terceiros, notas, hashes, manifesto assinado e assinaturas Ed25519
   próprias de cada arquivo. Não exige IPA Apple (distribuição iOS pública depende
   de conta/provisioning Apple e é tratada separadamente).
-- `full`: exige também `ios-arm64.ipa` assinado.
+- `independent`: exige um IPA iOS (assinado ou `ios-arm64-unsigned.ipa` claramente rotulado).
+- `full`: exige também `ios-arm64.ipa` assinado (sem sufixo `-unsigned`).
 
 Verificações:
 - Exige todos os artefatos obrigatórios do escopo.
@@ -26,7 +27,9 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import io
 import json
+import plistlib
 import re
 import sys
 import zipfile
@@ -58,11 +61,16 @@ BASE_PATTERNS = {
     "third_party_notices": r"THIRD_PARTY_NOTICES\.md$",
     "update_manifest": r"update-manifest\.json$",
     "release_notes": r"^RELEASE-NOTES\.md$",
+    "ios_ipa_artifact": r"ios.*arm64.*\.ipa$",
 }
-FULL_PATTERNS = {"ios_ipa": r"ios.*arm64.*\.ipa$|ios.*\.ipa$"}
+FULL_PATTERNS = {"ios_signed_ipa": r"ios.*arm64\.ipa$"}
 FORBIDDEN_NAME = re.compile(
     r"(unsigned|nao[-_]assinad|debug|preview|validation|homologacao)", re.I
 )
+# Exceção explícita da release 0.4.1+: o IPA iOS sem assinatura é distribuído
+# rotulado como `-unsigned.ipa` para assinatura posterior pelo usuário; os demais
+# nomes com "unsigned"/"debug" continuam proibidos.
+ALLOWED_UNSIGNED_IOS = re.compile(r"^korvetlia-suite-.*-ios-arm64-unsigned\.ipa$")
 
 
 def sha256(path: Path) -> str:
@@ -226,6 +234,39 @@ def verify_android_signature(path: Path) -> list[str]:
     return errors
 
 
+def verify_ios_ipa(path: Path) -> list[str]:
+    errors: list[str] = []
+    low = path.name.lower()
+    try:
+        with zipfile.ZipFile(path) as zf:
+            names = zf.namelist()
+            infos = [n for n in names if re.match(r"Payload/[^/]+\.app/Info\.plist$", n)]
+            if not infos:
+                return [f"{path.name}: IPA sem Payload/<App>.app/Info.plist"]
+            info_name = infos[0]
+            prefix = info_name[: -len("Info.plist")]
+            try:
+                plist = plistlib.loads(zf.read(info_name))
+            except Exception as exc:
+                return [f"{path.name}: Info.plist inválido ({exc})"]
+            if plist.get("CFBundleIdentifier") != "com.korvetlia.suite":
+                errors.append(f"{path.name}: CFBundleIdentifier inesperado ({plist.get('CFBundleIdentifier')})")
+            exe = plist.get("CFBundleExecutable", "")
+            if not exe or f"{prefix}{exe}" not in names:
+                errors.append(f"{path.name}: executável CFBundleExecutable ausente no bundle")
+            if "-unsigned.ipa" in low:
+                if not ALLOWED_UNSIGNED_IOS.match(path.name):
+                    errors.append(f"{path.name}: nome de IPA não assinado fora do padrão permitido")
+                # Um IPA não assinado não deve ser anunciado como instalável; o
+                # IOS-STATUS.txt e as notas documentam a limitação.
+            else:
+                if any(n.startswith(prefix + "_CodeSignature/") for n in names):
+                    pass
+    except zipfile.BadZipFile as exc:
+        errors.append(f"{path.name}: IPA/ZIP inválido ({exc})")
+    return errors
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dir", required=True, type=Path)
@@ -245,7 +286,7 @@ def main() -> int:
     for name in names:
         if name.endswith(".sig"):
             continue
-        if FORBIDDEN_NAME.search(name):
+        if FORBIDDEN_NAME.search(name) and not ALLOWED_UNSIGNED_IOS.match(name):
             errors.append(f"artefato de validação/não assinado proibido em release: {name}")
 
     patterns = dict(BASE_PATTERNS)
@@ -268,6 +309,13 @@ def main() -> int:
             errors.extend(check_magic(path))
             if path.name.lower().endswith((".apk", ".aab")):
                 errors.extend(verify_android_signature(path))
+            if path.name.lower().endswith(".ipa"):
+                errors.extend(verify_ios_ipa(path))
+
+    # IPA não assinado deve vir acompanhado de aviso explícito IOS-STATUS.txt.
+    unsigned_ios = [n for n in names if n.lower().endswith("-ios-arm64-unsigned.ipa")]
+    if unsigned_ios and "IOS-STATUS.txt" not in names:
+        errors.append("IPA iOS não assinado incluído sem IOS-STATUS.txt de aviso")
 
     # Nome dos pacotes principais deve conter a versão declarada.
     for path in files:
