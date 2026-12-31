@@ -223,7 +223,20 @@ pub fn verify_serial(
     let entry = keyring
         .iter()
         .find(|k| k.key_id == key_id)
-        .ok_or_else(|| SerialError::new("UNKNOWN_KEY", format!("Chave de assinatura desconhecida ({key_id}). Atualize o aplicativo ou contate o suporte.")))?;
+        .ok_or_else(|| {
+            let trusted: Vec<&str> = keyring
+                .iter()
+                .filter(|k| matches!(k.status.as_str(), "ACTIVE" | "RETIRED"))
+                .map(|k| k.key_id.as_str())
+                .collect();
+            SerialError::new(
+                "UNKNOWN_KEY",
+                format!(
+                    "Chave de assinatura desconhecida ({key_id}). Este aplicativo confia em: {}. O serial foi emitido por outra instalação/chave do License Manager (não use uma chave local diferente da de produção) ou o aplicativo precisa ser atualizado com o keyring público correspondente. No License Manager, confira a chave ativa em Chaves de assinatura e use o banco de produção com o keyring compatível.",
+                    if trusted.is_empty() { "(nenhuma chave confiável)".to_string() } else { trusted.join(", ") }
+                ),
+            )
+        })?;
     // Somente ACTIVE e RETIRED validam (mesma regra do License Manager); REVOKED
     // ou qualquer estado desconhecido é rejeitado por segurança.
     if entry.status == "REVOKED" {
