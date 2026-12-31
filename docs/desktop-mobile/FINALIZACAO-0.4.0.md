@@ -130,3 +130,9 @@ A política de bloqueio por certificados comerciais foi revista (ver `RELEASE-SC
 - **Segurança/qualidade:** `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (0 vulnerabilidades; aviso de manutenção do `chrono`), `pnpm build`, `pnpm audit --prod` (0), `check_site.py` 19 páginas/0 falhas, `v1.0.0` SHA-256 OK.
 - **Pendências externas restantes:** assinatura comercial Windows Authenticode e Apple Developer ID/notarização (opcionais; avisos SmartScreen/Gatekeeper documentados), conta Apple Developer/provisioning/App Store Connect para IPA/TestFlight/App Store, conta Google Play/service account para envio do AAB, homologação física/GUI em dispositivos e distribuições Linux além do CI, e revisão jurídica profissional das minutas.
 - **Publicação:** tag anotada `v0.4.0` e GitHub Release publicados via workflow fail-closed com aprovação do environment `release`; artefatos publicados copiados para `05_VERSOES_COMERCIAIS/v0.4.0/` sem tocar `v1.0.0`; website atualizado com links/hashes reais somente após a publicação.
+
+## 9. Fechamento da publicação (31/12/2026)
+
+- Tag `v0.4.0` em `53bf3279065cd0249c1e29368ec053cc24c64b61`; workflow run `53003811649` (attempt 2) **success**; environment `release` aprovado por `JonaDeBritoLabs`; GitHub Release publicada em `2026-12-31T17:38:50Z` com 44 assets e URL <https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.4.0> (HTTP 200).
+- Pacote comercial local `05_VERSOES_COMERCIAIS/v0.4.0/` com os 44 arquivos publicados, `MANIFESTO.json`, `SHA256SUMS.txt`, `LEIA-ME.md`; `sha256sum -c` e `verify_release_artifacts.py` OK; binários grandes ignorados pelo Git (limite de 100 MiB/arquivo do GitHub) e hospedados na release. `05_VERSOES_COMERCIAIS/v1.0.0/` revalidada por `sha256sum -c` sem alterações.
+- `publish-google-play` e `publish-app-store` ficaram `skipped` (contas/credenciais externas ausentes); iOS permanece sem IPA público (conta Apple Developer/provisioning).

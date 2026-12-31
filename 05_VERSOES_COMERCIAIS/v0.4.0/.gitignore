@@ -1,0 +1,7 @@
+# Binários grandes publicados na GitHub Release (limite de 100 MiB por arquivo do Git).
+# Ficam na pasta local como cópia de arquivo; inventário/hashes/URLs em MANIFESTO.json.
+*
+!.gitignore
+!MANIFESTO.json
+!SHA256SUMS.txt
+!LEIA-ME.md
