@@ -89,3 +89,21 @@ materializado em arquivo temporário `0600` e removido em `always()`.
   HTTP 200; `licenciamento.html` pública contém “todos os dispositivos do titular”,
   `uol-any-device-v1`, “0.4.0” e “APK/AAB de release assinados”.
 - `check_site.py`: **19 páginas, 17.523 verificações, 0 falhas**.
+
+## 6. Dry-run do pipeline de release independente — run `52999470960` (31/12/2026)
+
+Commit `35b1498` (main), `workflow_dispatch`, **sem publicar** (publish-* skipped). Todos os jobs de build/smoke/assemble: **success**.
+
+- **Linux x86_64 e ARM64:** `.deb`/`.rpm`/`.AppImage`; smoke `.deb` (instalar/executar headless/remover) e `.AppImage` (executar/banco) passaram nos dois runners.
+- **Windows x86_64 e ARM64:** NSIS (+MSI x64) sem Authenticode (modo `none`), PE/OLE validados; integridade por SHA-256 + Ed25519 próprio.
+- **macOS x86_64 e arm64:** DMG com assinatura ad-hoc validada (`codesign --verify --deep --strict`) e montagem/bundle conferidos; sem notarização (sem credenciais Apple).
+- **Android:** APK universal/por ABI + AAB assinados e verificados; emulador x86_64 API 35 com instalação limpa, health 0.4.0/migrações 1–6, reinstalação `-r` preservando `firstInstallTime`, desinstalação completa, sem crash (detalhes em `HOMOLOGATION.md` §8).
+- **iOS:** simulador ARM64 executado em `macos-26` (iOS 26.2, screenshot/log); sem IPA porque não há conta Apple/provisioning; `IOS-STATUS.txt` no pacote.
+- **Assemble:** SBOM CycloneDX, `THIRD_PARTY_NOTICES.md`, notas com hashes, `update-manifest.json` assinado com `key_ef907f5edf4ed630` (6 artefatos desktop), `.sig` Ed25519 para todos os arquivos, `SHA256SUMS.txt` e `verify_release_artifacts.py` escopo `independent` **OK**.
+- **Hashes do dry-run** (o run oficial da tag gera os hashes finais publicados; cópia em `/home/divertidamente/.cache/kv-homolog/release-dryrun-040/korvetlia-suite-commercial-release/SHA256SUMS.txt`), principais pacotes:
+  - Linux x86_64 `.deb` `6be10480db9c7d80381466fed67c01879b470dc4b4d83d5e9f4da5ffd5d9e426`; `.AppImage` `71e71cd9aa60e12ab86743da992d2e0d11362d3fa76f2bde34e64779023780ff`
+  - Linux ARM64 `.deb` `b30d6c59ce87dcff2bd37fe6de4d7261b184cb7dff6b27a86b9d5ba53d4ed77b`; `.AppImage` `5fcf1acb02ef35e65b47fbdab1ddf16398f8de3935fd58508ef2577873f78613`
+  - Windows x86_64 `setup.exe` `7fceef44c07f76f25a40df36dd9b80a779d70101cf5f04ea60ae7ad125714fa6`; `.msi` `a3f99023f9b2cbb3a6b8c90d5dbbcb2b1e08af4273859038c19db14ecc18c5bf`
+  - Windows ARM64 `setup.exe` `965db7ecfc213e82048d9ba2350c27bb70da82d717663cebbd151a07a1fb0f44`
+  - macOS x86_64 `.dmg` `ef8970c460615ec45837afc6814ee5a7848fde1238f7394e279db2f0d2dc337a`; ARM64 `.dmg` `4205ed4915b381a93c8f38042035a04a7126cbdd8212218b42dbfac97ec0d4a9`
+  - Android universal APK `792e60d0cce2f10144717352f2d807a71d52cc8615e9418d20962cdcb94f572d`; AAB `cae3755d3afbaa4bc2f9909f540997fa2d1f88459ac6f16615ac6bfe7a0a6a05`

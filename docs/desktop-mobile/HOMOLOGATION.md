@@ -183,3 +183,32 @@ publicação. Nada não assinado foi publicado como release estável.
 - **Runs anteriores equivalentes:** `52809504782` (commit `1e4c6a8`) teve Android build+emulador success (PID 2758, `/api/health` 0.4.0, migrações 1–6, screenshot hash `f3af4957…`); `52804455340` (commit `ca2f32c`, 0.3.0) validou o mesmo pipeline de assinatura Android (APK/AAB assinados).
 - **Website (run `52809329261`, commit `725a0be`):** **success** — validação + deploy GitHub Pages; URL pública HTTP 200; `check_site.py` 19 páginas/17.523 verificações/0 falhas. O site público contém “todos os dispositivos do titular”, `uol-any-device-v1`, “0.4.0” e “APK/AAB de release assinados”.
 - **Release comercial:** nenhuma tag/GitHub Release/loja/pasta `v0.4.0` criada; `v1.0.0` verificada por `sha256sum -c`; Android é o único alvo com assinatura de release configurada/validada — Windows/macOS/iOS/lojas/updater seguem bloqueados por credenciais externas (ver `FINALIZACAO-0.4.0.md` e `SIGNING.md`).
+
+## 8. Atualização 31/12/2026 — pipeline de distribuição independente (dry-run completo)
+
+**Run de validação `52999470960`** (`workflow_dispatch`, `branch main`, commit `35b1498`, sem publicar release): **todos os jobs executáveis concluíram com `success`** — preflight, build-linux x86_64/ARM64, build-windows x86_64/ARM64, build-macos x86_64, build-android, android-emulator, build-ios (+ macOS ARM64 no mesmo runner), assemble-release. `publish-*` ficaram corretamente `skipped` por ser dry-run. O `verify_release_artifacts.py` (escopo `independent`) aprovou o pacote com assinaturas Ed25519 destacadas e hashes.
+
+### 8.1 Evidências por plataforma
+
+| Plataforma | Evidência real deste run |
+|---|---|
+| **Linux x86_64** | Build `success`; `.deb`/`.rpm`/`.AppImage` gerados; validação de formato/listagem; **smoke `.deb`**: instalado via `dpkg -i`, executado headless sob `xvfb`/`dbus` por 22 s (encerrado por timeout), banco SQLite criado em `KORVETLIA_DATA_DIR`, removido com `dpkg -r` e binário ausente; **smoke AppImage** executado (criou banco) |
+| **Linux ARM64** | Build `success` em runner nativo `ubuntu-24.04-arm`; `.deb`/`.rpm`/`.AppImage`; mesmos smokes de instalação/execução do `.deb` e execução do AppImage |
+| **Windows x86_64** | Build `success`; NSIS `.exe` + MSI; cabeçalhos PE/OLE validados; **sem Authenticode** (`WINDOWS_SIGN_MODE=none`; certificado comercial não configurado) — aviso SmartScreen documentado; integridade por SHA-256 + Ed25519 próprio |
+| **Windows 11 ARM64** | Build `success`; NSIS `.exe`; cabeçalho PE validado; sem Authenticode; integridade própria |
+| **macOS Intel x86_64** | Build `success`; binário `x86_64` confirmado por `lipo`; assinatura **ad-hoc** (`codesign --verify --deep --strict` OK); DMG criado, montado em somente leitura, bundle `.app` encontrado e desmontado |
+| **macOS Apple Silicon arm64** | Build `success` no runner nativo `macos-26` (consolidado no job iOS para evitar cancelamento de fila do runner arm64); binário `arm64` confirmado por `lipo`; assinatura **ad-hoc** validada; DMG criado e montado/verificado |
+| **Android** | APK universal + por ABI (ARM64/ARMv7/x86_64/x86) + AAB assinados com release keystore; `apksigner`/`jarsigner` OK; `aapt` confirmou `com.korvetlia.suite`, `versionName=0.4.0`, `versionCode=4000` |
+| **Android emulador (x86_64 API 35)** | APK de **release** `korvetlia-suite-0.4.0-android-x86_64.apk`: instalação limpa OK; launch `com.korvetlia.suite/.MainActivity` (PID `2754`), `topResumedActivity` confirmado; health HTTP 200 `{"status":"ok","version":"0.4.0",...}` com migrações 1–6 pelo loopback (`porta 45737`); **reinstalação `adb install -r`** OK (PID novo `3813`, porta `40927`, health 0.4.0 novamente), `firstInstallTime` preservado (`2026-12-31 16:47:36` antes e depois; `lastUpdateTime` mudou de `16:47:36` para `16:48:00`); **desinstalação** OK e pacote ausente; `logcat` sem `FATAL EXCEPTION`; screenshot inicial `sha256=bc6a2c2fe33bb7753379c24dd41a793c89520f6ad2b6576c6ffa6350e44cf729` e pós-reinstalação `beeb60724101e1e725e10d94677771095f1c1d0106f958103448c4735803b8bb` |
+| **iOS/iPadOS** | Build `success` no runner `macos-26` (Xcode/iOS 26.2); app compilado para simulador ARM64, instalado e iniciado (`com.korvetlia.suite: 31489`), screenshot 1206×2622 coletado (`sha256=963d5cd47520815a339513dbcd4cd80286a9a80368090bb6c834a87f7e06439c`) e logs do simulador; **sem conta Apple/provisioning** não há IPA instalável — `IOS-STATUS.txt` incluído no pacote e IPA não assinado não é ofertado |
+| **Assemble/verify** | SBOM CycloneDX, `THIRD_PARTY_NOTICES.md`, notas com hashes, `SHA256SUMS.txt`, `update-manifest.json` assinado Ed25519 (`key_ef907f5edf4ed630`) com 6 artefatos desktop (Linux AppImage x64/ARM64, Windows NSIS x64/ARM64, macOS DMG x86_64/ARM64), assinaturas `.sig` para todos os arquivos; `sha256sum -c` local no pacote baixado: OK |
+
+### 8.2 Evidências preservadas
+
+Cópia do artifact `korvetlia-suite-commercial-release`, `android-emulator-release-evidence` e `ios-validation-evidence` salva fora dos repositórios em `/home/divertidamente/.cache/kv-homolog/release-dryrun-040/`. O run de tag oficial `v0.4.0` gera novos artefatos/hashes que serão registrados no fechamento da release.
+
+### 8.3 Limites que permanecem (não confundir com falha)
+
+- **Homologação física/GUI:** Windows 10/11 x64/ARM64 com WebView2/SmartScreen, macOS Intel/Apple Silicon com Gatekeeper, distros Linux além de Ubuntu 24.04 e dispositivos físicos Android/iOS não foram executados neste ambiente; permanecem documentados como pendência de homologação real.
+- **Assinatura comercial:** Authenticode/Developer ID/notarização e lojas Google Play/App Store Connect continuam opcionais e não configurados; a distribuição independente usa SHA-256 + Ed25519 próprio e assinatura ad-hoc no macOS.
+- **iOS:** IPA/TestFlight/App Store dependem de conta Apple Developer, certificado e provisioning profile; sem eles a release valida o simulador e documenta a ausência de IPA.

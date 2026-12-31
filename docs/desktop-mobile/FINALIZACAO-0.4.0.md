@@ -120,3 +120,13 @@
    `MANIFESTO.json`/`SHA256SUMS.txt` sem tocar `v1.0.0`.
 6. Atualizar o website (`Downloads` com links/hashes reais da release publicada),
    rodar `check_site.py`, push na `main` e confirmar deploy/HTTP 200.
+
+## 8. Atualização final 31/12/2026 — distribuição independente e release oficial
+
+A política de bloqueio por certificados comerciais foi revista (ver `RELEASE-SCOPE-0.4.0.md` §7 e `SIGNING.md`): a release `v0.4.0` é distribuída de forma independente em Windows x64/ARM64 (NSIS/MSI), Linux x86_64/ARM64 (deb/rpm/AppImage), macOS Intel/Apple Silicon (DMG) e Android (APK universal/por ABI + AAB assinados), com **SHA-256 + assinatura Ed25519 própria** (`key_ef907f5edf4ed630`) em cada artefato e manifesto do atualizador assinado. iOS/iPadOS é compilado e validado no simulador ARM64; IPA/App Store permanecem dependentes de conta Apple Developer/provisioning (documentado em `IOS-STATUS.txt`), sem ofertar IPA não assinado.
+
+- **Dry-run completo aprovado:** run `52999470960` (commit `35b1498`) com todos os builds/smokes/emulator/assemble `success`; `verify_release_artifacts.py` escopo `independent` OK; detalhes e hashes em `HOMOLOGATION.md` §8 e `validation-builds-0.4.0.md` §6.
+- **Licenciamento revalidado:** License Manager **127 testes** OK; Dashboard **81 testes Rust** OK (inclui keyring `key_id` derivado da chave pública, estados ACTIVE/RETIRED, erro explícito e recuperação de ativação corrompida, mesmo serial em múltiplos dispositivos); smoke 45/45 API + 25/25 telas.
+- **Segurança/qualidade:** `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` (0 vulnerabilidades; aviso de manutenção do `chrono`), `pnpm build`, `pnpm audit --prod` (0), `check_site.py` 19 páginas/0 falhas, `v1.0.0` SHA-256 OK.
+- **Pendências externas restantes:** assinatura comercial Windows Authenticode e Apple Developer ID/notarização (opcionais; avisos SmartScreen/Gatekeeper documentados), conta Apple Developer/provisioning/App Store Connect para IPA/TestFlight/App Store, conta Google Play/service account para envio do AAB, homologação física/GUI em dispositivos e distribuições Linux além do CI, e revisão jurídica profissional das minutas.
+- **Publicação:** tag anotada `v0.4.0` e GitHub Release publicados via workflow fail-closed com aprovação do environment `release`; artefatos publicados copiados para `05_VERSOES_COMERCIAIS/v0.4.0/` sem tocar `v1.0.0`; website atualizado com links/hashes reais somente após a publicação.

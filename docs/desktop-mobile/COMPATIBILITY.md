@@ -78,3 +78,14 @@ como não homologado deve ser anunciado como suportado comercialmente.
 - Atualizações somente pelas lojas oficiais; sem sideload automático.
 - Identidade de dispositivo por instalação (reinstalação gera novo ID; o mesmo
   serial do titular continua válido sem novo pagamento).
+
+## 7. Atualização 31/12/2026 — distribuição independente homologada até onde o CI permite
+
+- **Política:** certificados comerciais pagos não são requisitos universais; a release oficial `v0.4.0` inclui assinatura Ed25519 própria (`<arquivo>.sig`) + `SHA256SUMS.txt` para todos os artefatos, além de APK/AAB Android assinados com release keystore. Authenticode, Developer ID/notarização, provisioning iOS e lojas Google Play/App Store Connect permanecem opcionais/comerciais.
+- **Linux x86_64 e ARM64:** `.deb`, `.rpm` e `.AppImage` gerados em runs nativos; `.deb` instalado/executado headless/removido e `.AppImage` executado (criando banco SQLite) nos dois runners; `.rpm` validado por listagem. Outras distros/GUI completa não homologadas.
+- **Windows x86_64 (NSIS/MSI) e ARM64 (NSIS):** compilados/validados PE/OLE sem Authenticode (SmartScreen pode alertar); instalação/execução GUI/desinstalação e teste de dispositivo físico não homologados.
+- **macOS Intel e Apple Silicon:** DMG criados; binário `x86_64`/`arm64` conferido por `lipo`; assinatura ad-hoc validada com `codesign --verify --deep --strict`; DMG montado em somente leitura com bundle `.app` verificado. Gatekeeper/notarização/Developer ID e execução GUI em dispositivo real não homologados (Gatekeeper exibirá aviso e o usuário deve permitir a abertura).
+- **Android API 24+ (4 ABIs):** APK universal, APKs por ABI e AAB assinados com release keystore e verificados; emulador x86_64 API 35 validou instalação limpa, launch, health/versão 0.4.0, migrações 1–6, reinstalação `adb install -r` preservando `firstInstallTime`, nova execução e desinstalação completa. Dispositivo físico/tablet, ARMv7/ARM64 físicos e Google Play não homologados.
+- **iOS/iPadOS 15+:** app compilado e executado no simulador ARM64 (iPhone 17 Pro, iOS 26.2) com screenshot/log em CI; IPA instalável em dispositivo, provisioning, TestFlight e App Store dependem de conta Apple Developer externa e não existem nesta release (ver `IOS-STATUS.txt`).
+- **Atualizador:** fluxo check/download/apply/rollback validado por testes locais; aplicação por AppImage, NSIS `/S` e DMG implementada; feed HTTPS aponta para o `update-manifest.json` assinado da GitHub Release; homologação em máquinas físicas Windows/macOS com instaladores reais permanece pendente.
+- **Website:** atualizado somente com links/hashes reais da release publicada; `check_site.py` sem falhas.
