@@ -29,7 +29,8 @@
 
 - Tag anotada `v0.6.0` → commit `8c1f617d79da77329bb47aeba7d9fd098aa5f787`; workflow `53166059287` `success`; environment `release` aprovado; GitHub Release `2027-01-01T17:07:46Z` com 46 assets (não draft, não prerelease).
 - `05_VERSOES_COMERCIAIS/v0.6.0/` com 46 assets baixados, `MANIFESTO.json`, `LEIA-ME.md` e `SHA256SUMS.txt`; `v0.5.0` e `v1.0.0` preservadas sem alteração.
-- Website commit `d41ca6d` publicado no GitHub Pages; capturas reais do Dashboard 0.6.0 (`dashboard-minha-licenca.png`, `dashboard-exportar-planilha.png`, nova `dashboard-ajuda.png`).
+- Website commit `d41ca6d` publicado no GitHub Pages (run `53171346945` success; HTTP 200); capturas reais do Dashboard 0.6.0 (`dashboard-minha-licenca.png`, `dashboard-exportar-planilha.png`, nova `dashboard-ajuda.png`).
+- **Preservação de releases:** a `v0.5.0` estava ausente no remoto no momento da verificação; foi restaurada a partir do pacote local preservado (`05_VERSOES_COMERCIAIS/v0.5.0`, 46 assets, `sha256sum -c` OK) e confirmada HTTP 200; `v0.6.0` permanece Latest.
 - AppImage 0.6.0 copiado para `~/Downloads/korvetlia-suite-0.6.0-linux-x86_64.AppImage` (SHA-256 `a78400dab83138fd5dcc02b1ac05238516c086f66b7b51051fb8de373e05d37c`); License Manager 1.2.0 em `~/Downloads/korvetlia-license-manager`.
 
 ## 4. Limitações e pendências externas
