@@ -23,9 +23,9 @@ Interfaces/componentes incluídos na contratação (marcar): ( ) Workbook XLSX/O
 
 | Item | Descrição | Quantidade / limite |
 |---|---|---|
-| Licença Korvetlia Suite | Licença vitalícia de uso do produto (interfaces incluídas) | **Todos os dispositivos do titular, sem limite quantitativo** (Windows, Linux, macOS, Android, iOS/iPadOS); uso individual; `[PREENCHER]` titular |
+| Licença Korvetlia Suite | Licença vitalícia de uso do produto (interfaces incluídas) | **Todos os dispositivos do titular, respeitado o limite finito e configurável de instalações autorizadas por licença (KVA individual por instalação)** (Windows, Linux, macOS, Android, iOS/iPadOS); uso individual; `[PREENCHER]` titular |
 | Pacote oficial | Versão `[PREENCHER — vX.Y.Z]` (XLSX, ODS, documentação, CLI, integração UOL aplicável) | 1 pacote digital |
-| Ativação UOL | Serial único KVS1 do titular, válido em todos os dispositivos e plataformas do titular, sem limite quantitativo | `[PREENCHER]` |
+| Ativação offline | Fluxo KVS2 → KVR → KVA (Ed25519); limite finito e configurável de instalações por licença (padrão 1; 1 a 100); autorização KVA individual por instalação; revogação offline por KRL | `[PREENCHER]` |
 | Limites de utilização | Uso interno, Dispositivos/usuários/interfaces conforme acima | Conforme proposta/contrato |
 
 **Não incluído (salvo item expresso):** License Manager, bancos administrativos, chaves privadas, softwares de terceiros (Excel, LibreOffice, sistema operacional), consultoria contábil/fiscal/trabalhista/jurídica, desenvolvimento sob medida, suporte a ambientes não homologados.
@@ -75,12 +75,12 @@ Impostos: `[PREENCHER — INCLUSOS/ACRESCIDOS CONFORME LEGISLAÇÃO]`. Dados par
 
 - Prazo de entrega após aceite/pagamento: `[PREENCHER — PRAZO]`.
 - Canal de entrega: `[PREENCHER — REPOSITÓRIO/RELEASE/ENVIO]`.
-- Ativação: offline no Dashboard por serial textual KVS1 único do titular (`device_fingerprint="*"`, `fingerprint_algorithm="uol-any-device-v1"`), conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo de entrega do serial: `[PREENCHER]`.
-- Uso em vários dispositivos: o mesmo serial é válido em todos os dispositivos do titular, sem limite quantitativo, inclusive após reinstalação; não há licença/pagamento/serial separado por SO, arquitetura ou dispositivo. Reemissão administrativa/legado: `[PREENCHER — SE APLICÁVEL]`.
+- Ativação: offline no Dashboard pelo fluxo KVS2 → KVR → KVA (Ed25519), com limite finito e configurável de instalações autorizadas (padrão 1; 1 a 100) e autorização individual por instalação, conforme `ATIVACAO-E-DISPOSITIVOS.md`; prazo de entrega do serial KVS2 e da KVA: `[PREENCHER]`.
+- Uso em vários dispositivos: o mesmo serial é válido nos dispositivos do titular autorizados por KVA individual, até o limite finito e configurável de instalações da licença, inclusive após reinstalação; não há licença/pagamento/serial separado por SO, arquitetura ou dispositivo. Reemissão administrativa/legado: `[PREENCHER — SE APLICÁVEL]`.
 
 ## 6. Licença e restrições
 
-A licença é **vitalícia, sem prazo de expiração**, individual do titular, não exclusiva, não transferível e não sublicenciável, utilizável em **todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS, regida pelo EULA (`EULA.md`), pelo Contrato-base, pela Política de Uso Permitido e por `LICENCA-VITALICIA-E-SERVICOS.md`. Inclui o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** descrito no item 3.1. É vedada redistribuição/revenda/sublicenciamento. A licença abrange as interfaces incluídas sem nova compra por interface, sistema operacional, arquitetura ou dispositivo.
+A licença é **vitalícia, sem prazo de expiração**, individual do titular, não exclusiva, não transferível e não sublicenciável, utilizável em **os dispositivos do titular autorizados por KVA individual, até o limite finito e configurável de instalações da licença**, em Windows, Linux, macOS, Android e iOS/iPadOS, regida pelo EULA (`EULA.md`), pelo Contrato-base, pela Política de Uso Permitido e por `LICENCA-VITALICIA-E-SERVICOS.md`. Inclui o **direito vitalício e gratuito às atualizações e novas releases do mesmo Korvetlia Suite** descrito no item 3.1. É vedada redistribuição/revenda/sublicenciamento. A licença abrange as interfaces incluídas sem nova compra por interface, sistema operacional, arquitetura ou dispositivo.
 
 ## 7. Garantias, limitações e privacidade
 

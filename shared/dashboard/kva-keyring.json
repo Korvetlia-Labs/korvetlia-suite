@@ -1,0 +1,12 @@
+{
+  "format": "uol-keyring",
+  "version": 1,
+  "keys": [
+    {
+      "key_id": "key_0d4fd685edbeda4f",
+      "alg": "Ed25519",
+      "public_key": "+WuY7iesxFMIFx7NICmyAPFSTP+6CtGf+c89EBUGZoo=",
+      "status": "ACTIVE"
+    }
+  ]
+}

@@ -41,9 +41,9 @@ Ele não é uma página desktop redimensionada nem um PWA.
 
 ## 2. Licenciamento UOL em mobile
 
-- O serial KVS1 é verificado offline com a chave pública Ed25519 de produção
-  (`key_3b2af21d4909fc85`); nenhuma chave privada está no app. **Regra fundamental:**
-  uma compra = uma licença = um único serial do titular, válido em todos os
+- O fluxo KVS2 → KVR → KVA (e KRL) é verificado offline com o keyring público embutido; o identificador móvel é app-scoped e a KVA é vinculada à chave Ed25519 da instalação
+  (`key_0d4fd685edbeda4f`); nenhuma chave privada está no app. **Regra fundamental:**
+  uma compra = uma licença = uma licença do titular com autorizações KVA individuais por instalação, válido em todos os
   dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem
   limite quantitativo e sem serial/pagamento por plataforma ou dispositivo; a
   licença é individual e não pode ser compartilhada, revendida ou sublicenciada.
@@ -56,7 +56,7 @@ Ele não é uma página desktop redimensionada nem um PWA.
   `android` ou `ios`) e aplica o algoritmo `uol-hw-v1`. Não usa IMEI, MAC,
   Android ID, IDFA ou IDFV.
 - **Reinstalação/limpeza de dados:** gera novo Computer ID local (informativo),
-  mas o mesmo serial do titular continua válido e pode ser reativado offline sem
+  mas o mesmo serial comercial KVS2 (com nova KVA individual por instalação) continua válido e pode ser reativado offline sem
   novo pagamento; o License Manager privado registra emissões quando aplicável.
 - **Armazenamento:** `activation.json` fica no sandbox privado do app (`0600`) e
   contém o serial e os dados públicos da licença (não há segredo/chave privada).

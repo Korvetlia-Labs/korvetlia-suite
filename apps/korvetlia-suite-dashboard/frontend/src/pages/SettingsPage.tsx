@@ -33,7 +33,7 @@ export function SettingsPage() {
           </dl>
         </Card>
 
-        <Card title={<span><MapPin size={17} /> Este dispositivo</span>} subtitle="Computer ID usado na ativação por serial">
+        <Card title={<span><MapPin size={17} /> Este dispositivo</span>} subtitle="Computer ID e identidade da instalação (KVR/KVA)">
           {device.isLoading && <p className="hint">Calculando…</p>}
           {device.data && device.data.ok ? (
             <>

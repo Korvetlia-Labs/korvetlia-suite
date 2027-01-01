@@ -1,4 +1,19 @@
-# CHANGELOG — Dashboard Korvetlia Suite 0.4.0
+# CHANGELOG — Dashboard Korvetlia Suite
+
+## [0.5.0] — 2027-01-01 — licenciamento offline KVS2/KVR/KVA, ACL do seletor nativo e release comercial
+
+### Adicionado
+- Licenciamento offline v2: KVS2 (licença/cota), KVR (solicitação exclusiva da instalação), KVA (autorização individual Ed25519), KRL (revogação offline assinada e monotônica).
+- Novo módulo `kva.rs` no Dashboard (canonicalização, keyring público embutido, identidade Ed25519 da instalação, hardware com tolerância controlada, validação de KVA/KRL, ativação local 0600 sem serial).
+- Tela de ativação em 3 etapas (KVS2 → KVR → KVA), importação de `.kva`/KRL e Minha Licença com autorização, instalação, cota e status de revogação.
+- Testes `tests/kva_activation.rs` (7) e unitários `kva.rs` (4), `scripts/e2e_lm_dashboard.py` (18/18 com keyring embutido), `scripts/verify_acl.py`.
+- Release `v0.5.0` publicada com Windows/Linux/macOS/Android (APK/AAB) e IPA iOS não assinado.
+
+### Corrigido
+- `plugin:dialog|save not allowed by ACL`: capability Tauri declara origem remota local (`127.0.0.1`/`localhost`) e permissões explícitas `dialog:allow-save`, `dialog:allow-open`, `fs:allow-read-file`, `fs:allow-write-file`; exportações XLSX/ODS/PDF/CSV/JSON validadas.
+
+### Segurança
+- KVS1/chaves antigas rejeitados; keyring embutido contém somente `key_0d4fd685edbeda4f` (ACTIVE). Migração SQLite v2 preserva licenças com `max_installations=1` (finito, editável). Backup/restauração cobre as novas tabelas.
 
 ## [0.4.0] — 2026-12-30 — candidato a release comercial (NÃO PUBLICADO)
 
@@ -50,7 +65,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - **Efeitos automáticos idempotentes** via API/UI: pedidos faturados/entregues geram parcelas (`finance_titles`) e saídas de estoque; compras Aprovada/Enviada/Recebida geram títulos a pagar e compras Recebidas geram entrada de estoque (com frete/outras despesas rateados), com auditoria.
 - **Planilha completa:** template com **139 abas** (18 de biblioteca/operações/parâmetros/saldos); mapeamento 56/56 entidades (68 abas); `settings`→`CFG_DASHBOARD`, `stock_balances`→`EST_SALDOS_DASHBOARD`, `settlements`→`FIN_RECEBIMENTOS`/`FIN_PAGAMENTOS`; novos módulos mapeados para suas abas oficiais.
 - **Relatórios e PDF:** `reports.rs` com 4 relatórios (vendas, financeiro, estoque, clientes) em JSON/CSV/PDF 1.4 nativo; `GET /api/reports`, `/api/reports/:code`, `GET /api/models/csv[/:entity]` (55 modelos); página `/relatorios`; seções `producao` e `administrativo` no `/api/dashboard` e na página inicial.
-- **Licenciamento de produção:** chave pública Ed25519 `key_3b2af21d4909fc85` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais/backup `0600` fora dos repositórios) e embutida em `shared/dashboard/uol-keyring.json`; chave dev removida do build. Backup de produção restaurado em instalação limpa, licença emitida, serial KVS1 gerado e ativado no Dashboard com a chave de produção (auditoria `license.serial_issued`).
+- **Licenciamento de produção:** chave pública Ed25519 `key_0d4fd685edbeda4f` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais/backup `0600` fora dos repositórios) e embutida em `shared/dashboard/kva-keyring.json`; chave dev removida do build. Backup de produção restaurado em instalação limpa, licença emitida, serial KVS1 gerado e ativado no Dashboard com a chave de produção (auditoria `license.serial_issued`).
 - **Segurança local:** token de sessão por processo (`/dev/urandom`/getrandom) exigido em `/api` (exceto `/api/health`), via cookie `HttpOnly; SameSite=Strict` ou header `X-Korvetlia-Token`; validação de `Host`/`Origin` locais (anti-DNS-rebinding/CSRF); permissões `0600` para banco/backups e `0700` para diretórios; 2 testes unitários de segurança.
 - **Tauri 2:** shell desktop em `apps/korvetlia-suite-dashboard/desktop/src-tauri/` (runtime local em thread + WebviewWindow apontando para `127.0.0.1:<porta>`), ícones gerados (inclui Android/iOS), `Cargo.lock` próprio e workflow `.github/workflows/dashboard-desktop.yml` para Linux x86_64/ARM64, Windows x86_64/ARM64 e macOS Intel/Apple Silicon (artefatos de validação não assinados; sem publicação).
 

@@ -28,25 +28,29 @@ if [ ! -x "$BIN" ]; then
   exit 2
 fi
 
+python3 "$APP_DIR/scripts/verify_acl.py"
+
 echo "==> Dados de demonstração em $DATA_DIR"
 "$BIN" demo-data --data-dir "$DATA_DIR" >/dev/null
 
-# Fixture de teste: agente UOL simulado com status ACTIVE (instalação legada já ativada).
-# Permite exercitar exportação/importação da planilha e as telas protegidas no smoke local,
-# sem usar chave privada nem serial de produção.
-FAKE_AGENT="$DATA_DIR/fake-uol-agent"
-cat > "$FAKE_AGENT" <<'AGENT'
-#!/bin/sh
-if [ "$1" = "status" ]; then
-  cat <<'JSON'
-{"state":"ACTIVE","valid":true,"product_id":"korvetlia-suite","license_id":"LIC-SMOKE-0001","holder_name":"Titular Smoke","holder_email":"smoke@exemplo.invalid","expires_at":null,"key_id":"key_0123456789abcdef","device_fingerprint":"smoke0000000000000000000000000000000000000000000000000000000000","message":"Licença ativa e válida neste dispositivo.","checked_at":"2026-01-01T12:00:00Z"}
-JSON
-  exit 0
-fi
-exit 2
-AGENT
-chmod +x "$FAKE_AGENT"
-export KORVETLIA_UOL_AGENT="$FAKE_AGENT"
+# Fixture de teste do licenciamento v2: chave Ed25519 efêmera gerada localmente
+# (nunca uma chave de produção). O keyring é injetado por KORVETLIA_KVA_KEYRING
+# apenas neste smoke; o binário de produção usa o keyring embutido.
+KVA_KEY="$DATA_DIR/smoke-ed25519.pem"
+KVA_PUB_BIN="$DATA_DIR/smoke-ed25519.pub.bin"
+KVA_KEYRING="$DATA_DIR/smoke-kva-keyring.json"
+openssl genpkey -algorithm ED25519 -out "$KVA_KEY" 2>/dev/null
+openssl pkey -in "$KVA_KEY" -pubout -outform DER 2>/dev/null | tail -c 32 > "$KVA_PUB_BIN"
+python3 - "$KVA_PUB_BIN" "$KVA_KEYRING" <<'PYKEY'
+import base64, hashlib, json, sys
+pk = open(sys.argv[1], 'rb').read()
+assert len(pk) == 32
+key_id = 'key_' + hashlib.sha256(pk).hexdigest()[:16]
+kr = {"format": "uol-keyring", "version": 1, "keys": [{"key_id": key_id, "alg": "Ed25519", "public_key": base64.b64encode(pk).decode(), "status": "ACTIVE"}]}
+open(sys.argv[2], 'w').write(json.dumps(kr, indent=2) + '\n')
+PYKEY
+export KORVETLIA_KVA_KEYRING="$KVA_KEYRING"
+export KVA_KEY
 
 echo "==> Subindo servidor local em $BASE"
 "$BIN" --port "$PORT" --no-open --data-dir "$DATA_DIR" >"$DATA_DIR/server.log" 2>&1 &
@@ -58,7 +62,7 @@ done
 curl -fsS "$BASE/api/health" >/dev/null || { echo "Servidor não respondeu"; cat "$DATA_DIR/server.log"; exit 1; }
 
 python3 - "$BASE" <<'PY'
-import base64, json, re, sys, urllib.request, urllib.error
+import base64, hashlib, json, os, re, subprocess, sys, urllib.request, urllib.error
 base = sys.argv[1]
 with urllib.request.urlopen(base + "/", timeout=15) as _r:
     _html = _r.read().decode("utf-8", "ignore")
@@ -159,24 +163,131 @@ check("POST /api/kit-executions/:id/finish bloqueia com obrigatórios pendentes"
 st, _, rep = get(f"/api/kit-executions/{ex_id}/report")
 check("GET /api/kit-executions/:id/report (markdown)", st == 200 and b"Relat\xc3\xb3rio de execu" in rep)
 
+def canon(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+def ed_sign(msg):
+    import tempfile
+    with tempfile.NamedTemporaryFile(delete=False) as f:
+        f.write(msg); tmp = f.name
+    sig = tmp + ".sig"
+    try:
+        subprocess.run(["openssl", "pkeyutl", "-sign", "-inkey", os.environ["KVA_KEY"], "-rawin", "-in", tmp, "-out", sig], check=True, capture_output=True)
+        return open(sig, "rb").read()
+    finally:
+        for pth in (tmp, sig):
+            try: os.unlink(pth)
+            except OSError: pass
+
+def b64u(b):
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
 st, lic = req("GET", "/api/license/status")
-check("GET /api/license/status (fixture agente ACTIVE; política vitalícia)", st == 200 and lic["product_id"] == "korvetlia-suite" and lic["mode"] == "uol-agent" and lic["valid"] is True and lic["activated_by_app"] is False and lic["serial_activation_supported"] is True and "vital" in (lic.get("updates_policy") or "").lower(), str(lic.get("mode")))
+check("GET /api/license/status inicial (KVA NOT_ACTIVATED, sem legado)", st == 200 and lic["product_id"] == "korvetlia-suite" and lic["mode"] == "kva" and lic["state"] == "NOT_ACTIVATED" and lic["valid"] is False and lic["serial_activation_supported"] is False and lic["kva_activation_supported"] is True, str(lic.get("state")))
 st, dev = req("GET", "/api/license/device")
 check("GET /api/license/device (Computer ID uol-hw-v1)", st == 200 and dev.get("ok") is True and len(dev.get("device_code") or "") == 64 and dev.get("fingerprint_algorithm") == "uol-hw-v1", str(dev)[:160])
 st, kr = req("GET", "/api/license/keyring")
 check("GET /api/license/keyring (somente chaves públicas)", st == 200 and kr.get("ok") is True and kr.get("count", 0) >= 1 and "private" not in json.dumps(kr).lower(), str(kr)[:120])
+key_id = kr["keys"][0]["key_id"]
+st, denied_wb = req("POST", "/api/export/workbook", {"format": "xlsx", "data_mode": "empty"})
+check("POST /api/export/workbook exige licença ativa (KVA)", st == 403 and (denied_wb.get("details") or {}).get("code") == "LICENSE_REQUIRED", str(denied_wb)[:160])
+# KVS1 legado é rejeitado explicitamente
+st, legacy = req("POST", "/api/license/request", {"serial": "KVS1.eyJhIjoxfQ.assinatura"})
+check("POST /api/license/request rejeita KVS1 legado", st == 422 and (legacy.get("details") or {}).get("code") == "LEGACY_FORMAT", str(legacy)[:180])
+# KVS2 assinado pela chave de teste -> KVR -> KVA -> ACTIVE
+kvs_payload = {"format":"kvs","version":2,"license_id":"LIC-ABCDEF123456","product_id":"korvetlia-suite","product_name":"KORVETLIA SUITE","holder_name":"Titular Smoke","holder_email":"smoke@exemplo.invalid","license_type":"PERPETUAL","expires_at":None,"features":["suite","spreadsheet","updates_vitalicias"],"max_installations":3,"issued_at":"2027-01-01T00:00:00Z","key_id":key_id,"issued_by":"KORVETLIA SUITE LICENSE MANAGER"}
+kvs_bytes = canon(kvs_payload)
+kvs_serial = "KVS2." + b64u(kvs_bytes) + "." + b64u(ed_sign(kvs_bytes))
+st, krq = req("POST", "/api/license/request", {"serial": kvs_serial})
+check("POST /api/license/request (KVS2 -> KVR exclusivo)", st == 200 and krq.get("request_id", "").startswith("KVR-") and krq.get("license_id") == "LIC-ABCDEF123456" and krq.get("max_installations") == 3, str(krq)[:180])
+kvr = json.loads(krq["request"])
+st, reuse_serial = req("POST", "/api/license/request", {"serial": kvs_serial})
+check("serial KVS2 não ativa sozinho (gera nova solicitação sem consumir cota)", st == 200 and reuse_serial.get("request_id") != krq.get("request_id"))
+rp = kvr["payload"]
+kva_payload = {"format":"kva","version":2,"authorization_id":"KVA-11111111-1111-4111-8111-111111111111","license_id":rp["license_id"],"product_id":rp["product_id"],"product_name":"KORVETLIA SUITE","holder_name":"Titular Smoke","holder_email":"smoke@exemplo.invalid","license_type":"PERPETUAL","license_expires_at":None,"features":["suite","spreadsheet","updates_vitalicias"],"max_installations":3,"installation_id":rp["installation_id"],"installation_public_key":rp["installation_public_key"],"hardware":rp["hardware"],"request_id":rp["request_id"],"request_sha256":hashlib.sha256(canon(rp)).hexdigest(),"issued_at":"2027-01-01T00:00:00Z","issued_by":"KORVETLIA SUITE LICENSE MANAGER","key_id":key_id}
+kva_bytes = canon(kva_payload)
+kva_file = {"format":"kva-authorization","version":2,"alg":"Ed25519","payload":kva_payload,"payload_sha256":hashlib.sha256(kva_bytes).hexdigest(),"signature":{"alg":"Ed25519","key_id":key_id,"value":base64.b64encode(ed_sign(kva_bytes)).decode()}}
+st, activated = req("POST", "/api/license/activate-kva", {"kva": json.dumps(kva_file)})
+check("POST /api/license/activate-kva (KVA individual Ed25519)", st == 200 and activated.get("state") == "ACTIVE" and activated.get("valid") is True and activated.get("license_scope") == "INSTALLATION_BOUND" and activated.get("device_binding") is True and activated.get("max_installations") == 3 and activated.get("authorization_id") == "KVA-11111111-1111-4111-8111-111111111111", str(activated)[:220])
+st, lic = req("GET", "/api/license/status")
+check("GET /api/license/status após KVA (ACTIVE persistido; política vitalícia)", st == 200 and lic["state"] == "ACTIVE" and lic["valid"] is True and lic["mode"] == "kva" and "vital" in (lic.get("updates_policy") or "").lower() and lic.get("key_id") == key_id, str(lic.get("state")))
+# KRL assinada: sequência 1 aceita; rollback rejeitado
+krl_payload = {"format":"kvr-revocation-list","version":2,"issued_at":"2027-01-02T00:00:00Z","sequence":1,"key_id":key_id,"entries":[]}
+krl_bytes = canon(krl_payload)
+krl_file = {"format":"kvr-revocation-list-file","version":2,"payload":krl_payload,"payload_sha256":hashlib.sha256(krl_bytes).hexdigest(),"signature":{"alg":"Ed25519","key_id":key_id,"value":base64.b64encode(ed_sign(krl_bytes)).decode()}}
+st, krl_ok = req("POST", "/api/license/import-revocation-list", {"content": json.dumps(krl_file)})
+check("POST /api/license/import-revocation-list (KRL válida)", st == 200 and krl_ok.get("sequence") == 1 and krl_ok.get("license_state") == "ACTIVE", str(krl_ok)[:160])
+st, krl_bad = req("POST", "/api/license/import-revocation-list", {"content": json.dumps(krl_file).replace("\"sequence\": 1", "\"sequence\": 0").replace("\"sequence\":1", "\"sequence\":0")})
+check("KRL adulterada/rollback é rejeitada", st in (400, 422), f"status={st}")
 st, wi = req("GET", "/api/workbook/info")
 check("GET /api/workbook/info (planilha completa 139 abas, 58 entidades, sem segunda ativação)", st == 200 and wi["template_sheets"] == 139 and wi["independent"] is True and wi["requires_second_activation"] is False and wi["mapped_entities"] == 58 and wi["formats"] == ["xlsx", "ods", "pdf"], str(wi)[:160])
-# Exportação XLSX vazia via POST e pré-visualização de roundtrip (sem aplicar)
-r = urllib.request.Request(base + "/api/export/workbook", data=json.dumps({"format": "xlsx", "data_mode": "empty"}).encode(), method="POST", headers=auth_headers({"Content-Type": "application/json"}))
-with urllib.request.urlopen(r, timeout=120) as resp:
-    xlsx_bytes = resp.read()
-    xdisp = resp.headers.get("Content-Disposition", "")
-check("POST /api/export/workbook (XLSX completo vazio)", xlsx_bytes[:2] == b"PK" and len(xlsx_bytes) > 1_000_000 and "KORVETLIA-SUITE.xlsx" in xdisp, f"{len(xlsx_bytes)} bytes")
+# Exportação real em todos os formatos e modos (XLSX/ODS/PDF; vazia/com dados)
+def raw_post(path, body):
+    r = urllib.request.Request(base + "/api" + path, data=json.dumps(body).encode(), method="POST", headers=auth_headers({"Content-Type": "application/json"}))
+    try:
+        with urllib.request.urlopen(r, timeout=180) as resp:
+            return resp.status, dict(resp.headers), resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read()
+
+exported = {}
+for fmt, mode in [("xlsx", "empty"), ("xlsx", "with_data"), ("ods", "empty"), ("ods", "with_data"), ("pdf", "empty"), ("pdf", "with_data")]:
+    st, hdrs, data_bytes = raw_post("/export/workbook", {"format": fmt, "data_mode": mode})
+    cdisp = hdrs.get("Content-Disposition", "")
+    if fmt == "pdf":
+        magic_ok = data_bytes.startswith(b"%PDF")
+    else:
+        magic_ok = data_bytes[:2] == b"PK" and len(data_bytes) > 50_000
+    if mode == "empty":
+        exported[fmt] = data_bytes
+    check(f"POST /api/export/workbook ({fmt}, {mode}) bytes={len(data_bytes)}", st == 200 and magic_ok and f"KORVETLIA-SUITE.{fmt}" in cdisp, f"st={st} cdisp={cdisp} head={data_bytes[:8]!r}")
+# ODS precisa conter mimetype OpenDocument
+import io, zipfile
+try:
+    z = zipfile.ZipFile(io.BytesIO(exported["ods"]))
+    ods_mime = z.read("mimetype")
+    check("ODS contém mimetype OpenDocument e content.xml", ods_mime.startswith(b"application/vnd.oasis.opendocument.spreadsheet") and "content.xml" in z.namelist())
+except Exception as ex:
+    check("ODS contém mimetype OpenDocument e content.xml", False, str(ex))
+# Erros de exportação: formato e modo inválidos
+st, _, _ = raw_post("/export/workbook", {"format": "xls", "data_mode": "empty"})
+check("POST /api/export/workbook formato inválido -> 400", st == 400, f"status={st}")
+st, _, _ = raw_post("/export/workbook", {"format": "xlsx", "data_mode": "invalido"})
+check("POST /api/export/workbook data_mode inválido -> 400", st == 400, f"status={st}")
+xlsx_bytes = exported["xlsx"]
+st, hdrs, xlsx_data = raw_post("/export/workbook", {"format": "xlsx", "data_mode": "empty"})
+check("POST /api/export/workbook (XLSX completo vazio) com nome do arquivo", st == 200 and "KORVETLIA-SUITE.xlsx" in hdrs.get("Content-Disposition", "") and xlsx_data[:2] == b"PK")
 prev = req("POST", "/api/workbook/import/preview", {"file_base64": base64.b64encode(xlsx_bytes).decode()})
 check("POST /api/workbook/import/preview (roundtrip vazio sem erros)", prev[0] == 200 and prev[1]["ok"] is True and prev[1]["totals"]["errors"] == 0, str(prev[1].get("totals") if prev[0] == 200 else prev[1])[:160])
 attrs = req("POST", "/api/workbook/import/apply", {"file_base64": base64.b64encode(xlsx_bytes).decode(), "confirm": False})
 check("POST /api/workbook/import/apply sem confirmação é recusado", attrs[0] == 422, f"status={attrs[0]}")
+# Relatórios reais em JSON/CSV/PDF + erro de formato
+def hget(hdrs, name):
+    for k, v in hdrs.items():
+        if k.lower() == name.lower():
+            return v
+    return ""
+for fmt in ["json", "csv", "pdf"]:
+    st, hdrs, rep_bytes = get(f"/api/reports/vendas?format={fmt}")
+    if fmt == "json":
+        ok = st == 200 and json.loads(rep_bytes).get("code") == "vendas"
+        fn_ok = "application/json" in hget(hdrs, "Content-Type")
+    elif fmt == "csv":
+        ok = st == 200 and rep_bytes.startswith(b"\xef\xbb\xbf") and b"Pedido" in rep_bytes
+        fn_ok = "relatorio-vendas.csv" in hget(hdrs, "Content-Disposition")
+    else:
+        ok = st == 200 and rep_bytes.startswith(b"%PDF")
+        fn_ok = "relatorio-vendas.pdf" in hget(hdrs, "Content-Disposition")
+    check(f"GET /api/reports/vendas?format={fmt}", ok and fn_ok, f"st={st} len={len(rep_bytes)} hdr={hget(hdrs, 'Content-Disposition')}")
+st, _ = req("GET", "/api/reports/vendas?format=xml")
+check("GET /api/reports/vendas?format=xml -> 400", st == 400)
+# Exportação de entidades CSV/JSON + erro de formato
+st, hdrs, csv_bytes = get("/api/entities/clients/export?format=csv")
+check("GET /api/entities/clients/export?format=csv + filename", st == 200 and "clients.csv" in hget(hdrs, "Content-Disposition") and csv_bytes.startswith(b"\xef\xbb\xbf"))
+st, hdrs, json_bytes = get("/api/entities/orders/export?format=json")
+check("GET /api/entities/orders/export?format=json + filename", st == 200 and "orders.json" in hget(hdrs, "Content-Disposition") and json.loads(json_bytes) is not None)
+st, exp_bad = req("GET", "/api/entities/clients/export?format=xml")
+check("GET export formato inválido -> 400", st == 400)
 st, up = req("GET", "/api/updates/status")
 check("GET /api/updates/status (keyring de producao, sem rede por padrao)", st == 200 and up["network_enabled"] is False and up["verification"]["public_key_source"] == "keyring")
 st, ver_json = req("POST", "/api/updates/verify", {"manifest": {"format": "outro"}})

@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "korvetlia-suite-dashboard"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "argon2",
  "base64",

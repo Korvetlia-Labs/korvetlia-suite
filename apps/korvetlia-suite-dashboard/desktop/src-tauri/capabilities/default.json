@@ -1,6 +1,18 @@
 {
   "identifier": "default",
-  "description": "Capacidade padrão da janela principal do Korvetlia Suite Dashboard",
+  "description": "Capacidade da janela principal do Korvetlia Suite Dashboard: a UI é servida pelo runtime local em http://127.0.0.1:<porta> (origem remota para o WebView), então a capability precisa declarar essa origem e as permissões explícitas de diálogo nativo e leitura/escrita do arquivo escolhido pelo usuário.",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:default", "fs:default", "fs:allow-write-file", "fs:allow-read-file"]
+  "local": false,
+  "remote": {
+    "urls": ["http://127.0.0.1:*", "http://localhost:*"]
+  },
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "fs:default",
+    "fs:allow-read-file",
+    "fs:allow-write-file"
+  ]
 }

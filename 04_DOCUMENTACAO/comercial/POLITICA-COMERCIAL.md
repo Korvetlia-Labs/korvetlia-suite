@@ -35,8 +35,8 @@
 ## 3. Licença, modalidade, compartilhamento e escopo
 
 - Software **proprietário** (não é open source). A aquisição concede licença de uso, não titularidade do código, marca ou documentação.
-- **Uma compra = uma licença = um único serial do titular (`korvetlia-suite`) = todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS; sem licença/pagamento/serial separado por SO, arquitetura ou dispositivo. A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada.
-- **Licença compartilhada:** a licença vitalícia abrange as interfaces e componentes oficiais (planilhas XLSX/ODS, CLI e Dashboard desktop/mobile), todas as versões e atualizações do mesmo produto e todos os dispositivos do titular, com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico de ativação, **sem nova compra por interface, sistema operacional, arquitetura ou dispositivo**.
+- **Uma compra = uma licença = uma licença do titular com autorizações KVA individuais por instalação (`korvetlia-suite`) = os dispositivos do titular autorizados por KVA individual, até o limite finito e configurável de instalações da licença**, em Windows, Linux, macOS, Android e iOS/iPadOS; sem licença/pagamento/serial separado por SO, arquitetura ou dispositivo. A licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada.
+- **Licença compartilhada:** a licença vitalícia abrange as interfaces e componentes oficiais (planilhas XLSX/ODS, CLI e Dashboard desktop/mobile), todas as versões e atualizações do mesmo produto e os dispositivos do titular autorizados por KVA individual (até o limite da licença), com mesma identidade de fabricante UOL, mesmo mecanismo UOL e mesmo histórico de ativação, **sem nova compra por interface, sistema operacional, arquitetura ou dispositivo**.
 - Eventuais serviços opcionais (suporte personalizado, manutenção, consultoria, treinamento, desenvolvimento sob encomenda) são definidos caso a caso na proposta; a licença do produto em si é única do titular para todos os seus dispositivos.
 - O **License Manager**, bancos administrativos e chaves privadas **não** são vendidos nem distribuídos ao cliente final.
 
@@ -80,8 +80,8 @@ Qualquer condição adicional deve ser claramente descrita e acordada antes da c
 
 ## 8. Ativação, dispositivos, versões e contratação
 
-- Ativação offline no Dashboard por serial textual KVS1 assinado com Ed25519; em mobile, identificador local *app-scoped*, sem IMEI/MAC/Android ID/IDFA/IDFV, apenas informativo.
-- **Um único serial do titular funciona em todos os dispositivos do titular, sem limite quantitativo**, em Windows, Linux, macOS, Android e iOS/iPadOS; reinstalação/troca de dispositivo exige apenas reativar o mesmo serial, sem novo pagamento. Reemissões administrativas ficam disponíveis apenas para correção/legado.
+- Ativação offline no Dashboard pelo fluxo KVS2 → KVR → KVA assinado com Ed25519, com limite finito e configurável de instalações por licença (padrão 1; 1 a 100) e autorização individual por instalação; revogação offline por KRL assinada. Em mobile, identidade local app-scoped, sem IMEI/MAC/Android ID/IDFA/IDFV.
+- **Um único serial do titular funciona nos dispositivos do titular autorizados por KVA individual, até o limite finito e configurável de instalações da licença**, em Windows, Linux, macOS, Android e iOS/iPadOS; reinstalação/troca de dispositivo exige apenas reativar o mesmo serial, sem novo pagamento. Reemissões administrativas ficam disponíveis apenas para correção/legado.
 - Processo: solicitação por e-mail → levantamento de contexto → proposta com valor total exato e condições → aceite → termo/contrato → pagamento único → entrega/ativação.
 - Versões comerciais congeladas não são alteradas retroativamente; correções e novas releases geram novas versões.
 - Atualizações usam canais oficiais (GitHub Releases para desktop/Android; canal Apple a definir para iOS/iPadOS), com manifesto assinado e verificação de integridade; sem instalação silenciosa.

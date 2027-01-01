@@ -902,14 +902,53 @@ pub fn route(
             drop(guard);
             Ok(ApiResponse::ok(&license::keyring_info()))
         }
-        ("POST", "license") if seg(1) == "activate-serial" => {
+        ("GET", "license") if seg(1) == "installation" => {
+            drop(guard);
+            Ok(ApiResponse::ok(&license::installation_info_in(
+                &state.data_dir,
+            )))
+        }
+        ("POST", "license") if seg(1) == "request" => {
             let p = parse_json_body(body)?;
             let serial_text = p.get("serial").and_then(|v| v.as_str()).unwrap_or("");
             drop(guard);
-            match license::activate_serial_in(&state.data_dir, serial_text) {
-                Ok(st) => Ok(ApiResponse::ok(&st)),
-                Err(e) => Err(e),
-            }
+            Ok(ApiResponse::ok(&license::create_request_in(
+                &state.data_dir,
+                serial_text,
+            )?))
+        }
+        ("POST", "license") if seg(1) == "activate-kva" => {
+            let p = parse_json_body(body)?;
+            let kva_text = p
+                .get("kva")
+                .and_then(|v| v.as_str())
+                .or_else(|| p.get("content").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            drop(guard);
+            Ok(ApiResponse::ok(&license::activate_kva_in(
+                &state.data_dir,
+                kva_text,
+            )?))
+        }
+        ("POST", "license") if seg(1) == "import-revocation-list" => {
+            let p = parse_json_body(body)?;
+            let text = p
+                .get("content")
+                .and_then(|v| v.as_str())
+                .or_else(|| p.get("krl").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            drop(guard);
+            Ok(ApiResponse::ok(&license::import_revocation_list_in(
+                &state.data_dir,
+                text,
+            )?))
+        }
+        ("POST", "license") if seg(1) == "activate-serial" => {
+            drop(guard);
+            Err(AppError::validation(
+                "Ativação direta por serial KVS1 foi removida na versão 0.5.0. Informe um serial comercial KVS2 em /api/license/request para gerar a solicitação KVR e depois importe a autorização KVA individual em /api/license/activate-kva.",
+            )
+            .with_details(json!({"code": "LEGACY_FLOW_REMOVED"})))
         }
         ("GET", "updates") if seg(1) == "status" => Ok(ApiResponse::ok(&updater::status_json())),
         ("GET", "updates") if seg(1) == "history" => {

@@ -83,13 +83,13 @@ async function main() {
     { name: '06-execucao-detalhe-desktop.png', route: '/execucoes/EXE-0001', width: 1440, height: 1100, mobile: false, expect: ['Componentes da execução', 'Checklist', 'Salvar nova versão da resposta'] },
     { name: '07-clientes-desktop.png', route: '/dados/clients', width: 1440, height: 1000, mobile: false, expect: ['Clientes', 'Papelaria Central', 'Novo'] },
     { name: '08-pedidos-desktop.png', route: '/dados/orders', width: 1440, height: 1000, mobile: false, expect: ['Pedidos de venda', 'PED-0001', 'Receita líquida'] },
-    { name: '09-licenca-desktop.png', route: '/licenca', width: 1440, height: 1000, mobile: false, expect: ['Minha Licença', 'Licença vitalícia', 'Pagamento único', 'Sem expiração', 'Atualizações vitalícias gratuitas'] },
+    { name: '09-licenca-desktop.png', route: '/licenca', width: 1440, height: 1000, mobile: false, expect: ['Minha Licença', 'Autorização KVA individual', 'Pagamento único', 'Sem expiração', 'Atualizações vitalícias gratuitas', 'Limite de instalações'] },
     { name: '10-backup-desktop.png', route: '/backup', width: 1440, height: 1000, mobile: false, expect: ['Backup e restauração', 'Criar backup agora'] },
     { name: '11-atualizacoes-desktop.png', route: '/atualizacoes', width: 1440, height: 1000, mobile: false, expect: ['Atualizações', 'Atualizações desativadas'] },
     { name: '17-exportar-planilha-desktop.png', route: '/planilha/exportar', width: 1440, height: 1000, mobile: false, expect: ['Exportar planilha completa', 'EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE', 'Planilha completa vazia'] },
     { name: '18-importar-planilha-desktop.png', route: '/planilha/importar', width: 1440, height: 1000, mobile: false, expect: ['Importar planilha', 'Analisar e pré-visualizar', 'Importação controlada'] },
-    { name: '19-documentos-desktop.png', route: '/documentos', width: 1440, height: 1000, mobile: false, expect: ['Documentos e manuais', 'Licenciamento e ativação por serial'] },
-    { name: '20-ajuda-desktop.png', route: '/ajuda', width: 1440, height: 1000, mobile: false, expect: ['Ajuda e guia rápido', 'Ativar por serial textual'] },
+    { name: '19-documentos-desktop.png', route: '/documentos', width: 1440, height: 1000, mobile: false, expect: ['Documentos e manuais', 'Licenciamento e ativação'] },
+    { name: '20-ajuda-desktop.png', route: '/ajuda', width: 1440, height: 1000, mobile: false, expect: ['Ajuda e guia rápido', 'KVS2', 'KVR', 'KVA'] },
     { name: '21-configuracoes-desktop.png', route: '/configuracoes', width: 1440, height: 1000, mobile: false, expect: ['Configurações', 'Computer ID'] },
     { name: '25-relatorios-desktop.png', route: '/relatorios', width: 1440, height: 1000, mobile: false, expect: ['Relatórios e modelos CSV', 'Relatório de vendas', 'Modelos CSV por entidade'] },
     // Mobile
@@ -98,9 +98,9 @@ async function main() {
     { name: '14-calculadora-mobile.png', route: '/calculadoras/C06', width: 390, height: 844, mobile: true, expect: ['Preço mínimo', 'Resultados'] },
     { name: '15-execucao-mobile.png', route: '/execucoes/EXE-0001', width: 390, height: 844, mobile: true, expect: ['EXE-0001', 'Componentes da execução'] },
     { name: '16-kits-mobile.png', route: '/kits', width: 390, height: 844, mobile: true, expect: ['Kits operacionais', 'Novo kit'] },
-    { name: '22-licenca-mobile.png', route: '/licenca', width: 390, height: 844, mobile: true, expect: ['Minha Licença', 'Pagamento único'] },
+    { name: '22-licenca-mobile.png', route: '/licenca', width: 390, height: 844, mobile: true, expect: ['Minha Licença', 'Pagamento único', 'Autorização KVA'] },
     { name: '23-exportar-planilha-mobile.png', route: '/planilha/exportar', width: 390, height: 844, mobile: true, expect: ['Exportar planilha completa', 'EXPORTAR PLANILHA COMPLETA KORVETLIA SUITE'] },
-    { name: '24-ajuda-mobile.png', route: '/ajuda', width: 390, height: 844, mobile: true, expect: ['Ajuda e guia rápido', 'Ativar por serial textual'] },
+    { name: '24-ajuda-mobile.png', route: '/ajuda', width: 390, height: 844, mobile: true, expect: ['Ajuda e guia rápido', 'KVS2', 'KVR', 'KVA'] },
   ];
 
   // Uma navegação inicial para estabelecer a origem e habilitar storage.

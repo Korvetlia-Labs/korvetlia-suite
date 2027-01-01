@@ -17,7 +17,7 @@
 
 | Uso | Chave pública | Onde fica a privada | Observação |
 |---|---|---|---|
-| Licenciamento UOL (`KVS1`) | `key_3b2af21d4909fc85` em `shared/dashboard/uol-keyring.json` | `.korvetlia-private/lm-prod/` (fora dos repositórios, `0600`) | **Não modificar, não copiar, não reutilizar para updates** |
+| Licenciamento (`KVS2`/`KVA`/`KRL`) | `key_0d4fd685edbeda4f` (ACTIVE) em `shared/dashboard/kva-keyring.json`; chaves antigas removidas | `.korvetlia-private/lm-prod/` (fora dos repositórios, `0600`) | **Não modificar, não copiar, não reutilizar para updates** |
 | Assinatura própria de release + manifesto do atualizador | `key_ef907f5edf4ed630` em `shared/updater-keyring.json` | `.korvetlia-private/updater/updater-private.pem` (fora dos repositórios, `0600`) + secret CI `UPDATER_PRIVATE_KEY_PEM` | Independente da UOL; usada no manifesto e nas assinaturas destacadas `.sig`; **nunca embarcada no cliente** |
 | Assinatura Android de release | Certificado da release keystore | GitHub Actions secrets `ANDROID_KEYSTORE_*` | **Obrigatória** para APK/AAB de produção; materializada em `$RUNNER_TEMP` `0600` e removida em `always()` |
 | Assinatura Windows (Authenticode) | Certificado PFX | Secrets `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` | **Opcional comercial**; quando presente o workflow assina e exige `Get-AuthenticodeSignature = Valid` |

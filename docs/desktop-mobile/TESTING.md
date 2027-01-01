@@ -26,7 +26,7 @@ cargo test --locked
 | `tests/license.rs` | 4 (`cfg(unix)`) | compatibilidade sem agente; agente falso ACTIVE/NOT_ACTIVATED/saída inválida (shell) |
 | `tests/mobile_identity.rs` | 2 | identidade Android/iOS persistente, `0600`, escopo de plataforma, regeneração segura |
 | `tests/parity.rs` | 8 | novos módulos/derivações, relatórios/DRE/PDF/CSV (57 modelos), 139 abas, reconciliação de efeitos de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), liquidação preservada |
-| `tests/serial_activation.rs` | 3 | keyring público, ativação KVS1 ponta a ponta/campos de Minha Licença, mesmo serial aceito em outro Computer ID e serial titular `*`/`uol-any-device-v1`, rejeições de assinatura/produto/modalidade/status |
+| `tests/kva_activation.rs` | 7 | KVS2/KVR/KVA/KRL ponta a ponta, cota/reuso/instalação, KRL/rollback, corrupção/recuperação/reinstalação, migração legada, keyring embutido de produção |
 | `tests/updater.rs` | 5 | base64/key_id, manifesto válido/adulterado, hash de artefato, modos e keyring |
 | `tests/updater_flow.rs` | 4 | check→download→apply→rollback com HTTP local, backup banco+binário, rejeição de adulteração/hash, modos, keyring independente, verificação pós-reinício |
 | `tests/workbook.rs` | 6 | 139 abas/vazio, dados, ODS nativo e PDF nativo sem LibreOffice em mobile/desktop, reabertura ODS no LibreOffice, roundtrip import/preview/apply/backup, duplicidades |

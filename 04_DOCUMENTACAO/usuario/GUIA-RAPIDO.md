@@ -49,7 +49,7 @@ A importação valida antes, detecta duplicidades, preserva os dados existentes 
 
 ## 7. Licença
 - `LICENCA` mostra estado, produto, ID, titular, validade, chave, dispositivo e mensagem.
-- Ativação oficial no Dashboard: copie o Computer ID, receba o serial KVS1 (`KVS1...`) emitido pelo License Manager e selecione **ATIVAR LICENÇA** (offline, Ed25519). A planilha completa não exige segunda ativação. O fluxo histórico `uol-agent`/`.uolreq`/`.uollic` permanece apenas como legado interno.
+- Ativação oficial no Dashboard (offline, Ed25519): informe o serial comercial **KVS2** obtido no License Manager e clique em **GERAR SOLICITAÇÃO KVR**; envie o `.kvr` ao administrador, receba a autorização **KVA** individual (`.kva`) e clique em **ATIVAR COM KVA**. A planilha completa não exige segunda ativação. O fluxo histórico `uol-agent`/`.uolreq`/`.uollic`/KVS1 não ativa a versão 0.5.0.
 - Sem agente/adaptador (inclusive mobile): painel apenas informativo, sem verificação criptográfica. Detalhes em `04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md`.
 
 ## 8. Onde buscar ajuda

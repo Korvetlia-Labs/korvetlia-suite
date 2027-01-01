@@ -12,15 +12,15 @@
 | Frontend | `apps/korvetlia-suite-dashboard/frontend` | React 18 + TypeScript strict + Vite; páginas Dashboard, Dados, Calculadoras, Templates, Kits, Execuções, Minha Licença/Ativação, Exportar/Importar planilha, Backup, Atualizações, Documentos, Ajuda, Configurações, Auditoria |
 | Template de exportação | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` | 139 abas (121 oficiais + 18 biblioteca/operações/parâmetros/saldos), 25 gráficos, fórmulas/validações/estilos; painel LICENCA atualizado |
 | Mapeamento | `shared/dashboard/workbook_mapping.json` | 56 entidades → 68 abas, colunas em letras, linha inicial 5, capacidades/filtros |
-| Keyring público de produção | `shared/dashboard/uol-keyring.json` | Chave pública Ed25519 `key_3b2af21d4909fc85`; privada somente em `.korvetlia-private/lm-prod/` (fora dos repositórios) |
-| License Manager | repositório privado `korvetlia-suite-license-manager` | Emissão de emissão de serial KVS1, Ed25519, clientes, licenças, dispositivos, auditoria, backup `.uolbackup` |
+| Keyring público de produção | `shared/dashboard/kva-keyring.json` | Chave pública Ed25519 `key_0d4fd685edbeda4f`; privada somente em `.korvetlia-private/lm-prod/` (fora dos repositórios) |
+| License Manager | repositório privado `korvetlia-suite-license-manager` | Emissão de KVS2/KVR/KVA/KRL, Ed25519, clientes, licenças, cota de instalações, auditoria, backup `.uolbackup` |
 | Planilha oficial v1.0.0 | `05_VERSOES_COMERCIAIS/v1.0.0/` | Congelada e intocada; 121 abas; base do template derivado |
 
 ## 2. Ativação por serial textual (regra vinculante)
 
 1. O Dashboard inicia no gate **Ativar Korvetlia Suite** quando `GET /api/license/status` não retorna `valid=true`.
 2. O Computer ID é calculado por `fingerprint.rs` (`uol-hw-v1`, SHA-256, sem IP/MAC) e exibido copiável.
-3. O License Manager emite um único serial do titular `KVS1.<payload>.<assinatura>` (escopo `*`/`uol-any-device-v1`), válido em todos os dispositivos do titular sem limite quantitativo, e registra auditoria `license.serial_issued`; o Computer ID local é apenas informativo para suporte (sem gravar o serial completo).
+3. O License Manager emite o serial comercial KVS2 assinado pela chave ativa, importa a solicitação KVR assinada pela instalação, valida licença/cota e emite a autorização KVA individual assinada com Ed25519 (limite finito e configurável de instalações; padrão 1, 1 a 100), registrando auditoria; o Dashboard valida a KVA offline com o keyring público embutido. O Computer ID é identificação local e a chave privada nunca sai do License Manager.
 4. `POST /api/license/activate-serial` valida formato, canonicidade, Ed25519, `key_id`, produto, dispositivo, `PERPETUAL`, `ACTIVE`, `expires_at` nulo e componentes; grava `license/activation.json` (`0600` no Unix) e retorna o status.
 5. `GET /api/license/status` revalida o serial offline a cada consulta e alimenta **Minha Licença**: Produto, Status, Titular, Número, Modalidade Vitalícia, Expiração sem expiração, Pagamento único, Atualizações vitalícias gratuitas, Componentes, Computador autorizado, Data de ativação, versões, `key_id` e ID de ativação.
 6. Fallback legado: se não há ativação local, consulta `uol-agent` (env/PATH) e aceita `ACTIVE` como compatibilidade; sem agente, fica não ativado (gate). Não há importação de `.uolreq`/`.uollic` no fluxo do cliente.

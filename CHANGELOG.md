@@ -1,5 +1,16 @@
 # CHANGELOG — KORVETLIA SUITE
 
+# CHANGELOG — Korvetlia Suite
+
+## [0.5.0] — 2027-01-01 — licenciamento offline KVS2/KVR/KVA e correção do seletor nativo
+
+- Novo licenciamento offline por instalação: KVS2 (licença/cota finita configurável), KVR (solicitação exclusiva da instalação), KVA (autorização individual Ed25519) e KRL (revogação offline assinada/monotônica).
+- Dashboard 0.5.0 rejeita KVS1 e chaves antigas; keyring público embutido contém somente `key_0d4fd685edbeda4f` (ACTIVE).
+- License Manager 1.1.0: tela Autorizações KVA, importação KVR, emissão/revogação KVA, cota por licença, exportação KRL, migração SQLite v2, backup/restauração.
+- Correção `plugin:dialog|save not allowed by ACL` (capability Tauri com origem remota local e permissões explícitas de diálogo/fs).
+- Exportações reais XLSX/ODS/PDF/CSV/JSON e relatórios validadas; release `v0.5.0` multiplataforma com IPA iOS não assinado; documentação e website atualizados.
+
+
 Formato baseado em Keep a Changelog (pt-BR). Datas no formato AAAA-MM-DD.
 Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 
@@ -41,7 +52,7 @@ Versões comerciais congeladas em `05_VERSOES_COMERCIAIS/` não são alteradas.
 - **Planilha completa 139 abas**, mapeamento 56/56 entidades (68 abas), `CFG_DASHBOARD`, `EST_SALDOS_DASHBOARD`, `settlements`→recebimentos/pagamentos.
 - **Relatórios** JSON/CSV/**PDF nativo** (vendas, financeiro, estoque, clientes), **55 modelos CSV**, página `/relatorios`, dashboards de produção e administrativo.
 - **Segurança local:** token de sessão por processo (cookie HttpOnly/SameSite=Strict ou header `X-Korvetlia-Token`), validação Host/Origin locais, permissões `0600`/`0700` em banco/backups.
-- **UOL de produção:** chave pública `key_3b2af21d4909fc85` embutida; privada apenas em `.korvetlia-private/lm-prod/`; backup restaurado e emissão/ativação validadas.
+- **UOL de produção:** chave pública `key_0d4fd685edbeda4f` embutida; privada apenas em `.korvetlia-private/lm-prod/`; backup restaurado e emissão/ativação validadas.
 - **Tauri 2:** shell desktop + ícones + workflow multiplataforma de validação (Linux x86_64/ARM64, Windows x86_64/ARM64, macOS Intel/Apple Silicon), sem assinatura/publicação.
 
 ### Pendente

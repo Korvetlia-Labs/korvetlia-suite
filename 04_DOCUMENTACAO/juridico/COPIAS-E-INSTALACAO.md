@@ -7,7 +7,7 @@
 
 1.1. A instalação é permitida nos Dispositivos licenciados, conforme a Proposta Comercial e a política de ativação (`ATIVACAO-E-DISPOSITIVOS.md`).
 
-1.2. O LICENCIADO pode instalar as Interfaces do mesmo produto (planilhas, CLI, Dashboard) em todos os dispositivos do titular, sem limite quantitativo e sem nova licença por Interface, sistema operacional, arquitetura ou dispositivo, usando o mesmo serial único e mantendo o `product_id` (`korvetlia-suite`) e o histórico de ativação.
+1.2. O LICENCIADO pode instalar as Interfaces do mesmo produto (planilhas, CLI, Dashboard) nos dispositivos do titular autorizados por KVA individual, até o limite finito e configurável de instalações da licença e sem nova licença por Interface, sistema operacional, arquitetura ou dispositivo, usando uma nova KVA individual para a instalação e mantendo o `product_id` (`korvetlia-suite`) e o histórico de ativação.
 
 1.3. Em ambientes corporativos, a instalação pode ser feita por ferramentas de gestão de software do LICENCIADO, observado o limite de Dispositivos/usuários licenciados.
 

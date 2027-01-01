@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, CheckCircle2, Copy, KeyRound, Laptop, Loader2, LockKeyhole, Mail, ShieldCheck, ShieldAlert } from 'lucide-react';
-import { ApiError, api, errorMessage } from '../api';
-import type { DeviceInfo, LicenseStatus } from '../types';
+import { Check, CheckCircle2, Copy, Download, FileKey2, KeyRound, Laptop, Loader2, LockKeyhole, Share2, ShieldCheck, ShieldAlert, Upload } from 'lucide-react';
+import { ApiError, api, errorMessage, saveTextNative } from '../api';
+import type { DeviceInfo, InstallationInfo, KvrResponse, LicenseStatus } from '../types';
 import { Badge, Card, Spinner } from './ui';
 import logoCompleto from '../assets/logo-com-tipografia.png';
 
@@ -39,21 +39,18 @@ export function errorWithCode(err: unknown): string {
   return base;
 }
 
-/** Detecta colagens comuns de identificadores administrativos no lugar do serial KVS1. */
+/** Detecta colagens comuns de identificadores administrativos no lugar do serial KVS2. */
 export function serialPastedIdHint(value: string): string | null {
   const cleaned = value.trim().replace(/\s+/g, '');
   if (!cleaned) return null;
-  if (/^ACT-/i.test(cleaned)) {
-    return 'Você colou um ID de ativação (ACT-...), que não é o serial de licença. O serial correto começa com KVS1. e é longo (payload + assinatura). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.';
+  if (/^KVS1\./i.test(cleaned)) {
+    return 'Serial KVS1 legado não é aceito na versão 0.5.0 (permitia instalações ilimitadas). Peça ao License Manager um serial KVS2 assinado pela chave ativa.';
   }
-  if (/^LIC-/i.test(cleaned)) {
-    return 'Você colou um ID de licença (LIC-...), que não é o serial de ativação. O serial correto começa com KVS1. e é longo (payload + assinatura). No Korvetlia Suite License Manager, abra Licenças > Detalhes da licença > Copiar serial KVS1.';
+  if (/^(ACT|LIC|REQ|KVR|KVA)-/i.test(cleaned)) {
+    return 'Você colou um identificador administrativo (ACT-/LIC-/REQ-/KVR-/KVA-), que não é o serial comercial. O serial correto começa com KVS2. No License Manager, abra Licenças → Detalhes → Serial KVS2.';
   }
-  if (/^REQ-/i.test(cleaned)) {
-    return 'Você colou um ID de solicitação (REQ-...), que não é o serial de licença. Use o serial KVS1 obtido em Licenças > Detalhes da licença > Copiar serial KVS1.';
-  }
-  if (cleaned.startsWith('KVS1.') && cleaned.split('.').length !== 3) {
-    return 'Serial KVS1 incompleto: copie o texto completo com 3 segmentos (KVS1.<payload>.<assinatura>) pelo botão Copiar serial KVS1 no License Manager.';
+  if (cleaned.startsWith('KVS2.') && cleaned.split('.').length !== 3) {
+    return 'Serial KVS2 incompleto: copie o texto completo com 3 segmentos (KVS2.<payload>.<assinatura>) pelo botão Serial KVS2 no License Manager.';
   }
   return null;
 }
@@ -61,15 +58,28 @@ export function serialPastedIdHint(value: string): string | null {
 export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean; onActivated?: () => void }) {
   const qc = useQueryClient();
   const [serial, setSerial] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [kvr, setKvr] = useState<KvrResponse | null>(null);
+  const [kvaText, setKvaText] = useState('');
+  const [busyRequest, setBusyRequest] = useState(false);
+  const [busyActivate, setBusyActivate] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activateError, setActivateError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [krlText, setKrlText] = useState('');
+  const [krlMsg, setKrlMsg] = useState<string | null>(null);
   const serialPastedHint = serialPastedIdHint(serial);
 
   const deviceQuery = useQuery({
     queryKey: ['license-device'],
     queryFn: () => api<DeviceInfo>('/license/device'),
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+  const installQuery = useQuery({
+    queryKey: ['license-installation'],
+    queryFn: () => api<InstallationInfo>('/license/installation'),
     staleTime: 0,
     refetchOnMount: 'always',
   });
@@ -84,10 +94,10 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
     window.setTimeout(() => setCopied(false), 2500);
   };
 
-  const activate = async () => {
+  const generateRequest = async () => {
     const value = serial.trim();
     if (!value) {
-      setError('Cole o serial recebido para ativar a licença.');
+      setError('Cole o serial comercial KVS2 recebido.');
       return;
     }
     const pastedHint = serialPastedIdHint(value);
@@ -95,24 +105,71 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
       setError(pastedHint);
       return;
     }
-    setBusy(true);
+    setBusyRequest(true);
     setError(null);
     setSuccess(false);
+    setKvr(null);
     try {
-      const st = await api<LicenseStatus>('/license/activate-serial', { method: 'POST', body: { serial: value } });
+      const res = await api<KvrResponse>('/license/request', { method: 'POST', body: { serial: value } });
+      setKvr(res);
+      void qc.invalidateQueries({ queryKey: ['license-installation'] });
+      void qc.invalidateQueries({ queryKey: ['license-device'] });
+    } catch (e) {
+      setError(errorWithCode(e));
+    } finally {
+      setBusyRequest(false);
+    }
+  };
+
+  const activate = async () => {
+    const value = kvaText.trim();
+    if (!value) {
+      setActivateError('Importe o arquivo .kva ou cole a autorização KVA recebida do License Manager.');
+      return;
+    }
+    setBusyActivate(true);
+    setActivateError(null);
+    setSuccess(false);
+    try {
+      const st = await api<LicenseStatus>('/license/activate-kva', { method: 'POST', body: { kva: value } });
       if (!st.valid) {
-        setError(st.message || 'O serial não liberou a licença neste dispositivo.');
+        setActivateError(st.message || 'A autorização KVA não liberou a licença neste dispositivo.');
         return;
       }
       setSuccess(true);
-      setSerial('');
+      setKvaText('');
       await qc.invalidateQueries({ queryKey: ['license'] });
       await qc.invalidateQueries({ queryKey: ['license-device'] });
       onActivated?.();
     } catch (e) {
-      setError(errorWithCode(e));
+      setActivateError(errorWithCode(e));
     } finally {
-      setBusy(false);
+      setBusyActivate(false);
+    }
+  };
+
+  const importKrl = async () => {
+    const value = krlText.trim();
+    if (!value) {
+      setKrlMsg('Importe o arquivo KRL ou cole a lista de revogação assinada.');
+      return;
+    }
+    try {
+      const res = await api<{ message: string; license_state: string }>('/license/import-revocation-list', { method: 'POST', body: { content: value } });
+      setKrlMsg(res.message);
+      setKrlText('');
+      await qc.invalidateQueries({ queryKey: ['license'] });
+    } catch (e) {
+      setKrlMsg(errorWithCode(e));
+    }
+  };
+
+  const readFileInto = async (file: File | undefined, setter: (v: string) => void) => {
+    if (!file) return;
+    try {
+      setter(await file.text());
+    } catch {
+      setActivateError('Não foi possível ler o arquivo selecionado.');
     }
   };
 
@@ -122,24 +179,26 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
         <div className="activation-head">
           <img src={logoCompleto} alt="Korvetlia Suite" className="license-logo" />
           <div>
-            <span className="eyebrow">KORVETLIA SUITE · ATIVAÇÃO OFFLINE</span>
+            <span className="eyebrow">KORVETLIA SUITE · ATIVAÇÃO OFFLINE POR INSTALAÇÃO</span>
             <h2>Ativar Korvetlia Suite</h2>
             <p>
-              A ativação é feita exclusivamente neste Dashboard, digitando o serial textual fornecido pelo suporte oficial.
-              Nenhum arquivo precisa ser importado. A verificação é criptográfica (Ed25519) e ocorre localmente, sem exigir internet permanente.
+              A licença comercial <strong>KVS2</strong> identifica o titular e o limite de instalações. Este Dashboard gera uma
+              <strong> solicitação KVR</strong> exclusiva desta instalação; o administrador do License Manager aprova e emite uma
+              <strong> autorização KVA</strong> individual assinada com Ed25519. Tudo funciona offline, sem servidor, conta ou telemetria.
             </p>
           </div>
-          <Badge tone="success"><ShieldCheck size={13} /> Licença vitalícia · pagamento único</Badge>
+          <Badge tone="success"><ShieldCheck size={13} /> Offline-first · KVS2 → KVR → KVA</Badge>
         </div>
 
         <div className="activation-steps">
           <section className="activation-step">
             <div className="activation-step-head">
               <span className="step-num">1</span>
-              <h3><Laptop size={17} /> Identificação local (opcional)</h3>
+              <h3><Laptop size={17} /> Identificação desta instalação</h3>
             </div>
             <p className="hint">
-              Este é o Computer ID local (fingerprint <code>uol-hw-v1</code>; não usa IP nem MAC), usado apenas para identificação e suporte. Ele não é obrigatório para ativar: a licença é única do titular e funciona em todos os dispositivos e plataformas, sem limite quantitativo.
+              Identidade exclusiva da instalação (chave Ed25519 local + fingerprint <code>uol-hw-v1</code>, sem IP/MAC).
+              Ela vincula a autorização KVA a este dispositivo e impede reutilização em outra instalação.
             </p>
             {deviceQuery.isLoading ? (
               <Spinner label="Calculando o código do dispositivo…" />
@@ -152,15 +211,12 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
                 <div className="device-code-row">
                   <code className="device-code" data-testid="device-code">{code || '—'}</code>
                   <button type="button" className="btn btn-sm" onClick={copyDeviceCode} disabled={!code}>
-                    {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Código copiado' : 'COPIAR CÓDIGO DO DISPOSITIVO'}
+                    {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Código copiado' : 'COPIAR COMPUTER ID'}
                   </button>
                 </div>
-                {device?.warnings && device.warnings.length > 0 && (
-                  <p className="field-error">Avisos: {device.warnings.join(' ')}</p>
+                {installQuery.data?.installation_id && (
+                  <p className="hint">ID da instalação: <code className="mono">{installQuery.data.installation_id}</code></p>
                 )}
-                <p className="hint">
-                  Envie o código por e-mail ou WhatsApp ao contato oficial: <strong>jonathandebritolabs@gmail.com</strong>. Se precisar de suporte, envie este código ao contato oficial. O serial é único do titular e vale em todos os seus dispositivos (Windows, Linux, macOS, Android e iOS/iPadOS).
-                </p>
               </>
             )}
           </section>
@@ -168,61 +224,117 @@ export function ActivationPanel({ gate = false, onActivated }: { gate?: boolean;
           <section className="activation-step">
             <div className="activation-step-head">
               <span className="step-num">2</span>
-              <h3><KeyRound size={17} /> Digite o serial recebido</h3>
+              <h3><KeyRound size={17} /> Serial comercial KVS2 → solicitação KVR</h3>
             </div>
             <div className="field">
-              <label htmlFor="serial-input">Serial de ativação (formato KVS1…)</label>
+              <label htmlFor="serial-input">Serial comercial (formato KVS2…)</label>
               <textarea
                 id="serial-input"
                 className="serial-input"
                 value={serial}
                 onChange={(e) => { setSerial(e.target.value); setError(null); }}
-                placeholder="KVS1.… (não é ACT-… nem LIC-…)"
+                placeholder="KVS2.… (não é ACT-…, LIC-… nem KVS1 legado)"
                 rows={3}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                disabled={busy}
+                disabled={busyRequest}
                 aria-describedby="serial-help"
                 aria-invalid={Boolean(serialPastedHint)}
               />
-              <small id="serial-help">Cole o serial exatamente como recebido. Ele começa com <strong>KVS1.</strong> e é longo (payload + assinatura); <strong>não use</strong> o ID de ativação (ACT-…) nem o ID da licença (LIC-…) exibidos no License Manager. No License Manager, abra <strong>Licenças → Detalhes da licença → Copiar serial KVS1</strong>. Espaços e quebras de linha acidentais são ignorados. O serial é único do titular e funciona em todos os dispositivos e plataformas compatíveis com o Korvetlia Suite, sem limite quantitativo. A licença é individual e não pode ser compartilhada, revendida ou sublicenciada.</small>
+              <small id="serial-help">Obtenha o <strong>Serial KVS2</strong> em <strong>License Manager → Licenças → Detalhes → Serial KVS2</strong>. Ele identifica a licença e a cota, mas <strong>não ativa sozinho</strong>: clique em GERAR SOLICITAÇÃO KVR e envie o arquivo .kvr ao administrador. Seriais KVS1 antigos são rejeitados.</small>
               {serialPastedHint && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{serialPastedHint}</span></div>}
             </div>
             {error && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{error}</span></div>}
-            {success && <div className="success-box" role="status"><CheckCircle2 size={16} /> Licença ativada e registrada localmente neste dispositivo.</div>}
             <div className="activation-actions">
-              <button type="button" className="btn btn-primary btn-lg" onClick={activate} disabled={busy || !serial.trim()}>
-                {busy ? <Loader2 size={17} className="spin" /> : <LockKeyhole size={17} />} {busy ? 'Validando serial…' : 'ATIVAR LICENÇA'}
+              <button type="button" className="btn btn-primary btn-lg" onClick={generateRequest} disabled={busyRequest || !serial.trim()}>
+                {busyRequest ? <Loader2 size={17} className="spin" /> : <Share2 size={17} />} {busyRequest ? 'Validando KVS2…' : 'GERAR SOLICITAÇÃO KVR'}
+              </button>
+              <span className="inline-note"><ShieldCheck size={14} /> Nenhum dado sai da máquina</span>
+            </div>
+            {kvr && (
+              <div className="info-box subtle" style={{ marginTop: 12 }}>
+                <FileKey2 size={16} />
+                <div style={{ width: '100%' }}>
+                  <strong>Solicitação KVR gerada: <code className="mono">{kvr.request_id}</code></strong>
+                  <p>Licença <code className="mono">{kvr.license_id}</code> · {kvr.holder_name} · limite de {kvr.max_installations} instalação(ões). {kvr.instructions}</p>
+                  <textarea className="serial-input" readOnly value={kvr.request} rows={4} spellCheck={false} aria-label="Conteúdo da solicitação KVR" />
+                  <div className="activation-actions">
+                    <button type="button" className="btn btn-sm" onClick={async () => { const ok = await copyText(kvr.request); setSavedMsg(ok ? 'Solicitação KVR copiada.' : 'Não foi possível copiar; selecione o texto.'); }}><Copy size={14} /> Copiar KVR</button>
+                    <button type="button" className="btn btn-sm" onClick={async () => { const r = await saveTextNative(kvr.filename.endsWith('.kvr') ? kvr.filename : `${kvr.filename}.kvr`, kvr.request); setSavedMsg(`KVR salva em ${r.savedPath || r.filename}`); }}><Download size={14} /> Baixar .kvr</button>
+                  </div>
+                  {savedMsg && <p className="hint">{savedMsg}</p>}
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="activation-step">
+            <div className="activation-step-head">
+              <span className="step-num">3</span>
+              <h3><LockKeyhole size={17} /> Autorização KVA individual → ativar</h3>
+            </div>
+            <p className="hint">
+              O administrador importa o KVR no License Manager, verifica a licença e a cota, e emite o arquivo <code>.kva</code> assinado.
+              Importe-o aqui: o Dashboard valida assinatura Ed25519, produto, licença, identificação da instalação, hardware (tolerância controlada), expiração, integridade e revogação local.
+            </p>
+            <div className="field">
+              <label htmlFor="kva-file">Arquivo de autorização (.kva)</label>
+              <input id="kva-file" className="input" type="file" accept=".kva,application/json" onChange={(e) => { setActivateError(null); void readFileInto(e.target.files?.[0], setKvaText); }} />
+              <label htmlFor="kva-input">ou cole o conteúdo da autorização KVA</label>
+              <textarea
+                id="kva-input"
+                className="serial-input"
+                value={kvaText}
+                onChange={(e) => { setKvaText(e.target.value); setActivateError(null); }}
+                placeholder='{ "format": "kva-authorization", "version": 2, ... }'
+                rows={4}
+                spellCheck={false}
+                disabled={busyActivate}
+                aria-describedby="kva-help"
+              />
+              <small id="kva-help">A KVA é vinculada a esta instalação/identificação de hardware. Copiá-la para outro computador ou reutilizá-la após reinstalação não ativa a licença; nesses casos gere um novo KVR e peça uma nova KVA (o administrador revoga a anterior).</small>
+            </div>
+            {activateError && <div className="error-box" role="alert"><ShieldAlert size={16} /> <span>{activateError}</span></div>}
+            {success && <div className="success-box" role="status"><CheckCircle2 size={16} /> Licença ativada por autorização KVA e registrada localmente neste dispositivo.</div>}
+            <div className="activation-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={activate} disabled={busyActivate || !kvaText.trim()}>
+                {busyActivate ? <Loader2 size={17} className="spin" /> : <LockKeyhole size={17} />} {busyActivate ? 'Validando KVA…' : 'ATIVAR COM KVA'}
               </button>
               <span className="inline-note"><ShieldCheck size={14} /> Funciona offline após a ativação</span>
             </div>
           </section>
         </div>
 
+        <details className="ajuda" style={{ marginTop: 14 }}>
+          <summary><Upload size={14} /> Importar lista de revogação offline (KRL) — opcional</summary>
+          <div className="field" style={{ marginTop: 10 }}>
+            <label htmlFor="krl-file">Arquivo KRL assinado pelo License Manager</label>
+            <input id="krl-file" className="input" type="file" accept=".json,application/json" onChange={(e) => { void readFileInto(e.target.files?.[0], setKrlText); }} />
+            <textarea id="krl-input" className="serial-input" value={krlText} onChange={(e) => setKrlText(e.target.value)} placeholder='{ "format": "kvr-revocation-list-file", ... }' rows={3} spellCheck={false} />
+            <div className="activation-actions">
+              <button type="button" className="btn btn-sm" onClick={importKrl} disabled={!krlText.trim()}>Importar KRL</button>
+              {krlMsg && <span className="hint">{krlMsg}</span>}
+            </div>
+            <small className="hint">A revogação offline não é instantânea: ela passa a valer neste dispositivo somente após a importação de uma KRL assinada mais recente. Listas antigas (rollback) são rejeitadas.</small>
+          </div>
+        </details>
+
         <div className="activation-foot">
           <div>
-            <strong><Mail size={15} /> Suporte oficial</strong>
-            <span>jonathandebritolabs@gmail.com · Korvetlia-Labs</span>
+            <strong><ShieldCheck size={15} /> Segurança offline real</strong>
+            <span>Somente chaves públicas ficam no Dashboard. A chave privada administrativa existe apenas no License Manager. Cópia de arquivos locais ou alteração do binário pelo próprio usuário não são impedidas por criptografia — o objetivo é impedir forjar autorizações e reutilizar uma KVA em instalações diferentes.</span>
           </div>
           <div>
-            <strong>Pagamento único · Licença vitalícia</strong>
-            <span>Atualizações e novas releases do mesmo produto gratuitas durante toda a vida da licença. Planilha completa ODS/XLSX incluída gratuitamente.</span>
+            <strong>Pagamento único · Licença do titular</strong>
+            <span>Cada licença tem limite finito e configurável de instalações autorizadas. Transferência/troca de dispositivo exige revogar a KVA antiga e emitir uma nova.</span>
           </div>
-          <div className="proprietary-note">
-            PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
-          </div>
+          <div className="proprietary-note">PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.</div>
         </div>
-
-        {!gate && (
-          <p className="hint activation-gate-hint">
-            A planilha completa exportada funciona offline e de forma independente, sem exigir segunda ativação nem serial próprio.
-          </p>
-        )}
       </Card>
       {gate && (
         <p className="activation-gate-note">
-          <ShieldAlert size={14} /> É necessário ativar a licença neste dispositivo para utilizar o Dashboard e exportar a planilha. Use o mesmo serial único do titular nos demais dispositivos; reinstalação ou limpeza de dados exige apenas reativar o mesmo serial.
+          <ShieldAlert size={14} /> É necessário ter uma autorização KVA ativa neste dispositivo para utilizar o Dashboard e exportar a planilha. Reinstalação ou troca de equipamento exige nova solicitação KVR e nova KVA emitida pelo administrador.
         </p>
       )}
     </div>

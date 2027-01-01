@@ -27,13 +27,13 @@
 - SemVer do app: `0.4.0` (avanço de `0.3.0` com filiais, metas, DRE
   competência/caixa, ODS/PDF nativos, hardening, licença multi-dispositivo e
   pipeline de release independente).
-- Próxima tag comercial: **`v0.4.0`**. Tags existentes (`v0.1.0`,
+- Próxima tag comercial: **`v0.5.0`**. Tags existentes (`v0.1.0`,
   `v0.1.0-stable`, `v0.2.0`, `v1.0.0`) não são reutilizadas nem movidas.
 - `05_VERSOES_COMERCIAIS/v1.0.0/` permanece intacta (verificada por
   `sha256sum -c SHA256SUMS.txt`).
 - Chaves: UOL de produção em `.korvetlia-private/lm-prod/` (não modificar);
   atualizador/release em `.korvetlia-private/updater/` (independente, `0600`);
-  públicas em `shared/dashboard/uol-keyring.json` e `shared/updater-keyring.json`.
+  públicas em `shared/dashboard/kva-keyring.json` e `shared/updater-keyring.json`.
 
 ## 3. Pipeline de release (`dashboard-release.yml`)
 
@@ -74,7 +74,7 @@ Scripts de apoio em `apps/korvetlia-suite-dashboard/scripts/`:
 `verify_release_artifacts.py`, `build_update_manifest_payload.py`,
 `sign_update_manifest.py`.
 
-## 4. Checklist antes de criar a tag `v0.4.0`
+## 4. Checklist antes de criar a tag `v0.5.0`
 
 1. `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
    `cargo test --locked`, `pnpm build`, `pnpm audit --prod`, `cargo audit`,
@@ -84,10 +84,10 @@ Scripts de apoio em `apps/korvetlia-suite-dashboard/scripts/`:
    assemble, com `verify_release_artifacts.py` OK.
 4. Homologação documentada com evidências reais (o que foi executado em CI/emulador/
    simulador/headless e o que permanece pendente em dispositivo físico/GUI).
-5. Tag anotada `v0.4.0` no commit validado, push sem force; aprovar o deployment do
+5. Tag anotada `v0.5.0` no commit validado, push sem force; aprovar o deployment do
    environment `release` e acompanhar todos os jobs.
 6. Verificar links/hashes/assinaturas dos assets publicados.
-7. Criar `05_VERSOES_COMERCIAIS/v0.4.0/` com os artefatos publicados,
+7. Criar `05_VERSOES_COMERCIAIS/v0.5.0/` com os artefatos publicados,
    `MANIFESTO.json` e `SHA256SUMS.txt`; nunca alterar `v1.0.0`.
 8. Atualizar o website somente com links/hashes reais da release publicada,
    executar `check_site.py`, push na `main` do site e confirmar deploy/HTTP 200.

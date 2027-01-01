@@ -43,4 +43,4 @@
 
 Sobrevivem ao encerramento: propriedade intelectual, confidencialidade, limitações de responsabilidade na forma legal, obrigações de dados pessoais e disposições sobre foro/lei aplicável.
 
-*Minuta para revisão jurídica. Prazos de transição e política de reembolso (quando aplicável) devem ser definidos em contrato/proposta. Regra vigente: o mesmo serial único do titular permanece utilizável em todos os seus dispositivos e após reinstalação, sem novo pagamento; a licença é individual e não sublicenciável.*
+*Minuta para revisão jurídica. Prazos de transição e política de reembolso (quando aplicável) devem ser definidos em contrato/proposta. Regra vigente: a mesma licença do titular com autorizações KVA individuais por instalação permanece utilizável em todos os seus dispositivos e após reinstalação, sem novo pagamento; a licença é individual e não sublicenciável.*

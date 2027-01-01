@@ -1,6 +1,6 @@
 [package]
 name = "korvetlia-suite-dashboard"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 description = "Korvetlia Suite Dashboard — runtime desktop local (servidor HTTP em 127.0.0.1 + SQLite + UI React embutida)"
 license = "LicenseRef-Proprietary"

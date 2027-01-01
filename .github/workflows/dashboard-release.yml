@@ -977,7 +977,7 @@ jobs:
           mkdir -p dist-release
           cp downloaded/* dist-release/
           cp apps/korvetlia-suite-dashboard/THIRD_PARTY_NOTICES.md dist-release/THIRD_PARTY_NOTICES.md
-          cp docs/desktop-mobile/RELEASE-NOTES-0.4.1.md dist-release/RELEASE-NOTES.md
+          cp "docs/desktop-mobile/RELEASE-NOTES-${V}.md" dist-release/RELEASE-NOTES.md
           python3 - <<'PY'
           import json, subprocess, pathlib
           crates = subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--locked", "--manifest-path", "apps/korvetlia-suite-dashboard/desktop/src-tauri/Cargo.toml"], text=True)

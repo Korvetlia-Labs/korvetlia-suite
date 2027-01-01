@@ -1,79 +1,63 @@
-# Licenciamento UOL no Dashboard (cliente) — ativação por serial textual (0.4.0)
+# Licenciamento offline KVS2 → KVR → KVA (Dashboard 0.5.0)
 
-> **Política comercial aplicável (29/12/2026):** a licença comercial do Korvetlia Suite é **vitalícia, sem prazo de expiração, mediante pagamento único**, sem mensalidade, anuidade, renovação obrigatória ou cobrança recorrente, e inclui **direito vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo Korvetlia Suite que forem efetivamente desenvolvidas e oficialmente disponibilizadas, sem pagamento adicional**. Suporte técnico personalizado, manutenção, consultoria, treinamento e desenvolvimento sob encomenda não são automáticos. **Preço e condições comerciais definidos mediante negociação. Solicite uma proposta personalizada.** O Dashboard é cliente do mesmo produto (`product_id = "korvetlia-suite"`) e compartilha a mesma licença única do titular, utilizável em todos os dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem limite quantitativo; a planilha completa ODS/XLSX é componente incluído gratuitamente na mesma licença e **não exige segunda ativação nem serial próprio**.
+> **Política comercial (2027-01-01):** a licença do Korvetlia Suite é do titular, mediante pagamento único, com atualizações gratuitas do mesmo produto. Cada licença possui um **limite finito e configurável de instalações autorizadas simultaneamente** (padrão 1; 1 a 100, definido explicitamente pelo administrador). A licença continua individual e não pode ser compartilhada, revendida ou sublicenciada. A planilha completa ODS/XLSX/PDF está incluída na mesma licença e não exige segunda ativação.
 
-## 1. Regra absoluta do cliente
+## 1. Princípio
 
-- O cliente ativa o Korvetlia Suite **exclusivamente digitando um serial textual** no Dashboard.
-- **Não há importação de arquivos de licença no fluxo do cliente**: o Dashboard não pede `.uollic`, `.uolreq`, chave pública, comando ou acesso ao License Manager.
-- O serial é emitido pelo **Korvetlia Suite License Manager** (repositório privado, administrativo) para o titular/produto; o Computer ID local é apenas identificação de suporte e **não é obrigatório** nem vincula o serial a um único aparelho.
-- Formatos internos `.uolreq`/`.uollic` e o `uol-agent` permanecem apenas como compatibilidade administrativa/legado; quando um agente legado reporta `ACTIVE`, o Dashboard aceita o status, mas o caminho principal é a ativação por serial local.
-- Nenhuma chave privada, keyring de produção ou código do License Manager é embarcado no Dashboard ou no repositório público.
+O serial comercial **KVS2** identifica a licença e a cota, mas **não ativa sozinho**. A ativação exige uma **autorização KVA individual**, assinada com Ed25519 pelo License Manager para uma instalação específica. Copiar o serial ou uma KVA para outro dispositivo não contorna a cota.
 
-## 2. Fluxo por serial (KVS1)
+- **KVS** (formato `KVS2.<payload_b64url>.<assinatura_b64url>`): licença comercial assinada pela chave ativa do License Manager (license_id, produto, titular, modalidade, expiração, recursos, `max_installations`, emissão, `key_id`).
+- **KVR** (`kvr-installation-request` v2, JSON `.kvr`): solicitação gerada pelo Dashboard, assinada pela chave Ed25519 da instalação. Contém `request_id`, `installation_id` (16 bytes de SHA-256 da chave pública da instalação), chave pública, hardware (plataforma, fingerprint `uol-hw-v1`, SHA-256 de machine-id/product-uuid), `license_id`, SHA-256 do serial, nonce, versão.
+- **KVA** (`kva-authorization` v2, JSON `.kva`): autorização individual assinada pelo License Manager, vinculada a `installation_id`, chave pública da instalação, hardware, licença, produto, titular, recursos, limite de instalações, expiração e `authorization_id` `KVA-<uuid>`.
+- **KRL** (`kvr-revocation-list-file` v2): lista assinada de autorizações revogadas e licenças suspensas/revogadas/canceladas/substituídas, com `sequence` monotônica.
 
-1. **Identificação local (opcional):** `GET /api/license/device` calcula o Computer ID local `uol-hw-v1` (SHA-256 versionado; sem IP e sem MAC), exibido para suporte/diagnóstico. Ele não é uma licença e não é obrigatório para ativar.
-2. **Emissão administrativa:** o operador registra titular/cliente, licença comercial, produto `korvetlia-suite`, modalidade vitalícia (`PERPETUAL`) e componentes no License Manager privado e gera **um único serial do titular** (escopo `device_fingerprint="*"`, `fingerprint_algorithm="uol-any-device-v1"`).
-3. **Obtenção do serial:** no License Manager, em **Licenças → Detalhes da licença** (ou na linha da licença), clicar em **Copiar serial KVS1** / **Serial KVS1**. O texto começa com `KVS1.` e contém payload + assinatura Ed25519. O **ID de ativação (`ACT-…`)** e o **ID da licença (`LIC-…`)** são identificadores administrativos e **não são o serial**; o arquivo `.uollic` destina-se apenas ao `uol-agent` legado. Pela CLI: `korvetlia-license-manager license serial LIC-... [--out serial.txt]`. O serial é enviado ao titular pelo canal oficial (`jonathandebritolabs@gmail.com`) e pode ser usado em todos os dispositivos do titular.
-4. **Ativação:** o cliente cola o serial `KVS1.…` e seleciona **ATIVAR LICENÇA**. `POST /api/license/activate-serial` valida formato, payload canônico (`uol-canon-v1`), assinatura Ed25519 contra o keyring público, `key_id` conhecido/não revogado, `product_id == korvetlia-suite`, titular, modalidade `PERPETUAL`, `status == ACTIVE`, `expires_at` nulo e componentes não vazios. IDs `ACT-…`, `LIC-…` ou `REQ-…` colados por engano são rejeitados com mensagem específica orientando a obter o serial KVS1. O escopo do titular (`*`/`uol-any-device-v1`) e licenças legadas (`uol-hw-v1`) são aceitos em qualquer dispositivo do titular; o Computer ID local não bloqueia a ativação.
-5. **Registro local:** a ativação aprovada é gravada em `<data-dir>/license/activation.json` (diretório `0700`, arquivo `0600` no Unix) de forma atômica. `GET /api/license/status` revalida o serial a cada consulta, offline.
-6. **Liberação:** o Dashboard só abre as telas principais e só exporta/importa a planilha completa com licença válida (`valid == true`). Não há internet obrigatória após a ativação.
+## 2. Fluxo obrigatório
 
-## 3. Formato do serial
+1. **Dashboard** gera a identidade exclusiva da instalação em `<data-dir>/license/installation.json` (semente Ed25519 de 32 bytes, chave pública, `installation_id`; diretório 0700 e arquivo 0600 no Unix).
+2. Cliente informa o **serial KVS2** obtido no License Manager (`Licenças → Detalhes → Serial KVS2`) e clica em **GERAR SOLICITAÇÃO KVR** (`POST /api/license/request`).
+3. O Dashboard valida a assinatura KVS2 contra o keyring embutido, produto `korvetlia-suite`, modalidade/expiração e gera o `.kvr`. O serial não é incluído no KVR nem persistido.
+4. Administrador importa o `.kvr` no License Manager (`Autorizações KVA → Importar KVR`). O LM valida a autoassinatura da instalação, a licença (deve estar `ACTIVE` e não expirada), o produto, duplicidade e o limite de instalações.
+5. Ao aprovar/emitir (`POST /api/installation-requests/{id}/issue`), o LM executa uma transação SQLite `IMMEDIATE`: revalida a solicitação e a licença, bloqueia instalação já autorizada, conta autorizações `ACTIVE` contra `max_installations`, assina a KVA com a chave ativa e registra autorização, evento e auditoria atomicamente. Falha na cota não consome cota nem altera a solicitação.
+6. Administrador entrega o arquivo `.kva` ao cliente (arquivo, mídia ou texto). Cliente importa no Dashboard (`POST /api/license/activate-kva`).
+7. O Dashboard valida localmente: estrutura/hash, assinatura Ed25519 contra o keyring público embutido, `key_id` conhecido/não revogado, `product_id == korvetlia-suite`, licença e recursos, modalidade/expiração, `installation_id` e chave pública iguais aos locais, hardware (fingerprint exato ou tolerância controlada), revogação na KRL local e integridade do vínculo local.
+8. A ativação é gravada em `<data-dir>/license/activation.json` (0600) com a KVA, `kva_sha256` e assinatura de vínculo pela chave da instalação. **O serial comercial não é armazenado.**
 
-```
-KVS1.<base64url-sem-padding(payload_canônico)>.<base64url-sem-padding(assinatura_ed25519_64_bytes)>
-```
+## 3. Controles implementados
 
-- O payload é exatamente o objeto `payload` do `.uollic` (reaproveita o contrato UOL existente), serializado em JSON canônico `uol-canon-v1`; a assinatura Ed25519 cobre os bytes canônicos do payload.
-- Campos validados: `license_id`, `activation_id`, `key_id`, `product_id`, `license_type` (`PERPETUAL`), `status` (`ACTIVE`), `issued_at`, `holder`, `features`, `expires_at` (deve ser nulo) e o par de escopo: `device_fingerprint="*"` com `fingerprint_algorithm="uol-any-device-v1"` (licença única do titular, padrão atual) ou `device_fingerprint` de 64 hex com `fingerprint_algorithm="uol-hw-v1"` (legado aceito, sem bloquear outros dispositivos).
-- A decodificação é determinística e tolera apenas espaços/quebras acidentais e aspas externas; não há "correção" de caracteres ambíguos.
-- `key_id` = `key_` + 16 primeiros hex de SHA-256 da chave pública Ed25519.
-- O serial completo **não** é gravado na auditoria do License Manager; é registrado apenas o SHA-256 do serial.
+- **Limite finito:** coluna `licenses.max_installations` (default 1; CHECK 1..100); emissão bloqueada ao atingir a cota (`409`); redução abaixo das autorizações ativas é bloqueada por validação e trigger SQLite.
+- **Uma autorização por instalação:** índice único parcial `uq_auth_active_installation` e `uq_auth_active_license_installation`; reemitir para a mesma instalação ativa exige revogar antes.
+- **Reutilização:** KVA em outra instalação falha (`WRONG_INSTALLATION`); sem identidade local falha (`NO_INSTALLATION`); fingerprint/hardware divergente falha (`WRONG_DEVICE`).
+- **Tolerância de hardware:** exige mesma plataforma e fingerprint exato **ou** ao menos um dos componentes (machine-id ou product-uuid) igual ao emitido — cobre troca legítima de um componente e rejeita outro computador. Em mobile, a identidade é um ID aleatório persistido no sandbox (sem IMEI/MAC/Android ID/IDFA/IDFV).
+- **Atomicidade e integridade:** transação imediata na emissão; triggers append-only em eventos/auditoria; unique/FKs; backup `.uolbackup` criptografado cobre todo o banco; restauração valida senha, hash, `PRAGMA integrity_check`, tabelas obrigatórias por versão e contagens, preservando o banco anterior.
+- **Revogação e transferência (offline):** administrador revoga a KVA (`REVOKED`, libera cota), emite nova KVA para novo KVR e exporta a KRL assinada; cliente importa a KRL no Dashboard (`POST /api/license/import-revocation-list`). O Dashboard rejeita sequência anterior (rollback) e mesma sequência com conteúdo diferente. Revogar/suspender/cancelar licença também revoga autorizações ativas e inclui a licença na KRL.
+- **Rotação de chaves:** chave ativa `key_0d4fd685edbeda4f` (gerada em 2027-01-01 no LM de produção); keyring embutido contém **somente** essa chave `ACTIVE`. Chaves antigas (`key_3b2af21d4909fc85`, `key_d5e54f40a3eafc6c`) não estão no keyring e não verificam KVS2/KVA; KVS1 é rejeitado explicitamente (`LEGACY_FORMAT`).
+- **Migração:** licenças existentes do LM são preservadas na migração SQLite v2 e recebem `max_installations=1` (explicitamente finito; editável). Ativações antigas `activation.json` (KVS1) não são aceitas (`INVALID`); o cliente gera novo KVR e recebe KVA.
 
-### 3.1 Keyring
+## 4. Limites reais da segurança offline
 
-- O Dashboard carrega o keyring público embutido `shared/dashboard/uol-keyring.json` (chaves públicas **ACTIVE** `key_3b2af21d4909fc85`, de produção em `.korvetlia-private/lm-prod/`, e `key_d5e54f40a3eafc6c`, do License Manager local do titular; somente chaves públicas são versionadas), ou um arquivo indicado por `KORVETLIA_UOL_KEYRING`. A chave de desenvolvimento anterior não é mais embutida nem usada pelo Dashboard.
-- **Produção:** chave Ed25519 de produção `key_3b2af21d4909fc85` gerada no License Manager privado (`.korvetlia-private/lm-prod/`, credenciais e backup `.uolbackup` em arquivos `0600` fora dos repositórios). A chave privada nunca sai desse diretório; o repositório público contém apenas a chave pública. Restauração do backup de produção em instalação limpa e emissão/ativação de serial com essa chave foram testadas em ambiente controlado.
-- Chaves `REVOKED` são rejeitadas; chaves `RETIRED` continuam aceitas para verificar licenças antigas.
+- **Sem revogação instantânea:** um dispositivo sem internet só aplica revogação após receber e importar uma KRL mais recente. Não há servidor, telemetria ou validação remota.
+- **Administrador local:** quem controla o computador pode editar arquivos locais, relaxar o relógio ou substituir o binário. A assinatura Ed25519 impede forjar KVS2/KVA/KRL, alterar cota ou transformar uma KVA em licença universal sem a chave privada administrativa. Não é proteção inviolável contra root/admin local.
+- **Clonagem:** a KVA é vinculada à chave Ed25519 da instalação e ao hardware. Clonar o disco inteiro (incluindo `installation.json` e `activation.json`) preserva a identidade; a tolerância de hardware reduz, mas não elimina, esse risco. Guardar a chave privada da instalação no armazenamento seguro do SO é uma evolução futura.
+- **Perda do dispositivo/reinstalação:** gera nova identidade local; exige novo KVR + nova KVA (o administrador revoga a anterior se necessário).
+- **Chaves:** o Dashboard contém apenas chaves públicas. A chave privada fica cifrada (Argon2id + ChaCha20-Poly1305) no banco do License Manager; revogar uma chave exige nova release do Dashboard (keyring embutido).
 
-## 4. Tela Minha Licença (`/licenca`)
-
-Exibe: Produto, Status, Titular, Número de licença, Modalidade (Vitalícia), Expiração (Sem expiração), Pagamento (Único), Atualizações (vitalícias e gratuitas do mesmo produto), Componentes autorizados, Escopo da licença (todos os dispositivos do titular, sem limite quantitativo) e identificação local do dispositivo (informativa), Data de ativação, Versão instalada, Versão disponível e `key_id`/ID de ativação. Não há aviso de renovação.
-
-Quando a licença não está válida, o Dashboard abre a tela **Ativar Korvetlia Suite** (gate de primeira execução) com identidade, Computer ID copiável, campo de serial, botão `ATIVAR LICENÇA`, instruções, contato oficial e aviso `PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.`.
-
-## 5. Dispositivos, recuperação e limites offline
-
-- **Regra fundamental:** uma compra = uma licença = um único serial do titular = utilização em todos os dispositivos do titular, sem limite quantitativo, em Windows, Linux, macOS, Android e iOS/iPadOS. Não há licenças, pagamentos ou seriais separados por sistema operacional, arquitetura ou dispositivo.
-- **Titularidade:** a licença é individual do titular e não pode ser compartilhada, revendida ou sublicenciada a terceiros. A assinatura Ed25519 cobre titular, produto, modalidade e escopo.
-- **Reinstalação/troca/novo dispositivo:** basta reativar o mesmo serial no Dashboard, offline, sem novo pagamento e sem emissão de novo serial. Cada instalação registra localmente sua própria ativação (`activation.json`), com identificação local informativa.
-- **Identificação local:** `uol-hw-v1` continua disponível para suporte/auditoria (desktop: machine-id/MachineGuid/IOPlatformUUID; mobile: ID aleatório persistido no sandbox, sem IMEI/MAC/Android ID/IDFA/IDFV). Não há bloqueio por divergência de Computer ID.
-- **Limitação offline:** suspensão ou revogação administrativa posterior não chega automaticamente a um dispositivo sem conexão; passa a valer em nova ativação/atualização autorizada.
-- O Dashboard não faz telemetria nem bloqueio remoto; a verificação é local contra a chave pública.
-
-## 6. Endpoints
+## 5. Endpoints do Dashboard
 
 | Método | Rota | Função |
 |---|---|---|
-| GET | `/api/license/status` | Status completo (serial local revalidado; fallback legado via agente) |
+| GET | `/api/license/status` | Status revalidado da KVA local, KRL, hardware e expiração |
 | GET | `/api/license/device` | Computer ID e metadados `uol-hw-v1` |
-| GET | `/api/license/keyring` | Chaves públicas carregadas (sem chaves privadas) |
-| POST | `/api/license/activate-serial` | `{ "serial": "KVS1..." }` → valida e grava ativação local |
+| GET | `/api/license/installation` | Identidade pública da instalação (sem semente) |
+| GET | `/api/license/keyring` | Chaves públicas embutidas/carregadas (sem segredos) |
+| POST | `/api/license/request` | `{ "serial": "KVS2..." }` → valida KVS2 e gera KVR |
+| POST | `/api/license/activate-kva` | `{ "kva": "<json KVA>" }` → valida e grava ativação |
+| POST | `/api/license/import-revocation-list` | `{ "content": "<json KRL>" }` → valida e importa KRL |
+| POST | `/api/license/activate-serial` | Removido: retorna 422 `LEGACY_FLOW_REMOVED` |
 
-## 7. Testes
+## 6. Testes e evidências
 
-- `tests/serial_activation.rs` (3 testes): keyring embutido apenas público; ativação ponta a ponta e campos de Minha Licença (`license_scope=TITULAR_MULTI_DEVICE`, `device_binding=false`); mesmo serial aceito em outro Computer ID e serial novo `*`/`uol-any-device-v1`; rejeição de serial inválido, adulterado, produto errado, modalidade não vitalícia, expirado, suspenso/revogado e chave desconhecida.
-- `tests/license.rs` (4 testes): compatibilidade com agente legado (modo compatibilidade honesto, ACTIVE, NOT_ACTIVATED, saída inválida).
-- `tests/http_api.rs`: rotas de licença.
-- Profile manual de UI (Chrome headless): gate de primeira execução → colar serial dev → Dashboard liberado → Minha Licença com campos exigidos → exportação XLSX com dados.
-- License Manager: `cargo test --workspace` inclui geração de serial e auditoria de emissão (CLI e API).
-
-## 8. Limitações desta build
-
-- Chave pública de produção embutida; a chave privada permanece exclusivamente no License Manager privado.
-- ODS e PDF do workbook são nativos em Rust (sem LibreOffice); XLSX também é nativo.
-- Builds desktop/iOS continuam sem assinatura comercial; Android tem APK/AAB de release assinados no CI. Nenhum instalador/release comercial foi publicado em loja/GitHub Releases; o pipeline de release falha fechado enquanto faltarem credenciais externas.
-- Em modo legado via agente, alguns campos (ex.: `activated_at`) podem não estar disponíveis; a UI indica "Ativada anteriormente neste dispositivo".
-- O `uol-agent` legado não tem timeout configurável na consulta do Dashboard.
-- A autenticação da API local usa token de sessão por processo (cookie HttpOnly/SameSite=Strict e header `X-Korvetlia-Token`), além de validação de `Host`/`Origin` locais.
+- `tests/kva_activation.rs`: fluxo completo, KVS2 inválido/adulterado/produto/chave desconhecida/revogada/expirado, KVS1 legado, KVA adulterada/chave desconhecida/outro produto/outra instalação/hardware divergente, KRL/rollback/licença revogada, corrupção local/recuperação/reinstalação, migração legada, keyring embutido de produção com chave nova e sem chaves antigas.
+- Testes unitários em `src-tauri/src/kva.rs`: canonicalização, tolerância de hardware (1 componente alterado permitido; 2 rejeitado; sem componentes exige fingerprint exato), validadores e keyring.
+- `scripts/e2e_lm_dashboard.py`: E2E real License Manager ↔ Dashboard com banco de produção copiado e **keyring embutido** (sem `KORVETLIA_KVA_KEYRING`): 18/18 verificações.
+- `scripts/smoke.sh`: 69 verificações de API (incluindo formatos XLSX/ODS/PDF, CSV/JSON, erros e KRL) e 25 telas reais em Chrome headless.
+- `scripts/verify_acl.py`: valida a capability Tauri que corrige o erro de ACL do seletor nativo (origem remota local + `dialog:allow-save/open` + `fs` leitura/escrita).

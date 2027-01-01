@@ -207,6 +207,22 @@ export interface LicenseStatus {
   activation_source?: string | null; serial_sha256?: string | null; serial_activation_supported?: boolean;
   has_local_activation?: boolean; device_code?: string | null; fingerprint_algorithm?: string | null;
   platform?: string | null; error_code?: string | null;
+  authorization_id?: string | null; installation_id?: string | null; max_installations?: number | null;
+  devices_policy?: string | null; license_scope?: string | null; device_binding?: boolean;
+  kva_activation_supported?: boolean; hardware_tolerance_used?: boolean;
+  revocation_list_loaded?: boolean; device_binding_algorithm?: string | null;
+}
+
+export interface KvrResponse {
+  request_id: string; license_id: string; holder_name: string; holder_email: string;
+  product_name: string; license_type: string; expires_at?: string | null; features: string[];
+  max_installations: number; key_id: string; installation_id: string; device_fingerprint: string;
+  platform: string; request: string; filename: string; instructions: string;
+}
+
+export interface InstallationInfo {
+  ok: boolean; installation_id?: string | null; platform?: string; created_at?: string;
+  public_key_sha256?: string; note?: string; code?: string; error?: string;
 }
 
 export interface DeviceInfo {

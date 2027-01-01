@@ -84,10 +84,8 @@ pub fn current_fingerprint() -> Result<FingerprintInfo, String> {
 /// de 128 bits na primeira execução e o persiste no diretório privado do app
 /// (`device_identity.json`, permissão 0600). O algoritmo continua sendo o
 /// `uol-hw-v1` (mesmo formato de fingerprint do UOL/License Manager).
-pub fn install_fingerprint_in(
-    data_dir: &std::path::Path,
-    platform: &str,
-) -> Result<FingerprintInfo, String> {
+/// Identificador aleatório persistido por instalação em Android/iOS (128 bits).
+pub fn mobile_install_id(data_dir: &std::path::Path, platform: &str) -> Result<String, String> {
     let platform = platform.trim().to_ascii_lowercase();
     if platform.is_empty() {
         return Err("plataforma vazia para identidade de instalação".to_string());
@@ -138,6 +136,15 @@ pub fn install_fingerprint_in(
             id
         }
     };
+    Ok(install_id)
+}
+
+pub fn install_fingerprint_in(
+    data_dir: &std::path::Path,
+    platform: &str,
+) -> Result<FingerprintInfo, String> {
+    let platform = platform.trim().to_ascii_lowercase();
+    let install_id = mobile_install_id(data_dir, &platform)?;
     let mut info = fingerprint_from_components(&platform, &install_id, "");
     info.warnings = vec![
         "Identidade de instalação por app (Android/iOS): reinstalação ou limpeza de dados gera nova identificação local (informativa); o mesmo serial do titular continua válido e pode ser reativado offline, sem novo pagamento.".to_string(),
@@ -280,6 +287,51 @@ fn collect_components(platform: &str) -> Result<(String, String), String> {
 #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
 fn collect_components(platform: &str) -> Result<(String, String), String> {
     Err(format!("plataforma sem coleta de fingerprint: {platform}"))
+}
+
+fn sha256_opt_component(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(hex::encode(Sha256::digest(trimmed.as_bytes())))
+    }
+}
+
+/// Hardware atual no formato do licenciamento v2 (somente hashes dos componentes).
+pub fn current_hardware_info(
+    data_dir: Option<&std::path::Path>,
+) -> Result<crate::kva::HardwareInfo, String> {
+    let platform = detect_platform().to_string();
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let dir = data_dir.ok_or_else(|| {
+            "diretório de dados obrigatório para identidade em Android/iOS".to_string()
+        })?;
+        let install_id = mobile_install_id(dir, &platform)?;
+        let info = fingerprint_from_components(&platform, &install_id, "");
+        let machine_sha = sha256_opt_component(&install_id);
+        return Ok(crate::kva::HardwareInfo {
+            platform,
+            algorithm: ALGORITHM.to_string(),
+            fingerprint: info.fingerprint,
+            machine_id_sha256: machine_sha,
+            product_uuid_sha256: None,
+        });
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let _ = data_dir;
+        let (machine_id, product_uuid) = collect_components(&platform)?;
+        let info = fingerprint_from_components(&platform, &machine_id, &product_uuid);
+        Ok(crate::kva::HardwareInfo {
+            platform,
+            algorithm: ALGORITHM.to_string(),
+            fingerprint: info.fingerprint,
+            machine_id_sha256: sha256_opt_component(&machine_id),
+            product_uuid_sha256: sha256_opt_component(&product_uuid),
+        })
+    }
 }
 
 #[cfg(test)]

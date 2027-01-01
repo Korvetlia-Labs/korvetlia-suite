@@ -374,10 +374,13 @@ fn api_routes_end_to_end() {
     ));
     assert_eq!(list_ex["total"], 1);
 
-    // Licença (sem garantia de agente no ambiente de teste: sempre 200 e product_id correto)
+    // Licença KVA (sem ativação local no ambiente de teste: NOT_ACTIVATED, nunca legado)
     let lic = json_of(&call(&st, "GET", "/api/license/status", "", None));
     assert_eq!(lic["product_id"], "korvetlia-suite");
-    assert!(lic["mode"] == "compatibilidade" || lic["mode"] == "uol-agent");
+    assert_eq!(lic["mode"], "kva");
+    assert_eq!(lic["state"], "NOT_ACTIVATED");
+    assert_eq!(lic["serial_activation_supported"], false);
+    assert_eq!(lic["kva_activation_supported"], true);
 
     // Updates
     let up = json_of(&call(&st, "GET", "/api/updates/status", "", None));

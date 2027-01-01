@@ -60,7 +60,7 @@ def main() -> int:
     lines += [
         "# THIRD PARTY NOTICES — Korvetlia Suite Dashboard",
         "",
-        "Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.4.1** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.",
+        "Este arquivo lista as bibliotecas de terceiros utilizadas pelo aplicativo **Korvetlia Suite Dashboard 0.5.0** (núcleo Rust, shell Tauri 2 desktop/mobile e UI web local). O aplicativo em si é proprietário (ver `LICENSE-PROPRIETARIA.md` e `EULA.md` na raiz do repositório Korvetlia Suite). As licenças abaixo são as declaradas pelos próprios pacotes em `src-tauri/Cargo.lock`, `desktop/src-tauri/Cargo.lock`, `frontend/pnpm-lock.yaml` e nos arquivos Gradle do projeto Android.",
         "",
         f"## 1. Rust — núcleo + shell Tauri 2 ({len(merged)} crates únicos de terceiros)",
         "",
@@ -142,7 +142,7 @@ def main() -> int:
         "## 6. Observações",
         "",
         "- Nenhuma biblioteca de terceiros foi modificada.",
-        "- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação do serial KVS1 usa apenas chaves públicas Ed25519 (`uol-keyring.json`, chave pública de produção `key_3b2af21d4909fc85`) e o fallback legado opcional executa o binário cliente `uol-agent` quando presente.",
+        "- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação KVS2/KVR/KVA/KRL usa apenas chaves públicas Ed25519 embutidas (`shared/dashboard/kva-keyring.json`, chave ativa `key_0d4fd685edbeda4f`). O legado `uol-agent`/KVS1 não ativa a versão 0.5.0.",
         "- O texto completo das licenças de cada crate/pacote pode ser obtido nos respectivos tarballs registrados nos lockfiles (`cargo vendor` sob demanda / `pnpm licenses list`).",
         "- Este arquivo é gerado por `scripts/generate_third_party_notices.py`; reexecute-o após mudanças em dependências.",
         "",

@@ -80,8 +80,8 @@ homologação comercial.
 - API local em `127.0.0.1` com token por processo (header/cookie), validação
   Host/Origin, CSP, limites de corpo, **rate limiting** (300 req/10 s, HTTP 429 +
   `Retry-After`); download nativo via Tauri dialog/fs.
-- Ativação por serial KVS1 Ed25519 offline, keyring público UOL de produção
-  (`key_3b2af21d4909fc85`), privada somente em `.korvetlia-private/lm-prod/`.
+- Ativação offline KVS2 → KVR → KVA (Ed25519) com cota finita por licença, revogação por KRL e keyring público embutido (somente chave ativa nova)
+  (`key_0d4fd685edbeda4f`), privada somente em `.korvetlia-private/lm-prod/`.
 - Identidade de dispositivo `uol-hw-v1`: desktop por IDs do SO; Android/iOS por
   identificador aleatório persistido no sandbox privado (sem IMEI/MAC/Android
   ID/IDFA/IDFV).

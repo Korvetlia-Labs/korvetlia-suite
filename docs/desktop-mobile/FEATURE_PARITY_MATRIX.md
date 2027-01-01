@@ -41,7 +41,7 @@ e todas as 58 são exportadas para 68 abas mapeadas do workbook de 139 abas.
 | 5 relatórios (inclui DRE competência+caixa) JSON/CSV/PDF | parcial | Implementado/testado | Implementado | `tests/parity.rs`, `tests/crud_domain.rs::dre_reports_competence_and_cash_with_consistent_totals` |
 | 57 modelos CSV | 14 modelos fixos | Implementado | Implementado | `/api/models/csv` |
 | Backup/restauração SQLite | — | Implementado + criptografia opcional (Argon2id/XChaCha20-Poly1305) | Implementado (seletor nativo) + criptografia opcional | `tests/backup.rs` (roundtrip, senha errada, adulteração, ZIP bomba) |
-| Ativação por serial KVS1 / Minha Licença | `LICENCA` informativa | Implementado/testado (UOL produção) | Implementado; identidade por instalação persistida (`0600`) | `tests/serial_activation.rs`, `tests/mobile_identity.rs` |
+| Ativação offline KVS2 → KVR → KVA + KRL / Minha Licença | `LICENCA` informativa | Implementado/testado (keyring embutido nova chave) | Implementado; identidade por instalação persistida (`0600`) | `tests/kva_activation.rs`, `tests/mobile_identity.rs` |
 | Atualizador | — | Implementado (feed assinado, staging, backup, rollback, histórico) | **Loja oficial** (Google Play/App Store); apply pelo app recusado | `tests/updater.rs`, `tests/updater_flow.rs` |
 | Segurança local | — | Token/cookie, Host/Origin, CSP, **rate limit 300/10s** | Loopback + cleartext restrito a 127.0.0.1/localhost | `server.rs` + `tests/http_api.rs` |
 | CPF/CNPJ/CEP | fórmulas na planilha | Backend valida dígitos/CEP | Mesmo backend | `tests/crud_domain.rs::brazilian_documents_and_cep_are_validated_backend_side` |

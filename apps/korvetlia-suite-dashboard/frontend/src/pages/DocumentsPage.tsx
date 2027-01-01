@@ -16,7 +16,7 @@ const DOCS: { group: string; items: { file: string; title: string; desc: string 
   {
     group: 'Licenciamento e segurança',
     items: [
-      { file: 'LICENSING.md', title: 'Licenciamento e ativação por serial', desc: 'Serial textual KVS1, Ed25519, Computer ID uol-hw-v1, ativação offline, Minha Licença e recuperação.' },
+      { file: 'LICENSING.md', title: 'Licenciamento e ativação KVS2/KVR/KVA', desc: 'Serial textual KVS1, Ed25519, Computer ID uol-hw-v1, ativação offline, Minha Licença e recuperação.' },
       { file: 'SECURITY.md', title: 'Segurança', desc: 'Modelo de ameaças, permissões locais, proteção de dados, servidor local e limitações.' },
       { file: 'PRIVACY.md', title: 'Privacidade e LGPD', desc: 'Dados locais, ausência de telemetria e responsabilidades do controlador.' },
       { file: 'THIRD_PARTY_NOTICES.md', title: 'Avisos de terceiros', desc: 'Licenças de bibliotecas de terceiros usadas pelo Dashboard.' },
@@ -41,7 +41,7 @@ const DOCS: { group: string; items: { file: string; title: string; desc: string 
       { file: 'RELEASES.md', title: 'Releases e versionamento', desc: 'Versionamento comercial, artefatos, hashes e o que ainda não foi publicado.' },
       { file: 'MOBILE.md', title: 'Aplicativos mobile', desc: 'Planejamento e requisitos de Android/iOS; builds ainda pendentes de SDKs e assinatura.' },
       { file: 'TESTING.md', title: 'Testes', desc: 'Estratégia, comandos e evidências de testes do Dashboard, licenciamento e planilha.' },
-      { file: 'TROUBLESHOOTING.md', title: 'Solução de problemas', desc: 'Diagnóstico de ativação, exportação ODS, importação, backup e servidor local.' },
+      { file: 'TROUBLESHOOTING.md', title: 'Solução de problemas', desc: 'Diagnóstico de ativação KVA, exportação ODS, importação, backup e servidor local.' },
     ],
   },
 ];

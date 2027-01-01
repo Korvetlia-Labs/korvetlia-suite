@@ -87,9 +87,9 @@ automática.
   `device_identity.json` aleatório de 128 bits (não usa IMEI, MAC, Android ID,
   IDFA ou IDFV) no diretório privado do app com permissão `0600`, e aplica o mesmo
   algoritmo `uol-hw-v1` (SHA-256 do canonical `platform/machine_id/product_uuid`).
-  A ativação continua por serial KVS1 verificado offline com a chave pública UOL de
+  A ativação usa KVS2 → KVR → KVA verificado offline com o keyring público embutido; a chave pública UOL ativa
   produção; o `activation.json` fica no sandbox privado do app (`0600`). O mesmo
-  serial único do titular é válido em todos os dispositivos do titular, sem limite
+  licença do titular com autorizações KVA individuais por instalação é válido nos dispositivos do titular autorizados por KVA individual (até o limite da licença), sem limite
   quantitativo; reinstalar ou limpar dados exige apenas reativar o mesmo serial
   (o identificador local é apenas informativo/suporte).
 - **Atualizações mobile:** não há substituição de APK/IPA pelo app. Em Android/iOS
@@ -115,7 +115,7 @@ automática.
 | `workbook.rs` | Exportação XLSX/ODS/PDF nativos (139 abas, sem LibreOffice) e importação controlada (preview/apply/backup) |
 | `reports.rs` | 5 relatórios (vendas, financeiro, estoque, clientes, DRE competência+caixa) em JSON/CSV/PDF + 57 modelos CSV + `render_text_pdf` |
 | `backup.rs` | Snapshot `VACUUM INTO`, ZIP com manifesto/SHA-256, criptografia opcional Argon2id+XChaCha20-Poly1305, limites anti-ZIP-bomba, verificação, restauração com cópia prévia e integridade |
-| `serial.rs` / `license.rs` | Serial KVS1 Ed25519, keyring público UOL de produção, ativação offline, `activation.json` `0600` |
+| `kva.rs` / `license.rs` | KVS2/KVR/KVA/KRL Ed25519, keyring público embutido (`kva-keyring.json`), identidade da instalação, hardware com tolerância controlada, ativação offline `activation.json` `0600` |
 | `fingerprint.rs` | `uol-hw-v1` desktop (machine-id/registry/ioreg) e identidade persistida Android/iOS |
 | `updater.rs` | Manifesto assinado, keyring próprio, feed, staging verificado, apply/backup/rollback/histórico |
 | `interchange.rs` / `demo.rs` / `error.rs` | CSV/JSON, dados fictícios CLI, erros HTTP pt-BR |
@@ -129,7 +129,7 @@ automática.
 - **Sem criptografia em repouso do SQLite:** decisão documentada em `SECURITY.md`
   (SQLite em texto claro dentro do sandbox/permissões do SO); não há SQLCipher.
 - **Segredos:** nenhuma chave privada UOL ou do atualizador no repositório; keyrings
-  públicos em `shared/dashboard/uol-keyring.json` e `shared/updater-keyring.json`;
+  públicos em `shared/dashboard/kva-keyring.json` e `shared/updater-keyring.json`;
   chaves privadas apenas em `.korvetlia-private/` (fora dos repositórios).
 - **Atualizador:** conteúdo só é aceito após assinatura Ed25519 + SHA-256; aplicação
   exige confirmação + backup; rollback restaura binário/banco; modo padrão desliga

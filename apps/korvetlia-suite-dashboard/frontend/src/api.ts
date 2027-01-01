@@ -107,6 +107,29 @@ async function saveBytesNative(filename: string, blob: Blob): Promise<string> {
   return path;
 }
 
+/** Salva texto (KVR/KVA/KRL) pelo seletor nativo no Tauri ou download no navegador. */
+export async function saveTextNative(filename: string, text: string, mime = 'application/json'): Promise<{ filename: string; savedPath?: string }> {
+  const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+  if (isTauriRuntime()) {
+    try {
+      const savedPath = await saveBytesNative(filename, blob);
+      return { filename, savedPath };
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(`Não foi possível salvar o arquivo pelo seletor nativo: ${e instanceof Error ? e.message : String(e)}`, 500);
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return { filename };
+}
+
 async function deliverBlob(filename: string, blob: Blob): Promise<{ filename: string; size: number; savedPath?: string }> {
   if (isTauriRuntime()) {
     try {
