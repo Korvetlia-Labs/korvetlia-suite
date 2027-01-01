@@ -42,7 +42,7 @@ Ele não é uma página desktop redimensionada nem um PWA.
 ## 2. Licenciamento UOL em mobile
 
 - O fluxo KVS2 → KVR → KVA (e KRL) é verificado offline com o keyring público embutido; o identificador móvel é app-scoped e a KVA é vinculada à chave Ed25519 da instalação
-  (`key_0d4fd685edbeda4f`); nenhuma chave privada está no app. **Regra fundamental:**
+  (keyring 0.6.0: `key_3214d5173b4664b9` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_0d4fd685edbeda4f` RETIRED histórica); nenhuma chave privada está no app. **Regra fundamental:**
   uma compra = uma licença = uma licença do titular com autorizações KVA individuais por instalação, válido em todos os
   dispositivos do titular (Windows, Linux, macOS, Android e iOS/iPadOS), sem
   limite quantitativo e sem serial/pagamento por plataforma ou dispositivo; a

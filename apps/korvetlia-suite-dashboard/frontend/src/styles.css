@@ -711,3 +711,17 @@ textarea.mono { font-family: var(--mono); font-size: 0.82rem; line-height: 1.45;
   .bottom-nav { height: 54px; }
   .bn-item { min-height: 44px; }
 }
+
+/* Ativação guiada */
+.activation-progress { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0 0 18px; padding:0; }
+.activation-progress li { display:flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--border, #2a2f39); border-radius:999px; font-size:12px; opacity:.72; }
+.activation-progress li.is-current { opacity:1; border-color:var(--accent, #6b93b8); font-weight:600; }
+.activation-progress li.is-done { opacity:1; }
+.activation-progress .step-num { width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--surface-2, #1e222a); font-size:11px; }
+.activation-success { text-align:center; padding:24px 12px; }
+.activation-success h3 { margin:10px 0 6px; }
+.activation-success p { max-width:620px; margin:0 auto 18px; }
+.onboarding-progress { display:flex; gap:8px; margin-bottom:14px; }
+.onboarding-dot { width:10px; height:10px; border-radius:50%; background:var(--surface-2, #2a2f39); }
+.onboarding-dot.is-active { background:var(--accent, #6b93b8); }
+@media (max-width: 720px) { .activation-progress li span:last-child { display:none; } }

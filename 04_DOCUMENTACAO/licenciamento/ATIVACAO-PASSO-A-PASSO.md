@@ -35,3 +35,13 @@ A planilha ODS/XLSX/PDF é incluída na mesma licença, exportada pelo Dashboard
 - Reinstalação/troca de equipamento: gere nova KVR; o administrador revoga a KVA antiga (se necessário), libera cota e emite nova KVA.
 - Revogação offline não é instantânea: depende de importar a KRL. Administrador local pode manipular arquivos locais; a assinatura impede forjar autorizações.
 - Formatos `.uolreq`/`.uollic`/`uol-agent` são legado administrativo e não ativam o Dashboard 0.5.0.
+
+
+## Ativação guiada (Dashboard 0.6.0)
+
+1. **Boas-vindas:** explica por que ativar e o que será necessário (sem jargão técnico).
+2. **Obter licença:** orienta a pedir ao administrador o serial comercial KVS2 e, após gerar o KVR, a KVA individual.
+3. **Solicitação KVR:** mostra Computer ID/ID da instalação, valida o KVS2 e gera o `.kvr` (copiar/baixar).
+4. **Importar KVA:** seleciona o arquivo `.kva` ou cola o conteúdo.
+5. **Conferir e ativar:** `POST /api/license/preview-kva` exibe produto, titular, licença, validade, limite de instalações e recursos sem gravar; o botão ATIVAR LICENÇA grava a ativação.
+6. **Concluído:** confirma a ativação e direciona ao Dashboard. Erros mostram explicação simples, causa provável, orientação e código técnico (UNKNOWN_KEY, REVOKED_KEY, WRONG_INSTALLATION etc.).

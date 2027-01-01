@@ -357,13 +357,13 @@ fn verify_sig(
         KvaError::new(
             "UNKNOWN_KEY",
             format!(
-                "Chave de assinatura desconhecida ({key_id}). Este aplicativo confia somente nas chaves do keyring embutido: {}. Atualize o aplicativo ou use o License Manager com a chave ativa correspondente.",
+                "Não foi possível validar esta licença porque o aplicativo não reconhece a chave que a assinou. Verifique se está usando uma versão atualizada do aplicativo ou entre em contato com o suporte. (Detalhe técnico: chave desconhecida {key_id}; chaves confiáveis neste keyring: {}.)",
                 if keyring.is_empty() {
                     "(nenhuma)".to_string()
                 } else {
                     keyring
                         .iter()
-                        .map(|k| k.key_id.as_str())
+                        .map(|k| format!("{} [{}]", k.key_id, k.status))
                         .collect::<Vec<_>>()
                         .join(", ")
                 }
@@ -373,7 +373,7 @@ fn verify_sig(
     if entry.status == "REVOKED" || !matches!(entry.status.as_str(), "ACTIVE" | "RETIRED") {
         return Err(KvaError::new(
             "REVOKED_KEY",
-            "A chave que assinou este artefato foi revogada. Contate o suporte.",
+            "Não foi possível validar esta licença porque a chave que a assinou foi revogada por segurança. Solicite ao administrador uma nova licença/atualização emitida com a chave ativa atual ou entre em contato com o suporte.",
         ));
     }
     let vk = VerifyingKey::from_bytes(&entry.public_key)
@@ -1299,6 +1299,39 @@ fn check_kva_binding(
     Ok((identity, hardware, tolerated))
 }
 
+/// Pré-visualiza uma KVA válida para a instalação atual sem gravá-la.
+/// Permite a etapa de conferência do fluxo guiado do Dashboard.
+pub fn preview_kva_in(data_dir: &Path, text: &str) -> AppResult<Value> {
+    let (file, _kva_value) = load_kva_from_text(text).map_err(|e| e.app())?;
+    let (keyring, source) = load_keyring().map_err(|e| e.app())?;
+    let (_identity, _hardware, tolerated) = check_kva_binding(&file, &keyring, data_dir, true)
+        .map_err(|e| {
+            AppError::validation(e.message)
+                .with_details(json!({"code": e.code, "keyring_source": source}))
+        })?;
+    let p = &file.payload;
+    Ok(json!({
+        "valid": true,
+        "authorization_id": p.authorization_id,
+        "license_id": p.license_id,
+        "product_id": p.product_id,
+        "product_name": p.product_name,
+        "holder_name": p.holder_name,
+        "holder_email": p.holder_email,
+        "license_type": p.license_type,
+        "modality": if p.license_type == "TEMPORARY" { "Temporária" } else { "Vitalícia" },
+        "license_expires_at": p.license_expires_at,
+        "features": p.features,
+        "max_installations": p.max_installations,
+        "issued_at": p.issued_at,
+        "issued_by": p.issued_by,
+        "key_id": p.key_id,
+        "hardware_tolerance_used": tolerated,
+        "ready_to_activate": true,
+        "message": "Licença reconhecida e vinculada a esta instalação. Confira os dados e clique em Ativar para concluir."
+    }))
+}
+
 /// Ativa/importa uma autorização KVA assinada, vinculando-a à instalação local.
 pub fn activate_kva_in(data_dir: &Path, text: &str) -> AppResult<Value> {
     let (file, kva_value) = load_kva_from_text(text).map_err(|e| e.app())?;
@@ -1859,9 +1892,113 @@ mod tests {
         let bad = r#"{"format":"uol-keyring","version":1,"keys":[{"key_id":"key_0000000000000000","alg":"Ed25519","public_key":"RGZV4fxaKy/GPKTCGMuL2j6eZEYTaa6qv0KVxJertjI=","status":"ACTIVE"}]}"#;
         assert_eq!(parse_keyring(bad).unwrap_err().code, "KEYRING");
         let keys = parse_keyring(EMBEDDED_KEYRING).unwrap();
-        assert_eq!(keys.len(), 1);
-        assert_eq!(keys[0].key_id, "key_0d4fd685edbeda4f");
-        assert_eq!(keys[0].status, "ACTIVE");
+        assert_eq!(keys.len(), 3);
+        let by_id = |id: &str| keys.iter().find(|k| k.key_id == id).unwrap();
+        assert_eq!(by_id("key_3214d5173b4664b9").status, "ACTIVE");
+        assert_eq!(by_id("key_e4b04fd4247805e9").status, "REVOKED");
+        assert_eq!(by_id("key_0d4fd685edbeda4f").status, "RETIRED");
+        assert_eq!(keys.iter().filter(|k| k.status == "ACTIVE").count(), 1);
+        // Nenhum material privado ou campo de segredo no keyring público.
+        assert!(!EMBEDDED_KEYRING.to_lowercase().contains("private"));
+        assert!(!EMBEDDED_KEYRING.contains("seed"));
+    }
+
+    #[test]
+    fn verify_sig_accepts_active_and_retired_rejects_revoked_and_unknown() {
+        use base64::engine::general_purpose::STANDARD;
+        let sk = SigningKey::from_bytes(&[77u8; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let key_id = format!("key_{}", hex::encode(&Sha256::digest(pk)[..8]));
+        let entry = |status: &str| KeyEntry {
+            key_id: key_id.clone(),
+            public_key: pk,
+            status: status.to_string(),
+        };
+        let msg = b"payload canonico de teste";
+        let sig_b64 = STANDARD.encode(sk.sign(msg).to_bytes());
+        // ACTIVE e RETIRED verificam; REVOKED e desconhecida rejeitam.
+        assert_eq!(
+            verify_sig(&[entry("ACTIVE")], &key_id, msg, &sig_b64).unwrap(),
+            "ok"
+        );
+        assert_eq!(
+            verify_sig(&[entry("RETIRED")], &key_id, msg, &sig_b64).unwrap(),
+            "ok"
+        );
+        assert_eq!(
+            verify_sig(&[entry("REVOKED")], &key_id, msg, &sig_b64)
+                .unwrap_err()
+                .code,
+            "REVOKED_KEY"
+        );
+        assert_eq!(
+            verify_sig(&[], &key_id, msg, &sig_b64).unwrap_err().code,
+            "UNKNOWN_KEY"
+        );
+        // Assinatura inválida/adulterada e tamanho errado.
+        let mut bad = sk.sign(msg).to_bytes();
+        bad[0] ^= 0x01;
+        let bad_b64 = STANDARD.encode(bad);
+        assert_eq!(
+            verify_sig(&[entry("ACTIVE")], &key_id, msg, &bad_b64)
+                .unwrap_err()
+                .code,
+            "BAD_SIGNATURE"
+        );
+        assert_eq!(
+            verify_sig(
+                &[entry("ACTIVE")],
+                &key_id,
+                msg,
+                &STANDARD.encode([0u8; 63])
+            )
+            .unwrap_err()
+            .code,
+            "FORMAT"
+        );
+    }
+
+    #[test]
+    fn keyring_parser_rejects_invalid_json_algorithm_key_id_and_length() {
+        let sk = SigningKey::from_bytes(&[88u8; 32]);
+        let pk = sk.verifying_key().to_bytes();
+        let key_id = format!("key_{}", hex::encode(&Sha256::digest(pk)[..8]));
+        let pk_b64 = STANDARD.encode(pk);
+        // JSON inválido
+        assert_eq!(parse_keyring("{").unwrap_err().code, "KEYRING");
+        // Formato errado
+        assert!(parse_keyring(r#"{"format":"outro","version":1,"keys":[]}"#).is_err());
+        // Algoritmo incompatível
+        let bad_alg = format!(
+            r#"{{"format":"uol-keyring","version":1,"keys":[{{"key_id":"{key_id}","alg":"RSA","public_key":"{pk_b64}","status":"ACTIVE"}}]}}"#
+        );
+        assert_eq!(parse_keyring(&bad_alg).unwrap_err().code, "KEYRING");
+        // key_id inconsistente
+        let bad_id = format!(
+            r#"{{"format":"uol-keyring","version":1,"keys":[{{"key_id":"key_0000000000000000","alg":"Ed25519","public_key":"{pk_b64}","status":"ACTIVE"}}]}}"#
+        );
+        assert_eq!(parse_keyring(&bad_id).unwrap_err().code, "KEYRING");
+        // Chave pública com tamanho incorreto
+        let bad_len = format!(
+            r#"{{"format":"uol-keyring","version":1,"keys":[{{"key_id":"{key_id}","alg":"Ed25519","public_key":"AAAA","status":"ACTIVE"}}]}}"#
+        );
+        assert_eq!(parse_keyring(&bad_len).unwrap_err().code, "KEYRING");
+        // Chave pública não-base64
+        let bad_b64 = format!(
+            r#"{{"format":"uol-keyring","version":1,"keys":[{{"key_id":"{key_id}","alg":"Ed25519","public_key":"%%%","status":"ACTIVE"}}]}}"#
+        );
+        assert_eq!(parse_keyring(&bad_b64).unwrap_err().code, "KEYRING");
+        // Política: status desconhecido não é aceito como ACTIVE/RETIRED, mas parser preserva o valor e verify rejeita.
+        let unknown_status = format!(
+            r#"{{"format":"uol-keyring","version":1,"keys":[{{"key_id":"{key_id}","alg":"Ed25519","public_key":"{pk_b64}","status":"UNKNOWN"}}]}}"#
+        );
+        let parsed = parse_keyring(&unknown_status).unwrap();
+        assert_eq!(
+            verify_sig(&parsed, &key_id, b"x", &STANDARD.encode([0u8; 64]))
+                .unwrap_err()
+                .code,
+            "REVOKED_KEY"
+        );
     }
 
     #[test]

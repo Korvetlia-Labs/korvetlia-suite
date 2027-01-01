@@ -220,6 +220,14 @@ export interface KvrResponse {
   platform: string; request: string; filename: string; instructions: string;
 }
 
+export interface KvaPreview {
+  valid: boolean; authorization_id: string; license_id: string; product_id: string;
+  product_name: string; holder_name: string; holder_email: string; license_type: string;
+  modality: string; license_expires_at?: string | null; features: string[];
+  max_installations: number; issued_at: string; issued_by: string; key_id: string;
+  hardware_tolerance_used: boolean; ready_to_activate: boolean; message: string;
+}
+
 export interface InstallationInfo {
   ok: boolean; installation_id?: string | null; platform?: string; created_at?: string;
   public_key_sha256?: string; note?: string; code?: string; error?: string;

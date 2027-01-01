@@ -1,5 +1,25 @@
 # CHANGELOG — Dashboard Korvetlia Suite
 
+# CHANGELOG — Dashboard Korvetlia Suite
+
+## [0.6.0] — 2027-01-01 — keyring sincronizado, ativação guiada, ajuda e preparação para reset operacional
+
+### Adicionado
+- Ativação guiada em etapas no Dashboard (boas-vindas, obtenção, KVR, importação KVA, conferência via `preview-kva`, ativação, conclusão) com navegação e mensagens orientadas.
+- `POST /api/license/preview-kva` e `preview_kva_in` (valida e exibe resumo sem gravar ativação).
+- Ajuda integrada pesquisável com solução de problemas de ativação e glossário; Minha Licença com detalhes técnicos recolhíveis e guia de uso.
+- Testes criptográficos adicionais de status ACTIVE/RETIRED/REVOKED, parser de keyring, preview e política do keyring embutido.
+- Compatibilidade com License Manager 1.2.0 (reset operacional e âncoras históricas RETIRED).
+
+### Alterado
+- Keyring embutido `shared/dashboard/kva-keyring.json`: `key_3214d5173b4664b9` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_0d4fd685edbeda4f` RETIRED (idêntico ao exportado pelo LM operacional).
+- Mensagens `UNKNOWN_KEY`/`REVOKED_KEY` em português simples com orientação; código técnico preservado.
+
+### Segurança
+- Nenhuma chave privada no Dashboard; somente chaves públicas. Chaves REVOKED rejeitadas; RETIRED aceitas apenas para verificação histórica.
+- Versão `0.6.0` (Android versionCode 6000); release multiplataforma com IPA iOS não assinado rotulado.
+
+
 ## [0.5.0] — 2027-01-01 — licenciamento offline KVS2/KVR/KVA, ACL do seletor nativo e release comercial
 
 ### Adicionado

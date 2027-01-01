@@ -572,18 +572,24 @@ fn migracao_legada_kvs1_e_ativacao_antiga_sao_rejeitadas() {
 }
 
 #[test]
-fn keyring_embutido_de_producao_tem_somente_chave_nova_ativa() {
+fn keyring_embutido_de_producao_aplica_politica_active_revoked_retired() {
     let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let _g = EnvGuard::new(&[(kva::KEYRING_ENV, None)]);
     let keys = kva::parse_keyring(kva::EMBEDDED_KEYRING).unwrap();
     let info = keyring_info();
     assert_eq!(info["ok"], true);
     assert_eq!(info["source"], "embutido");
-    assert_eq!(info["count"], 1);
-    assert_eq!(keys.len(), 1);
-    assert_eq!(keys[0].status, "ACTIVE");
-    // Chave de produção nova (rotacionada em 2027-01-01); chaves antigas removidas.
-    assert_eq!(keys[0].key_id, "key_0d4fd685edbeda4f");
+    assert_eq!(info["count"], keys.len());
+    assert_eq!(keys.len(), 3);
+    let status_of = |id: &str| {
+        keys.iter()
+            .find(|k| k.key_id == id)
+            .map(|k| k.status.as_str())
+    };
+    assert_eq!(status_of("key_3214d5173b4664b9"), Some("ACTIVE"));
+    assert_eq!(status_of("key_e4b04fd4247805e9"), Some("REVOKED"));
+    assert_eq!(status_of("key_0d4fd685edbeda4f"), Some("RETIRED"));
+    assert_eq!(keys.iter().filter(|k| k.status == "ACTIVE").count(), 1);
     for old in [
         "key_3b2af21d4909fc85",
         "key_d5e54f40a3eafc6c",
@@ -591,13 +597,58 @@ fn keyring_embutido_de_producao_tem_somente_chave_nova_ativa() {
     ] {
         assert!(
             keys.iter().all(|k| k.key_id != old),
-            "chave legada presente: {old}"
+            "chave fora da política presente: {old}"
         );
     }
-    // Sem env, serial KVS2 assinado por chave antiga/desconhecida é rejeitado.
+    // O keyring público não expõe material privado nem campos de segredo.
+    let raw_lower = kva::EMBEDDED_KEYRING.to_lowercase();
+    assert!(!raw_lower.contains("private"));
+    assert!(!raw_lower.contains("seed"));
+    assert!(!info.to_string().to_lowercase().contains("private"));
+    // Sem env, serial KVS2 assinado por chave desconhecida é rejeitado com mensagem clara.
     let tmp = tempfile::tempdir().unwrap();
     let fake = LmKey::new(99);
     let serial = fake.sign_kvs("LIC-ABCDEF123456", "korvetlia-suite", "PERPETUAL", None, 1);
     let e = create_request_in(&tmp.path().join("d"), &serial).unwrap_err();
     assert_eq!(e.details.unwrap()["code"], "UNKNOWN_KEY");
+    assert!(e.message.contains("não reconhece a chave"), "{}", e.message);
+    assert!(
+        e.message.contains("key_e4b04fd4247805e9"),
+        "mensagem deve listar chaves confiáveis: {}",
+        e.message
+    );
+}
+
+#[test]
+fn preview_kva_valida_sem_gravar_e_depois_ativa() {
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = tempfile::tempdir().unwrap();
+    let key = LmKey::new(61);
+    let (_g, data) = setup_env(tmp.path(), &key);
+    let serial = key.sign_kvs("LIC-ABCDEF123456", "korvetlia-suite", "PERPETUAL", None, 2);
+    let req = make_request(&data, &serial);
+    let kva = key.sign_kva(&req, json!({}));
+    let preview =
+        korvetlia_dashboard::license::preview_kva_in(&data, &kva).expect("preview válido");
+    assert_eq!(preview["valid"], true);
+    assert_eq!(preview["license_id"], "LIC-ABCDEF123456");
+    assert_eq!(preview["product_name"], "KORVETLIA SUITE");
+    assert_eq!(preview["holder_name"], "Titular de Teste");
+    assert_eq!(preview["modality"], "Vitalícia");
+    assert_eq!(preview["max_installations"], 2);
+    // Pré-visualizar não grava ativação.
+    assert!(!activation_path(&data).exists());
+    assert_eq!(license_status_in(&data)["state"], "NOT_ACTIVATED");
+    // KVA inválida/adulterada falha no preview sem gravar.
+    let mut v: Value = serde_json::from_str(&kva).unwrap();
+    v["payload"]["max_installations"] = json!(99);
+    let e = korvetlia_dashboard::license::preview_kva_in(&data, &v.to_string()).unwrap_err();
+    assert!(matches!(
+        e.details.unwrap()["code"].as_str(),
+        Some("CORRUPT" | "BAD_SIGNATURE")
+    ));
+    assert!(!activation_path(&data).exists());
+    // Ativação real continua funcionando e é persistente.
+    assert_eq!(activate_kva_in(&data, &kva).unwrap()["state"], "ACTIVE");
+    assert_eq!(license_status_in(&data)["state"], "ACTIVE");
 }

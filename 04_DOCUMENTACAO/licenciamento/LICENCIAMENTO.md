@@ -44,7 +44,7 @@ O License Manager **não** é distribuído ao cliente final. Chaves privadas nun
 
 - **Ed25519** para KVS2, KVR, KVA e KRL; **SHA-256** para integridade/`key_id`/fingerprint.
 - `key_id = "key_" + 16 primeiros hex de SHA-256(chave pública Ed25519)`.
-- Keyring público embutido no Dashboard: `shared/dashboard/kva-keyring.json`, contendo **somente** a chave ativa nova `key_0d4fd685edbeda4f`. Chaves antigas (`key_3b2af21d4909fc85`, `key_d5e54f40a3eafc6c`) foram removidas do keyring e não autorizam KVS2/KVA; seriais KVS1 são rejeitados (`LEGACY_FORMAT`).
+- Keyring público embutido no Dashboard (0.6.0) é idêntico ao exportado pelo License Manager 1.2.0: `key_3214d5173b4664b9` **ACTIVE** (assina KVS2/KVA/KRL; privada cifrada no LM), `key_e4b04fd4247805e9` **REVOKED** (rejeitada) e `key_0d4fd685edbeda4f` **RETIRED** (âncora pública histórica sem privada, apenas verificação histórica). Seriais KVS1 são rejeitados (`LEGACY_FORMAT`).
 - A chave privada administrativa fica cifrada em repouso no License Manager (Argon2id + ChaCha20-Poly1305). A chave privada da instalação fica localmente (`0600`) e nunca sai do dispositivo.
 - Rotação: gerar nova chave ativa no LM, exportar keyring público, embutir apenas a chave nova em nova release do Dashboard. Chaves `REVOKED` são rejeitadas.
 
@@ -62,3 +62,8 @@ O License Manager **não** é distribuído ao cliente final. Chaves privadas nun
 - License Manager: `cargo test --workspace` (protocolo KVS2/KVR/KVA/KRL, storage/cota/atomicidade/backup/restauração/KRL, HTTP/UI/CLI).
 - Dashboard: `tests/kva_activation.rs` + testes unitários de `kva.rs` + E2E `scripts/e2e_lm_dashboard.py` com banco de produção copiado e **keyring embutido sem variáveis de ambiente**.
 - `scripts/smoke.sh` (69 verificações de API + 25 telas reais) e `scripts/verify_acl.py`.
+
+
+## Ativação guiada 0.6.0 e reset no License Manager 1.2.0
+
+O Dashboard 0.6.0 apresenta o fluxo guiado Boas-vindas → Obter licença → KVR → Importar KVA → Conferir e ativar → Concluído, com `POST /api/license/preview-kva` para conferência sem gravação, mensagens de erro explicativas e ajuda integrada pesquisável. O License Manager 1.2.0 possui reset operacional controlado (`reset --confirm RESET-OPERATIONAL-DATA` / Configurações), que preserva administradores, Chave Mestra, chaves (incluindo as históricas/revogadas), configurações e produto padrão. Sempre faça e teste backup antes do reset.

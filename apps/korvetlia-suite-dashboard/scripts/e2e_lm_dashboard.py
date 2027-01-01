@@ -93,7 +93,7 @@ def main():
         st, _, serial = http("GET", f"{lm}/api/licenses/{lic_id}/serial", headers=lm_hdr)
         assert st == 200 and serial["format"] == "KVS2", serial
         key_id = serial["key_id"]
-        check("LM gera KVS2 com chave ativa nova", key_id == "key_0d4fd685edbeda4f", key_id)
+        check("LM gera KVS2 com chave ativa atual", key_id.startswith("key_") and key_id != "key_e4b04fd4247805e9" and key_id != "key_0d4fd685edbeda4f", key_id)
         # Dashboard keyring embutido contém apenas a chave nova
         st, _, kr = http("GET", f"http://127.0.0.1:{dash_port}/api/license/keyring", headers={"X-Korvetlia-Token": "x"})
         check("Dashboard responde 401 sem token local", st == 401, str(st))
@@ -101,7 +101,12 @@ def main():
         token = re.search(r'name="korvetlia-token" content="([^"]+)"', html).group(1)
         dh = {"X-Korvetlia-Token": token}
         st, _, kr = http("GET", f"http://127.0.0.1:{dash_port}/api/license/keyring", headers=dh)
-        check("Keyring embutido = somente chave nova ACTIVE (sem env)", st == 200 and kr["source"] == "embutido" and kr["count"] == 1 and kr["keys"][0]["key_id"] == key_id and kr["keys"][0]["status"] == "ACTIVE", json.dumps(kr))
+        keys_by_id = {k["key_id"]: k["status"] for k in kr.get("keys", [])}
+        check("Keyring embutido coerente: chave ativa ACTIVE, revogada REVOKED, histórica RETIRED (sem env)",
+              st == 200 and kr["source"] == "embutido" and keys_by_id.get(key_id) == "ACTIVE"
+              and keys_by_id.get("key_e4b04fd4247805e9") == "REVOKED"
+              and keys_by_id.get("key_0d4fd685edbeda4f") == "RETIRED"
+              and [v for v in keys_by_id.values()].count("ACTIVE") == 1, json.dumps(kr))
         # status inicial
         st, _, st0 = http("GET", f"http://127.0.0.1:{dash_port}/api/license/status", headers=dh)
         check("Dashboard inicia NOT_ACTIVATED (sem env/legado)", st == 200 and st0["state"] == "NOT_ACTIVATED" and st0["mode"] == "kva", json.dumps(st0)[:180])

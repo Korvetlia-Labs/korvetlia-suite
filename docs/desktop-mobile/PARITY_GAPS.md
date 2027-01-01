@@ -80,8 +80,7 @@ homologação comercial.
 - API local em `127.0.0.1` com token por processo (header/cookie), validação
   Host/Origin, CSP, limites de corpo, **rate limiting** (300 req/10 s, HTTP 429 +
   `Retry-After`); download nativo via Tauri dialog/fs.
-- Ativação offline KVS2 → KVR → KVA (Ed25519) com cota finita por licença, revogação por KRL e keyring público embutido (somente chave ativa nova)
-  (`key_0d4fd685edbeda4f`), privada somente em `.korvetlia-private/lm-prod/`.
+- Ativação offline KVS2 → KVR → KVA (Ed25519) com cota finita por licença, revogação por KRL e keyring público embutido (idêntico ao exportado pelo License Manager 1.2.0: `key_3214d5173b4664b9` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_0d4fd685edbeda4f` RETIRED histórica), privada somente no banco operacional do LM.
 - Identidade de dispositivo `uol-hw-v1`: desktop por IDs do SO; Android/iOS por
   identificador aleatório persistido no sandbox privado (sem IMEI/MAC/Android
   ID/IDFA/IDFV).

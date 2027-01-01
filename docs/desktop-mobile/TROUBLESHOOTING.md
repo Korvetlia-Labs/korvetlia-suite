@@ -31,3 +31,15 @@
 | Precisa recuperar dados após erro | — | Ver `BACKUP_RECOVERY.md` §5 (restauração manual de `korvetlia.db` ou `pre-restauração`). |
 
 Para problemas não listados, verifique o log do processo (`<data-dir>` não guarda log por padrão; redirecione `stdout/stderr` ao iniciar) e o `audit_log` em `/auditoria`.
+
+
+## UNKNOWN_KEY — política 0.6.0
+
+A mensagem atual explica em linguagem simples que o aplicativo não reconhece a chave que assinou a licença e lista as chaves confiáveis com status. Verifique:
+1. Se está usando o Dashboard 0.6.0 (keyring embutido com `key_3214d5173b4664b9` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_0d4fd685edbeda4f` RETIRED).
+2. Se o License Manager 1.2.0 está usando a chave ACTIVE `key_3214d5173b4664b9` para emitir os artefatos.
+3. Se o keyring exportado pelo LM (`keyring export`) é idêntico ao `shared/dashboard/kva-keyring.json` embutido; divergência exige nova compilação/release do Dashboard.
+4. Se o erro cita a chave revogada `key_e4b04fd4247805e9`, os artefatos antigos assinados por ela não são mais aceitos: emita novo KVS2/KVA com a chave ACTIVE. Não reative uma chave REVOKED.
+5. `KORVETLIA_KVA_KEYRING` serve apenas para testes/diagnóstico; não é correção para instalações de usuários.
+
+Outros erros: `REVOKED_KEY`/`REVOKED` (chave ou licença revogada; gere nova licença/KVA e importe a KRL mais recente), `WRONG_INSTALLATION`/`WRONG_DEVICE`/`NO_INSTALLATION` (gere novo KVR neste dispositivo e peça nova KVA), `LEGACY_FORMAT` (KVS1/ACT/LIC/REQ não ativam; use KVS2), `BAD_SIGNATURE`/`CORRUPT` (arquivo alterado; peça nova cópia), `EXPIRED`, `KRL_ROLLBACK` (use KRL mais recente). A Ajuda integrada possui busca, solução de problemas e glossário.

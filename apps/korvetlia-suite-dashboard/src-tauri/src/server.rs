@@ -917,6 +917,19 @@ pub fn route(
                 serial_text,
             )?))
         }
+        ("POST", "license") if seg(1) == "preview-kva" => {
+            let p = parse_json_body(body)?;
+            let kva_text = p
+                .get("kva")
+                .and_then(|v| v.as_str())
+                .or_else(|| p.get("content").and_then(|v| v.as_str()))
+                .unwrap_or("");
+            drop(guard);
+            Ok(ApiResponse::ok(&license::preview_kva_in(
+                &state.data_dir,
+                kva_text,
+            )?))
+        }
         ("POST", "license") if seg(1) == "activate-kva" => {
             let p = parse_json_body(body)?;
             let kva_text = p

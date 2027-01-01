@@ -127,44 +127,50 @@ export function LicensePage() {
             </div>
 
             <dl className="detail-grid license-detail-grid">
-              <div><dt>Produto</dt><dd>{s.product_name} <code>{s.product_id}</code></dd></div>
-              <div><dt>Status</dt><dd><Badge tone="success">{s.state}</Badge> vinculada a esta instalação</dd></div>
+              <div><dt>Produto</dt><dd>{s.product_name}</dd></div>
+              <div><dt>Status</dt><dd><Badge tone="success">{s.state}</Badge> ativa neste dispositivo</dd></div>
               <div><dt>Titular</dt><dd>{s.holder_name || '—'}{s.holder_email ? <><br /><span className="muted">{s.holder_email}</span></> : null}</dd></div>
               <div><dt>Número de licença</dt><dd className="mono">{s.license_id ?? '—'}</dd></div>
               <div><dt>Modalidade</dt><dd><strong>{s.modality ?? (s.license_type === 'TEMPORARY' ? 'Temporária' : 'Vitalícia')}</strong></dd></div>
-              <div><dt>Expiração</dt><dd><CalendarOff size={14} /> {s.expires_at ?? s.expiration_label ?? 'Sem expiração'}</dd></div>
+              <div><dt>Validade</dt><dd><CalendarOff size={14} /> {s.expires_at ?? s.expiration_label ?? 'Sem expiração'}</dd></div>
               <div><dt>Pagamento</dt><dd><CreditCard size={14} /> {s.payment_policy ?? 'Pagamento único'}</dd></div>
               <div><dt>Atualizações</dt><dd><RefreshCcw size={14} /> {s.updates_policy ?? 'Atualizações vitalícias gratuitas do mesmo produto'}</dd></div>
-              <div className="detail-wide"><dt>Componentes autorizados</dt><dd>{(s.components && s.components.length > 0) ? (
+              <div><dt>Limite de instalações da licença</dt><dd><strong>{s.max_installations ?? '—'}</strong> instalação(ões) autorizada(s) simultaneamente</dd></div>
+              <div><dt>Ativada neste dispositivo em</dt><dd>{s.activated_at ? dateTimeBR(s.activated_at) : '—'}</dd></div>
+              <div><dt>Versão instalada</dt><dd>v{meta.app_version}</dd></div>
+              <div className="detail-wide"><dt>O que está incluído</dt><dd>{(s.components && s.components.length > 0) ? (
                 <ul className="license-list">{s.components.map((c, i) => <li key={i}><CheckCircle2 size={13} /> {c}</li>)}</ul>
               ) : (s.features && s.features.length > 0) ? (
                 <span>{s.features.join(' · ')}</span>
               ) : (
                 <span>Licença korvetlia-suite</span>
               )}</dd></div>
-              <div className="detail-wide">
-                <dt>Computer ID / hardware</dt>
-                <dd>
-                  <div className="device-code-row compact">
-                    <code className="device-code">{s.device_fingerprint ?? deviceCode ?? '—'}</code>
-                    <button type="button" className="btn btn-sm" onClick={copyCode} disabled={!deviceCode}>
-                      {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar'}
-                    </button>
-                  </div>
-                  <span className="muted">Fingerprint {s.fingerprint_algorithm ?? 'uol-hw-v1'} · sem IP/MAC · tolerância controlada a 1 componente de hardware{s.hardware_tolerance_used ? ' (tolerância aplicada nesta verificação)' : ''}</span>
-                </dd>
-              </div>
-              <div><dt>ID da autorização (KVA)</dt><dd className="mono break">{s.authorization_id ?? s.activation_id ?? '—'}</dd></div>
-              <div><dt>ID da instalação</dt><dd className="mono break">{s.installation_id ?? '—'}</dd></div>
-              <div><dt>Limite de instalações da licença</dt><dd><strong>{s.max_installations ?? '—'}</strong> autorização(ões) ativa(s) simultânea(s)</dd></div>
-              <div><dt>Chave de assinatura (key_id)</dt><dd className="mono">{s.key_id ?? '—'}</dd></div>
-              <div><dt>Emitida em</dt><dd>{s.issued_at ? dateTimeBR(s.issued_at) : '—'}</dd></div>
-              <div><dt>Ativada neste dispositivo em</dt><dd>{s.activated_at ? dateTimeBR(s.activated_at) : '—'}</dd></div>
-              <div><dt>Lista de revogação (KRL)</dt><dd>{s.revocation_list_loaded ? 'KRL importada e verificada' : 'Nenhuma KRL importada'}</dd></div>
-              <div><dt>Verificada em</dt><dd>{dateTimeBR(s.checked_at)}</dd></div>
-              <div><dt>Versão instalada</dt><dd>v{meta.app_version}</dd></div>
-              <div><dt>Versão disponível</dt><dd>{updates.data?.current_version ? `v${updates.data.current_version}` : 'Não verificada'}</dd></div>
             </dl>
+
+            <details className="ajuda">
+              <summary>Detalhes técnicos para suporte (identificadores e verificação)</summary>
+              <dl className="detail-grid license-detail-grid" style={{ marginTop: 12 }}>
+                <div className="detail-wide">
+                  <dt>Computer ID / hardware</dt>
+                  <dd>
+                    <div className="device-code-row compact">
+                      <code className="device-code">{s.device_fingerprint ?? deviceCode ?? '—'}</code>
+                      <button type="button" className="btn btn-sm" onClick={copyCode} disabled={!deviceCode}>
+                        {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copiado' : 'Copiar'}
+                      </button>
+                    </div>
+                    <span className="muted">Fingerprint {s.fingerprint_algorithm ?? 'uol-hw-v1'} · sem IP/MAC · tolerância controlada a 1 componente de hardware{s.hardware_tolerance_used ? ' (tolerância aplicada nesta verificação)' : ''}</span>
+                  </dd>
+                </div>
+                <div><dt>ID da autorização (KVA)</dt><dd className="mono break">{s.authorization_id ?? s.activation_id ?? '—'}</dd></div>
+                <div><dt>ID da instalação</dt><dd className="mono break">{s.installation_id ?? '—'}</dd></div>
+                <div><dt>Chave de assinatura (key_id)</dt><dd className="mono">{s.key_id ?? '—'}</dd></div>
+                <div><dt>Emitida em</dt><dd>{s.issued_at ? dateTimeBR(s.issued_at) : '—'}</dd></div>
+                <div><dt>Lista de revogação (KRL)</dt><dd>{s.revocation_list_loaded ? 'KRL importada e verificada' : 'Nenhuma KRL importada'}</dd></div>
+                <div><dt>Última verificação</dt><dd>{dateTimeBR(s.checked_at)}</dd></div>
+                <div><dt>Versão disponível</dt><dd>{updates.data?.current_version ? `v${updates.data.current_version}` : 'Não verificada'}</dd></div>
+              </dl>
+            </details>
 
             <div className="info-box subtle">
               <Info size={16} />
@@ -177,7 +183,13 @@ export function LicensePage() {
           </Card>
 
           <div className="two-col">
-            <Card title="Ativação offline e recuperação" subtitle="Como a autorização é protegida neste dispositivo">
+            <Card title="Como usar sua licença" subtitle="Sua ativação está concluída e protegida neste dispositivo">
+              <ol className="steps-list help-steps">
+                <li><span className="step-num">1</span> Use o Dashboard normalmente; os dados ficam somente neste computador.</li>
+                <li><span className="step-num">2</span> Para transferir a planilha, use <strong>Planilha → Exportar</strong>; a planilha incluída não pede segunda ativação.</li>
+                <li><span className="step-num">3</span> Guarde sua autorização <code>.kva</code> em local seguro para recuperação.</li>
+                <li><span className="step-num">4</span> Em caso de troca de computador ou erro, fale com o suporte oficial: jonathandebritolabs@gmail.com.</li>
+              </ol>
               <ul className="check-notes">
                 <li className="ok"><CheckCircle2 size={15} /> Assinatura Ed25519, produto, licença, identificação da instalação, fingerprint, integridade e expiração são validados localmente com chave pública embutida.</li>
                 <li className="ok"><CheckCircle2 size={15} /> A ativação local fica em <code>license/activation.json</code> (0600) e <strong>não guarda o serial comercial KVS2</strong> nem qualquer chave privada administrativa.</li>

@@ -3,10 +3,22 @@
   "version": 1,
   "keys": [
     {
+      "key_id": "key_e4b04fd4247805e9",
+      "alg": "Ed25519",
+      "public_key": "YkR6ebsVcNuE/vgc9S+r9LDYzGgRLUsnSLmojF9NWIQ=",
+      "status": "REVOKED"
+    },
+    {
+      "key_id": "key_3214d5173b4664b9",
+      "alg": "Ed25519",
+      "public_key": "hUU/3j+lgZjt0eLubfM0V5FXQpCzwGw339GfFEQD0Vc=",
+      "status": "ACTIVE"
+    },
+    {
       "key_id": "key_0d4fd685edbeda4f",
       "alg": "Ed25519",
       "public_key": "+WuY7iesxFMIFx7NICmyAPFSTP+6CtGf+c89EBUGZoo=",
-      "status": "ACTIVE"
+      "status": "RETIRED"
     }
   ]
 }

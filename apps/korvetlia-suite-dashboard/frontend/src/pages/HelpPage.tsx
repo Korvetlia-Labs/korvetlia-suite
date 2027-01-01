@@ -1,8 +1,33 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Download, FileSpreadsheet, HelpCircle, Info, KeyRound, Mail, RefreshCw, ShieldAlert, ShieldCheck, Upload } from 'lucide-react';
 import { Card } from '../components/ui';
 
+const TROUBLESHOOTING = [
+  { code: 'UNKNOWN_KEY', title: 'O aplicativo não reconhece a chave da licença', text: 'A licença foi assinada por uma chave que esta versão não conhece. Atualize o aplicativo para a versão mais recente ou peça ao suporte uma licença emitida com a chave ativa atual.' },
+  { code: 'REVOKED_KEY / REVOKED', title: 'Licença ou chave revogada', text: 'A chave foi revogada por segurança ou a licença consta na lista KRL importada. Solicite ao administrador uma nova autorização emitida com a chave ativa.' },
+  { code: 'WRONG_INSTALLATION / WRONG_DEVICE', title: 'Autorização de outra instalação ou hardware', text: 'Cada KVA vale para uma única instalação/dispositivo. Gere um novo KVR neste computador e peça ao administrador uma nova KVA.' },
+  { code: 'NO_INSTALLATION', title: 'Gere a solicitação KVR primeiro', text: 'Antes de importar a KVA, informe o serial KVS2 na etapa 3 e clique em Gerar solicitação KVR para criar a identidade desta instalação.' },
+  { code: 'LEGACY_FORMAT', title: 'Serial KVS1 ou identificador administrativo', text: 'Seriais KVS1 antigos não ativam a versão atual. Use um serial comercial KVS2 e o fluxo KVR → KVA. IDs ACT-/LIC-/REQ- não são seriais.' },
+  { code: 'BAD_SIGNATURE / CORRUPT', title: 'Arquivo alterado ou corrompido', text: 'O arquivo .kvr/.kva/.json foi alterado, truncado ou corrompido. Peça ao administrador uma nova cópia e importe o arquivo original.' },
+  { code: 'EXPIRED', title: 'Licença expirada', text: 'A licença temporária expirou. Solicite ao administrador uma nova licença dentro do prazo desejado.' },
+  { code: 'KRL_ROLLBACK', title: 'Lista de revogação antiga', text: 'A KRL importada tem sequência anterior à lista local e foi rejeitada por segurança. Use a KRL mais recente exportada pelo License Manager.' },
+];
+const GLOSSARY = [
+  ['KVS2', 'Serial comercial assinado que identifica a licença, o titular e o limite de instalações. Não ativa sozinho.'],
+  ['KVR', 'Solicitação exclusiva gerada pelo Dashboard para uma instalação. É enviada ao administrador.'],
+  ['KVA', 'Autorização individual assinada pelo License Manager e vinculada a uma instalação/hardware. É o arquivo .kva que ativa o Dashboard.'],
+  ['KRL', 'Lista de revogação offline assinada. Ao importar uma KRL mais recente, licenças/autorizações revogadas deixam de ser aceitas.'],
+  ['Cota / limite de instalações', 'Quantidade máxima de autorizações KVA ativas que uma licença pode ter (padrão 1; configurável de 1 a 100).'],
+  ['Computer ID / instalação', 'Identificação local do dispositivo e identificador da instalação usados para vincular a KVA e para suporte.'],
+  ['Licença vitalícia', 'Licença sem prazo de expiração, paga uma única vez, com atualizações gratuitas do mesmo produto.'],
+];
+
 export function HelpPage() {
+  const [q, setQ] = useState('');
+  const query = q.trim().toLowerCase();
+  const troubleshooting = TROUBLESHOOTING.filter((x) => !query || `${x.code} ${x.title} ${x.text}`.toLowerCase().includes(query));
+  const glossary = GLOSSARY.filter((x) => !query || `${x[0]} ${x[1]}`.toLowerCase().includes(query));
   return (
     <div className="page">
       <div className="page-intro">
@@ -65,6 +90,29 @@ export function HelpPage() {
           </ul>
         </Card>
       </div>
+
+      <Card title={<span><ShieldAlert size={17} /> Solução de problemas de ativação</span>} subtitle="Mensagens comuns e o que fazer">
+        <div className="field">
+          <label htmlFor="help-search">Pesquisar na ajuda</label>
+          <input id="help-search" className="input" type="search" placeholder="ex.: UNKNOWN_KEY, KVA, revogação, backup…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <small className="hint">Filtra os tópicos de problemas e o glossário abaixo. Limpe o campo para ver tudo.</small>
+        </div>
+        {troubleshooting.length === 0 ? <p className="muted">Nenhum tópico encontrado para “{q}”.</p> : (
+          <div className="faq-grid">
+            {troubleshooting.map((x) => (
+              <div key={x.code}><h3>{x.title} <code>{x.code}</code></h3><p>{x.text}</p></div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card title={<span><Info size={17} /> Glossário de licenciamento</span>} subtitle="Termos explicados em linguagem simples">
+        {glossary.length === 0 ? <p className="muted">Nenhum termo encontrado para “{q}”.</p> : (
+          <div className="faq-grid">
+            {glossary.map((g) => <div key={g[0]}><h3>{g[0]}</h3><p>{g[1]}</p></div>)}
+          </div>
+        )}
+      </Card>
 
       <Card title={<span><HelpCircle size={17} /> Perguntas frequentes</span>} subtitle="Respostas curtas e honestas">
         <div className="faq-grid">

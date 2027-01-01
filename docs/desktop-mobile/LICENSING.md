@@ -1,4 +1,4 @@
-# Licenciamento offline KVS2 → KVR → KVA (Dashboard 0.5.0)
+# Licenciamento offline KVS2 → KVR → KVA (Dashboard 0.6.0)
 
 > **Política comercial (2027-01-01):** a licença do Korvetlia Suite é do titular, mediante pagamento único, com atualizações gratuitas do mesmo produto. Cada licença possui um **limite finito e configurável de instalações autorizadas simultaneamente** (padrão 1; 1 a 100, definido explicitamente pelo administrador). A licença continua individual e não pode ser compartilhada, revendida ou sublicenciada. A planilha completa ODS/XLSX/PDF está incluída na mesma licença e não exige segunda ativação.
 
@@ -30,7 +30,7 @@ O serial comercial **KVS2** identifica a licença e a cota, mas **não ativa soz
 - **Tolerância de hardware:** exige mesma plataforma e fingerprint exato **ou** ao menos um dos componentes (machine-id ou product-uuid) igual ao emitido — cobre troca legítima de um componente e rejeita outro computador. Em mobile, a identidade é um ID aleatório persistido no sandbox (sem IMEI/MAC/Android ID/IDFA/IDFV).
 - **Atomicidade e integridade:** transação imediata na emissão; triggers append-only em eventos/auditoria; unique/FKs; backup `.uolbackup` criptografado cobre todo o banco; restauração valida senha, hash, `PRAGMA integrity_check`, tabelas obrigatórias por versão e contagens, preservando o banco anterior.
 - **Revogação e transferência (offline):** administrador revoga a KVA (`REVOKED`, libera cota), emite nova KVA para novo KVR e exporta a KRL assinada; cliente importa a KRL no Dashboard (`POST /api/license/import-revocation-list`). O Dashboard rejeita sequência anterior (rollback) e mesma sequência com conteúdo diferente. Revogar/suspender/cancelar licença também revoga autorizações ativas e inclui a licença na KRL.
-- **Rotação de chaves:** chave ativa `key_0d4fd685edbeda4f` (gerada em 2027-01-01 no LM de produção); keyring embutido contém **somente** essa chave `ACTIVE`. Chaves antigas (`key_3b2af21d4909fc85`, `key_d5e54f40a3eafc6c`) não estão no keyring e não verificam KVS2/KVA; KVS1 é rejeitado explicitamente (`LEGACY_FORMAT`).
+- **Rotação e política de confiança (0.6.0):** o keyring embutido é idêntico ao exportado pelo License Manager 1.2.0 e contém: `key_3214d5173b4664b9` **ACTIVE** (assina KVS2/KVA/KRL; privada cifrada no LM), `key_e4b04fd4247805e9` **REVOKED** (rejeitada pelo Dashboard) e `key_0d4fd685edbeda4f` **RETIRED** (âncora pública histórica sem chave privada, aceita apenas para verificação histórica). Uniformidade obrigatória: `keyring export` do LM = `shared/dashboard/kva-keyring.json`. KVS1 é rejeitado explicitamente (`LEGACY_FORMAT`).
 - **Migração:** licenças existentes do LM são preservadas na migração SQLite v2 e recebem `max_installations=1` (explicitamente finito; editável). Ativações antigas `activation.json` (KVS1) não são aceitas (`INVALID`); o cliente gera novo KVR e recebe KVA.
 
 ## 4. Limites reais da segurança offline
@@ -56,8 +56,19 @@ O serial comercial **KVS2** identifica a licença e a cota, mas **não ativa soz
 
 ## 6. Testes e evidências
 
-- `tests/kva_activation.rs`: fluxo completo, KVS2 inválido/adulterado/produto/chave desconhecida/revogada/expirado, KVS1 legado, KVA adulterada/chave desconhecida/outro produto/outra instalação/hardware divergente, KRL/rollback/licença revogada, corrupção local/recuperação/reinstalação, migração legada, keyring embutido de produção com chave nova e sem chaves antigas.
+- `tests/kva_activation.rs` (8 testes): fluxo completo, KVS2 inválido/adulterado/produto/chave desconhecida/revogada/expirado, KVS1 legado, KVA adulterada/chave desconhecida/outro produto/outra instalação/hardware divergente, KRL/rollback/licença revogada, corrupção local/recuperação/reinstalação, migração legada, preview de KVA sem gravar, keyring embutido com política ACTIVE/REVOKED/RETIRED e ausência de material privado.
 - Testes unitários em `src-tauri/src/kva.rs`: canonicalização, tolerância de hardware (1 componente alterado permitido; 2 rejeitado; sem componentes exige fingerprint exato), validadores e keyring.
-- `scripts/e2e_lm_dashboard.py`: E2E real License Manager ↔ Dashboard com banco de produção copiado e **keyring embutido** (sem `KORVETLIA_KVA_KEYRING`): 18/18 verificações.
+- `scripts/e2e_lm_dashboard.py`: E2E real License Manager ↔ Dashboard com banco operacional copiado e **keyring embutido** (sem `KORVETLIA_KVA_KEYRING`); verifica a política ACTIVE/REVOKED/RETIRED.
+- Testes unitários em `kva.rs` (6): assinatura ACTIVE/RETIRED aceita, REVOKED/desconhecida rejeitada, assinatura inválida/tamanho errado, parser rejeita JSON/algoritmo/tamanho/key_id inválidos, `keyring_info` sem segredos.
 - `scripts/smoke.sh`: 69 verificações de API (incluindo formatos XLSX/ODS/PDF, CSV/JSON, erros e KRL) e 25 telas reais em Chrome headless.
 - `scripts/verify_acl.py`: valida a capability Tauri que corrige o erro de ACL do seletor nativo (origem remota local + `dialog:allow-save/open` + `fs` leitura/escrita).
+
+
+## 7. Ativação guiada e ajuda (0.6.0)
+
+- Fluxo: **Boas-vindas → Obter licença → Identificação/solicitação KVR → Importar KVA → Conferir e ativar → Concluído**, com progresso, Voltar/Avançar e opção para quem já possui a KVA.
+- `POST /api/license/preview-kva` valida a assinatura/instalação/hardware e devolve resumo (produto, titular, licença, modalidade, validade, cota, recursos) **sem gravar** a ativação; a gravação só ocorre em `POST /api/license/activate-kva`.
+- Erros exibem explicação simples, causa provável, orientação e código técnico (ex.: `UNKNOWN_KEY`: o aplicativo não reconhece a chave que assinou; atualize o app ou fale com o suporte).
+- Minha Licença mostra estado, titular, validade, pagamento, atualizações, cota e guia de uso; IDs técnicos ficam em “Detalhes técnicos para suporte”.
+- Ajuda integrada pesquisável com solução de problemas e glossário (KVS2/KVR/KVA/KRL/cota).
+- O reset operacional é feito no License Manager 1.2.0; o Dashboard apenas consome os novos artefatos emitidos após o reset.

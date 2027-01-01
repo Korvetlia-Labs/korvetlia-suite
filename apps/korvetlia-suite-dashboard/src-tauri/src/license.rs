@@ -18,6 +18,11 @@ pub fn create_request_in(data_dir: &Path, serial_text: &str) -> AppResult<Value>
     kva::create_activation_request_in(data_dir, serial_text)
 }
 
+/// Pré-visualiza uma KVA válida para a instalação atual sem gravar a ativação.
+pub fn preview_kva_in(data_dir: &Path, kva_text: &str) -> AppResult<Value> {
+    kva::preview_kva_in(data_dir, kva_text)
+}
+
 /// Importa/ativa uma autorização KVA individual assinada pelo License Manager.
 pub fn activate_kva_in(data_dir: &Path, kva_text: &str) -> AppResult<Value> {
     kva::activate_kva_in(data_dir, kva_text)
