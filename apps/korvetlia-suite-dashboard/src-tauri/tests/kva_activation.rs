@@ -580,13 +580,14 @@ fn keyring_embutido_de_producao_aplica_politica_active_revoked_retired() {
     assert_eq!(info["ok"], true);
     assert_eq!(info["source"], "embutido");
     assert_eq!(info["count"], keys.len());
-    assert_eq!(keys.len(), 3);
+    assert_eq!(keys.len(), 4);
     let status_of = |id: &str| {
         keys.iter()
             .find(|k| k.key_id == id)
             .map(|k| k.status.as_str())
     };
-    assert_eq!(status_of("key_3214d5173b4664b9"), Some("ACTIVE"));
+    assert_eq!(status_of("key_995abcc12b90699f"), Some("ACTIVE"));
+    assert_eq!(status_of("key_3214d5173b4664b9"), Some("RETIRED"));
     assert_eq!(status_of("key_e4b04fd4247805e9"), Some("REVOKED"));
     assert_eq!(status_of("key_0d4fd685edbeda4f"), Some("RETIRED"));
     assert_eq!(keys.iter().filter(|k| k.status == "ACTIVE").count(), 1);

@@ -102,9 +102,10 @@ def main():
         dh = {"X-Korvetlia-Token": token}
         st, _, kr = http("GET", f"http://127.0.0.1:{dash_port}/api/license/keyring", headers=dh)
         keys_by_id = {k["key_id"]: k["status"] for k in kr.get("keys", [])}
-        check("Keyring embutido coerente: chave ativa ACTIVE, revogada REVOKED, histórica RETIRED (sem env)",
+        check("Keyring embutido coerente: chave ativa ACTIVE, revogada REVOKED, históricas RETIRED (sem env)",
               st == 200 and kr["source"] == "embutido" and keys_by_id.get(key_id) == "ACTIVE"
               and keys_by_id.get("key_e4b04fd4247805e9") == "REVOKED"
+              and keys_by_id.get("key_3214d5173b4664b9") == "RETIRED"
               and keys_by_id.get("key_0d4fd685edbeda4f") == "RETIRED"
               and [v for v in keys_by_id.values()].count("ACTIVE") == 1, json.dumps(kr))
         # status inicial
@@ -122,6 +123,13 @@ def main():
         st, _, issued = http("POST", f"{lm}/api/installation-requests/{imported['request_id']}/issue", {}, lm_hdr)
         check("LM emite KVA individual assinada com chave ativa", st == 201 and issued["status"] == "ACTIVE" and issued["key_id"] == key_id, str(issued)[:200])
         kva = issued["kva_json"]
+        # Preview valida sem gravar (rota usada pelo assistente guiado)
+        st, _, prev = http("POST", f"http://127.0.0.1:{dash_port}/api/license/preview-kva", {"kva": kva}, dh)
+        st_after_prev, _, st_prev = http("GET", f"http://127.0.0.1:{dash_port}/api/license/status", headers=dh)
+        check("Preview KVA valida e exibe resumo sem gravar licença",
+              st == 200 and prev.get("valid") is True and prev.get("license_id") == lic_id
+              and prev.get("product_name") and st_after_prev == 200
+              and st_prev.get("state") == "NOT_ACTIVATED", str(prev)[:240])
         # Ativa no Dashboard (keyring embutido, sem env)
         st, _, active = http("POST", f"http://127.0.0.1:{dash_port}/api/license/activate-kva", {"kva": kva}, dh)
         check("Dashboard ativa com KVA usando keyring embutido (sem env)", st == 200 and active.get("state") == "ACTIVE" and active.get("valid") is True and active.get("max_installations") == 1 and active.get("key_id") == key_id, str(active)[:240])
@@ -130,6 +138,18 @@ def main():
         check("Exportação XLSX real funciona com licença KVA ativa", st == 200 and xlsx[:2] == b"PK" and "KORVETLIA-SUITE.xlsx" in (hdrs.get("Content-Disposition") or hdrs.get("content-disposition") or ""), f"st={st} len={len(xlsx)}")
         st, hdrs, ods = http("POST", f"http://127.0.0.1:{dash_port}/api/export/workbook", {"format": "ods", "data_mode": "empty"}, dh, raw=True)
         check("Exportação ODS real funciona com licença KVA ativa", st == 200 and ods[:2] == b"PK", f"st={st} len={len(ods)}")
+        # Reinício real do Dashboard: licença/KVA deve persistir em disco (novo token de processo)
+        dash_proc.terminate(); dash_proc.wait(timeout=5)
+        dash_proc = subprocess.Popen([args.dashboard_bin, "--port", str(dash_port), "--no-open", "--data-dir", dash1],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        wait_up(f"http://127.0.0.1:{dash_port}/api/health")
+        html_r = urllib.request.urlopen(f"http://127.0.0.1:{dash_port}/", timeout=10).read().decode()
+        token_r = re.search(r'name="korvetlia-token" content="([^"]+)"', html_r).group(1)
+        dh = {"X-Korvetlia-Token": token_r}
+        st, _, persisted = http("GET", f"http://127.0.0.1:{dash_port}/api/license/status", headers=dh)
+        check("Licença KVA persiste após reinício real do Dashboard",
+              st == 200 and persisted.get("state") == "ACTIVE" and persisted.get("valid") is True
+              and persisted.get("key_id") == key_id, str(persisted)[:220])
         # Cota: segunda instalação solicita e LM bloqueia
         dash2_port = free_port()
         p2 = subprocess.Popen([args.dashboard_bin, "--port", str(dash2_port), "--no-open", "--data-dir", dash2],

@@ -12,7 +12,7 @@
 - Compatibilidade com License Manager 1.2.0 (reset operacional e âncoras históricas RETIRED).
 
 ### Alterado
-- Keyring embutido `shared/dashboard/kva-keyring.json`: `key_3214d5173b4664b9` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_0d4fd685edbeda4f` RETIRED (idêntico ao exportado pelo LM operacional).
+- Keyring embutido `shared/dashboard/kva-keyring.json`: `key_995abcc12b90699f` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_3214d5173b4664b9` RETIRED e `key_0d4fd685edbeda4f` RETIRED (idêntico ao exportado pelo LM operacional reinicializado).
 - Mensagens `UNKNOWN_KEY`/`REVOKED_KEY` em português simples com orientação; código técnico preservado.
 
 ### Segurança

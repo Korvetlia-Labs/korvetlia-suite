@@ -65,3 +65,18 @@ Preenchido após publicação em `FINALIZACAO-0.5.0.md` e `05_VERSOES_COMERCIAIS
 - **Remoção das releases/tags antigas:** após validação da v0.5.0, releases e tags `v0.4.0` e `v0.4.1` foram removidas do GitHub (HTTP 404); tags locais removidas; backups preservados em `.korvetlia-backups/pre-v0.5.0-20270101T140043Z/` (bundles Git, JSONs de releases antigas, `lm-prod` e chaves).
 - **Updater:** `update-manifest.json` da v0.5.0 aponta apenas URLs HTTPS `v0.5.0` (6 artefatos desktop) e assinatura válida `key_ef907f5edf4ed630`.
 - **Downloads locais:** AppImage 0.5.0 em `~/Downloads/korvetlia-suite-0.5.0-linux-x86_64.AppImage` com SHA-256 conferido; License Manager release 1.1.0 em `~/Downloads/korvetlia-license-manager`.
+
+
+## 8. Atualização 0.6.0 — keyring sincronizado, ativação guiada e reinicialização autorizada (2027-01-01)
+
+- **Causa raiz corrigida:** o Dashboard 0.5.0 embutia apenas `key_0d4fd685edbeda4f`, enquanto o banco operacional tinha `key_e4b04fd4247805e9` REVOKED e `key_3214d5173b4664b9` ACTIVE. Havia ainda keyrings divergentes no home (`~/Downloads/korvetlia-keyring.json` e `~/.config/korvetlia/uol-keyring.json`).
+- **Reinicialização operacional autorizada:** a senha do administrador antigo não estava disponível e não foi possível desbloquear a Chave Mestra/semente de `key_3214...`. Com autorização explícita do titular para prosseguir sem a senha antiga, o diretório operacional antigo foi movido para backup arquivado em `.korvetlia-backups/pre-reinit-<timestamp>/operational-old` (banco antigo, backup `.uolbackup` e snapshot preservados; hash do banco antigo registrado) e um ambiente limpo foi inicializado pelo License Manager 1.2.0 com:
+  - novo administrador `admin` com senha aleatória forte armazenada em `.korvetlia-private/operational/credentials.json` (0600, fora dos repositórios Git);
+  - nova chave ACTIVE `key_995abcc12b90699f` com semente cifrada no banco;
+  - `key_e4b04fd4247805e9` REVOKED;
+  - `key_3214d5173b4664b9` e `key_0d4fd685edbeda4f` RETIRED como âncoras públicas históricas (sem chave privada).
+- **Reset oficial validado no novo ambiente:** `reset --confirm RESET-OPERATIONAL-DATA` executado com autenticação, validou a chave ACTIVE, removeu somente auditoria antiga, preservou 1 administrador, 4 chaves, 7 configurações, 1 produto padrão e 3 migrações; segunda execução idempotente (0 licenças/clientes removidos, integridade `ok`).
+- **Backup pós-reinicialização:** `.korvetlia-private/operational/backups/operacional-pos-reinit-20270101.uolbackup` (senha 0600 separada); restauração testada em diretório isolado com `integrity_check=ok`, 4 chaves, chave ativa correta, autenticação do administrador e reset pós-restauração OK; keyring exportado do restaurado é idêntico ao embutido no Dashboard.
+- **Keyring público final (idêntico ao exportado pelo LM 1.2.0):** `shared/dashboard/kva-keyring.json` com `key_995abcc12b90699f` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_3214d5173b4664b9` RETIRED e `key_0d4fd685edbeda4f` RETIRED.
+- **Testes locais 0.6.0:** Dashboard `cargo test --locked` **85/85**, clippy/fmt OK, frontend `pnpm build` OK, smoke **69/69 API + 25/25 telas reais**; License Manager `cargo test --workspace` **148/148**, clippy/fmt OK; E2E real LM↔Dashboard com keyring embutido e banco operacional copiado **20/20 OK**, incluindo preview KVA sem gravar e persistência após reinício real do Dashboard.
+- **Publicação:** preencher após workflow/tag `v0.6.0` e validação dos assets.

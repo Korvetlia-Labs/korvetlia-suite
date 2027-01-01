@@ -142,7 +142,7 @@ def main() -> int:
         "## 6. Observações",
         "",
         "- Nenhuma biblioteca de terceiros foi modificada.",
-        "- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação KVS2/KVR/KVA/KRL usa apenas chaves públicas Ed25519 embutidas (`shared/dashboard/kva-keyring.json`, chave ativa `key_0d4fd685edbeda4f`). O legado `uol-agent`/KVS1 não ativa a versão 0.5.0.",
+        "- Nenhum código do License Manager (repositório privado) é usado ou copiado; a verificação KVS2/KVR/KVA/KRL usa apenas chaves públicas Ed25519 embutidas (`shared/dashboard/kva-keyring.json` 0.6.0: `key_995abcc12b90699f` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_3214d5173b4664b9` RETIRED histórica, `key_0d4fd685edbeda4f` RETIRED histórica). O legado `uol-agent`/KVS1 não ativa a versão 0.6.0.",
         "- O texto completo das licenças de cada crate/pacote pode ser obtido nos respectivos tarballs registrados nos lockfiles (`cargo vendor` sob demanda / `pnpm licenses list`).",
         "- Este arquivo é gerado por `scripts/generate_third_party_notices.py`; reexecute-o após mudanças em dependências.",
         "",

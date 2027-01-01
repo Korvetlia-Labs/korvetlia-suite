@@ -44,7 +44,7 @@ O License Manager **não** é distribuído ao cliente final. Chaves privadas nun
 
 - **Ed25519** para KVS2, KVR, KVA e KRL; **SHA-256** para integridade/`key_id`/fingerprint.
 - `key_id = "key_" + 16 primeiros hex de SHA-256(chave pública Ed25519)`.
-- Keyring público embutido no Dashboard (0.6.0) é idêntico ao exportado pelo License Manager 1.2.0: `key_3214d5173b4664b9` **ACTIVE** (assina KVS2/KVA/KRL; privada cifrada no LM), `key_e4b04fd4247805e9` **REVOKED** (rejeitada) e `key_0d4fd685edbeda4f` **RETIRED** (âncora pública histórica sem privada, apenas verificação histórica). Seriais KVS1 são rejeitados (`LEGACY_FORMAT`).
+- Keyring público embutido no Dashboard (0.6.0) é idêntico ao exportado pelo License Manager 1.2.0: `key_995abcc12b90699f` **ACTIVE** (assina KVS2/KVA/KRL; privada cifrada no LM), `key_e4b04fd4247805e9` **REVOKED** (rejeitada), `key_3214d5173b4664b9` **RETIRED** (histórica, privada inacessível após reinicialização sem senha antiga) e `key_0d4fd685edbeda4f` **RETIRED** (histórica, sem privada). Seriais KVS1 são rejeitados (`LEGACY_FORMAT`).
 - A chave privada administrativa fica cifrada em repouso no License Manager (Argon2id + ChaCha20-Poly1305). A chave privada da instalação fica localmente (`0600`) e nunca sai do dispositivo.
 - Rotação: gerar nova chave ativa no LM, exportar keyring público, embutir apenas a chave nova em nova release do Dashboard. Chaves `REVOKED` são rejeitadas.
 

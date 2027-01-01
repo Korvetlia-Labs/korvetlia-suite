@@ -26,7 +26,7 @@ cargo test --locked
 | `tests/license.rs` | 4 (`cfg(unix)`) | compatibilidade sem agente; agente falso ACTIVE/NOT_ACTIVATED/saída inválida (shell) |
 | `tests/mobile_identity.rs` | 2 | identidade Android/iOS persistente, `0600`, escopo de plataforma, regeneração segura |
 | `tests/parity.rs` | 8 | novos módulos/derivações, relatórios/DRE/PDF/CSV (57 modelos), 139 abas, reconciliação de efeitos de pedidos/compras, ajuste de inventário, produção (BOM/consumo/entrada), liquidação preservada |
-| `tests/kva_activation.rs` | 8 | KVS2/KVR/KVA/KRL ponta a ponta, cota/reuso/instalação, KRL/rollback, corrupção/recuperação/reinstalação, migração legada, preview de KVA, keyring embutido 0.6.0 (ACTIVE/REVOKED/RETIRED, sem segredos) |
+| `tests/kva_activation.rs` | 8 | KVS2/KVR/KVA/KRL ponta a ponta, cota/reuso/instalação, KRL/rollback, corrupção/recuperação/reinstalação, migração legada, preview de KVA, keyring embutido 0.6.0 (ACTIVE/REVOKED/RETIRED, 4 chaves, sem segredos) |
 | `tests/updater.rs` | 5 | base64/key_id, manifesto válido/adulterado, hash de artefato, modos e keyring |
 | `tests/updater_flow.rs` | 4 | check→download→apply→rollback com HTTP local, backup banco+binário, rejeição de adulteração/hash, modos, keyring independente, verificação pós-reinício |
 | `tests/workbook.rs` | 6 | 139 abas/vazio, dados, ODS nativo e PDF nativo sem LibreOffice em mobile/desktop, reabertura ODS no LibreOffice, roundtrip import/preview/apply/backup, duplicidades |
@@ -103,8 +103,8 @@ Workflow `Dashboard Desktop Build (Tauri 2)` / `Dashboard Mobile Build`:
 
 ## Atualização 0.6.0
 
-- Novos testes unitários em `src/kva.rs` (6): `verify_sig` aceita ACTIVE/RETIRED, rejeita REVOKED/desconhecida/assinatura inválida/tamanho; parser rejeita JSON/algoritmo/key_id/tamanho/base64 inválidos; keyring embutido valida a política ACTIVE/REVOKED/RETIRED e ausência de “private”/“seed”.
+- Novos testes unitários em `src/kva.rs` (6): `verify_sig` aceita ACTIVE/RETIRED, rejeita REVOKED/desconhecida/assinatura inválida/tamanho; parser rejeita JSON/algoritmo/key_id/tamanho/base64 inválidos; keyring embutido valida a política ACTIVE/REVOKED/RETIRED (4 chaves) e ausência de “private”/“seed”.
 - `tests/kva_activation.rs` (8): inclui `preview_kva_valida_sem_gravar_e_depois_ativa` e `keyring_embutido_de_producao_aplica_politica_active_revoked_retired`.
-- `scripts/e2e_lm_dashboard.py`: verifica a política de três chaves no keyring embutido (sem env).
-- `scripts/smoke.sh`: 69/69 API + 25/25 telas reais em Chrome headless com o novo fluxo/ajuda.
+- `scripts/e2e_lm_dashboard.py`: **20/20 verificações reais** com o keyring embutido (sem env), incluindo preview KVA sem gravar, persistência real após reinício do Dashboard e política de quatro chaves (ACTIVE/REVOKED/RETIRED).
+- `scripts/smoke.sh`: **69/69 API + 25/25 telas reais** em Chrome headless com o novo fluxo/ajuda (execução local 2027-01-01).
 - Total Dashboard: **85 testes Rust aprovados** na execução local da 0.6.0 (0 falhas; inclui unitários e integração).

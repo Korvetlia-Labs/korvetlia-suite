@@ -1892,9 +1892,10 @@ mod tests {
         let bad = r#"{"format":"uol-keyring","version":1,"keys":[{"key_id":"key_0000000000000000","alg":"Ed25519","public_key":"RGZV4fxaKy/GPKTCGMuL2j6eZEYTaa6qv0KVxJertjI=","status":"ACTIVE"}]}"#;
         assert_eq!(parse_keyring(bad).unwrap_err().code, "KEYRING");
         let keys = parse_keyring(EMBEDDED_KEYRING).unwrap();
-        assert_eq!(keys.len(), 3);
+        assert_eq!(keys.len(), 4);
         let by_id = |id: &str| keys.iter().find(|k| k.key_id == id).unwrap();
-        assert_eq!(by_id("key_3214d5173b4664b9").status, "ACTIVE");
+        assert_eq!(by_id("key_995abcc12b90699f").status, "ACTIVE");
+        assert_eq!(by_id("key_3214d5173b4664b9").status, "RETIRED");
         assert_eq!(by_id("key_e4b04fd4247805e9").status, "REVOKED");
         assert_eq!(by_id("key_0d4fd685edbeda4f").status, "RETIRED");
         assert_eq!(keys.iter().filter(|k| k.status == "ACTIVE").count(), 1);

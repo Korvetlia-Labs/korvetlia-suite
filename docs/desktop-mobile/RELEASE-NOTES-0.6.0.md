@@ -6,10 +6,12 @@ Publicado em 2027-01-01. Esta release corrige definitivamente a divergência de 
 
 ### 1. Keyring público alinhado ao License Manager 1.2.0
 
-- Keyring embutido (`shared/dashboard/kva-keyring.json`) idêntico ao exportado pelo License Manager operacional:
-  - `key_3214d5173b4664b9` — **ACTIVE** (chave atual que assina KVS2/KVA/KRL; privada cifrada no LM).
-  - `key_e4b04fd4247805e9` — **REVOKED** (chave comprometida/revogada; artefatos assinados por ela são rejeitados).
+- Keyring embutido (`shared/dashboard/kva-keyring.json`) idêntico ao exportado pelo License Manager 1.2.0 operacional reinicializado:
+  - `key_995abcc12b90699f` — **ACTIVE** (nova chave do ambiente operacional limpo; assina KVS2/KVA/KRL; privada cifrada no LM).
+  - `key_e4b04fd4247805e9` — **REVOKED** (chave revogada; artefatos assinados por ela são rejeitados).
+  - `key_3214d5173b4664b9` — **RETIRED** (chave ativa anterior do banco antigo; sem a senha administrativa antiga sua chave privada ficou inacessível, então foi preservada apenas como âncora pública histórica, sem assinar nada novo).
   - `key_0d4fd685edbeda4f` — **RETIRED** (âncora pública histórica importada sem chave privada; somente verificação histórica, nunca assina).
+- **Reinicialização operacional autorizada:** como a senha do administrador antigo não estava disponível, o banco operacional antigo foi arquivado (backup preservado), um novo administrador com credencial aleatória 0600 fora do Git foi criado, uma nova chave ACTIVE foi gerada e as chaves antigas foram importadas como âncoras públicas (`RETIRED`/`REVOKED`). Nenhum dado antigo foi apagado sem backup.
 - `UNKNOWN_KEY` agora explica em linguagem simples que o aplicativo não reconhece a chave, lista as chaves confiáveis com status e orienta atualizar o aplicativo ou o suporte. `REVOKED_KEY` também traz orientação clara.
 - Testes reais de assinatura/validação cobrem chave ACTIVE aceita, RETIRED aceita, REVOKED rejeitada, chave desconhecida, assinatura inválida, JSON inválido, algoritmo incompatível, chave pública inválida/tamanho errado, `key_id` inconsistente, ausência de material privado e coerência do keyring embutido.
 
@@ -30,7 +32,7 @@ Publicado em 2027-01-01. Esta release corrige definitivamente a divergência de 
 
 - Linux x86_64/ARM64, Windows x64/ARM64, macOS Intel/Apple Silicon, Android (APK universal/por ABI + AAB assinados) e iOS ARM64 (**IPA não assinado**, não instalável diretamente sem conta Apple Developer/provisioning).
 - Integridade: `SHA256SUMS.txt`, assinatura Ed25519 própria por arquivo (`.sig`), `update-manifest.json` assinado (`key_ef907f5edf4ed630`), SBOM CycloneDX e `THIRD_PARTY_NOTICES.md`.
-- Testes locais: Dashboard 86 testes Rust (inclui `kva_activation` com 8 testes e `kva.rs` com 6), clippy/fmt sem warnings, `pnpm build` OK, smoke 69/69 API + 25/25 telas reais; License Manager 148 testes; E2E integrado com keyring embutido documentado em `HOMOLOGATION.md`.
+- Testes locais: Dashboard **85 testes Rust** (inclui `kva_activation` com 8 testes e `kva.rs` com 6), clippy/fmt sem warnings, `pnpm build` OK, smoke **69/69 API + 25/25 telas reais**; License Manager **148 testes**; E2E real com keyring embutido e banco operacional reinicializado **20/20 OK** (KVS2→KVR→KVA, preview sem gravar, persistência após reinício, cota, reuso, KRL/revogação e bloqueio de exportação).
 - Homologação física/GUI em Windows/macOS e dispositivos reais Android/iOS permanece pendente; assinaturas comerciais e lojas continuam externas.
 
 ## Atualização a partir de 0.5.0
@@ -38,4 +40,4 @@ Publicado em 2027-01-01. Esta release corrige definitivamente a divergência de 
 1. Instale a 0.6.0. O keyring já inclui a chave ativa atual e rejeita a chave revogada.
 2. No License Manager 1.2.0, emita o **Serial KVS2** e siga o fluxo **KVR → KVA**.
 3. No Dashboard, use o assistente guiado: gere a solicitação KVR, envie ao administrador, importe a KVA, confira os dados e ative.
-4. A licença 0.5.0 antiga (assinada pela chave revogada) não deve ser reutilizada; emita novos artefatos com a chave ACTIVE.
+4. Licenças/artefatos antigos assinados por `key_e4b04fd4247805e9` (REVOKED) ou `key_3214d5173b4664b9` (RETIRED) não autorizam novas ativações; emita novo KVS2/KVA com a chave ACTIVE `key_995abcc12b90699f`.
