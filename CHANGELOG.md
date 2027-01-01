@@ -2,6 +2,15 @@
 
 # CHANGELOG — Korvetlia Suite
 
+## [0.6.0] — 2027-01-01 — keyring sincronizado, ativação guiada, ajuda integrada e ambiente operacional reinicializado
+
+- **Keyring público 0.6.0** idêntico ao exportado pelo License Manager 1.2.0: `key_995abcc12b90699f` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_3214d5173b4664b9` RETIRED e `key_0d4fd685edbeda4f` RETIRED (âncoras públicas históricas).
+- **Ativação guiada** no Dashboard (boas-vindas → obter licença → KVR → KVA → conferir com `preview-kva` sem gravar → ativar → concluído), mensagens de erro explicativas e **Ajuda integrada** pesquisável com glossário.
+- **License Manager 1.2.0**: reset operacional controlado/idempotente (`RESET-OPERATIONAL-DATA`), âncoras históricas `RETIRED` sem chave privada, guia rápido de primeiro uso e ajuda contextual.
+- **Reinicialização operacional autorizada** sem a senha antiga: banco anterior arquivado com backup, novo administrador (credencial 0600 fora do Git), nova chave ACTIVE e chaves antigas preservadas como públicas históricas/revogada; reset oficial e backup/restauração validados.
+- **Testes**: Dashboard 85/85 Rust, License Manager 148/148, smoke 69/69 API + 25/25 telas reais, E2E real com keyring embutido **20/20** (inclui preview e persistência após reinício).
+- Release `v0.6.0` multiplataforma (IPA iOS não assinado rotulado), documentação, capturas reais e website atualizados. A release `v0.5.0` permanece preservada.
+
 ## [0.5.0] — 2027-01-01 — licenciamento offline KVS2/KVR/KVA e correção do seletor nativo
 
 - Novo licenciamento offline por instalação: KVS2 (licença/cota finita configurável), KVR (solicitação exclusiva da instalação), KVA (autorização individual Ed25519) e KRL (revogação offline assinada/monotônica).

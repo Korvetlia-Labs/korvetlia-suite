@@ -34,7 +34,7 @@ A planilha ODS/XLSX/PDF é incluída na mesma licença, exportada pelo Dashboard
 - Cada instalação precisa de sua própria KVR e KVA até o limite da licença; reutilizar KVA em outro dispositivo falha.
 - Reinstalação/troca de equipamento: gere nova KVR; o administrador revoga a KVA antiga (se necessário), libera cota e emite nova KVA.
 - Revogação offline não é instantânea: depende de importar a KRL. Administrador local pode manipular arquivos locais; a assinatura impede forjar autorizações.
-- Formatos `.uolreq`/`.uollic`/`uol-agent` são legado administrativo e não ativam o Dashboard 0.5.0.
+- Formatos `.uolreq`/`.uollic`/`uol-agent` são legado administrativo e não ativam o Dashboard 0.5.0+.
 
 
 ## Ativação guiada (Dashboard 0.6.0)

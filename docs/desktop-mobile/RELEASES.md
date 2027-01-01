@@ -1,4 +1,4 @@
-# Processo de releases — Korvetlia Suite 0.4.0
+# Processo de releases — Korvetlia Suite 0.6.0
 
 > **Direito às atualizações:** a licença comercial vigente inclui **direito
 > vitalício e gratuito a todas as atualizações e novas releases oficiais do mesmo
@@ -24,11 +24,8 @@
 
 ## 2. Versionamento e preservação
 
-- SemVer do app: `0.4.0` (avanço de `0.3.0` com filiais, metas, DRE
-  competência/caixa, ODS/PDF nativos, hardening, licença multi-dispositivo e
-  pipeline de release independente).
-- Próxima tag comercial: **`v0.5.0`**. Tags existentes (`v0.1.0`,
-  `v0.1.0-stable`, `v0.2.0`, `v1.0.0`) não são reutilizadas nem movidas.
+- SemVer atual do app: `0.6.0` (keyring sincronizado com o License Manager 1.2.0, ativação guiada com preview sem gravar, ajuda integrada e melhorias de licenciamento offline). Release anterior `v0.5.0` preservada.
+- Tag comercial atual: **`v0.6.0`**. Tags existentes (`v0.1.0`, `v0.1.0-stable`, `v0.2.0`, `v0.5.0`, `v1.0.0`) não são reutilizadas nem movidas.
 - `05_VERSOES_COMERCIAIS/v1.0.0/` permanece intacta (verificada por
   `sha256sum -c SHA256SUMS.txt`).
 - Chaves: UOL de produção em `.korvetlia-private/lm-prod/` (não modificar);
@@ -53,7 +50,7 @@ dry-run, sem publicar). Fail-closed para integridade, versão e artefatos:
    hardened runtime + notarização/stapler se as credenciais existirem; senão
    assinatura ad-hoc e validação de montagem/bundle (aviso Gatekeeper documentado).
 5. **build-android:** APK universal/por ABI + AAB assinados; `apksigner`/
-   `jarsigner` obrigatórios; valida `versionName=0.4.0`/`versionCode=4000`.
+   `jarsigner` obrigatórios; valida `versionName=0.6.0`/`versionCode=6000`.
 6. **android-emulator:** instalação limpa do APK de release no emulador x86_64 API
    35, health/versão via loopback, reinstalação `-r` preservando `firstInstallTime`,
    nova execução e desinstalação completa; evidências (screenshot/logcat).
@@ -74,7 +71,7 @@ Scripts de apoio em `apps/korvetlia-suite-dashboard/scripts/`:
 `verify_release_artifacts.py`, `build_update_manifest_payload.py`,
 `sign_update_manifest.py`.
 
-## 4. Checklist antes de criar a tag `v0.5.0`
+## 4. Checklist antes de criar a tag `v0.6.0`
 
 1. `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
    `cargo test --locked`, `pnpm build`, `pnpm audit --prod`, `cargo audit`,
@@ -84,10 +81,10 @@ Scripts de apoio em `apps/korvetlia-suite-dashboard/scripts/`:
    assemble, com `verify_release_artifacts.py` OK.
 4. Homologação documentada com evidências reais (o que foi executado em CI/emulador/
    simulador/headless e o que permanece pendente em dispositivo físico/GUI).
-5. Tag anotada `v0.5.0` no commit validado, push sem force; aprovar o deployment do
+5. Tag anotada `v0.6.0` no commit validado, push sem force; aprovar o deployment do
    environment `release` e acompanhar todos os jobs.
 6. Verificar links/hashes/assinaturas dos assets publicados.
-7. Criar `05_VERSOES_COMERCIAIS/v0.5.0/` com os artefatos publicados,
+7. Criar `05_VERSOES_COMERCIAIS/v0.6.0/` com os artefatos publicados,
    `MANIFESTO.json` e `SHA256SUMS.txt`; nunca alterar `v1.0.0`.
 8. Atualizar o website somente com links/hashes reais da release publicada,
    executar `check_site.py`, push na `main` do site e confirmar deploy/HTTP 200.

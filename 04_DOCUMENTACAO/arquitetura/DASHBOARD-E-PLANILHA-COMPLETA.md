@@ -12,7 +12,7 @@
 | Frontend | `apps/korvetlia-suite-dashboard/frontend` | React 18 + TypeScript strict + Vite; páginas Dashboard, Dados, Calculadoras, Templates, Kits, Execuções, Minha Licença/Ativação, Exportar/Importar planilha, Backup, Atualizações, Documentos, Ajuda, Configurações, Auditoria |
 | Template de exportação | `shared/dashboard/templates/KORVETLIA-SUITE-COMPLETO.xlsx` | 139 abas (121 oficiais + 18 biblioteca/operações/parâmetros/saldos), 25 gráficos, fórmulas/validações/estilos; painel LICENCA atualizado |
 | Mapeamento | `shared/dashboard/workbook_mapping.json` | 56 entidades → 68 abas, colunas em letras, linha inicial 5, capacidades/filtros |
-| Keyring público de produção | `shared/dashboard/kva-keyring.json` | Chave pública Ed25519 `key_0d4fd685edbeda4f`; privada somente em `.korvetlia-private/lm-prod/` (fora dos repositórios) |
+| Keyring público de produção | `shared/dashboard/kva-keyring.json` | Keyring público 0.6.0: `key_995abcc12b90699f` ACTIVE, `key_e4b04fd4247805e9` REVOKED, `key_3214d5173b4664b9` RETIRED histórica e `key_0d4fd685edbeda4f` RETIRED histórica; privada somente no banco operacional do LM (`~/.local/share/korvetlia/license-manager/`, cifrada) |
 | License Manager | repositório privado `korvetlia-suite-license-manager` | Emissão de KVS2/KVR/KVA/KRL, Ed25519, clientes, licenças, cota de instalações, auditoria, backup `.uolbackup` |
 | Planilha oficial v1.0.0 | `05_VERSOES_COMERCIAIS/v1.0.0/` | Congelada e intocada; 121 abas; base do template derivado |
 

@@ -9,7 +9,7 @@
 - **Titularidade comercial:** Korvetlia / Korvetlia Labs
 - **Contato oficial:** jonathandebritolabs@gmail.com
 - **Licença:** PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.
-- **Release oficial atual:** **`v0.5.0`** — <https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.5.0>
+- **Release oficial atual:** **`v0.6.0`** — <https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.6.0>
 - **Licenciamento:** offline-first **KVS2 → KVR → KVA** (Ed25519), com limite finito e configurável de instalações por licença; autorização individual por instalação vinculada a chave/hardware, revogação offline por lista assinada (KRL) e auditoria local. Nenhum servidor, conta online ou telemetria é obrigatório.
 - **Plataformas da release:** Linux x86_64/ARM64 (`.deb`, `.rpm`, `.AppImage`), Windows x64/ARM64 (NSIS; x64 também MSI), macOS Intel/Apple Silicon (`.dmg`), Android (APK universal e por ABI + AAB assinados) e iOS/iPadOS ARM64 (**IPA não assinado**, não instalável diretamente sem conta Apple Developer/provisioning; app validado em simulador).
 
@@ -31,19 +31,19 @@ O Korvetlia Suite reúne a planilha empresarial completa (XLSX/ODS/PDF) e o Dash
 - **Atualizador:** manifesto assinado, verificação SHA-256, staging, confirmação, rollback e histórico (modo assistido/manual).
 - **Segurança local:** API em `127.0.0.1` com token de sessão, validação Host/Origin, rate limiting, CSP e auditoria.
 
-## Licenciamento offline seguro (v0.5.0)
+## Licenciamento offline seguro (v0.6.0)
 
 1. **KVS2** é o serial comercial assinado pelo License Manager: identifica licença, titular, produto, modalidade e **limite finito de instalações** (padrão 1, configurável de 1 a 100). Ele **não ativa sozinho**; seriais KVS1 antigos e chaves legadas são rejeitados.
 2. O Dashboard gera uma **solicitação KVR** exclusiva da instalação (chave Ed25519 local + fingerprint `uol-hw-v1`), sem incluir o serial comercial.
 3. O administrador importa o KVR no **License Manager**, verifica licença/cota e emite uma **autorização KVA** individual assinada com Ed25519 em transação atômica.
-4. O Dashboard valida a KVA localmente (assinatura, hash, produto, licença, instalação, hardware com tolerância controlada a um componente, expiração, integridade e revogação local) usando apenas a chave pública embutida.
+4. O Dashboard valida a KVA localmente (assinatura, hash, produto, licença, instalação, hardware com tolerância controlada a um componente, expiração, integridade e revogação local) usando apenas chaves públicas embutidas (keyring 0.6.0). O assistente guiado mostra cada etapa, pré-visualiza a KVA sem gravar e a Ajuda integrada explica os erros e o glossário do fluxo.
 5. **Cota, transferência e revogação:** uma KVA vale para uma instalação; reutilizá-la em outro dispositivo/reinstalação falha. Para transferir, revogue a KVA antiga e emita outra; exporte a lista assinada **KRL** e importe no Dashboard para revogação offline (não é instantânea). A chave privada administrativa nunca sai do License Manager.
 
 Consulte [Licenciamento no Dashboard](docs/desktop-mobile/LICENSING.md) e a documentação do License Manager para o fluxo administrativo completo. Limites reais: sem internet não há revogação instantânea; administrador local pode manipular arquivos/binário local — a criptografia impede forjar autorizações e reutilizar KVA entre instalações, não é proteção inviolável.
 
 ## Instalação e uso
 
-Baixe os pacotes na [release oficial v0.5.0](https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.5.0) e confira `SHA256SUMS.txt` e as assinaturas Ed25519 `<arquivo>.sig`:
+Baixe os pacotes na [release oficial v0.6.0](https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.6.0) e confira `SHA256SUMS.txt` e as assinaturas Ed25519 `<arquivo>.sig`:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
@@ -53,7 +53,7 @@ sha256sum -c SHA256SUMS.txt
 - **Windows:** instalador NSIS `.exe` (x64/ARM64) ou `.msi` (x64). Sem Authenticode, o SmartScreen pode alertar; confira os hashes.
 - **macOS:** `.dmg` Intel e Apple Silicon (assinatura ad-hoc; sem notarização, use clique direito → Abrir ou remova a quarentena).
 - **Android:** APK universal ou por ABI assinados; AAB para Google Play (não instalável diretamente).
-- **iOS/iPadOS:** `korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa` é **não assinado** e **não instala diretamente**; requer assinatura Apple Developer/provisioning. App Store/TestFlight dependem de conta Apple e App Store Connect.
+- **iOS/iPadOS:** `korvetlia-suite-0.6.0-ios-arm64-unsigned.ipa` é **não assinado** e **não instala diretamente**; requer assinatura Apple Developer/provisioning. App Store/TestFlight dependem de conta Apple e App Store Connect.
 
 ### Compilar localmente (Dashboard)
 
@@ -68,7 +68,7 @@ Shell Tauri 2 desktop/mobile: `apps/korvetlia-suite-dashboard/desktop/src-tauri`
 ## Documentação
 
 - [Dashboard — arquitetura, licença, testes, atualizador, mobile e segurança](docs/desktop-mobile/LICENSING.md)
-- [Notas da release 0.5.0](docs/desktop-mobile/RELEASE-NOTES-0.5.0.md) · [Changelog](docs/desktop-mobile/CHANGELOG.md) · [Homologação e evidências](docs/desktop-mobile/HOMOLOGATION.md) · [Compatibilidade](docs/desktop-mobile/COMPATIBILITY.md)
+- [Notas da release 0.6.0](docs/desktop-mobile/RELEASE-NOTES-0.6.0.md) · [Changelog](docs/desktop-mobile/CHANGELOG.md) · [Homologação e evidências](docs/desktop-mobile/HOMOLOGATION.md) · [Compatibilidade](docs/desktop-mobile/COMPATIBILITY.md)
 - [Arquitetura](04_DOCUMENTACAO/arquitetura/ARQUITETURA.md) · [Licenciamento](04_DOCUMENTACAO/licenciamento/LICENCIAMENTO.md) · [Segurança](04_DOCUMENTACAO/seguranca/SEGURANCA-E-PRIVACIDADE.md) · [Manual](04_DOCUMENTACAO/usuario/MANUAL-COMPLETO.md)
 - [Site institucional](https://korvetlia-labs.github.io/korvetlia-suite-website/) e repositórios irmãos `korvetlia-suite-license-manager` (administrativo) e `korvetlia-suite-website`.
 

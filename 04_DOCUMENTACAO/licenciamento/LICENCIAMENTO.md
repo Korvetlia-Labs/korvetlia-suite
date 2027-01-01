@@ -24,7 +24,7 @@ O License Manager **não** é distribuído ao cliente final. Chaves privadas nun
 
 ## 3. Fluxo oficial de ativação
 
-1. No License Manager, o administrador gera o **Serial KVS2** (`Licenças → Detalhes → Serial KVS2`), assinado pela chave ativa (atual `key_0d4fd685edbeda4f`). O serial identifica licença, titular, produto e `max_installations`; **não ativa sozinho**.
+1. No License Manager, o administrador gera o **Serial KVS2** (`Licenças → Detalhes → Serial KVS2`), assinado pela chave ativa (atual `key_995abcc12b90699f`). O serial identifica licença, titular, produto e `max_installations`; **não ativa sozinho**.
 2. No Dashboard, o cliente informa o KVS2 e clica em **GERAR SOLICITAÇÃO KVR**. O Dashboard valida a assinatura Ed25519 contra o keyring público embutido e cria um arquivo `.kvr` com a chave pública/identificador da instalação, hashes de hardware, licença, nonce e SHA-256 do serial (sem incluir o serial).
 3. O administrador importa o `.kvr` no License Manager (**Autorizações KVA → Importar KVR**), confere licença `ACTIVE` e cota e emite a **KVA** individual assinada com Ed25519 em transação atômica (`POST /api/installation-requests/{id}/issue`).
 4. O cliente importa o `.kva` no Dashboard e clica em **ATIVAR COM KVA**. O Dashboard valida localmente assinatura, hash, `key_id` conhecido/não revogado, produto, licença, `installation_id`/chave pública, hardware (fingerprint exato ou tolerância de 1 componente), expiração, integridade do vínculo local e KRL de revogação.
