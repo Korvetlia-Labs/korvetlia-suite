@@ -1,0 +1,355 @@
+{
+  "product": "KORVETLIA SUITE",
+  "component": "Dashboard desktop/mobile + planilha completa + atualizador",
+  "version": "0.5.0",
+  "tag": "v0.5.0",
+  "release_date": "2027-01-01",
+  "created_at": "2027-01-01T15:08:19Z",
+  "source_commit": "b8b05c2a18f959e1d3af06add5b19f256e5d96c3",
+  "release_url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.5.0",
+  "workflow_run": "53152896605",
+  "license": "PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED.",
+  "owner": "Korvetlia / Korvetlia Labs",
+  "contact": "jonathandebritolabs@gmail.com",
+  "licensing": {
+    "scheme": "KVS2 -> KVR -> KVA + KRL (offline, Ed25519)",
+    "active_key_id": "key_0d4fd685edbeda4f",
+    "embedded_keyring": "shared/dashboard/kva-keyring.json (somente chave ativa nova; chaves antigas removidas)",
+    "quota": "limite finito e configurável por licença (padrão 1; 1..100), autorização KVA individual por instalação",
+    "legacy": "KVS1 e chaves antigas rejeitados no Dashboard 0.5.0",
+    "revocation": "KRL assinada e monotônica importada no Dashboard; revogação offline não instantânea"
+  },
+  "platforms": {
+    "windows": [
+      "x86_64 (NSIS, MSI)",
+      "aarch64 (NSIS)"
+    ],
+    "linux": [
+      "x86_64 (deb, rpm, AppImage)",
+      "aarch64 (deb, rpm, AppImage)"
+    ],
+    "macos": [
+      "x86_64 (DMG)",
+      "aarch64 (DMG)"
+    ],
+    "android": [
+      "universal APK",
+      "arm64 APK",
+      "armv7 APK",
+      "x86_64 APK",
+      "x86 APK",
+      "AAB universal"
+    ],
+    "ios": [
+      "IPA ARM64 NÃO ASSINADO (korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa) + app validado em simulador ARM64; instalável apenas após assinatura Apple Developer/provisioning"
+    ]
+  },
+  "ios_unsigned_ipa": {
+    "file": "korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa",
+    "signed": false,
+    "installable_directly": false,
+    "note": "Não instala diretamente em iPhone/iPad; requer conta Apple Developer/credencial de assinatura/provisioning. App Store/TestFlight dependem de conta Apple Developer e App Store Connect."
+  },
+  "commercial_signing": {
+    "android_release_keystore": "aplicado e verificado (apksigner/jarsigner)",
+    "own_release_signature": "Ed25519 destacada por arquivo (<arquivo>.sig) + update-manifest.json assinado (key_ef907f5edf4ed630)",
+    "windows_authenticode": "não configurado; aviso SmartScreen documentado",
+    "apple_developer_id_notarization": "não configurado; macOS ad-hoc com aviso Gatekeeper documentado",
+    "ios_signing": "não configurado; IPA ARM64 não assinado incluído e rotulado",
+    "google_play_app_store": "não publicados (contas/credenciais externas ausentes)"
+  },
+  "verification": {
+    "sha256sums": "sha256sum -c SHA256SUMS.txt OK",
+    "ed25519_detached": "verify_release_artifacts.py --scope independent OK (46 arquivos)",
+    "ios_unsigned_ipa": "ZIP Payload/Korvetlia Suite.app/Info.plist validado: com.korvetlia.suite, 0.5.0, sem _CodeSignature",
+    "e2e_production_keyring": "scripts/e2e_lm_dashboard.py 18/18 com banco LM copiado e keyring embutido (sem KORVETLIA_KVA_KEYRING)",
+    "tests": "Dashboard 82 testes Rust; License Manager 143 testes Rust; smoke 69/69 API + 25/25 telas reais; website check_site 19 páginas/17593 verificações/0 falhas",
+    "release_notes": "RELEASE-NOTES.md",
+    "sbom": "SBOM-korvetlia-suite-0.5.0.cdx.json",
+    "third_party_notices": "THIRD_PARTY_NOTICES.md"
+  },
+  "notes": [
+    "Artefatos publicados na GitHub Release oficial v0.5.0; cópia local nesta pasta (binários grandes ignorados pelo Git; SHA-256 e URLs no manifesto).",
+    "IPA iOS ARM64 não assinado incluído explicitamente; não é instalável diretamente sem assinatura Apple/Developer.",
+    "Releases e tags comerciais anteriores (v0.4.0/v0.4.1) removidas do GitHub após a validação da v0.5.0; backups locais preservados em .korvetlia-backups/.",
+    "Homologação física/GUI em Windows/macOS e dispositivos Android/iOS reais e assinaturas comerciais/lojas permanecem pendentes."
+  ],
+  "files": [
+    {
+      "path": "IOS-STATUS.txt",
+      "size": 895,
+      "sha256": "c0539271bc05f7d440cf7bba9b8025aa8ffb47fd5a116b4552153326e58f6530",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/IOS-STATUS.txt"
+    },
+    {
+      "path": "IOS-STATUS.txt.sig",
+      "size": 154,
+      "sha256": "a49787a9873918734ef048c34c64e5b1c298ae27e858537cf281e3c0fcaa1e8b",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/IOS-STATUS.txt.sig"
+    },
+    {
+      "path": "RELEASE-NOTES.md",
+      "size": 10212,
+      "sha256": "d58bcc274668eb0eada7654716919f07dc5872df2c5a8a4bf71bf6d5602789d0",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/RELEASE-NOTES.md"
+    },
+    {
+      "path": "SBOM-korvetlia-suite-0.5.0.cdx.json",
+      "size": 44396,
+      "sha256": "3a13d4e3ed48fa55b4c1bfe0b2f685886bda60827eeaa87aae7ccabddcd84e09",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/SBOM-korvetlia-suite-0.5.0.cdx.json"
+    },
+    {
+      "path": "SBOM-korvetlia-suite-0.5.0.cdx.json.sig",
+      "size": 154,
+      "sha256": "c34ca3de81fe78b6b15a5cba65759a32133dbc99ad2e5aed7a0a15bc43ec8883",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/SBOM-korvetlia-suite-0.5.0.cdx.json.sig"
+    },
+    {
+      "path": "SHA256SUMS.txt",
+      "size": 4690,
+      "sha256": "7e716255df626eb0aa601131876be3698cdfbe7b74701e5d323301dcdd8df5bc",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/SHA256SUMS.txt"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 41106,
+      "sha256": "7fe9a576d2db251707d38084105454709ac38de7ebb4911035f325956596191e",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md.sig",
+      "size": 154,
+      "sha256": "3bf2adc0dc82d5168ff4fc1919b51bb9c32efe397d1cb4ef0b9f29ee232915e4",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/THIRD_PARTY_NOTICES.md.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-arm64.apk",
+      "size": 29828066,
+      "sha256": "d7220d351d176e363aa6b8deb2ba9afb0ca1a903b0c3608395222fa5852da14a",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-arm64.apk"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-arm64.apk.sig",
+      "size": 154,
+      "sha256": "1fc6948556e1588133acdf494d3077c3745cda251dcd0f47d92f6aef8e027c45",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-arm64.apk.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-armv7.apk",
+      "size": 25214616,
+      "sha256": "990e4b8b9f77abf105b69f7f539faf0b968785d6b29ff175322d14e9a929c9cb",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-armv7.apk"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-armv7.apk.sig",
+      "size": 154,
+      "sha256": "535253b99b0ba0d3c3dfacb81bf6d6d656a507fbf3361cf17ffc54530712a837",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-armv7.apk.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-universal.aab",
+      "size": 49962097,
+      "sha256": "ac72f825dbf165064bf91c2abeb695598d59a5677fad76f81026671e5a1b6430",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-universal.aab"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-universal.aab.sig",
+      "size": 154,
+      "sha256": "613750a1b3ddcf61d88611ad5716e823aa9083d3c098820964ba1fc292b8b4a3",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-universal.aab.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-universal.apk",
+      "size": 115225874,
+      "sha256": "d0bf0999a220040637ce3e3acba35f7493c16919a7ba8036bf0f9487f45e284e",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-universal.apk"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-universal.apk.sig",
+      "size": 154,
+      "sha256": "6072cc22cd77293aab51abcec1d4ad5fb2ce05fec5198f01609b71af84a5b49a",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-universal.apk.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-x86.apk",
+      "size": 33181052,
+      "sha256": "74d708154e6a2d46011818ccd3a723117c12e70456b27228a0f05826bb721bb8",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-x86.apk"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-x86.apk.sig",
+      "size": 154,
+      "sha256": "053b234a880bb1336c64572c022e9b97b89e26770237838182bc34f723317d87",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-x86.apk.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-x86_64.apk",
+      "size": 32093183,
+      "sha256": "fb99e9db2cdde5d34817b63cc1dfdc1e8516997bca4ae7eaae62292f453acdaf",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-x86_64.apk"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-android-x86_64.apk.sig",
+      "size": 154,
+      "sha256": "0713db2ad5963aac94d6736431dbb528ee4c728bf7624be0f4e6af4534e11401",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-android-x86_64.apk.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa",
+      "size": 11470849,
+      "sha256": "1c94851dd3f5ee0c8bf9162d9aa9d1b0d3237bfa35e0ea3bc2ec69b981421d64",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa.sig",
+      "size": 154,
+      "sha256": "34214a8ddfdcd7add1050575af4a7ed9e4928ba574271ad3b2ed0d85d89ba474",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.AppImage",
+      "size": 87902728,
+      "sha256": "d9bf7661eed2b43e39d925f9b3995a27a6f290e196b786f92bf6f75e9420e8b7",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.AppImage"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.AppImage.sig",
+      "size": 154,
+      "sha256": "963f6b9138112965fcdfca6568ed6e609bd3d7c776b25c420252e3d07eb69eb0",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.AppImage.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.deb",
+      "size": 12251736,
+      "sha256": "9e1e050eb4bb1f1672a6ccd9cea4da67af70d3be46dd27ac9b89e5781e2d568d",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.deb"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.deb.sig",
+      "size": 154,
+      "sha256": "61ea89f66dcee545a26149c66822ebcbc40c79c29b5c4e7fa81c8cdaf78fe911",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.deb.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.rpm",
+      "size": 12259943,
+      "sha256": "9cba166797139cf897b69aa87da1f7120113d9eb542405c173b8eb49610012c8",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.rpm"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-aarch64.rpm.sig",
+      "size": 154,
+      "sha256": "1a39b0aaa44755f023e7bbcafbb60a274cee1791b8343a7ec2980836a53f3516",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-aarch64.rpm.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.AppImage",
+      "size": 90331640,
+      "sha256": "493b896fd4f123b555cab10b120c536bdfa284c26126eaf1445682ed187f8d5b",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.AppImage"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.AppImage.sig",
+      "size": 154,
+      "sha256": "08e9eaff3aa624f2a45bf1be18b3164b8f05c86c0952718ce0b2e20a58448683",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.AppImage.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.deb",
+      "size": 12686162,
+      "sha256": "316d7d0370757b40ef3312b2c48519f25fbf4f11e57edf15aaf59827d7aaa699",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.deb"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.deb.sig",
+      "size": 154,
+      "sha256": "7148a70759cd0835836496962f53137e4da22a5b34888b99627df9a289ad4735",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.deb.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.rpm",
+      "size": 12692417,
+      "sha256": "8cb98da1caae901887d7175be8ddad9f7f6c6bf6776be33258808ba8a4fd181f",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.rpm"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-linux-x86_64.rpm.sig",
+      "size": 154,
+      "sha256": "d1409e46d3cec2afada12d33e8793c8ff71ebbe2df60d60f0810eb458aed051d",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-linux-x86_64.rpm.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-macos-aarch64.dmg",
+      "size": 13940148,
+      "sha256": "f646c13bcebeda7e12972332a8b622367be73c0abf62d56ffbdf66154c54bca5",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-macos-aarch64.dmg"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-macos-aarch64.dmg.sig",
+      "size": 154,
+      "sha256": "ccf0e1d48167e2d67f4a9b48dc9d535f95e2d981040c68e21f0713ccf28ddd62",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-macos-aarch64.dmg.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-macos-x86_64.dmg",
+      "size": 14790346,
+      "sha256": "98b8b494c03dae234d70b99c736f1ad56690ec8c2cd71657b86889d7367e97e3",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-macos-x86_64.dmg"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-macos-x86_64.dmg.sig",
+      "size": 154,
+      "sha256": "e52f492240694d6ac21faaeffd71cb53ff7614a63711e718bea6ee1141986135",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-macos-x86_64.dmg.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-aarch64-setup.exe",
+      "size": 8255991,
+      "sha256": "e0c8a8fad681cc034629667530cf3b14222438473a4df810f0b56ef7df39b993",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-aarch64-setup.exe"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-aarch64-setup.exe.sig",
+      "size": 154,
+      "sha256": "82e9b836ce8084c165714672a47e8b9ee91ea6e6a0e975ff5199e79325560730",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-aarch64-setup.exe.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-x86_64-setup.exe",
+      "size": 8939700,
+      "sha256": "d964864cb3616769ce69f2202d4b33aa42dd4d0b9d46eff3351df49cd01a4c58",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-x86_64-setup.exe"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-x86_64-setup.exe.sig",
+      "size": 154,
+      "sha256": "ff4cd7cb78fd42c3cbe75431e8f67058f7bf60ffea7de3de87107d1baedba757",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-x86_64-setup.exe.sig"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-x86_64.msi",
+      "size": 12914688,
+      "sha256": "7a1b0be240d0bba3102a9c774bb19ff58562969521bdf1cb8ac7adfedd797b4e",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-x86_64.msi"
+    },
+    {
+      "path": "korvetlia-suite-0.5.0-windows-x86_64.msi.sig",
+      "size": 154,
+      "sha256": "e1925187bd5b4b32bdfb24671fc84ac372fb6f29a011e05066463a2fd3604b67",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/korvetlia-suite-0.5.0-windows-x86_64.msi.sig"
+    },
+    {
+      "path": "update-manifest.json",
+      "size": 7851,
+      "sha256": "772ff3e200f4eddf6ab27c3ae63b0753fd5a3532b988644101e957b7ebe40d76",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/update-manifest.json"
+    },
+    {
+      "path": "update-manifest.json.sig",
+      "size": 154,
+      "sha256": "abf619c3314233204f71e57ba262f0b18d7e732465eeae2477aabc7cfe3272ef",
+      "url": "https://github.com/Korvetlia-Labs/korvetlia-suite/releases/download/v0.5.0/update-manifest.json.sig"
+    }
+  ]
+}

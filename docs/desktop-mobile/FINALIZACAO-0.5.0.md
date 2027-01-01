@@ -10,7 +10,7 @@
 ## Evidências
 
 - Detalhes de testes, E2E, exportações e limites em `HOMOLOGATION.md`.
-- Pós-publicação: ver `05_VERSOES_COMERCIAIS/v0.5.0/MANIFESTO.json`, `SHA256SUMS.txt`, `LEIA-ME.md` e logs de workflow registrados no commit de documentação final.
+- **Publicação validada:** tag `v0.5.0` (commit `b8b05c2`), workflow `53152896605` `success` (environment `release` aprovado por `JonaDeBritoLabs`), release publicada em `2027-01-01T15:08:19Z` com 46 assets; pacote `05_VERSOES_COMERCIAIS/v0.5.0/` com `sha256sum -c` OK e `verify_release_artifacts.py --scope independent` OK (46 arquivos); website publicado (run `53156745797`). Releases/tags antigas `v0.4.0`/`v0.4.1` removidas do GitHub após a validação; backups em `.korvetlia-backups/pre-v0.5.0-20270101T140043Z/`. Detalhes em `HOMOLOGATION.md`.
 
 ## Pendências externas mantidas
 

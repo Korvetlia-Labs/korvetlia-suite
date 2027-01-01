@@ -53,3 +53,15 @@ O teste `apps/korvetlia-suite-dashboard/scripts/e2e_lm_dashboard.py` sobe o Lice
 ## 6. Evidências de release
 
 Preenchido após publicação em `FINALIZACAO-0.5.0.md` e `05_VERSOES_COMERCIAIS/v0.5.0/MANIFESTO.json`.
+
+## 7. Publicação validada — release `v0.5.0` (2027-01-01)
+
+- **Tag anotada:** `v0.5.0` → commit `b8b05c2a18f959e1d3af06add5b19f256e5d96c3`.
+- **Workflow:** run `53152896605` — todos os jobs de build (Linux x64/ARM64, Windows x64/ARM64, macOS Intel/ARM64, Android, iOS simulador + IPA não assinado), emulador Android API 35 e assemble `success`; `publish-github-release` aprovado no environment `release` por `JonaDeBritoLabs`.
+- **GitHub Release publicada:** `2027-01-01T15:08:19Z` com **46 assets** em <https://github.com/Korvetlia-Labs/korvetlia-suite/releases/tag/v0.5.0> (HTTP 200, não draft, não prerelease).
+- **Pacote comercial local:** `05_VERSOES_COMERCIAIS/v0.5.0/` com os 46 assets baixados, `MANIFESTO.json`, `SHA256SUMS.txt` e `LEIA-ME.md`; `sha256sum -c` OK; `verify_release_artifacts.py --version 0.5.0 --scope independent` **OK (46 arquivos)**.
+- **IPA iOS não assinado:** `korvetlia-suite-0.5.0-ios-arm64-unsigned.ipa` (11 MB) verificado (`com.korvetlia.suite`, versão `0.5.0`, sem `_CodeSignature`), HTTP 200 na release; instalável somente após assinatura Apple Developer/provisioning.
+- **Website:** commit `fc52d4a` publicado no GitHub Pages (run `53156745797` `success`); HTTP 200 em index/licenciamento/compatibilidade; links apenas para `v0.5.0`, sem referências a releases antigas.
+- **Remoção das releases/tags antigas:** após validação da v0.5.0, releases e tags `v0.4.0` e `v0.4.1` foram removidas do GitHub (HTTP 404); tags locais removidas; backups preservados em `.korvetlia-backups/pre-v0.5.0-20270101T140043Z/` (bundles Git, JSONs de releases antigas, `lm-prod` e chaves).
+- **Updater:** `update-manifest.json` da v0.5.0 aponta apenas URLs HTTPS `v0.5.0` (6 artefatos desktop) e assinatura válida `key_ef907f5edf4ed630`.
+- **Downloads locais:** AppImage 0.5.0 em `~/Downloads/korvetlia-suite-0.5.0-linux-x86_64.AppImage` com SHA-256 conferido; License Manager release 1.1.0 em `~/Downloads/korvetlia-license-manager`.
